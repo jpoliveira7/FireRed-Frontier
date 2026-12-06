@@ -1,0 +1,4 @@
+# Arquitetura
+index.html: interface estável e diálogo de atualizações. launcher.js: IndexedDB, persistência, validação ZIP, mensagens e arranque. game.html: módulo completo autocontido, CSS, JS, Canvas 2D, SVG original, dados, mapas e combate. iframe sandbox (scripts/modais, sem acesso direto à origem) com CSP sem ligações de rede. postMessage exclusivamente para inicialização e gravação. sw.js: cache do shell inicial. O módulo mais recente vem do IndexedDB, não do cache HTTP.
+
+A base mantém formato de gravação 1: map, x/y, party, box, balls, potions, money, seen, caught, wins, trainerWon. Preservar compatibilidade retroativa; alterações de esquema ou IDs exigem nova estratégia de migração do launcher. Adicionar mapas exige ampliar a validação do launcher (atualmente quatro mapas). Não há sincronização cloud ou multiplayer. Atualização é atómica na base de dados; não existe rollback automático por falha de execução; reversão manual disponível no shell.

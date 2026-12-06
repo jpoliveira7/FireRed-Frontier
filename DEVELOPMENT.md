@@ -1,0 +1,2 @@
+# Desenvolvimento
+Editar game.html para mapas, NPCs, espécies, ataques, menus, arte e mecânicas. D define as espécies; MAP/NPC/exits definem o mundo; TYPES e MOVES definem os ataques. S é a gravação; B é combate temporário. Testar colisões, transições, capturas, derrota, progressão e persistência. Não guardar HTML ou scripts fornecidos pelo jogador. Manter save schema 1 até uma migração documentada. Não depender de CDNs.
