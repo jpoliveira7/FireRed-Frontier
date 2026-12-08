@@ -40,4 +40,19 @@ const zones=['start','league','legend',...Array.from({length:8},(_,i)=>'g'+i),..
 for(const z of zones){const l=W.layout(z);eq(W.blocked(240,340,l.solids),false);eq(l.points.every(p=>!W.blocked(p.x,p.y,l.solids)),true);eq(W.links(z).every(W.valid),true);eq(W.step({x:240,y:340},0,-1,.1,l.solids).y<340,true)}
 eq(W.step({x:180,y:100},-1,0,.1,W.layout('start').solids).x,180);
 eq(W.inGrass({x:80,y:220},W.layout('r0').grass),true);
-console.log(checks+' foundation, combat, animation and world checks passed');
+
+const journeySource=readFileSync(new URL('./src/journey.js',import.meta.url),'utf8');
+const J=new Function(journeySource+';return ArenaJourney')();
+eq(html.includes('/* JOURNEY MODULE START */\n'+journeySource.trim()+'\n/* JOURNEY MODULE END */'),true);
+const trainer=J.normalize({owned:[1,4,7,25,133],credits:100});
+eq(trainer.balls,10);eq(trainer.party.length,5);
+eq(J.buy(trainer,5),true);eq(trainer.balls,15);eq(trainer.credits,0);eq(J.buy(trainer,1),false);
+eq(J.removeParty(trainer,1),true);eq(J.addParty(trainer,1),true);
+eq(J.capture(trainer,16,.7,false,0,0),'unavailable');
+eq(J.capture(trainer,16,.25,false,0,.99),'escaped');eq(trainer.balls,14);
+eq(J.capture(trainer,16,.25,true,0,0),'caught');eq(trainer.balls,13);eq(trainer.owned.includes(16),true);eq(trainer.party.includes(16),true);
+eq(J.capture(trainer,16,.25,true,0,0),'unavailable');
+eq(J.chance(.1,true,0)>J.chance(.35,false,0),true);
+eq(J.reward('gym',true,true).credits>J.reward('gym',false,true).credits,true);
+J.daily(trainer).wins=4;eq(J.daily(trainer,'2000-01-01').wins,4);eq(J.daily(trainer,'2099-01-01').wins,0);
+console.log(checks+' foundation, combat, animation, world and journey checks passed');
