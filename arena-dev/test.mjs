@@ -80,4 +80,24 @@ const D=new Function(adventureSource+';return ArenaAdventure')();
 eq(html.includes('/* ADVENTURE MODULE START */\n'+adventureSource.trim()+'\n/* ADVENTURE MODULE END */'),true);
 eq(D.sites.length,8);
 for(const a of D.sites){let st={storyProgress:{chapter:a.chapter-1,seen:[],wins:[]},credits:0,balls:10};D.normalize(st);eq(D.ready(a.id,st),false);st.storyProgress.chapter++;st.storyProgress.seen.push(a.chapter);eq(D.visit(st,a.id),true);eq(D.canFight(st,a.id),false);eq(D.clue(st,a.id,0)&&!D.clue(st,a.id,0),true);eq(D.clue(st,a.id,1)&&D.canFight(st,a.id),true);eq(D.supply(st,a.id)&&!D.supply(st,a.id)&&st.balls===12,true);let l=D.layout(a.id);eq(W.blocked(240,340,l.solids),false);for(let p of l.points)eq(W.blocked(p.x,p.y,l.solids),false);let reached=new Set(),queue=[[240,340]];while(queue.length){let [x,y]=queue.pop(),k=x+','+y;if(reached.has(k)||W.blocked(x,y,l.solids))continue;reached.add(k);for(let [dx,dy] of [[10,0],[-10,0],[0,10],[0,-10]])queue.push([x+dx,y+dy])}for(let p of l.points)eq([...reached].some(k=>{let [x,y]=k.split(',').map(Number);return Math.hypot(x-p.x,y-p.y)<35}),true)}
+
+const universeSource=readFileSync(new URL('./src/universe.js',import.meta.url),'utf8');
+{
+const V=new Function(universeSource+';return ArenaUniverse')();
+eq(html.includes('/* UNIVERSE MODULE START */\n'+universeSource.trim()+'\n/* UNIVERSE MODULE END */'),true);
+eq(Object.keys(V.modes).length,7);
+const comp={gym:0,league:0};
+eq(V.ready(comp,'tournament'),true);eq(V.ready(comp,'bossrush'),false);eq(V.ready(comp,'elite'),false);
+comp.gym=8;eq(V.ready(comp,'elite'),false);comp.league=6;eq(V.ready(comp,'elite'),true);
+const bracket=V.run('tournament',10,[1,4,7,25],123);
+eq(bracket.bracket.map(x=>x.length),[8,4,2,1]);eq(bracket.team.length,4);eq(bracket.bracket.every(x=>x.some(m=>m.a.id==='you')),true);
+eq(V.run('bossrush',10,[1,4],42).team.map(x=>x.lv),[11,12,13,14,15]);
+eq(V.run('expedition',10,[1,4],42).team.length,5);
+eq(V.run('weekly',10,[1,4],42),V.run('weekly',10,[1,4],42));
+eq(V.record(comp,'weekly',3,true,0,20).credits>V.record(comp,'weekly',3,true,0,20).credits,true);
+eq(V.record(comp,'weekly',3,true,0,21).credits>V.record(comp,'weekly',3,true,0,21).credits,true);
+eq(V.bossFloor(10),true);eq(V.bossFloor(11),false);eq(V.medal(44),3);eq(V.medal(90),2);eq(V.medal(91),1);
+V.record(comp,'elite',3,true,2);V.record(comp,'elite',3,true,2);eq(comp.universe.elite,[2]);
+eq(V.run('elite',35,[1,4],42,[{id:74,lv:3},{id:95,lv:8}]).team.length,2);
+}
 console.log(checks+' regression checks passed');
