@@ -74,4 +74,10 @@ S.normalize(campaign);eq(S.complete(campaign,0),false);
 let storyReward=0;
 for(let i=0;i<14;i++){eq(campaign.storyProgress.chapter,i);eq(S.win(campaign,i),false);campaign.storyProgress.seen.push(i);const c=S.chapters[i];if(c.team.length)eq(S.win(campaign,i),true);if(c.route!==null)campaign.routes[c.route]=true;if(c.badge!==null)campaign.badges.push(c.badge);if(c.final===6)campaign.league=6;if(c.final===7)campaign.legendCaught=true;eq(S.tasks(campaign,i).every(x=>x.done),true);eq(S.complete(campaign,i),true);storyReward+=c.reward;eq(S.complete(campaign,i),false)}
 eq(campaign.storyProgress.chapter,14);eq(campaign.credits,storyReward);campaign.captures=3;eq(S.claimSide(campaign,'rescue'),true);eq(S.claimSide(campaign,'rescue'),false);
+
+const adventureSource=readFileSync(new URL('./src/adventure.js',import.meta.url),'utf8');
+const D=new Function(adventureSource+';return ArenaAdventure')();
+eq(html.includes('/* ADVENTURE MODULE START */\n'+adventureSource.trim()+'\n/* ADVENTURE MODULE END */'),true);
+eq(D.sites.length,8);
+for(const a of D.sites){let st={storyProgress:{chapter:a.chapter-1,seen:[],wins:[]},credits:0,balls:10};D.normalize(st);eq(D.ready(a.id,st),false);st.storyProgress.chapter++;st.storyProgress.seen.push(a.chapter);eq(D.visit(st,a.id),true);eq(D.canFight(st,a.id),false);eq(D.clue(st,a.id,0)&&!D.clue(st,a.id,0),true);eq(D.clue(st,a.id,1)&&D.canFight(st,a.id),true);eq(D.supply(st,a.id)&&!D.supply(st,a.id)&&st.balls===12,true);let l=D.layout(a.id);eq(W.blocked(240,340,l.solids),false);for(let p of l.points)eq(W.blocked(p.x,p.y,l.solids),false);let reached=new Set(),queue=[[240,340]];while(queue.length){let [x,y]=queue.pop(),k=x+','+y;if(reached.has(k)||W.blocked(x,y,l.solids))continue;reached.add(k);for(let [dx,dy] of [[10,0],[-10,0],[0,10],[0,-10]])queue.push([x+dx,y+dy])}for(let p of l.points)eq([...reached].some(k=>{let [x,y]=k.split(',').map(Number);return Math.hypot(x-p.x,y-p.y)<35}),true)}
 console.log(checks+' regression checks passed');
