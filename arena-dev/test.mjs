@@ -21,4 +21,13 @@ eq(C.state({hp:10,channel:{}},{countdown:0}),'channel');
 eq(C.state({hp:0},{countdown:0}),'ko');
 eq(C.score({p:2,cost:30,range:100},80,0,100,false),-Infinity);
 eq(C.profiles.hard.reaction<C.profiles.easy.reaction,true);
-console.log(checks+' foundation and combat regression checks passed');
+
+const animSource=readFileSync(new URL('./src/animation.js',import.meta.url),'utf8');
+const A=new Function(animSource+';return ArenaAnimation')();
+eq(html.includes('/* ANIMATION MODULE START */\n'+animSource.trim()+'\n/* ANIMATION MODULE END */'),true);
+eq(Object.keys(A.rigs).length,39);
+eq(data.every(d=>!!A.rigs[d.id]),true);
+eq(A.affine([0,0],[1,0],[0,1],[2,3],[4,3],[2,5]),[2,0,0,2,2,3]);
+eq(A.affine([0,0],[0,0],[0,1],[0,0],[1,0],[0,1]),null);
+for(const d of data){const e=A.envelope({d,hp:100,vx:90,vy:0,action:{max:1},wind:.5},.4,0,false);eq(A.vertex(d.id,'biped',.25,.8,e).every(Number.isFinite),true)}
+console.log(checks+' foundation, combat and animation checks passed');
