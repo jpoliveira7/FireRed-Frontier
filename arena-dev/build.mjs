@@ -1,0 +1,3 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+const htmlPath=new URL('../pokemon-arena/game.html',import.meta.url),modulePath=new URL('./src/foundation.js',import.meta.url);
+const source=readFileSync(modulePath,'utf8').trim(),html=readFileSync(htmlPath,'utf8');const start='/* FOUNDATION MODULE START */',end='/* FOUNDATION MODULE END */';const a=html.indexOf(start),b=html.indexOf(end,a);if(a<0||b<0)throw Error('Module markers missing');const next=html.slice(0,a)+start+'\n'+source+'\n'+html.slice(b);if(process.argv.includes('--check')){if(next!==html)throw Error('Generated HTML is out of sync');console.log('Bundle synchronized')}else{writeFileSync(htmlPath,next);console.log('Standalone HTML updated')}
