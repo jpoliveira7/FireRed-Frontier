@@ -3,3 +3,5 @@
 Edit `src/foundation.js` and `src/combat.js`, then run `node arena-dev/build.mjs` to bundle the standalone HTML. Run `node arena-dev/build.mjs --check` and `node arena-dev/test.mjs` before release. Foundation owns save validation and move metadata; Combat owns geometry, damage, difficulty profiles and state helpers. The browser runtime and UI remain in `pokemon-arena/game.html`. Physical device testing remains required.
 
 Animation Studio: `src/animation.js` supplies a 4×5 triangular artwork mesh with 39 species profiles. It is an approximate regional warp, not hand-rigged anatomical animation. High graphics uses the mesh at up to 30 Hz; economy and reduced-motion modes use existing whole-image transforms. Real-device visual and performance validation is required.
+
+Living World: `src/world.js` defines 20 local zones, movement/collision, regional gates, links and nearby interactions. Local maps are procedural SVG, not bespoke painted assets. Position is persisted in the existing save. Test actual touch navigation on iPhone.
