@@ -11,3 +11,5 @@ Trainer Journey: `src/journey.js` defines up to six active party members, Pokéb
 Ultimate Edition: `src/ultimate.js` defines sound presets, independent volumes and artwork cache validation. The service worker caches the published shell/game for offline relaunch; Settings prepares normal artwork for 39 species and five Mega forms. Shiny artwork caches on use. Browser eviction and physical Safari behavior still need validation.
 
 Story Revolution: `src/story.js` defines fourteen chapters, eleven additional narrative battles, four side quests and one-time chapter rewards. Existing badge, route and League achievements count toward objectives. The story is presented through illustrated cards and dialogue; new explorable story-specific locations are planned for 12.0. Physical-device testing remains required.
+
+Adventure Expansion: `src/adventure.js` adds eight navigable SVG story sites, sixteen clue interactions, eight one-time supply rewards, chapter battle gates, and Safari encounters using the existing roster. Previously completed story battles remain complete. Maps are vector layouts, not multi-floor painted environments. Device validation remains required.
