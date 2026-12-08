@@ -55,4 +55,12 @@ eq(J.capture(trainer,16,.25,true,0,0),'unavailable');
 eq(J.chance(.1,true,0)>J.chance(.35,false,0),true);
 eq(J.reward('gym',true,true).credits>J.reward('gym',false,true).credits,true);
 J.daily(trainer).wins=4;eq(J.daily(trainer,'2000-01-01').wins,4);eq(J.daily(trainer,'2099-01-01').wins,0);
-console.log(checks+' foundation, combat, animation, world and journey checks passed');
+
+const ultimateSource=readFileSync(new URL('./src/ultimate.js',import.meta.url),'utf8');
+const U=new Function(ultimateSource+';return ArenaUltimate')();
+eq(html.includes('/* ULTIMATE MODULE START */\n'+ultimateSource.trim()+'\n/* ULTIMATE MODULE END */'),true);
+eq(U.volume(-5),0);eq(U.volume(150),100);eq(U.volume(NaN),70);eq(U.volume(undefined,55),55);eq(U.sound('Fogo')[2],'sawtooth');eq(U.sound('unknown'),U.sound('Normal'));
+eq(U.normalize({}).fxVolume,75);eq(U.normalize({}).musicVolume,55);
+eq(U.assetList([{id:1,mega:2},{id:2}],id=>String(id)),['1','2']);
+eq(U.imageOK({ok:true,headers:{get:()=> 'image/png'}}),true);eq(U.imageOK({ok:true,headers:{get:()=> 'text/html'}}),false);eq(U.imageOK(null),false);
+console.log(checks+' regression checks passed');
