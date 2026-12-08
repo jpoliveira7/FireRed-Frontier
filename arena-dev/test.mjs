@@ -30,4 +30,14 @@ eq(data.every(d=>!!A.rigs[d.id]),true);
 eq(A.affine([0,0],[1,0],[0,1],[2,3],[4,3],[2,5]),[2,0,0,2,2,3]);
 eq(A.affine([0,0],[0,0],[0,1],[0,0],[1,0],[0,1]),null);
 for(const d of data){const e=A.envelope({d,hp:100,vx:90,vy:0,action:{max:1},wind:.5},.4,0,false);eq(A.vertex(d.id,'biped',.25,.8,e).every(Number.isFinite),true)}
-console.log(checks+' foundation, combat and animation checks passed');
+
+const worldSource=readFileSync(new URL('./src/world.js',import.meta.url),'utf8');
+const W=new Function(worldSource+';return ArenaWorld')();
+eq(html.includes('/* WORLD MODULE START */\n'+worldSource.trim()+'\n/* WORLD MODULE END */'),true);
+const fresh={gym:0,badges:[]};
+eq(W.ready('r0',fresh,false),true);eq(W.ready('g0',fresh,false),true);eq(W.ready('r1',fresh,false),false);eq(W.ready('league',fresh,false),false);eq(W.ready('legend',fresh,false),false);
+const zones=['start','league','legend',...Array.from({length:8},(_,i)=>'g'+i),...Array.from({length:9},(_,i)=>'r'+i)];
+for(const z of zones){const l=W.layout(z);eq(W.blocked(240,340,l.solids),false);eq(l.points.every(p=>!W.blocked(p.x,p.y,l.solids)),true);eq(W.links(z).every(W.valid),true);eq(W.step({x:240,y:340},0,-1,.1,l.solids).y<340,true)}
+eq(W.step({x:180,y:100},-1,0,.1,W.layout('start').solids).x,180);
+eq(W.inGrass({x:80,y:220},W.layout('r0').grass),true);
+console.log(checks+' foundation, combat, animation and world checks passed');
