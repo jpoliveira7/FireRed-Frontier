@@ -1,3 +1,11 @@
 import {readFileSync,writeFileSync} from 'node:fs';
-const htmlPath=new URL('../pokemon-arena/game.html',import.meta.url),modulePath=new URL('./src/foundation.js',import.meta.url);
-const source=readFileSync(modulePath,'utf8').trim(),html=readFileSync(htmlPath,'utf8');const start='/* FOUNDATION MODULE START */',end='/* FOUNDATION MODULE END */';const a=html.indexOf(start),b=html.indexOf(end,a);if(a<0||b<0)throw Error('Module markers missing');const next=html.slice(0,a)+start+'\n'+source+'\n'+html.slice(b);if(process.argv.includes('--check')){if(next!==html)throw Error('Generated HTML is out of sync');console.log('Bundle synchronized')}else{writeFileSync(htmlPath,next);console.log('Standalone HTML updated')}
+const path=new URL('../pokemon-arena/game.html',import.meta.url);
+let html=readFileSync(path,'utf8'),next=html;
+for(const name of ['foundation','combat']){
+ const source=readFileSync(new URL('./src/'+name+'.js',import.meta.url),'utf8').trim();
+ const start='/* '+name.toUpperCase()+' MODULE START */',end='/* '+name.toUpperCase()+' MODULE END */';
+ const a=next.indexOf(start),b=next.indexOf(end,a);
+ if(a<0||b<0)throw Error('Missing '+name+' module');
+ next=next.slice(0,a)+start+'\n'+source+'\n'+next.slice(b);
+}
+if(process.argv.includes('--check')){if(next!==html)throw Error('Standalone HTML out of sync');console.log('Bundle synchronized')}else{writeFileSync(path,next);console.log('Standalone HTML updated')}
