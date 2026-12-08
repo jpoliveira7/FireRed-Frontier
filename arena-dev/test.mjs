@@ -7,4 +7,18 @@ let checks=0;const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Err
 eq(data.length,39);eq(F.validateRoster(data,moves,colors),78);eq(F.move(data.find(d=>d.id===6),moves[6][0],0).burn,0);eq(F.move(data.find(d=>d.id===94),moves[94][1],1).type,'Sombrio');eq(F.move(data.find(d=>d.id===131),moves[131][0],0).push,0);eq(F.move(data.find(d=>d.id===4),moves[4][1],1).burn,3);eq(F.move(data.find(d=>d.id===25),moves[25][1],1).paralyze,1.5);
 let mem=new Map(),warnings=[],st={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v)};let original={...base,credits:560,wins:4,xp:{25:140},gym:1,claimed:{first:true}};mem.set(F.KEY,JSON.stringify(original));let store=F.store(()=>st,base,data,m=>warnings.push(m)),save=store.load();eq([save.credits,save.wins,save.xp[25],save.badges,save.claimed.first],[560,4,140,[1],true]);save.credits+=100;eq(store.persist(save),true);eq(JSON.parse(mem.get(F.BACKUP)).credits,560);mem.set(F.KEY,'broken JSON');eq(F.store(()=>st,base,data,m=>warnings.push(m)).load().credits,560);eq(mem.get(F.RECOVERY),'broken JSON');let quota=F.store(()=>({getItem:()=>null,setItem:()=>{throw Error('quota')}}),base,data,m=>warnings.push(m));quota.load();eq(quota.persist(save),false);eq(F.normalize({owned:null,xp:[],credits:-3},base,data).owned,base.owned);eq(F.normalize({owned:[25,25,999],xp:{25:140}},base,data).owned,[25]);eq(warnings.length>0,true);new Function(html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>')));eq(html.includes('/* FOUNDATION MODULE START */\n'+source.trim()+'\n/* FOUNDATION MODULE END */'),true);
 
-console.log(checks+' foundation checks passed');
+
+const combatSource=readFileSync(new URL('./src/combat.js',import.meta.url),'utf8');
+const C=new Function(combatSource+';return ArenaCombat')();
+eq(html.includes('/* COMBAT MODULE START */\n'+combatSource.trim()+'\n/* COMBAT MODULE END */'),true);
+eq(C.sweep(0,0,100,0,50,5,6),true);
+eq(C.sweep(0,0,100,0,50,10,6),false);
+eq(C.forward({x:0,y:0},{x:-10,y:0,d:{hp:100}},{x:1,y:0},150,25),false);
+eq(C.forward({x:0,y:0},{x:100,y:0,d:{hp:100}},{x:1,y:0},150,25),true);
+eq(C.damageValue({atk:20},{def:1},2,0,10,10),0);
+eq(C.damageValue({atk:40},{def:1},2.4,1,40,1)>C.damageValue({atk:18},{def:2},2.4,1,1,40)*40,true);
+eq(C.state({hp:10,channel:{}},{countdown:0}),'channel');
+eq(C.state({hp:0},{countdown:0}),'ko');
+eq(C.score({p:2,cost:30,range:100},80,0,100,false),-Infinity);
+eq(C.profiles.hard.reaction<C.profiles.easy.reaction,true);
+console.log(checks+' foundation and combat regression checks passed');
