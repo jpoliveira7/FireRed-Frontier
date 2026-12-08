@@ -7,3 +7,5 @@ Animation Studio: `src/animation.js` supplies a 4×5 triangular artwork mesh wit
 Living World: `src/world.js` defines 20 local zones, movement/collision, regional gates, links and nearby interactions. Local maps are procedural SVG, not bespoke painted assets. Position is persisted in the existing save. Test actual touch navigation on iPhone.
 
 Trainer Journey: `src/journey.js` defines up to six active party members, Pokéball purchases and capture probability, daily objectives and replay-adjusted rewards. Gym/League battles use eligible reserves on knockout. League retains six progress milestones, now qualification, four Elite members and Champion. Teams are adapted to the available roster. Test on a real device before release.
+
+Ultimate Edition: `src/ultimate.js` defines sound presets, independent volumes and artwork cache validation. The service worker caches the published shell/game for offline relaunch; Settings prepares normal artwork for 39 species and five Mega forms. Shiny artwork caches on use. Browser eviction and physical Safari behavior still need validation.
