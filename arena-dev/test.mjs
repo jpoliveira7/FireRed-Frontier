@@ -63,4 +63,15 @@ eq(U.volume(-5),0);eq(U.volume(150),100);eq(U.volume(NaN),70);eq(U.volume(undefi
 eq(U.normalize({}).fxVolume,75);eq(U.normalize({}).musicVolume,55);
 eq(U.assetList([{id:1,mega:2},{id:2}],id=>String(id)),['1','2']);
 eq(U.imageOK({ok:true,headers:{get:()=> 'image/png'}}),true);eq(U.imageOK({ok:true,headers:{get:()=> 'text/html'}}),false);eq(U.imageOK(null),false);
+
+const storySource=readFileSync(new URL('./src/story.js',import.meta.url),'utf8');
+const S=new Function(storySource+';return ArenaStory')();
+eq(html.includes('/* STORY MODULE START */\n'+storySource.trim()+'\n/* STORY MODULE END */'),true);
+eq(S.chapters.length,14);
+eq(S.chapters.every(c=>c.team.every(([id,lv])=>data.some(d=>d.id===id)&&lv>0)),true);
+const campaign={owned:[25],credits:0,badges:[],routes:{},league:0,legendCaught:false};
+S.normalize(campaign);eq(S.complete(campaign,0),false);
+let storyReward=0;
+for(let i=0;i<14;i++){eq(campaign.storyProgress.chapter,i);eq(S.win(campaign,i),false);campaign.storyProgress.seen.push(i);const c=S.chapters[i];if(c.team.length)eq(S.win(campaign,i),true);if(c.route!==null)campaign.routes[c.route]=true;if(c.badge!==null)campaign.badges.push(c.badge);if(c.final===6)campaign.league=6;if(c.final===7)campaign.legendCaught=true;eq(S.tasks(campaign,i).every(x=>x.done),true);eq(S.complete(campaign,i),true);storyReward+=c.reward;eq(S.complete(campaign,i),false)}
+eq(campaign.storyProgress.chapter,14);eq(campaign.credits,storyReward);campaign.captures=3;eq(S.claimSide(campaign,'rescue'),true);eq(S.claimSide(campaign,'rescue'),false);
 console.log(checks+' regression checks passed');
