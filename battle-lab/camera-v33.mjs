@@ -13,7 +13,7 @@ export function cameraIntent({player,enemy,active,fx=[],dodge=0,enemyAttack,scen
  if(dodge>0){shot='dodge';weight=Math.sin(Math.PI*clamp(1-dodge/1.28,0,1));side+=.40*weight;radius+=.30*weight;focus-=.08*weight;}
  if(hit){shot='impact';const w=pulse(hit.t,0,.075,.46),big=hit.kind==='super';focus+=(hit.kind==='enemy'?-.16:.18)*w;radius-=.18*w;side+=.45*w;height-=.13*w;if(big)phase='IMPACTO';}
  let camera=[player.x-ux*radius+rx*side,height,player.z-uz*radius+rz*side],target=[mix(player.x,enemy.x,focus),.94,mix(player.z,enemy.z,focus)],subjects=[player,enemy];
- if(sceneShot&&sequence){shot='sequence-'+sequence.kind;phase='';camera=sceneShot.camera;target=sceneShot.target;const side=sequence.side?enemy:player;
+ if(sceneShot&&sequence){shot='sequence-'+sequence.kind+(sequence.kind==='start'?(sceneShot.u<.37?'-player':sceneShot.u<.74?'-rival':'-wide'):'');phase='';camera=sceneShot.camera;target=sceneShot.target;const side=sequence.side?enemy:player;
  if(sequence.kind==='ko'||sequence.kind==='switch')subjects=[side];
  else if(sequence.kind==='result')subjects=[sceneShot.modeE==='win'?enemy:sceneShot.modeP==='win'?player:side];
  else if(sequence.kind==='start'&&sceneShot.u<.74)subjects=[sceneShot.u<.37?player:enemy];
@@ -25,8 +25,8 @@ export function frameSubjects(camera,target,subjects,aspect,sequence=false){cons
  return camera.map((v,i)=>v+back[i]*Math.max(0,extra));}
 export function directCamera(d,frame,dt){dt=clamp(dt,0,.1);const dx=frame.enemy.x-frame.player.x,dz=frame.enemy.z-frame.player.z,len=Math.hypot(dx,dz);const next=len>.001?[dx/len,dz/len]:d.axis||[0,-1];
  if(!d.axis)d.axis=next;else{const old=Math.atan2(d.axis[0],d.axis[1]),a=Math.atan2(next[0],next[1]),delta=Math.atan2(Math.sin(a-old),Math.cos(a-old)),step=clamp(delta,-dt*2.6,dt*2.6);d.axis=[Math.sin(old+step),Math.cos(old+step)];}
- const intent=cameraIntent(frame,d.axis);if(d.shot!==intent.shot){d.shot=intent.shot;d.age=0;}d.age+=dt;
- if(!d.camera){d.camera=intent.camera.slice();d.target=intent.target.slice();}
+ const intent=cameraIntent(frame,d.axis),cut=d.shot!==intent.shot&&(d.shot.startsWith('sequence-')||intent.shot.startsWith('sequence-'));if(d.shot!==intent.shot){d.shot=intent.shot;d.age=0;}d.age+=dt;
+ if(!d.camera||cut){d.camera=intent.camera.slice();d.target=intent.target.slice();}
  else{const k=1-Math.exp(-dt*(frame.sequence?5.8:4.7));const old=sub(d.camera,d.target),want=sub(intent.camera,intent.target);
  const oldAngle=Math.atan2(old[0],old[2]),newAngle=Math.atan2(want[0],want[2]),delta=Math.atan2(Math.sin(newAngle-oldAngle),Math.cos(newAngle-oldAngle));
  const angle=oldAngle+clamp(delta*k,-dt*2.7,dt*2.7),radius=mix(Math.max(2.1,Math.hypot(old[0],old[2])),Math.max(2.1,Math.hypot(want[0],want[2])),k);
@@ -34,5 +34,5 @@ export function directCamera(d,frame,dt){dt=clamp(dt,0,.1);const dx=frame.enemy.
  // If an introductory cut crosses the arena, never let the camera pass through the subject.
  const delta=sub(d.camera,d.target),dist=Math.hypot(...delta);if(dist<2.1){const back=norm(sub(intent.camera,intent.target));d.camera=d.target.map((v,i)=>v+back[i]*2.1);}
  const camera=frameSubjects(d.camera,d.target,intent.subjects,frame.aspect,!!frame.sequence),hit=intent.hit;if(hit&&hit.t<.16&&!frame.sequence){const right=norm(cross([0,1,0],norm(sub(camera,d.target)))),shake=Math.sin(hit.t*82)*(1-hit.t/.16)*(hit.kind==='super'?.055:.023);camera[0]+=right[0]*shake;camera[2]+=right[2]*shake;}
- return {camera,target:d.target.slice(),phase:intent.phase,shot:intent.shot};
+ return {camera,target:d.target.slice(),phase:intent.phase,shot:intent.shot,cut};
 }
