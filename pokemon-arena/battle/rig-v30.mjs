@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {anatomy,skeletalPose} from './anatomy-v205.mjs?v=209';
+import {anatomy,skeletalPose} from './anatomy-v205.mjs?v=210';
 import {createMotionState,advanceMotion} from './motion-v30.mjs';
 import {attachFace,updateFace} from './face-v30.mjs';
 import {collectNative,nativePose} from './native-pikachu-v29.mjs';
