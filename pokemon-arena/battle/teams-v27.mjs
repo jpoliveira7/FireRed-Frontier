@@ -16,7 +16,14 @@ D(22,"Fearow",["normal","flying"],[65,90,65,100],[16,16,16,16],"Olhar atento",[[
 D(54,"Psyduck",["water"],[50,52,48,55],[16,16,16,16],"Humidade",[["Pistola de Água","water"],["Confusão","psychic"],["Proteção","normal"],["Hidro Bomba","water"]]),
 D(94,"Gengar",["ghost","poison"],[60,65,60,110],[16,16,16,16],"Corpo amaldiçoado",[["Bola Sombria","ghost"],["Bomba de Lodo","poison"],["Proteção","normal"],["Pulso Sombrio","dark"]]),
 D(130,"Gyarados",["water","flying"],[95,125,79,81],[16,16,16,16],"Intimidação",[["Hidro Bomba","water"],["Pulso do Dragão","dragon"],["Proteção","normal"],["Hidro Canhão","water"]]),
-D(133,"Eevee",["normal"],[55,55,50,55],[16,16,16,16],"Adaptabilidade",[["Ataque Rápido","normal"],["Estrelas Cadentes","normal"],["Proteção","normal"],["Último Recurso","normal"]])];
+D(133,"Eevee",["normal"],[55,55,50,55],[16,16,16,16],"Adaptabilidade",[["Ataque Rápido","normal"],["Estrelas Cadentes","normal"],["Proteção","normal"],["Último Recurso","normal"]]),
+D(2,"Ivysaur",["grass","poison"],[60,62,63,60],[16,16,16,16],"Crescimento",[["Chicote de Vinha","grass"],["Folha Navalha","grass"],["Proteção","normal"],["Raio Solar","grass"]]),
+D(3,"Venusaur",["grass","poison"],[80,82,83,80],[16,16,16,16],"Crescimento",[["Bomba de Lodo","poison"],["Folha Navalha","grass"],["Proteção","normal"],["Raio Solar","grass"]]),
+D(5,"Charmeleon",["fire"],[58,64,58,80],[16,16,16,16],"Chama",[["Brasa","fire"],["Lança-Chamas","fire"],["Proteção","normal"],["Explosão de Chamas","fire"]]),
+D(8,"Wartortle",["water"],[59,63,80,58],[16,16,16,16],"Torrente",[["Jato de Água","water"],["Pulso de Água","water"],["Proteção","normal"],["Hidro Bomba","water"]]),
+D(9,"Blastoise",["water"],[79,83,100,78],[16,16,16,16],"Torrente",[["Pulso de Água","water"],["Jato de Água","water"],["Proteção","normal"],["Hidro Canhão","water"]]),
+D(20,"Raticate",["normal"],[55,81,60,97],[16,16,16,16],"Fuga",[["Ataque Rápido","normal"],["Mordida","dark"],["Proteção","normal"],["Super Presa","normal"]]),
+D(26,"Raichu",["electric"],[60,90,55,110],[16,16,16,16],"Estática",[["Choque do Trovão","electric"],["Electrobola","electric"],["Proteção","normal"],["Trovão","electric"]])];
 const strong={electric:['water','flying'],fire:['grass'],grass:['water'],water:['fire'],flying:['grass'],poison:['grass'],normal:[],dark:['psychic','ghost'],bug:['grass','psychic','dark'],ghost:['ghost','psychic'],psychic:['poison'],dragon:['dragon']},weak={electric:['electric','grass'],fire:['fire','water'],grass:['fire','grass','poison','flying'],water:['water','grass'],flying:['electric'],poison:['poison'],normal:[],dark:['dark'],bug:['fire','flying','poison','ghost'],ghost:['dark'],psychic:['psychic'],dragon:[]};
 export const typeFactor=(type,def)=>def.reduce((n,t)=>n*(strong[type]?.includes(t)?1.5:weak[type]?.includes(t)? .7:1),1);
 export function createFighter(id){const r=roster.find(p=>p.id===id);if(!r)return null;const level=5,max=100+Math.round(r.base[0]*.9+r.iv[0]*.5+level);return {...r,level,max,hp:max,atk:r.base[1]+r.iv[1]*.5,def:r.base[2]+r.iv[2]*.5,speed:r.base[3]+r.iv[3]*.5,condition:'',conditionTime:0};}
