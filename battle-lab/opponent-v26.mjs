@@ -1,0 +1,15 @@
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,pHP,active,charge,dodge,guard,superCharge,hitStop,fx,enemyStun,playerStun,counterReady,enemyDamage=18,enemySlow=false},dt,{notice,cue,beep,damage}){const oldEX=enemy.x,oldEZ=enemy.z;let dx=player.x-enemy.x,dz=player.z-enemy.z,dist=Math.hypot(dx,dz)||.001,ux=dx/dist,uz=dz/dist;
+function moveEnemy(distance,side,speed){let goalX=clamp(player.x-ux*distance+uz*side,-3.3,3.3),goalZ=clamp(player.z-uz*distance-ux*side,-6.5,6.1);goalZ=Math.min(goalZ,player.z-Math.min(1.6,distance*.85));enemy.tx=goalX;enemy.tz=Math.max(-6.5,goalZ);let vx=enemy.tx-enemy.x,vz=enemy.tz-enemy.z,len=Math.hypot(vx,vz);if(len>.001){let step=Math.min(len,speed*dt*(enemySlow?.65:1));enemy.x+=vx/len*step;enemy.z+=vz/len*step;}}
+if(enemyStun>0){enemyAttack=null;enemy.speed=0;enemy.mode='idle';return {enemyAttack,nextEnemy,pHP,superCharge,hitStop,playerStun,counterReady};}
+if(!enemyAttack&&elapsed>=nextEnemy&&eHP>0&&(!active||active.hit)){enemyAttack={phase:'approach',t:0,x:player.x,z:player.z};}
+if(enemyAttack){let a=enemyAttack;a.t+=dt;
+ if(a.phase==='approach'){moveEnemy(2.15,0,4.2);if(dist<2.5||a.t>1.25){a.phase='wind';a.t=0;a.x=player.x;a.z=player.z;notice('PREPARA A ESQUIVA','warn', .72);beep(190,.16,'square',.035)}}
+ else if(a.phase==='wind'&&a.t>=.72){a.phase='strike';a.t=0;}
+ else if(a.phase==='strike'){moveEnemy(1.05,0,6.2);if(a.t>=.32&&!a.hit){a.hit=true;const moved=Math.hypot(player.x-a.x,player.z-a.z),range=Math.hypot(player.x-enemy.x,player.z-enemy.z);let actual=false;if(dodge>0){notice('ESQUIVA PERFEITA','good');cue('PERFEITA');superCharge=clamp(superCharge+25,0,100);counterReady=1.1;}else if(moved>1.25||range>1.75){notice('ATAQUE FALHADO','good');}else if(guard>0){notice('DEFESA PERFEITA · CONTRA-ATAQUE','good');cue('BLOQUEADO');superCharge=clamp(superCharge+22,0,100);counterReady=1.2;}else{actual=true;playerStun=.70;pHP=Math.max(0,pHP-enemyDamage);hitStop=Math.max(hitStop,.085);damage(enemyDamage,'player');notice('GOLPE RECEBIDO','warn');beep(80,.2,'triangle',.09)}fx.push({kind:actual?'enemy':'miss',x:actual?player.x:a.x,z:actual?player.z:a.z,t:0,dur:.72,actual});}if(a.t>.58){a.phase='retreat';a.t=0;}}
+ else if(a.phase==='retreat'){moveEnemy(3.0,0,3.4);if(a.t>.6||dist>3.1){enemyAttack=null;nextEnemy=elapsed+.85+Math.random()*.45;}}
+}else if(!active){const desired=charge?2.65:3.2;if(Math.abs(dist-desired)>.40)moveEnemy(desired,0,charge?2.8:1.85);}
+enemy.speed=Math.hypot(enemy.x-oldEX,enemy.z-oldEZ)/Math.max(dt,.001);enemy.mode=enemyAttack?.phase==='strike'?'attack':enemy.speed>.16?'run':'idle';
+let sep=Math.hypot(player.x-enemy.x,player.z-enemy.z),minSep=(active&&['basic','rush'].includes(active.kind)||enemyAttack?.phase==='strike')?1.0:1.55;if(sep<minSep){let vx=player.x-enemy.x,vz=player.z-enemy.z;if(sep<.001){vx=0;vz=1;sep=1}enemy.x=clamp(player.x-vx/sep*minSep,-3.3,3.3);enemy.z=clamp(player.z-vz/sep*minSep,-6.5,6.1);}
+
+return {enemyAttack,nextEnemy,pHP,superCharge,hitStop,playerStun,counterReady};}
