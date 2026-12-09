@@ -1,5 +1,6 @@
 // Candidate assets only: do not deploy until rights and browser checks are reviewed.
 import {mkdir,writeFile} from 'node:fs/promises';
+import {victoryFallback} from '../battle/native-clips-v219.mjs';
 const ref='4cd12cd19d7e2f83215130b690948871e49178e1';
 const base='https://raw.githubusercontent.com/jgyy/redgodot/'+ref+'/godot/assets/models/pokemon/';
 const names={14:'KAKUNA',35:'CLEFAIRY',42:'GOLBAT',60:'POLIWAG',77:'PONYTA',81:'MAGNEMITE',82:'MAGNETON',90:'SHELLDER',92:'GASTLY',93:'HAUNTER',96:'DROWZEE',97:'HYPNO',98:'KRABBY',99:'KINGLER',101:'ELECTRODE',102:'EXEGGCUTE',106:'HITMONLEE',108:'LICKITUNG',109:'KOFFING',110:'WEEZING',111:'RHYHORN',113:'CHANSEY',114:'TANGELA',116:'HORSEA',117:'SEADRA',118:'GOLDEEN',119:'SEAKING',124:'JYNX',125:'ELECTABUZZ',126:'MAGMAR',128:'TAUROS',131:'LAPRAS',140:'KABUTO',141:'KABUTOPS',143:'SNORLAX'};
@@ -25,8 +26,9 @@ async function audit(id,name){
  const j=JSON.parse(buf.subarray(20,n+20).toString('utf8')),joints=new Set((j.skins||[]).flatMap(s=>s.joints||[]));
  const binHeader=20+n;if(buf.length<binHeader+8||buf.readUInt32LE(binHeader+4)!==0x004e4942)throw Error('Missing binary chunk');const bin=binHeader+8;
  const clips=(j.animations||[]).map(a=>({name:a.name,rotations:new Set(a.channels.filter(c=>c.target.path==='rotation'&&joints.has(c.target.node)&&animatedRotation(buf,j,c,a.samplers[c.sampler],bin)).map(c=>c.target.node)).size}));
- const absent=required.filter(name=>!clips.some(c=>c.name===name&&c.rotations>=2));
- return {id:Number(id),name,url,bytes:buf.length,joints:joints.size,clips,absent,status:joints.size>=3&&!absent.length?'candidate-motion-pass':'candidate-incompatible'};
+ const valid=name=>clips.some(c=>c.name===name&&c.rotations>=2),alternative=victoryFallback(id),fallbacks=!valid('Victory')&&alternative&&valid(alternative)?{Victory:alternative}:{};
+ const absent=required.filter(name=>!valid(name)&&!Object.hasOwn(fallbacks,name));
+ return {id:Number(id),name,url,bytes:buf.length,joints:joints.size,clips,absent,fallbacks,status:joints.size>=3&&!absent.length?'candidate-motion-pass':'candidate-incompatible'};
  }catch(e){return {id:Number(id),name,url,status:'unverified',error:String(e)}}
 }
 const queue=Object.entries(names),results=[];
