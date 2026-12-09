@@ -1,0 +1,64 @@
+import * as T from 'three';
+import {anatomy,skeletalPose} from './anatomy-v205.mjs?v=210';
+import {createMotionState,advanceMotion} from './motion-v30.mjs';
+import {attachFace,updateFace} from './face-v30.mjs';
+import {collectNative,nativePose} from './native-pikachu-v29.mjs';
+const clamp01=v=>Math.max(0,Math.min(1,v));
+const X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1),q1=new T.Quaternion(),q2=new T.Quaternion(),q3=new T.Quaternion(),tmp=new T.Vector3();
+const canonical=name=>{let k=name.replace(/^\d+\s*/,'').replace(/_\d+$/,'').toLowerCase().replace(/^bip001\s*/,'').replace(/[_\s]/g,'');return k.replace(/^([lr])upperarm$/,'$1arm').replace(/^([lr])calf$/,'$1leg');};
+function rigFor(model,orient,holder,id,clips=[]){
+ const bones=new Map(),rest=new Map(),positions=new Map(),meshes=[];model.traverse(o=>{if(o.isBone){bones.set(canonical(o.name),o);rest.set(o,o.quaternion.clone());positions.set(o,o.position.clone());}if(o.isMesh&&o.geometry?.attributes.position){meshes.push({mesh:o,indices:[]});o.frustumCulled=false;}});
+ const root=holder.parent;root.updateWorldMatrix(true,true);const legs=[];
+ for(const side of ['l','r']){const hip=bones.get(side+'thigh'),knee=bones.get(side+'leg'),foot=bones.get(side+'foot');if(!hip||!knee||!foot)continue;const a=hip.getWorldPosition(new T.Vector3()),b=knee.getWorldPosition(new T.Vector3()),c=foot.getWorldPosition(new T.Vector3()),ab=b.clone().sub(a),ac=c.clone().sub(a),pole=ab.clone().addScaledVector(ac,-ab.dot(ac)/(ac.lengthSq()||1));if(pole.lengthSq()<1e-10)pole.set(0,0,-1);const inv=root.getWorldQuaternion(new T.Quaternion()).invert();legs.push({side,hip,knee,foot,restFoot:root.worldToLocal(c.clone()),pole:pole.normalize().applyQuaternion(inv),footRot:inv.clone().multiply(foot.getWorldQuaternion(new T.Quaternion())),l1:a.distanceTo(b),l2:b.distanceTo(c)});}
+ const face=[];model.traverse(o=>{if(o.morphTargetDictionary&&o.morphTargetInfluences){for(const [name,index] of Object.entries(o.morphTargetDictionary))if(/blink|eye.?close/i.test(name))face.push({o,index});}});
+ return {id,bones,rest,positions,meshes,legs,face,faceAtlas:attachFace(model,id,T),native:id===25?collectNative(model,bones,clips,T):[],holder,orient,root,clock:createMotionState(),scanAge:1,body:null,transition:null,mode:'',mixAge:0};
+}
+// Rotate about an actual character-space axis, not an arbitrary imported bone axis.
+function turn(r,name,axis,angle){const b=r.bones.get(name.toLowerCase());if(!b||!b.parent||Math.abs(angle)<1e-6)return;b.parent.updateWorldMatrix(true,false);r.root.getWorldQuaternion(q1);b.parent.getWorldQuaternion(q2).invert();tmp.copy(axis).applyQuaternion(q1).applyQuaternion(q2).normalize();b.quaternion.premultiply(q3.setFromAxisAngle(tmp,angle));b.updateWorldMatrix(false,true);}
+function aim(b,child,target){if(!b||!child||!b.parent)return;b.updateWorldMatrix(true,true);const pos=b.getWorldPosition(new T.Vector3()),from=child.getWorldPosition(new T.Vector3()).sub(pos),to=target.clone().sub(pos);if(from.lengthSq()<1e-9||to.lengthSq()<1e-9)return;from.normalize();to.normalize();const change=new T.Quaternion().setFromUnitVectors(from,to),wanted=change.multiply(b.getWorldQuaternion(new T.Quaternion()));b.quaternion.copy(b.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(wanted));b.updateWorldMatrix(false,true);}
+function footIK(r,leg,offset){if(!offset)return;const {hip,knee,foot,l1,l2}=leg;if(l1<.0001||l2<.0001)return;const limit=(l1+l2)*.48,shift=new T.Vector3(offset.x||0,offset.y||0,offset.z||0);if(shift.length()>limit)shift.setLength(limit);const a=hip.getWorldPosition(new T.Vector3()),goal=r.root.localToWorld(leg.restFoot.clone().add(shift)),vec=goal.clone().sub(a),dist=vec.length();if(dist<.0001)return;vec.multiplyScalar(1/dist);const d=Math.max(Math.abs(l1-l2)+.0001,Math.min(l1+l2-.0001,dist)),along=(l1*l1-l2*l2+d*d)/(2*d),height=Math.sqrt(Math.max(0,l1*l1-along*along));const pole=leg.pole.clone().applyQuaternion(r.root.getWorldQuaternion(new T.Quaternion()));pole.addScaledVector(vec,-pole.dot(vec));if(pole.lengthSq()<1e-8)pole.crossVectors(vec,X);if(pole.lengthSq()<1e-8)pole.crossVectors(vec,Y);pole.normalize();const joint=a.clone().addScaledVector(vec,along).addScaledVector(pole,height),end=a.clone().addScaledVector(vec,d);aim(hip,knee,joint);aim(knee,foot,end);if(offset.plant){const want=r.root.getWorldQuaternion(new T.Quaternion()).multiply(leg.footRot);foot.quaternion.copy(foot.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(want));foot.updateWorldMatrix(false,true);}}
+function wing(r,side,angle,fold){
+ const arm=r.bones.get(side+'arm'),fore=r.bones.get(side+'forearm'),hand=r.bones.get(side+'hand');if(!arm||!fore)return;
+ const sign=Math.sign(r.root.worldToLocal(arm.getWorldPosition(new T.Vector3())).x)||(side==='l'?1:-1),f=clamp01(fold),q=r.root.getWorldQuaternion(new T.Quaternion());
+ const d1=new T.Vector3(sign*Math.cos(angle)*(1-.62*f),Math.sin(angle),-.12-.45*f).normalize().applyQuaternion(q);
+ aim(arm,fore,arm.getWorldPosition(new T.Vector3()).add(d1));
+ if(hand){const d2=new T.Vector3(sign*(1-f*.98),-.12-f*.24,-.12-f*1.0).normalize().applyQuaternion(q);aim(fore,hand,fore.getWorldPosition(new T.Vector3()).add(d2));turn(r,side+'hand',X,f*.24);}
+}
+function pose(s,mode,dt,m){
+ const r=s.rig;if(r.mode!==mode||m.reset){r.transition=new Map([...r.rest.keys()].map(b=>[b,b.quaternion.clone()]));r.fromBody=r.body?{...r.body}:null;r.mode=mode;r.mixAge=0;}r.mixAge+=dt;
+ const custom=r.id!==25&&r.id!==16,family=anatomy(r.id),motionId=custom?(family==='bird'?16:25):r.id;const motion=m.actorSide===0&&motionId===16?{...m,enemyWind:m.ap,enemyStrike:m.ap}:m;
+ const v=advanceMotion(r.clock,motionId,mode,dt,motion);let customBody=null;
+ for(const [b,q] of r.rest){b.quaternion.copy(q);b.position.copy(r.positions.get(b));}r.root.updateWorldMatrix(true,true);
+ if(custom){const result=skeletalPose(r.id,mode,v,r.clock,m);customBody=result.body;for(const [name,axis,angle] of result.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle);if(family==='bird'){for(const side of ['l','r'])wing(r,side,v.wing,v.wingFold);for(const leg of r.legs)footIK(r,leg,leg.side==='l'?v.footL:v.footR);}else if(family==='biped'){for(const leg of r.legs)footIK(r,leg,leg.side==='l'?v.footL:v.footR);}}else{
+ turn(r,'Spine1',X,v.spineX);turn(r,'Spine2',Y,v.spineY);turn(r,'Spine3',X,v.spineX*.35);turn(r,'Head',X,v.headX);turn(r,'Head',Y,v.headY);turn(r,'Head',Z,v.headZ);turn(r,'Waist',X,v.spineX*.28);turn(r,'Tail1',Y,v.tail);turn(r,'Tail2',Z,v.tail*.48);turn(r,'Tail3',Y,v.tail*.30);
+ if(r.id===25){for(const [side,sign] of [['l',1],['r',-1]]){turn(r,side+'Ear1',Z,v.ear*sign);turn(r,side+'Ear2',X,v.ear*.6);turn(r,side+'Ear3',Z,v.ear*.3*sign);turn(r,side+'Shoulder',X,(side==='l'?v.armL:v.armR)*.22);turn(r,side+'Arm',X,side==='l'?v.armL:v.armR);turn(r,side+'Arm',Z,(side==='l'?1:-1)*.12);turn(r,side+'ForeArm',X,side==='l'?v.elbowL:v.elbowR);turn(r,side+'Hand',Y,v.spineY*sign*.5);}
+ for(const leg of r.legs)footIK(r,leg,leg.side==='l'?v.footL:v.footR);
+ }else{for(const side of ['l','r']){wing(r,side,v.wing,v.wingFold);turn(r,side+'Thigh',X,v.feet*.65);turn(r,side+'Leg',X,-v.feet*.35);turn(r,side+'Foot',X,v.feet*.4);turn(r,side+'Feeler1',Z,v.ear*.4);}for(const leg of r.legs)if(leg.side==='l'?v.footL:v.footR)footIK(r,leg,leg.side==='l'?v.footL:v.footR);turn(r,'LowerBeak',X,v.beak);turn(r,'Hair',X,v.ear*.35);}
+ if(r.id===25)nativePose(r,mode,m,v,T);}
+ updateFace(r.faceAtlas,r.id,mode,r.clock.age,r.clock.time,m.hpRatio??1,r.id===16?m.enemyStrike||0:m.ap||0,m.kind);
+ for(const f of r.face){const p=(r.clock.time+1.6)%3.7;f.o.morphTargetInfluences[f.index]=p<.13?Math.sin(p/.13*Math.PI):0;}
+ const u=clamp01(r.mixAge/(mode==='hit'?.045:.14)),blend=u*u*(3-2*u);if(r.transition&&blend<1)for(const [b,q] of r.transition)b.quaternion.copy(q.clone().slerp(b.quaternion.clone(),blend));
+ const body=customBody||{lean:v.lean,roll:v.roll,lift:v.lift,breath:v.breath};if(r.fromBody&&blend<1)for(const k of Object.keys(body))body[k]=T.MathUtils.lerp(r.fromBody[k]||0,body[k],blend);r.body=body;return body;
+}
+// Skin-aware contact: exact full minimum on a periodic scan, cached block minima between scans.
+const gv=new T.Vector3();
+function settle(s,dt,flight,low=false){const r=s.rig;r.holder.position.y=0;s.root.updateMatrixWorld(true);r.scanAge+=dt;const scan=r.scanAge>=(low?.55:.32);if(scan)r.scanAge=0;let min=Infinity;
+ for(const entry of r.meshes){const m=entry.mesh,n=m.geometry.attributes.position.count;if(!n)continue;if(m.isSkinnedMesh)m.skeleton.update();if(scan||!entry.indices.length){const count=Math.min(low?32:64,n),block=Math.ceil(n/count),indices=[];let best=Infinity,index=0;for(let i=0;i<n;i++){m.getVertexPosition(i,gv).applyMatrix4(m.matrixWorld);if(gv.y<best){best=gv.y;index=i;}if((i+1)%block===0||i===n-1){indices.push(index);min=Math.min(min,best);best=Infinity;}}entry.indices=indices;}else for(const i of entry.indices){m.getVertexPosition(i,gv).applyMatrix4(m.matrixWorld);min=Math.min(min,gv.y);}}
+ if(Number.isFinite(min))s.root.matrix.elements[13]+=.018+Math.max(0,flight)-min;s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);
+}
+
+// Reject rigs whose named bones cannot actually receive the procedural animation.
+function hasAnimatedRig(r){
+ if(r.bones.size<3)return false;
+ if(r.id===25||r.id===16)return true;
+ const v=Object.fromEntries(['headX','headY','headZ','tail','spineX','spineY','ear','armL','armR','elbowL','elbowR','lift','lean','roll','breath'].map(k=>[k,.2]));
+ const ranges=new Map();
+ for(const mode of ['idle','move','attack','hit','guard','dodge'])for(const t of [.1,.45,.8]){
+  const pose=skeletalPose(r.id,mode,v,{time:t,age:t,move:mode==='move'?.8:0,phase:t},{ap:t,hitProgress:t,dodgeProgress:t});
+  const angles=new Map();
+  for(const [name,axis,angle] of pose.bones){if(!r.bones.has(name.toLowerCase()))continue;const key=name.toLowerCase()+':'+axis;angles.set(key,(angles.get(key)||0)+angle);}
+  for(const [key,value] of angles){const range=ranges.get(key)||[0,0];range[0]=Math.min(range[0],value);range[1]=Math.max(range[1],value);ranges.set(key,range);}
+ }
+ return new Set([...ranges].filter(([,range])=>range[1]-range[0]>.05).map(([key])=>key.split(':')[0])).size>=2;
+}
+export {rigFor,pose,settle,clamp01,hasAnimatedRig};
