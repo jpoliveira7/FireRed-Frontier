@@ -1,0 +1,8 @@
+// Preserve the original animation's local bone rotations while leaving root locomotion to combat.
+export function nativeTime(u){u=Math.max(0,Math.min(1,u));return u<.42?u/.42*1.12:u<.74?1.12+(u-.42)/.32*1.15:2.27+(u-.74)/.26*.98;}
+export function nativePose(r,mode,m,v,T){if(!r.native?.length)return;const special=mode==='attack'&&['shot','bolt','super'].includes(m.kind),idle=mode==='idle'||mode==='wind',charge=mode==='charge';if(!special&&!idle&&!charge)return;
+ const time=special?nativeTime(m.ap||0):charge?.40+Math.sin(r.clock.time*3)*.10:3.35+.40*(1+Math.sin(r.clock.time*1.8))*.5;
+ const weight=special?.90:charge?.70:.72;
+ for(const {bone,interpolant,name} of r.native){const w=idle&&/thigh|leg|foot|toe/i.test(name)?0:weight;if(!w)continue;const a=interpolant.evaluate(time);if(!a||a.length!==4||!Array.from(a).every(Number.isFinite))continue;const q=new T.Quaternion().fromArray(a).normalize();bone.quaternion.slerp(q,w);}
+}
+export function collectNative(model,bones,clips,T){const clip=clips.find(c=>/impactrueno/i.test(c.name));if(!clip)return [];const out=[];for(const track of clip.tracks){let p;try{p=T.PropertyBinding.parseTrackName(track.name);}catch{continue;}if(p.propertyName!=='quaternion'||track.getValueSize()!==4)continue;const key=(p.nodeName||'').replace(/^\d+\s*/,'').replace(/_\d+$/,'').toLowerCase();const bone=bones.get(key)||[...bones.values()].find(b=>b.uuid===p.nodeName);if(!bone||!/^(spine\d*|head|[lr](ear\d+|shoulder|arm|forearm|hand|thigh|leg|foot|toe)|tail\d+|waist|hips)$/i.test(key))continue;out.push({bone,interpolant:track.createInterpolant(),name:key});}return out;}
