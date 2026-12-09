@@ -6,3 +6,6 @@ The legacy game.html is unchanged. V37 is vendored under battle/ and exposed thr
 
 ## 20.11 preview
 V37 now routes eligible non-shiny free sparring (90 seconds, no training rewards) and single route trainer challenges through the existing authenticated result bridge. Starting HP is sent and validated, including route fatigue. Guided lessons, wild capture, boss phases, regional multi-wave modes and shiny variants remain on legacy combat. Original production branch and save schema remain untouched. Browser/device validation is required before promotion.
+
+## 20.12 regional preview
+Eligible Gym, League, Story, Tower and regional Battle Universe waves use V37; retain KO-only wins, existing wave healing, party replacements, fatigue, progression and tower rewards. Actor power is carried into V37; bosses have damage escalation at 60% and 30% HP (not full legacy phase parity). Unsupported variants fall back explicitly; survival, captures, shiny models and guided lessons remain legacy. No production merge. Verify in browser before promotion.
