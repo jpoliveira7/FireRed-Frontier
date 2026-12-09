@@ -61,7 +61,21 @@ D(74,"Geodude",["rock","ground"],[40,80,100,20],[16,16,16,16],"Robustez",[["Lan�
 D(75,"Graveler",["rock","ground"],[55,95,115,35],[16,16,16,16],"Robustez",[["Lançamento de Rocha","rock"],["Bomba de Lama","ground"],["Proteção","normal"],["Deslizamento de Rochas","rock"]]),
 D(76,"Golem",["rock","ground"],[80,120,130,45],[16,16,16,16],"Robustez",[["Lançamento de Rocha","rock"],["Poder da Terra","ground"],["Proteção","normal"],["Gume de Pedra","rock"]]),
 D(147,"Dratini",["dragon"],[41,64,45,50],[16,16,16,16],"Pele Mutável",[["Sopro do Dragão","dragon"],["Ataque Rápido","normal"],["Proteção","normal"],["Pulso do Dragão","dragon"]]),
-D(148,"Dragonair",["dragon"],[61,84,65,70],[16,16,16,16],"Pele Mutável",[["Sopro do Dragão","dragon"],["Ataque Rápido","normal"],["Proteção","normal"],["Pulso do Dragão","dragon"]])];
+D(148,"Dragonair",["dragon"],[61,84,65,70],[16,16,16,16],"Pele Mutável",[["Sopro do Dragão","dragon"],["Ataque Rápido","normal"],["Proteção","normal"],["Pulso do Dragão","dragon"]]),
+D(10,"Caterpie",["bug"],[45,30,35,45],[16,16,16,16],"Pó Escudo",[["Picada","bug"],["Investida","normal"],["Proteção","normal"],["Picada","bug"]]),
+D(11,"Metapod",["bug"],[50,20,55,30],[16,16,16,16],"Pele Mutável",[["Picada","bug"],["Investida","normal"],["Proteção","normal"],["Impacto","normal"]]),
+D(13,"Weedle",["bug","poison"],[40,35,30,50],[16,16,16,16],"Pó Escudo",[["Picada Venenosa","poison"],["Picada","bug"],["Proteção","normal"],["Onda de Lodo","poison"]]),
+D(51,"Dugtrio",["ground"],[35,100,50,120],[16,16,16,16],"Véu de Areia",[["Bomba de Lama","ground"],["Poder da Terra","ground"],["Proteção","normal"],["Terramoto","ground"]]),
+D(52,"Meowth",["normal"],[40,45,35,90],[16,16,16,16],"Recolha",[["Ataque Rápido","normal"],["Mordida","dark"],["Proteção","normal"],["Estrelas Cadentes","normal"]]),
+D(53,"Persian",["normal"],[65,70,60,115],[16,16,16,16],"Flexibilidade",[["Garras","normal"],["Pulso Sombrio","dark"],["Proteção","normal"],["Ataque Veloz","normal"]]),
+D(55,"Golduck",["water"],[80,82,78,85],[16,16,16,16],"Humidade",[["Pulso de Água","water"],["Confusão","psychic"],["Proteção","normal"],["Hidro Bomba","water"]]),
+D(56,"Mankey",["fighting"],[40,80,35,70],[16,16,16,16],"Espírito Vital",[["Golpe de Karaté","fighting"],["Onda de Vácuo","fighting"],["Proteção","normal"],["Soco Dinâmico","fighting"]]),
+D(57,"Primeape",["fighting"],[65,105,60,95],[16,16,16,16],"Espírito Vital",[["Soco Cruzado","fighting"],["Onda de Vácuo","fighting"],["Proteção","normal"],["Soco Dinâmico","fighting"]]),
+D(69,"Bellsprout",["grass","poison"],[50,75,35,40],[16,16,16,16],"Clorofila",[["Chicote de Vinha","grass"],["Ácido","poison"],["Proteção","normal"],["Raio Solar","grass"]]),
+D(70,"Weepinbell",["grass","poison"],[65,90,50,55],[16,16,16,16],"Clorofila",[["Folha Navalha","grass"],["Ácido","poison"],["Proteção","normal"],["Raio Solar","grass"]]),
+D(71,"Victreebel",["grass","poison"],[80,105,65,70],[16,16,16,16],"Clorofila",[["Folha Navalha","grass"],["Bomba de Lodo","poison"],["Proteção","normal"],["Raio Solar","grass"]]),
+D(72,"Tentacool",["water","poison"],[40,40,35,70],[16,16,16,16],"Corpo Límpido",[["Pulso de Água","water"],["Ácido","poison"],["Proteção","normal"],["Onda de Lodo","poison"]]),
+D(73,"Tentacruel",["water","poison"],[80,70,65,100],[16,16,16,16],"Corpo Límpido",[["Hidro Bomba","water"],["Bomba de Lodo","poison"],["Proteção","normal"],["Onda de Lodo","poison"]])];
 const strong={electric:['water','flying'],fire:['grass'],grass:['water'],water:['fire'],flying:['grass'],poison:['grass'],normal:[],dark:['psychic','ghost'],bug:['grass','psychic','dark'],ghost:['ghost','psychic'],psychic:['poison'],dragon:['dragon'],ground:['fire','electric','poison','rock','steel'],fighting:['normal','rock','steel','ice','dark'],rock:['fire','ice','flying','bug'],fairy:['fighting','dragon','dark']},weak={electric:['electric','grass'],fire:['fire','water'],grass:['fire','grass','poison','flying'],water:['water','grass'],flying:['electric'],poison:['poison'],normal:[],dark:['dark'],bug:['fire','flying','poison','ghost'],ghost:['dark'],psychic:['psychic'],dragon:[],ground:['grass','bug'],fighting:['poison','flying','psychic','bug','fairy'],rock:['fighting','ground','steel'],fairy:['fire','poison','steel']};
 const immune={ground:['flying'],electric:['ground'],normal:['ghost'],fighting:['ghost'],ghost:['normal'],psychic:['dark'],dragon:['fairy']};
 export const typeFactor=(type,def)=>def.reduce((n,t)=>n*(immune[type]?.includes(t)?0:strong[type]?.includes(t)?1.5:weak[type]?.includes(t)? .7:1),1);
