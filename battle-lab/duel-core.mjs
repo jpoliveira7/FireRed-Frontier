@@ -20,7 +20,7 @@ export function stepDuel(s,dt){
  else if(s.phase==='player'||s.phase==='enemy'){
  const own=s.phase==='player',a=own?s.p:s.e,b=own?s.e:s.p,m=s.move,k=skills[m.key],t=s.age;
  if(m.key!=='blast'){if(t<k.contact){a.z=m.from+(m.to-m.from)*smooth((t-.24)/(k.contact-.24));}else{a.z=m.to+(m.from-m.to)*smooth((t-k.contact-.22)/(k.duration-k.contact-.22));}}
- if(t>=k.contact&&!m.hit){m.hit=true;const evaded=!own&&s.dodge>0;if(!evaded){b.hp=Math.max(0,b.hp-k.damage);s.events.push({kind:m.key,target:own?'e':'p',damage:k.damage});say(s,'−'+k.damage+' PV');}else{say(s,'ESQUIVA PERFEITA');s.events.push({kind:'miss',target:'p',damage:0});}}
+ if(t>=k.contact&&!m.hit){m.hit=true;const evaded=!own&&s.dodge>0;m.evaded=evaded;if(!evaded){b.hp=Math.max(0,b.hp-k.damage);s.events.push({kind:m.key,target:own?'e':'p',damage:k.damage});say(s,'−'+k.damage+' PV');}else{say(s,'ESQUIVA PERFEITA');s.events.push({kind:'miss',target:'p',damage:0});}}
  if(t>=k.duration){s.phase='ready';s.move=null;s.age=0;s.wait=own?1.1:2.2;}
  }
  if(s.p.hp<=0||s.e.hp<=0||s.time<=0){s.result=s.p.hp===s.e.hp?'EMPATE':s.p.hp>s.e.hp?'VITÓRIA':'DERROTA';s.phase='ended';s.age=0;}
@@ -29,6 +29,6 @@ export function acting(s,side){const own=side==='p',actor=own?s.p:s.e,other=own?
  if(s.result){mode=actor.hp<other.hp?'faint':actor.hp>other.hp?'win':'idle';}
  else if(own&&s.dodge>0){mode='dodge';u=1-s.dodge/.82;}
  else if(attacking){mode=s.move.key;u=clamp(s.age/skills[s.move.key].duration,0,1);}
- else if((own?s.phase==='enemy':s.phase==='player')&&s.move?.hit){const hit=skills[s.move.key].contact;if(s.age-hit<.62&&!(own&&s.dodge>0)){mode='hit';u=clamp((s.age-hit)/.62,0,1);}}
+ else if((own?s.phase==='enemy':s.phase==='player')&&s.move?.hit&&!s.move.evaded){const hit=skills[s.move.key].contact;if(s.age-hit<.62&&!(own&&s.dodge>0)){mode='hit';u=clamp((s.age-hit)/.62,0,1);}}
  else if(own&&s.phase==='step'){mode='walk';u=clamp(s.age/.45,0,1);}
  return {mode,u,hp:actor.hp/100};}
