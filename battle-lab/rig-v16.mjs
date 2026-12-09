@@ -9,7 +9,7 @@ function rigFor(model,orient,holder,id,clips=[]){
 function turn(r,name,axis,angle){const b=r.bones.get(name);if(!b)return;b.quaternion.multiply(new T.Quaternion().setFromAxisAngle(axis,angle));}
 function aimWing(r,side,angle){const b=r.bones.get(side+'Arm'),child=r.bones.get(side+'ForeArm');if(!b||!child||!b.parent)return;r.holder.updateWorldMatrix(true,true);const from=child.getWorldPosition(new T.Vector3()).sub(b.getWorldPosition(new T.Vector3())).normalize(),x=r.orient.worldToLocal(b.getWorldPosition(new T.Vector3())).x,sign=Math.sign(x)||(side==='L'?1:-1);const direction=new T.Vector3(sign*Math.cos(angle),Math.sin(angle),-.16).normalize().applyQuaternion(r.orient.getWorldQuaternion(new T.Quaternion()));const change=new T.Quaternion().setFromUnitVectors(from,direction);const wanted=change.multiply(b.getWorldQuaternion(new T.Quaternion()));b.quaternion.copy(b.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(wanted));b.updateWorldMatrix(false,true);}
 function pose(s,mode,dt,motion){
- const r=s.rig;if(r.mode!==mode){r.mode=mode;r.age=0;}r.age+=dt;
+ const r=s.rig;if(r.id===16&&mode==='idle'&&(r.mode==='run'||r.mode==='land'&&r.age<.35))mode='land';if(r.mode!==mode){r.mode=mode;r.age=0;}r.age+=dt;
  const move=mode==='run';r.phase+=dt*(move?Math.max(.35,Math.min(3.2,motion.speed*.85)) :1);
  const [name,u]=selectClip(r.id,mode,motion,r.age,r.phase);
  if(name!==r.clip){r.clip=name;r.blendAge=0;r.fromPose=new Map([...r.rest.keys()].map(b=>[b,b.quaternion.clone()]));r.fromBody=r.body?{...r.body}:null;}
