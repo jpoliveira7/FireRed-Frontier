@@ -1,0 +1,22 @@
+name: Arena skeletal model audit
+on:
+  push:
+    branches: [arena-21.9-model-audit]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check pokemon-arena/tools/audit-models.mjs
+      - run: node pokemon-arena/tools/audit-models.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arena-model-audit
+          path: pokemon-arena/reports/model-audit.json
