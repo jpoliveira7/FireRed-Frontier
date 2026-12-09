@@ -8,7 +8,7 @@ export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,
  if(dodge>0){notice('ESQUIVA PERFEITA','good',1.2);cue('PERFEITA');superCharge=clamp(superCharge+30,0,100);counterReady=1.8;}
  else if(miss)notice('ATAQUE FALHADO','good',1.1);
  else if(guard>0){notice('DEFESA PERFEITA','good',1.2);cue('BLOQUEADO');superCharge=clamp(superCharge+28,0,100);counterReady=1.8;}
- else{actual=true;const n=Math.max(1,Math.round(enemyDamage*profile.damage));pHP=Math.max(0,pHP-n);playerStun=.42;hitStop=Math.max(hitStop,.065);damage(n,'player');notice('GOLPE RECEBIDO','warn',1);beep(95,.16,'triangle',.08);}
+ else if(enemyDamage===0){cue('IMUNE');notice('SEM EFEITO','good',1.1);}else{actual=true;const n=Math.max(1,Math.round(enemyDamage*profile.damage));pHP=Math.max(0,pHP-n);playerStun=.42;hitStop=Math.max(hitStop,.065);damage(n,'player');notice('GOLPE RECEBIDO','warn',1);beep(95,.16,'triangle',.08);}
  fx.push({kind:actual?'enemy':'miss',x:player.x,z:player.z,t:0,dur:.68,actual});
  }
  if(enemyStun>0){enemyAttack=null;enemy.speed=0;enemy.mode='idle';nextEnemy=Math.max(nextEnemy,elapsed+profile.recovery+.45);return {enemyAttack,nextEnemy,pHP,superCharge,hitStop,playerStun,counterReady};}
