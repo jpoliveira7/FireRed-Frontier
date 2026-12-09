@@ -13,7 +13,7 @@ export function cameraIntent({player,enemy,active,fx=[],dodge=0,enemyAttack,scen
  if(dodge>0){shot='dodge';weight=Math.sin(Math.PI*clamp(1-dodge/1.28,0,1));side+=.40*weight;radius+=.30*weight;focus-=.08*weight;}
  if(hit){shot='impact';const w=pulse(hit.t,0,.075,.46),big=hit.kind==='super';focus+=(hit.kind==='enemy'?-.16:.18)*w;radius-=.18*w;side+=.45*w;height-=.13*w;if(big)phase='IMPACTO';}
  let camera=[player.x-ux*radius+rx*side,height,player.z-uz*radius+rz*side],target=[mix(player.x,enemy.x,focus),.94,mix(player.z,enemy.z,focus)],subjects=[player,enemy];
- if(sceneShot&&sequence){shot='sequence-'+sequence.kind+(sequence.kind==='start'?(sceneShot.u<.37?'-player':sceneShot.u<.74?'-rival':'-wide'):'');phase='';camera=sceneShot.camera;target=sceneShot.target;const side=sequence.side?enemy:player;
+ if(sceneShot&&sequence){shot='sequence-'+sequence.kind+(sequence.kind==='start'?(sceneShot.u<.37?'-player':sceneShot.u<.74?'-rival':'-wide'):'');phase='';if(shot!=='sequence-start-wide'){camera=sceneShot.camera.slice();target=sceneShot.target.slice();if(sequence.kind==='ko'){const v=sub(camera,target),r=Math.hypot(...v);if(r>5.2)camera=target.map((x,i)=>x+v[i]*5.2/r);}}const side=sequence.side?enemy:player;
  if(sequence.kind==='ko'||sequence.kind==='switch')subjects=[side];
  else if(sequence.kind==='result')subjects=[sceneShot.modeE==='win'?enemy:sceneShot.modeP==='win'?player:side];
  else if(sequence.kind==='start'&&sceneShot.u<.74)subjects=[sceneShot.u<.37?player:enemy];
