@@ -1,4 +1,4 @@
-import {roster,createFighter,createTeams} from './battle/teams-v27.mjs?v=210';
+import {roster,createFighter,createTeams} from './battle/teams-v27.mjs?v=217';
 export const HANDOFF='arena20-training-team-v1',SAVE_KEY='arena-legends-v1';
 const ids=roster.map(p=>p.id),validIds=a=>Array.isArray(a)&&a.length===3&&new Set(a).size===3&&a.every(id=>ids.includes(id));
 const cost=lv=>100+3*(lv-1)+Math.floor((lv-1)**2/20);

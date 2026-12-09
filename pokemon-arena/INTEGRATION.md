@@ -21,3 +21,6 @@ Wild 3D encounters now support Potion (+35%) and Super Potion (+65%) using the e
 
 ## 20.16 preview
 Survival now uses sequential V37 duels within each wave: shared player HP, existing upgrade choices, rewards, and five-wave limit. Each opponent has a separate 90-second duel; the original engine retains simultaneous opponents. The 20.15 potion replay protection and shiny bench fixes are preserved. No production merge.
+
+## 20.17 preview
+Ported the complete original 18-type effectiveness chart to the V37 engine (2× weakness, 0.5× resistance and immunities, including dual-type multiplication). Exhaustive source comparison: 324 single-type and 5,832 ordered dual-type cases matched. Damage balance and actual browser combat still need playtesting. Exact move-loadout parity and unsupported shiny GLBs remain open. No production merge.
