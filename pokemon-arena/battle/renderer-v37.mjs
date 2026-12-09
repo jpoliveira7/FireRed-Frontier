@@ -4,7 +4,7 @@ import * as T from 'three';
 import {lightMood} from './forest-materials-v32.mjs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
-import {rigFor,pose,settle,clamp01} from './rig-v30.mjs?v=205';
+import {rigFor,pose,settle,clamp01} from './rig-v30.mjs?v=209';
 
 export function createArenaRenderer(canvas,world,onStatus,onError){
 const params=new URLSearchParams(location.search),low=params.has('low'),renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:!low,powerPreference:'high-performance'});
@@ -32,7 +32,19 @@ const base='https://raw.githubusercontent.com/huanghdm88/pokemon-3d-models/main/
 {"id":70,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/70.glb","height":1.2,"rx":0},
 {"id":71,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/71.glb","height":1.7,"rx":0},
 {"id":72,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/72.glb","height":1.05,"rx":0},
-{"id":73,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/73.glb","height":1.7,"rx":0}];let width=0,height=0,disabled=false,currentRatio=renderer.getPixelRatio(),qualityLow=low;
+{"id":73,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/73.glb","height":1.7,"rx":0},
+{"id":78,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/78.glb","height":1.85,"rx":0},
+{"id":79,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/79.glb","height":1.05,"rx":0},
+{"id":80,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/80.glb","height":1.65,"rx":0},
+{"id":83,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/83.glb","height":1.15,"rx":0},
+{"id":84,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/84.glb","height":1.55,"rx":0},
+{"id":85,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/85.glb","height":1.9,"rx":0},
+{"id":86,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/86.glb","height":1.15,"rx":0},
+{"id":87,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/87.glb","height":1.45,"rx":0},
+{"id":88,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/88.glb","height":1.1,"rx":0},
+{"id":89,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/89.glb","height":1.6,"rx":0},
+{"id":91,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/91.glb","height":1.55,"rx":0},
+{"id":103,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/103.glb","height":1.95,"rx":0}];let width=0,height=0,disabled=false,currentRatio=renderer.getPixelRatio(),qualityLow=low;
 const fallback=new Map(),textureLoader=new T.TextureLoader(),pending=new Set(),failed=new Set(),catalog=new Map(config.map(c=>[c.id,c]));const keyFor=(id,side)=>id+':'+side;
 function spriteFor(id,side){const key=keyFor(id,side);if(fallback.has(key))return fallback.get(key);const material=new T.SpriteMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false});const root=new T.Sprite(material);root.scale.set(1.7,1.7,1);root.visible=false;scene.add(root);textureLoader.load('https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+id+'.png',t=>{t.colorSpace=T.SRGBColorSpace;material.map=t;material.opacity=1;material.needsUpdate=true;},undefined,()=>{material.opacity=0;});fallback.set(key,root);return root;}
 async function ensure(id,side){const key=keyFor(id,side),c=catalog.get(id);if(disabled||!c||slots.has(key)||pending.has(key)||failed.has(key)||params.get('models')==='0')return;pending.add(key);try{const gltf=await loader.loadAsync(c.url||base+c.path);if(disabled)return;const root=new T.Group();root.matrixAutoUpdate=false;const orient=new T.Group();orient.rotation.x=c.rx;orient.add(gltf.scene);orient.updateMatrixWorld(true);const box=new T.Box3().setFromObject(orient,true),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());if(!Number.isFinite(size.y)||size.y<.0001)throw Error('Invalid model');const holder=new T.Group();holder.scale.setScalar(c.height/size.y);orient.position.set(-center.x,-box.min.y,-center.z);holder.add(orient);root.add(holder);gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=!low;o.receiveShadow=true;}});root.visible=false;scene.add(root);const rig=rigFor(gltf.scene,orient,holder,c.id,gltf.animations);if(rig.bones.size<3){scene.remove(root);throw Error('Modelo sem esqueleto animável');}slots.set(key,{root,rig});}catch(e){failed.add(key);console.warn('GLB',id,e);}finally{pending.delete(key);onStatus(new Set([...slots.keys()].map(k=>k.split(':')[0])).size,failed.size);}}

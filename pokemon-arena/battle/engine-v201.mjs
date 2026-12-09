@@ -1,19 +1,19 @@
-import {readHandoff,trainingTeams} from '../team-bridge-v20.mjs?v=205';
+import {readHandoff,trainingTeams} from '../team-bridge-v20.mjs?v=209';
 import {arenaStorage} from './stage-v37.mjs';
 import {decorateCard,cardState,updateCard} from './cards-v35.mjs';
 import {createBattleAudio} from './audio-v34.mjs';
 import {createPerformanceGovernor} from './performance-v22.mjs';
 import {sequence,advanceSequence,presentation,battleSummary} from './presentation-v29.mjs';
-import {roster,createFighter,createTeams,nextAlive,teamFraction,attackDamage,moveCards,applyCondition,stepCondition,typeFactor} from './teams-v27.mjs?v=205';
+import {roster,createFighter,createTeams,nextAlive,teamFraction,attackDamage,moveCards,applyCondition,stepCondition,typeFactor} from './teams-v27.mjs?v=209';
 import {basicAction,scaledDamage,isMelee,isRanged,createProjectile,stepProjectile,canVanish,canQueue} from './rules-v31.mjs';
 import {advanceOpponent} from './opponent-v36.mjs';
 import {difficulty,canEvade,rivalGuard} from './difficulty-v36.mjs';
 import {mul,norm,sub,cross,dot,view,proj,transform,createWorld} from './world-v14.mjs';
 import {createDirector,directCamera} from './camera-v36.mjs';
-import {createArenaRenderer} from './renderer-v37.mjs?v=205';
+import {createArenaRenderer} from './renderer-v37.mjs?v=209';
 const $=id=>document.getElementById(id),canvas=$('arena'),app=$('app'),PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 function fail(msg){const token=new URLSearchParams(location.search).get('integrated');if(token&&parent!==window){parent.postMessage({type:'arena20-v203-error',token},location.origin)}const e=$('error');e.hidden=false;e.textContent=msg+'. ';const a=document.createElement('a');a.href='../integration.html';a.textContent='Voltar ao jogo preservado';a.style.color='#c6edac';if(!token)e.append(a);$('start').disabled=true;}
-function status(n,errors){const text='ARENA 20.8 · GLB '+n+' ativos';document.querySelector('.topline span').textContent=text;const el=$('modelinfo');el.textContent='Floresta Antiga HD · '+n+' modelos carregados sob pedido'+(errors?' · compatibilidade ativa':'');const a=document.createElement('a');a.href='https://github.com/huanghdm88/pokemon-3d-models/blob/main/ATTRIBUTIONS.md';a.textContent=' · Créditos e licenças';a.target='_blank';a.rel='noopener';el.append(a);}
+function status(n,errors){const text='ARENA 20.9 · GLB '+n+' ativos';document.querySelector('.topline span').textContent=text;const el=$('modelinfo');el.textContent='Floresta Antiga HD · '+n+' modelos carregados sob pedido'+(errors?' · compatibilidade ativa':'');const a=document.createElement('a');a.href='https://github.com/huanghdm88/pokemon-3d-models/blob/main/ATTRIBUTIONS.md';a.textContent=' · Créditos e licenças';a.target='_blank';a.rel='noopener';el.append(a);}
 function readIntegrated(){
  const token=new URLSearchParams(location.search).get('integrated');if(!token)return null;
  if(window.parent===window||location.hostname!=='pokemon-arena-20-preview.onrender.com')throw Error('Contexto de integração inválido');
@@ -36,7 +36,7 @@ arenaImport.onclick=()=>{if(!arenaBusy)arenaInput.click();};arenaInput.onchange=
 arenaReset.onclick=async()=>{if(arenaBusy)return;arenaRequest++;renderer.resetArenaPhoto();mapStatus('Floresta 3D original · ativa');try{await arenaFiles.clear();}catch{}};
 arenaFiles.load().then(file=>{if(file&&arenaRequest===0)applyMap(file,false);}).catch(()=>{});
 
-let profile=difficulty(integrated?.difficulty||'easy');$('difficulty').value=integrated?.difficulty||'easy';if(integrated){$('difficulty').disabled=true;$('intro').textContent='Duelo '+integrated.teams[0].length+' contra '+integrated.teams[1].length+' · Floresta Antiga HD · resultado integrado no jogo de teste.';$('eyebrow').textContent='ARENA 20.8 · ANIMATED KANTO';document.querySelectorAll('.previous,#lite').forEach(e=>{e.hidden=true;e.style.display='none'});}let W=1,H=1,aspect=1;function resize(){W=Math.max(1,canvas.clientWidth);H=Math.max(1,canvas.clientHeight);aspect=W/H}window.addEventListener('resize',resize);resize();let state='intro',sound=integrated?integrated.sound!==false:true,pHP=145,eHP=145,en=100,superCharge=0,remaining=duration,elapsed=0,player={x:-.45,z:2.3,tx:-.45,tz:2.3},enemy={x:.45,z:-2.3,tx:.45,tz:-2.3,speed:0,mode:'idle'},active=null,queue=[],enemyAttack=null,nextEnemy=2.8,dodge=0,dodgeCD=0,vanish=100,enemyStun=0,playerStun=0,counterReady=0,projectiles=[],guard=0,charge=false,hold=null,combo=0,comboTimer=0,recovery=0,hitStop=0,fx=[],camera=[1.0,2.4,6.6],target=[0,.94,.6],last=0,noticeUntil=0,noticeText='',noticeKind='',ctx=null;let teams=buildTeams(),pi=0,ei=0,switchCD=0,cards=moveCards(teams[0][0]);pHP=teams[0][0].hp;eHP=teams[1][0].hp;
+let profile=difficulty(integrated?.difficulty||'easy');$('difficulty').value=integrated?.difficulty||'easy';if(integrated){$('difficulty').disabled=true;$('intro').textContent='Duelo '+integrated.teams[0].length+' contra '+integrated.teams[1].length+' · Floresta Antiga HD · resultado integrado no jogo de teste.';$('eyebrow').textContent='ARENA 20.9 · ANIMATED KANTO';document.querySelectorAll('.previous,#lite').forEach(e=>{e.hidden=true;e.style.display='none'});}let W=1,H=1,aspect=1;function resize(){W=Math.max(1,canvas.clientWidth);H=Math.max(1,canvas.clientHeight);aspect=W/H}window.addEventListener('resize',resize);resize();let state='intro',sound=integrated?integrated.sound!==false:true,pHP=145,eHP=145,en=100,superCharge=0,remaining=duration,elapsed=0,player={x:-.45,z:2.3,tx:-.45,tz:2.3},enemy={x:.45,z:-2.3,tx:.45,tz:-2.3,speed:0,mode:'idle'},active=null,queue=[],enemyAttack=null,nextEnemy=2.8,dodge=0,dodgeCD=0,vanish=100,enemyStun=0,playerStun=0,counterReady=0,projectiles=[],guard=0,charge=false,hold=null,combo=0,comboTimer=0,recovery=0,hitStop=0,fx=[],camera=[1.0,2.4,6.6],target=[0,.94,.6],last=0,noticeUntil=0,noticeText='',noticeKind='',ctx=null;let teams=buildTeams(),pi=0,ei=0,switchCD=0,cards=moveCards(teams[0][0]);pHP=teams[0][0].hp;eHP=teams[1][0].hp;
 let sceneSequence=null,stats={damage:0,received:0,hits:0,bestCombo:0,switches:0};const mine=()=>teams[0][pi],foe=()=>teams[1][ei];
 $('teamSource').textContent=integrated?'Duelo integrado · níveis, IV e HP do jogo · ataques V37':teamContext?'Equipa do progresso importado · atributos e ataques de treino V37':'Equipa de demonstração V37 · sem ligação ao progresso';
 const used=new Set([teams[0][0].id]);const sync=()=>{mine().hp=pHP;foe().hp=eHP;};

@@ -1,11 +1,11 @@
 import * as T from 'three';
-import {anatomy,skeletalPose} from './anatomy-v205.mjs';
+import {anatomy,skeletalPose} from './anatomy-v205.mjs?v=209';
 import {createMotionState,advanceMotion} from './motion-v30.mjs';
 import {attachFace,updateFace} from './face-v30.mjs';
 import {collectNative,nativePose} from './native-pikachu-v29.mjs';
 const clamp01=v=>Math.max(0,Math.min(1,v));
 const X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1),q1=new T.Quaternion(),q2=new T.Quaternion(),q3=new T.Quaternion(),tmp=new T.Vector3();
-const canonical=name=>{let k=name.replace(/^\d+\s*/,'').replace(/_\d+$/,'').toLowerCase().replace(/_/g,'');return k.replace(/^([lr])upperarm$/,'$1arm').replace(/^([lr])calf$/,'$1leg');};
+const canonical=name=>{let k=name.replace(/^\d+\s*/,'').replace(/_\d+$/,'').toLowerCase().replace(/^bip001\s*/,'').replace(/[_\s]/g,'');return k.replace(/^([lr])upperarm$/,'$1arm').replace(/^([lr])calf$/,'$1leg');};
 function rigFor(model,orient,holder,id,clips=[]){
  const bones=new Map(),rest=new Map(),positions=new Map(),meshes=[];model.traverse(o=>{if(o.isBone){bones.set(canonical(o.name),o);rest.set(o,o.quaternion.clone());positions.set(o,o.position.clone());}if(o.isMesh&&o.geometry?.attributes.position){meshes.push({mesh:o,indices:[]});o.frustumCulled=false;}});
  const root=holder.parent;root.updateWorldMatrix(true,true);const legs=[];
