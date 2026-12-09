@@ -1,0 +1,9 @@
+export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+export const basicAction=(distance)=>distance>1.75?{cost:3,dmg:7,dur:.95,name:'Descarga rápida',kind:'shot'}:{cost:3,dmg:8,dur:.95,name:'Ataque básico',kind:'basic'};
+export const scaledDamage=(n,combo)=>Math.max(1,Math.round(n*Math.max(.55,1-(combo-1)*.12)));
+export const isMelee=k=>k==='basic'||k==='rush';
+export const isRanged=k=>['shot','bolt','super'].includes(k);
+export function createProjectile(a,player,enemy){const dx=enemy.x-player.x,dz=enemy.z-player.z,len=Math.hypot(dx,dz)||.001;return {kind:a.kind,x:player.x+dx/len*.46,z:player.z+dz/len*.46,vx:dx/len*(a.kind==='shot'?12:16),vz:dz/len*(a.kind==='shot'?12:16),life:1.6,r:a.kind==='super'?1.0:.52,dmg:a.dmg};}
+export function stepProjectile(p,enemy,dt){const x=p.x,z=p.z;p.x+=p.vx*dt;p.z+=p.vz*dt;p.life-=dt;const dx=p.x-x,dz=p.z-z,t=clamp(((enemy.x-x)*dx+(enemy.z-z)*dz)/(dx*dx+dz*dz||1),0,1);return Math.hypot(x+t*dx-enemy.x,z+t*dz-enemy.z)<=p.r?'hit':p.life<=0||Math.abs(p.x)>15||Math.abs(p.z)>20?'miss':'flying';}
+export function canVanish(attack,vanish){return vanish>=99.99&&!!attack&&(attack.phase==='strike'&&!attack.hit||attack.phase==='wind'&&attack.t>=.95);}
+export function canQueue(active,queue,combo){return !!active&&queue.length<2&&combo+queue.length+(active.hit?0:1)<4;}
