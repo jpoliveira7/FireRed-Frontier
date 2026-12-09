@@ -15,3 +15,6 @@ Wild and legendary 1v1 encounters use V37; capture requests use the existing inv
 
 ## 20.14 preview
 Guided training now uses V37 with the original five ordered learning objectives and parent-side lesson completion validation; repeated/first-time rewards still use legacy finish(). The guided timer is displayed as infinite, with a 999-second session safety cap. Capture request timeout prevents a stuck screen. Multi-enemy survival, potion controls and exact move loadout/elemental AI parity remain open. No production merge.
+
+## 20.15 preview
+Wild 3D encounters now support Potion (+35%) and Super Potion (+65%) using the existing inventory and persistence path; token-scoped sequential requests prevent replay, the child pauses during requests, and timeout aborts safely. Shiny party bench actors retain their selected variant. Multi-enemy survival, exact move-loadout parity and device validation remain open. No production merge.
