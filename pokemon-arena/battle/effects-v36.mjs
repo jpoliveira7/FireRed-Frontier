@@ -1,0 +1,52 @@
+// Individual attack choreography. Rendering data only; damage stays in the simulation.
+const PI=Math.PI,TAU=PI*2,clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,t)=>a+(b-a)*t,hash=x=>{const n=Math.sin(x*127.1+311.7)*43758.5453;return n-Math.floor(n);};
+const palettes={electric:[0xffb52b,0xfff8b5,0xffdf53],flying:[0x74d9fa,0xe4faff,0xacebff],fire:[0xff4b19,0xffe6a1,0xffa53d],water:[0x259cfa,0xc3f7ff,0x65d4ff],grass:[0x55c94f,0xe5ffc2,0xb3ed58],dark:[0x9963e4,0xe9c9ff,0x5c56b8],normal:[0xe7d2af,0xfff6dd,0xc4e4f6]};
+export function attackStyle(type,kind,id){return kind==='guard'?'shield':kind==='basic'||kind==='rush'?'melee':type==='electric'?(kind==='super'?'thunderstorm':kind==='bolt'?'lightning':'electroball'):type==='flying'?(kind==='super'?'cyclone':kind==='shot'?'airblade':'gust'):type==='fire'?(kind==='super'?'fireburst':kind==='bolt'?'ember':'flamestream'):type==='water'?(kind==='super'?'hydrocannon':'waterjet'):type==='grass'?(kind==='super'?'solar':'leaf'):type==='dark'?'darkpulse':'pulse';}
+export function attackPhase(a){return !a?'idle':a.hit?'recovery':a.launched?'travel':'charge';}
+export function sampleEffects({time=0,active=null,player,enemy,projectiles=[],fx=[],charge=false,guard=false,dodge=0,enemyAttack=null,playerType='electric',enemyType='flying'},low=false){
+ const sprites=[],lines=[],rings=[],lights=[];
+ const emit=(x,y,z,size,color,alpha)=>{if(alpha>.005&&size>0)sprites.push({x,y,z,size,color,alpha:clamp(alpha)});};
+ const line=(a,b,color,alpha)=>{if(alpha>.005)lines.push({a,b,color,alpha:clamp(alpha)});};
+ const ring=(x,y,z,r,color,alpha)=>{if(alpha>.005&&r>0)rings.push({x,y,z,r,color,alpha:clamp(alpha)});};
+ const light=(x,y,z,color,intensity)=>lights.push({x,y,z,color,intensity});
+ const pal=t=>palettes[t]||palettes.normal;
+ const dx=enemy.x-player.x,dz=enemy.z-player.z,len=Math.hypot(dx,dz)||1,ux=dx/len,uz=dz/len,sx=-uz,sz=ux;
+ function arc(a,b,seed,spread,c,alpha=1){let prev=a;const count=low?5:9;for(let i=1;i<=count;i++){const u=i/count,k=Math.sin(u*PI)*spread,h=seed+i*3.1+Math.floor(time*24)*.67,pt=[mix(a[0],b[0],u)+(hash(h)-.5)*k,mix(a[1],b[1],u)+(hash(h+1)-.5)*k,mix(a[2],b[2],u)+(hash(h+2)-.5)*k];line(prev,pt,c[0],alpha);line(prev,pt,c[1],alpha*.48);prev=pt;}}
+ function circle(x,y,z,r,sx,sz,c,alpha,segments=16){for(let j=0;j<segments;j++){const a=j*TAU/segments,b=(j+1)*TAU/segments;const pt=q=>[x+sx*Math.cos(q)*r,y+Math.sin(q)*r,z+sz*Math.cos(q)*r];line(pt(a),pt(b),c,alpha);}}
+ function prepare(f,dx,dz,type,style,u){const c=pal(type),p=clamp(u),a=Math.sin(p*PI*.5),x=f.x+dx*.38,z=f.z+dz*.38,y=.72;
+  if(style==='electroball'||style==='pulse'||style==='darkpulse'){const r=.10+.40*a;emit(x,y,z,r*1.6,c[0],a*.85);emit(x,y,z,r*.72,c[1],a);circle(x,y,z,r,-dz,dx,c[2],a,low?10:20);for(let i=0;i<8;i++){const q=i*TAU/8+time*5,rad=r+.6*(1-p);emit(x-dz*Math.cos(q)*rad,y+Math.sin(q)*rad,z+dx*Math.cos(q)*rad,.09,c[1],a*.8);}}
+  else if(style==='lightning'||style==='thunderstorm'){const big=style==='thunderstorm',r=(big?1.05:.65)*a;for(let i=0;i<(low?4:8);i++){const q=i*2.399+time*4,h=.18+hash(i+8)*1.25,xx=f.x+Math.cos(q)*r,zz=f.z+Math.sin(q)*r;arc([xx,h,zz],[x,y,z],i,.24*a,c,a*.8);emit(xx,h,zz,.11,c[i%2],a*.9);}ring(f.x,.04,f.z,r,c[0],a*.55);if(big){ring(f.x,.06,f.z,r*1.4,c[1],a*.4);for(let i=0;i<5;i++){const q=i*TAU/5+time*1.6;arc([f.x+Math.cos(q)*r,2.4,f.z+Math.sin(q)*r],[f.x,.30,f.z],i+50,.40,c,a*.55);}}}
+  else {for(let j=0;j<(low?10:20);j++){const q=j*2.399+time*4,r=.20+.75*(1-p),xx=x+Math.cos(q)*r,zz=z+Math.sin(q)*r;emit(xx,y+.45*Math.sin(q*2),zz,.13+.07*a,c[j%3],a*.75);if(type==='flying'||type==='water'||type==='grass')line([xx,y+.45*Math.sin(q*2),zz],[x+Math.cos(q+.28)*r,y+.45*Math.sin((q+.28)*2),z+Math.sin(q+.28)*r],c[1],a*.6);}ring(f.x,.04,f.z,.35+a*.35,c[0],a*.5);}
+  light(x,y,z,c[0],(style==='thunderstorm'?8:4)*a);
+ }
+ function travel(p,type,style){const c=pal(type),speed=Math.hypot(p.vx,p.vz)||1,tx=p.vx/speed,tz=p.vz/speed,rx=-tz,rz=tx,x=p.x,z=p.z,y=.76,superMove=p.kind==='super';
+  const at=(d,w=0,h=0)=>[x-tx*d+rx*w,y+h,z-tz*d+rz*w];
+  if(style==='lightning'){for(let i=0;i<(low?2:4);i++){const w=(i-1.5)*.11;arc(at(1.45,w),at(0,w*.1),i+10,.48,c,.94);}emit(x,y,z,.37,c[1],1);}
+  else if(style==='electroball'||style==='darkpulse'||style==='pulse'){const r=style==='electroball'?.48:.35;emit(x,y,z,r*1.7,c[0],.85);emit(x,y,z,r*.75,c[1],.95);for(let j=0;j<3;j++){const angle=time*3+j*PI/3;circle(x,y,z,r,rx*Math.cos(angle)+tx*Math.sin(angle),rz*Math.cos(angle)+tz*Math.sin(angle),c[2],.85,low?12:20);}for(let i=1;i<=5;i++)emit(...at(i*.17),r*(1-i*.13),c[0],.45);}
+  else if(style==='thunderstorm'){emit(x,y,z,1.10,c[0],.90);emit(x,y,z,.43,c[1],1);for(let i=0;i<(low?3:6);i++){const q=i*TAU/6+time*8;arc(at(1.4,Math.cos(q)*.7,Math.sin(q)*.7),at(0),i+27,.65,c,.88);}circle(x,y,z,.65,rx,rz,c[1],.75);}
+  else if(type==='flying'){const wide=superMove?.95:style==='airblade'?.68:.45;for(let j=0;j<(low?3:5);j++){const shift=j*.17;let prev=at(shift,-wide,0);for(let i=1;i<=14;i++){const u=i/14,w=(u-.5)*2*wide,pt=at(shift+Math.abs(w)*.55,w,Math.sin(u*PI)*.22);line(prev,pt,c[j%2],.85-j*.10);prev=pt;}}for(let j=0;j<9;j++){const q=j*TAU/9+time*9;emit(...at(.15+(j%3)*.2,Math.cos(q)*wide,Math.sin(q)*.23),.16,c[1],.6);}}
+  else if(type==='fire'){for(let i=0;i<(low?10:22);i++){const f=i/22,d=f*(style==='flamestream'?1.9:1.0),w=(hash(i+Math.floor(time*16))-.5)*(.2+f*.7),h=(hash(i+71)-.35)*(.2+f*.65);emit(...at(d,w,h),(superMove?.64:.38)*(1-f*.66),c[i%3],.90-f*.43);}emit(x,y,z,.24,c[1],.95);}
+  else if(type==='water'){for(let i=0;i<14;i++){const f=i/14,q=i*2.4+time*12,r=(superMove?.50:.24)*f;emit(...at(f*1.6,Math.cos(q)*r,Math.sin(q)*r),.25*(1-f*.5),c[i%3],.85-f*.4);line(at(f*1.2,Math.cos(q)*r,Math.sin(q)*r),at(Math.max(0,f*1.2-.22)),c[1],.7);}}
+  else if(type==='grass'){for(let i=0;i<12;i++){const q=i*2.399+time*9,r=superMove?.50:.31,pt=at(i*.06,Math.cos(q)*r,Math.sin(q)*r);emit(...pt,.19,c[i%3],.76);line(pt,at(i*.06+.19,Math.cos(q+.4)*r,Math.sin(q+.4)*r),c[1],.85);}if(style==='solar'){for(let i=0;i<7;i++)emit(...at(i*.21),.55-i*.045,c[i%2],.75);}}
+  light(x,y,z,c[0],superMove?8:4);
+ }
+ function impact(f){const q=clamp(f.t/f.dur),a=(1-q)**1.5,type=f.type||(f.kind==='enemy'?enemyType:playerType),c=pal(type),style=attackStyle(type,f.kind,f.id),big=f.kind==='super',r=big?2.45:1.12,x=f.x,z=f.z,y=.73;
+  emit(x,y,z,(big?1.0:.52)*(1+q*.5),c[0],a*.74);emit(x,y,z,(big?.48:.21),c[1],a*.8);ring(x,.055,z,.15+q*r,c[0],a*.85);
+  if(big||type==='flying')ring(x,.09,z,.20+q*r*.77,c[1],a*.58);
+  if(style==='thunderstorm'&&q<.65){for(let j=0;j<(low?3:6);j++){const ang=j*TAU/6+time*2;arc([x+Math.cos(ang)*.6,3.8,z+Math.sin(ang)*.6],[x+Math.cos(ang)*.28,.25,z+Math.sin(ang)*.28],j+55,.62,c,a);}}
+  else if(type==='electric'&&q<.60){for(let j=0;j<3;j++){const ang=j*TAU/3+time*4;arc([x,y,z],[x+Math.cos(ang)*r*.60,.2+hash(j+2)*1.2,z+Math.sin(ang)*r*.60],j+78,.35,c,a);}}
+  for(let i=0;i<(low?10:23);i++){const angle=i*2.399,rr=.10+q*r*(.45+hash(i+7)*.7),h=Math.max(.08,y+(hash(i+8)-.4)*rr-q*q*.3),xx=x+Math.cos(angle)*rr,zz=z+Math.sin(angle)*rr;emit(xx,h,zz,(big?.13:.075)*a+.025,c[i%3],a);line([xx,h,zz],[xx+Math.cos(angle)*.23*a,h+.05,zz+Math.sin(angle)*.23*a],c[1],a*.72);}
+  light(x,y,z,c[0],a*(big?10:5));
+ }
+ const ap=active?clamp(active.t/active.dur):0,kind=active?.kind,type=active?.type||playerType,style=attackStyle(type,kind,active?.id);
+ if(charge)prepare(player,ux,uz,playerType,attackStyle(playerType,'bolt'),.75+.20*Math.sin(time*5));
+ if(active&&['shot','bolt','super'].includes(kind)&&!active.launched&&!active.hit)prepare(player,ux,uz,type,style,ap/.42);
+ if(guard){const q=time*2.5;ring(player.x,.045,player.z,.84,0x68cfff,.65);for(let i=0;i<8;i++){const a=q+i*PI/4;emit(player.x+Math.cos(a)*.73,.42+.3*Math.sin(a*2),player.z+Math.sin(a)*.73,.13,0x87e6ff,.7);}}
+ if(dodge>0){for(let i=0;i<6;i++)emit(player.x-ux*.16*i,.20+i*.1,player.z-uz*.16*i,.11,0xacebff,clamp(dodge/1.28)*.45);}
+ if(enemyAttack?.phase==='wind'){const q=clamp(enemyAttack.t/(enemyAttack.wind||1.30));prepare(enemy,-ux,-uz,enemyType,attackStyle(enemyType,'bolt'),q);ring(enemy.x,.05,enemy.z,.68+q*.17,0xf98747,.28+q*.42);}
+ if(enemyAttack?.projectile)travel({...enemyAttack.projectile,kind:'bolt'},enemyType,attackStyle(enemyType,'bolt'));
+ if(kind==='basic'||kind==='rush'){const k=clamp(1-Math.abs(ap-.40)/.20);for(let i=0;i<6;i++){const w=(i%2?1:-1)*(.13+i*.04);line([player.x-ux*.1+sx*w,.23+i*.07,player.z-uz*.1+sz*w],[player.x-ux*.65+sx*w,.20+i*.07,player.z-uz*.65+sz*w],0xfff6dd,k*.65);}}
+ for(const p of projectiles)travel(p,p.type||type,attackStyle(p.type||type,p.kind,p.id));
+ for(const f of fx)if(f.actual)impact(f);
+ return {sprites:sprites.slice(0,low?70:150),lines:lines.slice(0,low?180:420),rings:rings.slice(0,8),lights:lights.sort((a,b)=>b.intensity-a.intensity).slice(0,2)};
+}
