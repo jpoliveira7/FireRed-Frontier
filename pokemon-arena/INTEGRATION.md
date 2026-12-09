@@ -12,3 +12,6 @@ Eligible Gym, League, Story, Tower and regional Battle Universe waves use V37; r
 
 ## 20.13 preview
 Wild and legendary 1v1 encounters use V37; capture requests use the existing inventory, capture odds and specimen persistence in the parent, with a 2.5s cooldown after an escape. Shiny models are requested only for 61 species found in the upstream shiny directory; rig compatibility and rendering must be verified per species. Other shiny species stay legacy. Guided training, multi-enemy survival, battle potions, legacy move-loadout parity and browser validation remain open. No production merge.
+
+## 20.14 preview
+Guided training now uses V37 with the original five ordered learning objectives and parent-side lesson completion validation; repeated/first-time rewards still use legacy finish(). The guided timer is displayed as infinite, with a 999-second session safety cap. Capture request timeout prevents a stuck screen. Multi-enemy survival, potion controls and exact move loadout/elemental AI parity remain open. No production merge.
