@@ -162,6 +162,13 @@ export function createTeams(){return [roster.slice(0,3),roster.slice(3,6)].map(t
 export const nextAlive=(team,index)=>team.findIndex((p,i)=>i!==index&&p.hp>0);
 export const teamFraction=team=>team.reduce((n,p)=>n+p.hp/p.max,0);
 export function attackDamage(n,from,to,type){const boost=from.hp/from.max<.34&&['fire','grass','water'].includes(type)&&from.types.includes(type)?1.18:1;const factor=typeFactor(type,to.types);return factor===0?0:Math.max(1,Math.round(n*Math.max(.78,Math.min(1.25,from.atk/to.def))*factor*boost));}
-export function moveCards(p){const data=[[12,21,1.45,'bolt'],[9,15,1.15,'shot'],[8,0,1.05,'guard'],[30,45,2.65,'super']];return data.map(([cost,dmg,dur,kind],i)=>({cost,dmg,dur,kind,name:p.attacks[i][0],type:p.attacks[i][1]}));}
+const ACADEMY_TYPES={Fogo:'fire','Água':'water',Planta:'grass','Elétrico':'electric','Psíquico':'psychic',Fantasma:'ghost',Normal:'normal','Dragão':'dragon',Pedra:'rock',Terra:'ground',Veneno:'poison',Gelo:'ice',Lutador:'fighting',Voador:'flying',Inseto:'bug',Sombrio:'dark',Metal:'steel',Fada:'fairy'};
+const limit=(v,min,max)=>Math.max(min,Math.min(max,v));
+export function academyCards(moves){
+ if(!Array.isArray(moves)||moves.length!==4)return null;
+ if(!moves.every(m=>m&&typeof m.name==='string'&&m.name.length>0&&m.name.length<=100&&Object.hasOwn(ACADEMY_TYPES,m.type)&&typeof m.kind==='string'&&[m.p,m.cost,m.cd,m.wind,m.recovery].every(Number.isFinite)&&m.p>=0&&m.p<=10&&m.cost>=0&&m.cost<=100&&m.cd>=0&&m.cd<=60&&m.wind>=0&&m.wind<=10&&m.recovery>=0&&m.recovery<=10))return null;
+ return moves.map(m=>{const kind=m.p>=2&&['beam','area'].includes(m.kind)?'super':m.kind==='lunge'?'rush':m.kind==='beam'||m.kind==='area'?'bolt':'shot';return {name:m.name,type:ACADEMY_TYPES[m.type],kind,cost:Math.round(limit(m.cost,1,100)),dmg:Math.round(limit(m.p*16,1,80)),dur:kind==='super'?2.65:limit(m.wind+m.recovery+.55,.85,2.4),cd:m.cd,academy:true};});
+}
+export function moveCards(p){if(p.academyCards)return p.academyCards;const data=[[12,21,1.45,'bolt'],[9,15,1.15,'shot'],[8,0,1.05,'guard'],[30,45,2.65,'super']];return data.map(([cost,dmg,dur,kind],i)=>({cost,dmg,dur,kind,name:p.attacks[i][0],type:p.attacks[i][1]}));}
 export function applyCondition(p,type,roll){if(p.condition||roll>.25||p.types.includes(type))return '';if(type==='electric')p.condition='PARALISIA';else if(type==='fire')p.condition='QUEIMADURA';else if(type==='poison')p.condition='VENENO';else return '';p.conditionTime=4;return p.condition;}
 export function stepCondition(p,dt){if(!p.condition)return 0;const old=p.conditionTime;p.conditionTime=Math.max(0,old-dt);const dmg=p.condition!=='PARALISIA'&&Math.ceil(old)>Math.ceil(p.conditionTime)?2:0;if(p.conditionTime<=0)p.condition='';return dmg;}
