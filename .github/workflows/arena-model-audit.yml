@@ -16,7 +16,9 @@ jobs:
           node-version: '22'
       - run: node --check pokemon-arena/tools/audit-models.mjs
       - run: node pokemon-arena/tools/audit-models.mjs
+      - run: node --check pokemon-arena/tools/audit-candidate-rigs.mjs
+      - run: node pokemon-arena/tools/audit-candidate-rigs.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: arena-model-audit
-          path: pokemon-arena/reports/model-audit.json
+          path: pokemon-arena/reports/*.json
