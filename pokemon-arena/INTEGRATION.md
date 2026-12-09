@@ -24,3 +24,6 @@ Survival now uses sequential V37 duels within each wave: shared player HP, exist
 
 ## 20.17 preview
 Ported the complete original 18-type effectiveness chart to the V37 engine (2× weakness, 0.5× resistance and immunities, including dual-type multiplication). Exhaustive source comparison: 324 single-type and 5,832 ordered dual-type cases matched. Damage balance and actual browser combat still need playtesting. Exact move-loadout parity and unsupported shiny GLBs remain open. No production merge.
+
+## 20.18 preview
+Integrated player-selected Academy loadouts are serialized from moveSpec for each party actor, validated at the V37 boundary, and converted into four real playable cards. Names, elemental types, energy costs and cooldowns are retained; power and animation are adapted to the V37 projectile/rush/beam model, and strong beam/area moves use the cinematic super meter. Defense is a separate button (G on keyboard); guided lessons keep their fixed tutorial loadout. Opponent AI, exact move-specific effects, balance and device testing remain pending. No production merge.
