@@ -1,6 +1,6 @@
 // Species-aware procedural animation. Angles are in character space, radians.
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),wave=(t,hz=1)=>Math.sin(t*Math.PI*2*hz);
-export const groups={quadruped:[1,2,3,19,20,133],bird:[16,17,18,21,22],winged:[6,12,15],serpent:[130],biped:[4,5,7,8,9,25,26,54,94]};
+export const groups={quadruped:[1,2,3,19,20,37,38,58,59,133],bird:[16,17,18,21,22],winged:[6,12,15],serpent:[23,24,130],biped:[4,5,7,8,9,25,26,27,28,54,63,64,65,66,67,68,94]};
 export function anatomy(id){return Object.keys(groups).find(k=>groups[k].includes(id))||'biped';}
 export function skeletalPose(id,mode,v,clock,m={}){
  const family=anatomy(id),t=clock.time||0,age=clock.age||0,moving=clamp(clock.move||0),gait=Math.sin((clock.phase||0)*Math.PI*2),breath=wave(t,.85),side=m.side||1;
@@ -9,7 +9,7 @@ export function skeletalPose(id,mode,v,clock,m={}){
  const head=v.headX*.66-.13*impact+.17*hit+.12*guard,tail=v.tail*.75,flap=wave(t,family==='winged'&&id!==6?4.3:2.9);
  add('head','x',head);add('head','y',v.headY*.7);add('head','z',v.headZ*.65);add('neck','x',head*.5);add('neck1','x',head*.35);add('neck2','x',head*.35);add('spine','x',v.spineX*.65);add('spine1','x',v.spineX*.6);add('spine2','y',v.spineY*.5);
  add('jaw','x',-.18*wind-.38*impact-.1*hit);add('lowerjaw','x',-.15*wind-.28*impact);add('lowerbeak','x',-.15*wind-.35*impact);
- for(let k=1;k<=9;k++)add('tail'+k,'y',tail*(.45+.045*k)+wave(t-.055*k,1.15)*.055);add('tail','y',tail);
+ for(let k=1;k<=13;k++)add('tail'+k,'y',tail*(.45+.045*k)+wave(t-.055*k,1.15)*.055);add('tail','y',tail);
  for(const [s,sign] of [['l',1],['r',-1]]){
   const step=gait*sign*moving,foot=Math.max(0,step);
   add(s+'ear','z',sign*v.ear*.65);add(s+'ear1','z',sign*v.ear*.65);add(s+'ear2','x',v.ear*.45);
@@ -18,10 +18,10 @@ export function skeletalPose(id,mode,v,clock,m={}){
   else if(family==='bird'){add(s+'thigh','x',.45*step);add(s+'leg','x',-.45*foot);add(s+'foot','x',.25*foot);}
   else if(family==='winged'){add(s+'arm','x',-.28*wind+.55*impact+.12*breath);add(s+'forearm','x',.32*impact+.1*breath);}
   if(family==='winged'){const amplitude=(id===6?.18:.55)+(moving+.7*wind+.4*impact)*.35;for(const root of ['feeler1','feelera1','feelerb1','feelerc1','feelerc01'])add(s+root,'z',sign*(flap*amplitude+.18*celebrate));}
-  else if(family==='quadruped'){add(s+'feelerc01','x',.3*wind-.45*impact+breath*.06);}
+  else if(family==='quadruped'){add(s+'feelerc01','x',.3*wind-.45*impact+breath*.06);if(id===37||id===38){for(const k of ['a','b','c','d','e']){add(s+'tail'+k+'1','y',sign*(.09*wave(t+ k.charCodeAt(0)*.2,1.1)+tail*.4));add(s+'tail'+k+'2','z',.08*breath);}}} if(id===68){add(s+'shoulder2','x',.18*(sign>0?v.armR:v.armL));add(s+'arm2','x',(sign>0?v.armR:v.armL)*.62-.24*impact);add(s+'forearm2','x',(sign>0?v.elbowR:v.elbowL)*.65);}
  }
- if(family==='serpent'){for(let k=1;k<=9;k++){add('tail'+k,'x',wave(t-k*.12,1.1)*(.07+.14*moving)+.05*impact);add('spine'+k,'y',wave(t-k*.14,.8)*(.08+.17*moving));}add('neck','x',-.2*wind+.25*impact);}
- const lift=family==='winged'&&id!==6?.23+.07*flap+.10*impact:family==='serpent'?.04+.04*breath:family==='bird'?v.lift:Math.max(0,v.lift*.8+.025*Math.abs(gait)*moving);
+ if(family==='serpent'){for(let k=1;k<=13;k++){add('tail'+k,'x',wave(t-k*.12,1.1)*(.07+.14*moving)+.05*impact);add('spine'+k,'y',wave(t-k*.14,.8)*(.08+.17*moving));}add('neck','x',-.2*wind+.25*impact);add('spine1','x',-.21*wind+.31*impact);add('spine2','x',-.18*wind+.23*impact);}
+ const psychic=id===63||id===64||id===65;if(psychic&&attack){add('larm','z',.28*wind-.2*impact);add('rarm','z',-.28*wind+.2*impact);add('head','x',-.12*wind);}const lift=family==='winged'&&id!==6?.23+.07*flap+.10*impact:family==='serpent'?.04+.04*breath:family==='bird'?v.lift:Math.max(0,v.lift*.8+.025*Math.abs(gait)*moving);
  const body={lean:v.lean*.8+(family==='quadruped'?.06*wind:0),roll:v.roll*.8+side*.12*evade,lift:faint>0?0:Math.max(0,lift),breath:v.breath};
  return {family,bones,body};
 }
