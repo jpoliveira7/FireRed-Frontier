@@ -18,3 +18,6 @@ Guided training now uses V37 with the original five ordered learning objectives 
 
 ## 20.15 preview
 Wild 3D encounters now support Potion (+35%) and Super Potion (+65%) using the existing inventory and persistence path; token-scoped sequential requests prevent replay, the child pauses during requests, and timeout aborts safely. Shiny party bench actors retain their selected variant. Multi-enemy survival, exact move-loadout parity and device validation remain open. No production merge.
+
+## 20.16 preview
+Survival now uses sequential V37 duels within each wave: shared player HP, existing upgrade choices, rewards, and five-wave limit. Each opponent has a separate 90-second duel; the original engine retains simultaneous opponents. The 20.15 potion replay protection and shiny bench fixes are preserved. No production merge.
