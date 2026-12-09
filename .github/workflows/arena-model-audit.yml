@@ -16,6 +16,7 @@ jobs:
           node-version: '22'
       - run: node --check pokemon-arena/tools/audit-models.mjs
       - run: node pokemon-arena/tools/audit-models.mjs
+      - run: node --check pokemon-arena/battle/renderer-v37.mjs && node pokemon-arena/tools/test-native-clips.mjs
       - run: node --check pokemon-arena/tools/audit-candidate-rigs.mjs
       - run: node pokemon-arena/tools/audit-candidate-rigs.mjs
       - uses: actions/upload-artifact@v4
