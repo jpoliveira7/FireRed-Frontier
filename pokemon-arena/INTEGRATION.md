@@ -9,3 +9,6 @@ V37 now routes eligible non-shiny free sparring (90 seconds, no training rewards
 
 ## 20.12 regional preview
 Eligible Gym, League, Story, Tower and regional Battle Universe waves use V37; retain KO-only wins, existing wave healing, party replacements, fatigue, progression and tower rewards. Actor power is carried into V37; bosses have damage escalation at 60% and 30% HP (not full legacy phase parity). Unsupported variants fall back explicitly; survival, captures, shiny models and guided lessons remain legacy. No production merge. Verify in browser before promotion.
+
+## 20.13 preview
+Wild and legendary 1v1 encounters use V37; capture requests use the existing inventory, capture odds and specimen persistence in the parent, with a 2.5s cooldown after an escape. Shiny models are requested only for 61 species found in the upstream shiny directory; rig compatibility and rendering must be verified per species. Other shiny species stay legacy. Guided training, multi-enemy survival, battle potions, legacy move-loadout parity and browser validation remain open. No production merge.
