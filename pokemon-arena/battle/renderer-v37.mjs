@@ -1,3 +1,4 @@
+import {sceneFor,createCinematicStage} from './cinematic-stage-v214.mjs';
 import {createBattleEffects} from './vfx-renderer-v36.mjs';
 import {createHDStage} from './stage-v37.mjs';
 import * as T from 'three';
@@ -6,15 +7,16 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=2101';
 
-export function createArenaRenderer(canvas,world,onStatus,onError){
+export function createArenaRenderer(canvas,world,onStatus,onError,stageIndex=0){
 const params=new URLSearchParams(location.search),low=params.has('low'),renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:!low,powerPreference:'high-performance'});
 renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,low?1:1.5));renderer.shadowMap.enabled=!low;renderer.shadowMap.type=T.PCFSoftShadowMap;
-const scene=new T.Scene(),cam=new T.PerspectiveCamera(180/3.15,1,.1,80);scene.background=new T.Color(0xa4c6b5);scene.fog=new T.Fog(0xabc8ad,11,38);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(180/3.15,1,.1,80);const stage=sceneFor(stageIndex);scene.background=new T.Color(stage[2]);scene.fog=new T.Fog(stage[3],11,38);
 const ambient=new T.HemisphereLight(0xfff3df,0x617c65,1.55);scene.add(ambient);const sun=new T.DirectionalLight(0xffe5b7,2.55);sun.position.set(-5,10,5);sun.castShadow=!low;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-9,right:9,top:11,bottom:-11,near:.5,far:35});sun.shadow.normalBias=.035;sun.shadow.bias=-.0002;scene.add(sun,sun.target);const rim=new T.DirectionalLight(0xc2e8ff,.85);rim.position.set(4,5,-6);scene.add(rim);
+if(stageIndex!==0){sun.color.setHex(stage[6]);ambient.groundColor.setHex(stage[5]);rim.color.setHex(stage[2]);}
 const geoCache=new Map(),matrix=new T.Matrix4(),color=new T.Color();
 function geo(raw){if(!geoCache.has(raw)){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(raw.v,3));g.setAttribute('normal',new T.BufferAttribute(raw.n,3));g.setIndex(new T.BufferAttribute(raw.idx,1));g.computeBoundingSphere();geoCache.set(raw,g);}return geoCache.get(raw);}
 function tint(rgb,glow=0){return color.setRGB(...rgb.map(v=>Math.min(1,v*(1+glow*.42))),T.SRGBColorSpace);}
-const forest=createHDStage(scene,renderer,low),battleEffects=createBattleEffects(scene,low);
+const forest=stageIndex===0?createHDStage(scene,renderer,low):createCinematicStage(scene,renderer,low,stageIndex),battleEffects=createBattleEffects(scene,low);
 const dynamic=new Map();function drawCommands(commands){for(const bucket of dynamic.values())for(const b of bucket.values())b.used=0;for(const cmd of commands){const {shape,m,col,glow,alpha}=cmd,key=alpha<.98?'a'+Math.round(alpha*8):glow>.25?'g':'solid';let bucket=dynamic.get(shape);if(!bucket){bucket=new Map();dynamic.set(shape,bucket);}let b=bucket.get(key);if(!b){const transparent=key[0]==='a',material=key==='g'?new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}):new T.MeshStandardMaterial({color:0xffffff,roughness:.9,side:T.DoubleSide,transparent,opacity:transparent?Math.max(.06,Number(key.slice(1))/8):1,depthWrite:!transparent});const obj=new T.InstancedMesh(geo(shape),material,256);obj.frustumCulled=false;obj.instanceMatrix.setUsage(T.DynamicDrawUsage);obj.count=0;obj.receiveShadow=!transparent;scene.add(obj);b={obj,used:0};bucket.set(key,b);}if(b.used>=256)continue;b.obj.setMatrixAt(b.used,matrix.fromArray(m));b.obj.setColorAt(b.used,tint(col,glow));b.used++;}for(const bucket of dynamic.values())for(const b of bucket.values()){b.obj.count=b.used;b.obj.instanceMatrix.needsUpdate=true;if(b.obj.instanceColor)b.obj.instanceColor.needsUpdate=true;}}
 const draco=new DRACOLoader();draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/libs/draco/gltf/');draco.setWorkerLimit(2);
 const loader=new GLTFLoader().setDRACOLoader(draco),slots=new Map(),errors=[];
