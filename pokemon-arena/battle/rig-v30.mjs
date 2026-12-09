@@ -47,4 +47,18 @@ function settle(s,dt,flight,low=false){const r=s.rig;r.holder.position.y=0;s.roo
  if(Number.isFinite(min))s.root.matrix.elements[13]+=.018+Math.max(0,flight)-min;s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);
 }
 
-export {rigFor,pose,settle,clamp01};
+// Reject rigs whose named bones cannot actually receive the procedural animation.
+function hasAnimatedRig(r){
+ if(r.bones.size<3)return false;
+ if(r.id===25||r.id===16)return true;
+ const v=Object.fromEntries(['headX','headY','headZ','tail','spineX','spineY','ear','armL','armR','elbowL','elbowR','lift','lean','roll','breath'].map(k=>[k,.2]));
+ const ranges=new Map();
+ for(const mode of ['idle','move','attack','hit','guard','dodge'])for(const t of [.1,.45,.8]){
+  const pose=skeletalPose(r.id,mode,v,{time:t,age:t,move:mode==='move'?.8:0,phase:t},{ap:t,hitProgress:t,dodgeProgress:t});
+  const angles=new Map();
+  for(const [name,axis,angle] of pose.bones){if(!r.bones.has(name.toLowerCase()))continue;const key=name.toLowerCase()+':'+axis;angles.set(key,(angles.get(key)||0)+angle);}
+  for(const [key,value] of angles){const range=ranges.get(key)||[0,0];range[0]=Math.min(range[0],value);range[1]=Math.max(range[1],value);ranges.set(key,range);}
+ }
+ return new Set([...ranges].filter(([,range])=>range[1]-range[0]>.05).map(([key])=>key.split(':')[0])).size>=2;
+}
+export {rigFor,pose,settle,clamp01,hasAnimatedRig};
