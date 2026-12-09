@@ -1,6 +1,7 @@
+import {locomotionProfile,signaturePose} from './living-motion-v216.mjs';
 import * as T from 'three';
 import {anatomy,skeletalPose} from './anatomy-v205.mjs?v=210';
-import {createMotionState,advanceMotion} from './motion-v30.mjs';
+import {createMotionState,advanceMotion} from './motion-v30.mjs?v=260';
 import {attachFace,updateFace} from './face-v30.mjs';
 import {collectNative,nativePose} from './native-pikachu-v29.mjs';
 const clamp01=v=>Math.max(0,Math.min(1,v));
@@ -27,7 +28,7 @@ function wing(r,side,angle,fold){
 function pose(s,mode,dt,m){
  const r=s.rig;if(r.mode!==mode||m.reset){r.transition=new Map([...r.rest.keys()].map(b=>[b,b.quaternion.clone()]));r.fromBody=r.body?{...r.body}:null;r.mode=mode;r.mixAge=0;}r.mixAge+=dt;
  const custom=r.id!==25&&r.id!==16,family=anatomy(r.id),motionId=custom?(family==='bird'?16:25):r.id;const motion=m.actorSide===0&&motionId===16?{...m,enemyWind:m.ap,enemyStrike:m.ap}:m;
- const v=advanceMotion(r.clock,motionId,mode,dt,motion);let customBody=null;
+ const v=advanceMotion(r.clock,motionId,mode,dt,{...motion,traits:locomotionProfile(r.id)});let customBody=null;
  for(const [b,q] of r.rest){b.quaternion.copy(q);b.position.copy(r.positions.get(b));}r.root.updateWorldMatrix(true,true);
  if(custom){const result=skeletalPose(r.id,mode,v,r.clock,m);customBody=result.body;for(const [name,axis,angle] of result.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle);if(family==='bird'){for(const side of ['l','r'])wing(r,side,v.wing,v.wingFold);for(const leg of r.legs)footIK(r,leg,leg.side==='l'?v.footL:v.footR);}else if(family==='biped'){for(const leg of r.legs)footIK(r,leg,leg.side==='l'?v.footL:v.footR);}}else{
  turn(r,'Spine1',X,v.spineX);turn(r,'Spine2',Y,v.spineY);turn(r,'Spine3',X,v.spineX*.35);turn(r,'Head',X,v.headX);turn(r,'Head',Y,v.headY);turn(r,'Head',Z,v.headZ);turn(r,'Waist',X,v.spineX*.28);turn(r,'Tail1',Y,v.tail);turn(r,'Tail2',Z,v.tail*.48);turn(r,'Tail3',Y,v.tail*.30);
@@ -35,10 +36,11 @@ function pose(s,mode,dt,m){
  for(const leg of r.legs)footIK(r,leg,leg.side==='l'?v.footL:v.footR);
  }else{for(const side of ['l','r']){wing(r,side,v.wing,v.wingFold);turn(r,side+'Thigh',X,v.feet*.65);turn(r,side+'Leg',X,-v.feet*.35);turn(r,side+'Foot',X,v.feet*.4);turn(r,side+'Feeler1',Z,v.ear*.4);}for(const leg of r.legs)if(leg.side==='l'?v.footL:v.footR)footIK(r,leg,leg.side==='l'?v.footL:v.footR);turn(r,'LowerBeak',X,v.beak);turn(r,'Hair',X,v.ear*.35);}
  if(r.id===25)nativePose(r,mode,m,v,T);}
+ const sig=signaturePose(r.id,mode,m);for(const [name,axis,angle] of sig.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle*(r.id===25||r.id===16?.5:1));
  updateFace(r.faceAtlas,r.id,mode,r.clock.age,r.clock.time,m.hpRatio??1,r.id===16?m.enemyStrike||0:m.ap||0,m.kind);
  for(const f of r.face){const p=(r.clock.time+1.6)%3.7;f.o.morphTargetInfluences[f.index]=p<.13?Math.sin(p/.13*Math.PI):0;}
  const u=clamp01(r.mixAge/(mode==='hit'?.045:.14)),blend=u*u*(3-2*u);if(r.transition&&blend<1)for(const [b,q] of r.transition)b.quaternion.copy(q.clone().slerp(b.quaternion.clone(),blend));
- const body=customBody||{lean:v.lean,roll:v.roll,lift:v.lift,breath:v.breath};if(r.fromBody&&blend<1)for(const k of Object.keys(body))body[k]=T.MathUtils.lerp(r.fromBody[k]||0,body[k],blend);r.body=body;return body;
+ const body=customBody||{lean:v.lean,roll:v.roll,lift:v.lift,breath:v.breath};for(const key of ['lean','roll','lift'])body[key]=(body[key]||0)+sig.body[key];body.lift=Math.max(0,body.lift);if(r.fromBody&&blend<1)for(const k of Object.keys(body))body[k]=T.MathUtils.lerp(r.fromBody[k]||0,body[k],blend);r.body=body;return body;
 }
 // Skin-aware contact: exact full minimum on a periodic scan, cached block minima between scans.
 const gv=new T.Vector3();

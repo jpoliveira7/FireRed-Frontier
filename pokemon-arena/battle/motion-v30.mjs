@@ -8,9 +8,9 @@ export function advanceMotion(s,id,mode,dt,m={}){
  if(s.mode!==mode||m.reset){s.mode=mode;s.age=0;}s.age+=dt;s.time+=dt;
  const follow=(a,b,k)=>lerp(a,b,1-Math.exp(-dt*k));
  s.speed=follow(s.speed,speed,14);const mobile=mode==='run'||mode==='idle'&&speed>.12||mode==='rush'&&speed>.3; s.move=follow(s.move,mobile?clamp(s.speed/.65):0,12);
- const stride=bird?.46:lerp(.24,.43,clamp(s.speed/3));s.phase=(s.phase+Math.min(3.3,speed/Math.max(.25,stride))*dt)%1;
+ const traits=m.traits||{stride:1,tempo:1,phase:0,weight:1};const stride=(bird?.46:lerp(.24,.43,clamp(s.speed/3)))*traits.stride;s.phase=(s.phase+Math.min(3.3,speed/Math.max(.25,stride))*dt)%1;
  const dir=finite(m.forward,1),side=finite(m.side),turn=finite(m.turnRate);s.turn=follow(s.turn,Math.max(-1,Math.min(1,turn*.12+side*.4)),9);
- const t=s.time,gesture=Math.pow(Math.max(0,Math.sin(t*1.65)),6),breathe=Math.sin(t*TAU*(lowHP?1.5:.85)),weight=Math.sin(t*2.7),look=Math.sin(t*1.8)*.13+Math.sin(t*.51)*.10;
+ const t=s.time*traits.tempo+traits.phase,gesture=Math.pow(Math.max(0,Math.sin(t*1.65)),6),breathe=Math.sin(t*TAU*(lowHP?1.5:.85)),weight=Math.sin(t*2.7),look=Math.sin(t*1.8)*.13+Math.sin(t*.51)*.10;
  const v={lean:.025+breathe*.035+(lowHP?.13:0),roll:weight*.045,lift:0,breath:breathe*.045,headX:breathe*.055,headY:look*.70,headZ:weight*.09,spineX:breathe*.105,spineY:weight*.09,tail:Math.sin(t*3.1)*.20,ear:Math.sin(t*4.2)*.10,armL:-.45+weight*.30-gesture*.35,armR:-.40-weight*.28+gesture*.20,elbowL:.18+breathe*.05,elbowR:.18-breathe*.05,wing:-1.18+breathe*.11+gesture*.20,wingFold:.9,feet:0,beak:0,footL:null,footR:null,flap:0};
  if(mode==='idle'&&!bird&&speed<.12){const ready=.5+.5*Math.sin(t*2.35);v.lean+=.13;v.armL-=.34+ready*.18;v.armR-=.30+(1-ready)*.18;v.elbowL+=.34;v.elbowR+=.38;v.headX-=.10;v.spineX+=.12;v.tail+=.16*Math.sin(t*2.1);const shift=Math.sin(t*2.35);v.footL={x:.035*shift,z:.045*gesture,y:.055*gesture,plant:gesture<.08};v.footR={x:-.025*shift,z:-.025*gesture,y:0,plant:true};v.roll+=shift*.065;v.headX-=gesture*.12;}if(mode==='idle'&&bird){v.lean+=.09;v.headX+=gesture*.28-.07;v.headY+=.13*Math.sin(t*1.35);v.beak=.13*gesture;v.feet=.06*gesture;v.lift=0;v.wingFold=.95-.16*gesture;}if(m.alert){v.lean+=.07;v.headX-=.09;v.armL-=.19;v.armR-=.19;v.ear+=.12;}
  if(lowHP){v.headX+=.22;v.lean+=.10;v.armL+=.27;v.armR+=.27;v.ear-=.18;v.wing=-1.24+breathe*.12;v.beak=.08+Math.max(0,breathe)*.12;}
@@ -34,6 +34,6 @@ export function advanceMotion(s,id,mode,dt,m={}){
  if(mode==='guard'||mode==='charge'){const k=mode==='guard'?smooth(s.age/.13):.75+.25*breathe;v.lean-=.13*k;v.spineX+=.20*k;v.armL-=.85*k;v.armR-=.85*k;v.elbowL+=.55*k;v.elbowR+=.55*k;v.ear+=.18*k;v.wing+=.55*k;}
  if(mode==='intro'||mode==='win'){const k=Math.sin(Math.min(1,s.age/1.1)*PI);v.lift+=.16*k;v.armL-=.75*k;v.armR-=.75*k;v.wing+=1.8*k;v.wingFold=.95*(1-k)+.10;v.beak=.22*k;v.tail+=.36*k;v.headX-=.22*k;}
  if(mode==='faint'){const k=smooth((s.age-.18)/.86),stagger=Math.sin(Math.PI*clamp(s.age/.45))*(1-k);v.lean=-.20*stagger+.28*k;v.roll=.24*stagger+1.43*k;v.headX=.22*stagger+.42*k;v.armL=.4*k;v.armR=.4*k;v.wing=-1.18+.65*stagger;v.wingFold=.99-.32*stagger;v.beak=.16*stagger;v.headY=0;v.lift=.035*stagger;v.footL=v.footR=null;v.breath*=1-k;}
- s.tail=follow(s.tail,v.tail-s.turn*.28,9);s.ears=follow(s.ears,v.ear,13);v.tail=s.tail;v.ear=s.ears;v.roll+=s.turn*.08;
+ s.tail=follow(s.tail,v.tail-s.turn*.28,9);s.ears=follow(s.ears,v.ear,13);v.tail=s.tail;v.ear=s.ears;v.roll+=s.turn*.08;v.lean*=traits.weight;v.roll*=traits.weight;
  return v;
 }
