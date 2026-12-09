@@ -1,0 +1,38 @@
+import {norm,sub,cross,dot} from './world-v14.mjs';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);},pulse=(u,a,b,c)=>smooth((u-a)/(b-a))*(1-smooth((u-b)/(c-b)));
+const blend=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k));
+export function createDirector(){return {camera:null,target:null,axis:null,shot:'',age:0};}
+export function cameraIntent({player,enemy,active,fx=[],dodge=0,enemyAttack,sceneShot=null,sequence=null},axis){
+ const [ux,uz]=axis,rx=-uz,rz=ux,d=Math.hypot(enemy.x-player.x,enemy.z-player.z),close=clamp((4-d)/3,0,1);
+ let shot='battle',radius=3.0+.45*close,side=2.10+.55*close,height=2.20+.30*close,focus=.52,weight=0,phase='';
+ const u=active?clamp(active.t/active.dur,0,1):0,hit=fx.find(f=>f.actual&&f.t<.46);
+ if(active?.kind==='super'&&!active.hit){if(!active.launched){shot='super-charge';weight=pulse(u,0,.24,.46);radius-=.35*weight;side+=1.02*weight;height-=.26*weight;focus-=.21*weight;phase='PREPARAÇÃO';}else{shot='super-release';weight=pulse(u,.39,.57,.91);radius+=.20*weight;side+=.70*weight;focus+=.10*weight;phase='ATAQUE SUPREMO';}}
+ else if(active?.kind==='bolt'&&!active.launched){shot='bolt-charge';weight=pulse(u,0,.25,.46);side+=.45*weight;radius-=.15*weight;focus-=.07*weight;}
+ else if(active?.kind==='shot'&&!active.launched){shot='orb-charge';weight=pulse(u,0,.25,.46);side+=.24*weight;focus-=.04*weight;}
+ if(enemyAttack?.phase==='wind'&&!active){shot='rival-charge';weight=pulse(clamp(enemyAttack.t/(enemyAttack.wind||1.30),0,1),0,.65,1.15);focus+=.10*weight;side+=.25*weight;}
+ if(dodge>0){shot='dodge';weight=Math.sin(Math.PI*clamp(1-dodge/1.28,0,1));side+=.40*weight;radius+=.30*weight;focus-=.08*weight;}
+ if(hit){shot='impact';const w=pulse(hit.t,0,.075,.46),big=hit.kind==='super';focus+=(hit.kind==='enemy'?-.16:.18)*w;radius-=.18*w;side+=.45*w;height-=.13*w;if(big)phase='IMPACTO';}
+ let camera=[player.x-ux*radius+rx*side,height,player.z-uz*radius+rz*side],target=[mix(player.x,enemy.x,focus),.94,mix(player.z,enemy.z,focus)],subjects=[player,enemy];
+ if(sceneShot&&sequence){shot='sequence-'+sequence.kind+(sequence.kind==='start'?(sceneShot.u<.37?'-player':sceneShot.u<.74?'-rival':'-wide'):'');phase='';if(shot!=='sequence-start-wide'){camera=sceneShot.camera.slice();target=sceneShot.target.slice();if(sequence.kind==='ko'){const v=sub(camera,target),r=Math.hypot(...v);if(r>5.2)camera=target.map((x,i)=>x+v[i]*5.2/r);}}const side=sequence.side?enemy:player;
+ if(sequence.kind==='ko'||sequence.kind==='switch')subjects=[side];
+ else if(sequence.kind==='result')subjects=[sceneShot.modeE==='win'?enemy:sceneShot.modeP==='win'?player:side];
+ else if(sequence.kind==='start'&&sceneShot.u<.74)subjects=[sceneShot.u<.37?player:enemy];
+ }
+ return {camera,target,shot,phase,subjects,hit};
+}
+export function frameSubjects(camera,target,subjects,aspect,sequence=false){const back=norm(sub(camera,target)),right=norm(cross([0,1,0],back)),up=cross(back,right),tv=Math.tan(Math.PI/6.3),th=tv*Math.max(.2,aspect);let extra=0;
+ for(const f of subjects)for(const y of [.015,1.85]){const rel=sub([f.x,y,f.z],camera),depth=-dot(rel,back);extra=Math.max(extra,(Math.abs(dot(rel,right))+(sequence?.80:.45))/(th*.90)-depth,(Math.abs(dot(rel,up))+.12)/(tv*(sequence?.77:.62))-depth,.65-depth);}
+ return camera.map((v,i)=>v+back[i]*Math.max(0,extra));}
+export function directCamera(d,frame,dt){dt=clamp(dt,0,.1);const dx=frame.enemy.x-frame.player.x,dz=frame.enemy.z-frame.player.z,len=Math.hypot(dx,dz);const next=len>.001?[dx/len,dz/len]:d.axis||[0,-1];
+ if(!d.axis)d.axis=next;else{const old=Math.atan2(d.axis[0],d.axis[1]),a=Math.atan2(next[0],next[1]),delta=Math.atan2(Math.sin(a-old),Math.cos(a-old)),step=clamp(delta,-dt*2.6,dt*2.6);d.axis=[Math.sin(old+step),Math.cos(old+step)];}
+ const intent=cameraIntent(frame,d.axis),cut=d.shot!==intent.shot&&(d.shot.startsWith('sequence-')||intent.shot.startsWith('sequence-'));if(d.shot!==intent.shot){d.shot=intent.shot;d.age=0;}d.age+=dt;
+ if(!d.camera||cut){d.camera=intent.camera.slice();d.target=intent.target.slice();}
+ else{const k=1-Math.exp(-dt*(frame.sequence?5.8:4.7));const old=sub(d.camera,d.target),want=sub(intent.camera,intent.target);
+ const oldAngle=Math.atan2(old[0],old[2]),newAngle=Math.atan2(want[0],want[2]),delta=Math.atan2(Math.sin(newAngle-oldAngle),Math.cos(newAngle-oldAngle));
+ const angle=oldAngle+clamp(delta*k,-dt*2.7,dt*2.7),radius=mix(Math.max(2.1,Math.hypot(old[0],old[2])),Math.max(2.1,Math.hypot(want[0],want[2])),k);
+ d.target=blend(d.target,intent.target,1-Math.exp(-dt*5.8));d.camera=[d.target[0]+Math.sin(angle)*radius,d.target[1]+mix(old[1],want[1],k),d.target[2]+Math.cos(angle)*radius];}
+ // If an introductory cut crosses the arena, never let the camera pass through the subject.
+ const delta=sub(d.camera,d.target),dist=Math.hypot(...delta);if(dist<2.1){const back=norm(sub(intent.camera,intent.target));d.camera=d.target.map((v,i)=>v+back[i]*2.1);}
+ const camera=frameSubjects(d.camera,d.target,intent.subjects,frame.aspect,!!frame.sequence),hit=intent.hit;if(hit&&hit.t<.16&&!frame.sequence){const right=norm(cross([0,1,0],norm(sub(camera,d.target)))),shake=Math.sin(hit.t*82)*(1-hit.t/.16)*(hit.kind==='super'?.055:.023);camera[0]+=right[0]*shake;camera[2]+=right[2]*shake;}
+ return {camera,target:d.target.slice(),phase:intent.phase,shot:intent.shot,cut};
+}
