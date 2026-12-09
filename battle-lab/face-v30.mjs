@@ -33,7 +33,7 @@ export function attachFace(model,id,T){const channels=[];if(id!==25&&id!==16)ret
  const uv=o.geometry.attributes.uv,v=new T.Vector2();old.updateMatrix();let lo=Infinity,hi=-Infinity;
  for(let k=0;k<uv.count;k++){v.set(uv.getX(k),uv.getY(k)).applyMatrix3(old.matrix);const y=old.flipY?1-v.y:v.y;lo=Math.min(lo,y);hi=Math.max(hi,y);}
  const base=atlasRow(lo,hi);if(base<0)continue;
- const tex=old.clone();let combined=false;if(id===16){const c=compositeBirdEyes(old);if(c){tex.image=c;combined=true;}}
+ const tex=old.clone();let combined=false;if(id===16){const c=compositeBirdEyes(old);if(c){tex.source=new T.Source(c);combined=true;}}
  tex.needsUpdate=true;const m=mat.clone();m.map=tex;m.needsUpdate=true;out[i]=m;changed=true;channels.push({role,tex,base,originalY:tex.offset.y,current:base,combined});
  }
  if(changed)o.material=Array.isArray(o.material)?out:out[0];
