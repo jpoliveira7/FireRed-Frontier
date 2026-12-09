@@ -1,7 +1,7 @@
 // Original vector compositions layered with the current Pokémon artwork.
 // The hand remains four buttons; combat costs and rules are unchanged.
 const pal={electric:['#ffe27c','#f4ac37','#553819','#fff6cb'],fire:['#ffad6e','#f05e36','#682b27','#fff0ba'],grass:['#b8ef85','#68bd55','#234d37','#e8ffca'],water:['#a4eaff','#429dde','#173e69','#e3faff'],flying:['#d4f7ff','#73d0e7','#265166','#f0ffff'],dark:['#d6b8ff','#9068cc','#352454','#f2dcff'],normal:['#d6e0e9','#819ab1','#33485e','#f1f7ff']};
-const names={bolt:'PRECISÃO',shot:'PROJÉTIL',guard:'DEFESA',super:'SUPREMO'};
+const names={rush:'INVESTIDA',bolt:'PRECISÃO',shot:'PROJÉTIL',guard:'DEFESA',super:'SUPREMO'};
 const safe=(v)=>String(v).replace(/[^a-zA-Z0-9_-]/g,'');
 function art(kind,type,id){const c=pal[type]||pal.normal;const [a,b,d,w]=c;const rings=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="'+a+'" stroke-width="1.5" opacity=".8"/>';
  const sparks=Array.from({length:12},(_,i)=>{const x=(i*41+id*13)%100,y=(i*29+id*7)%100;return '<circle cx="'+x+'" cy="'+y+'" r="'+(i%3===0?1.7:.7)+'" fill="'+w+'" opacity="'+(.25+i%4*.16)+'"/>';}).join('');
@@ -18,10 +18,10 @@ function art(kind,type,id){const c=pal[type]||pal.normal;const [a,b,d,w]=c;const
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g"><stop stop-color="'+b+'" stop-opacity=".85"/><stop offset="1" stop-color="'+d+'" stop-opacity=".3"/></radialGradient></defs><rect width="100" height="100" fill="url(#g)"/>'+shapes+burst+sparks+'</svg>';
 }
 export function cardPresentation(card,id){const kind=safe(card.kind),type=kind==='guard'?'normal':safe(card.type),p=pal[type]||pal.normal;return {kind,type,role:names[kind]||'ATAQUE',palette:p,art:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art(kind,type,id)),label:card.name+' · '+card.cost+' energia'+(kind==='super'?' · requer 100% de carga':'')};}
-export function cardState({playing,blocked,energy,reserved,superCharge,active,queue,canQueue,index,card}){
+export function cardState({playing,blocked,energy,reserved,superCharge,active,queue,canQueue,index,card,cooldown=0}){
  const queued=queue.includes(index),used=active?.id===index&&active.t<.26;
- const reason=!playing?'PAUSA':blocked?'AGUARDA':queued?'EM FILA':used?'A USAR':index===3&&superCharge<100?'SUPER '+Math.floor(superCharge)+'%':energy<card.cost+reserved?'SEM ENERGIA':active&&(!canQueue||queue.length>=1||index>=2)?'AGUARDA':'PRONTA';
- const disabled=!playing||blocked||energy<card.cost+reserved||(index===3&&superCharge<100)||!!(active&&(!canQueue||queue.length>=1||index>=2));
+ const reason=!playing?'PAUSA':blocked?'AGUARDA':queued?'EM FILA':used?'A USAR':cooldown>0?'RECARGA '+Math.ceil(cooldown)+'s':card.kind==='super'&&superCharge<100?'SUPER '+Math.floor(superCharge)+'%':energy<card.cost+reserved?'SEM ENERGIA':active&&(!canQueue||queue.length>=1||['guard','super'].includes(card.kind))?'AGUARDA':'PRONTA';
+ const disabled=!playing||blocked||energy<card.cost+reserved||cooldown>0||(card.kind==='super'&&superCharge<100)||!!(active&&(!canQueue||queue.length>=1||['guard','super'].includes(card.kind)));
  return {queued,used,reason,disabled};
 }
 export function decorateCard(b,card,id){const p=cardPresentation(card,id);b.dataset.kind=p.kind;b.dataset.type=p.type;b.style.setProperty('--skill',p.palette[0]);b.style.setProperty('--skill2',p.palette[1]);b.style.setProperty('--skill-dark',p.palette[2]);b.style.setProperty('--skill-white',p.palette[3]);b.style.setProperty('--skill-art','url("'+p.art+'")');b.querySelector('.label').textContent=card.name;b.querySelector('.cost').textContent=card.cost;b.querySelector('.skill-role').textContent=p.role;b.setAttribute('aria-label',p.label);}
