@@ -21,7 +21,8 @@ export function cardPresentation(card,id){const kind=safe(card.kind),type=kind==
 export function cardState({playing,blocked,energy,reserved,superCharge,active,queue,canQueue,index,card}){
  const queued=queue.includes(index),used=active?.id===index&&active.t<.26;
  const reason=!playing?'PAUSA':blocked?'AGUARDA':queued?'EM FILA':used?'A USAR':index===3&&superCharge<100?'SUPER '+Math.floor(superCharge)+'%':energy<card.cost+reserved?'SEM ENERGIA':active&&(!canQueue||queue.length>=1||index>=2)?'AGUARDA':'PRONTA';
- return {queued,used,reason,disabled:reason!=='PRONTA'};
+ const disabled=!playing||blocked||energy<card.cost+reserved||(index===3&&superCharge<100)||!!(active&&(!canQueue||queue.length>=1||index>=2));
+ return {queued,used,reason,disabled};
 }
 export function decorateCard(b,card,id){const p=cardPresentation(card,id);b.dataset.kind=p.kind;b.dataset.type=p.type;b.style.setProperty('--skill',p.palette[0]);b.style.setProperty('--skill2',p.palette[1]);b.style.setProperty('--skill-dark',p.palette[2]);b.style.setProperty('--skill-white',p.palette[3]);b.style.setProperty('--skill-art','url("'+p.art+'")');b.querySelector('.label').textContent=card.name;b.querySelector('.cost').textContent=card.cost;b.querySelector('.skill-role').textContent=p.role;b.setAttribute('aria-label',p.label);}
 export function updateCard(b,s){b.disabled=s.disabled;b.dataset.status=s.reason;b.classList.toggle('queued',s.queued);b.classList.toggle('used',s.used);b.classList.toggle('available',!s.disabled);b.querySelector('.skill-state').textContent=s.reason;}
