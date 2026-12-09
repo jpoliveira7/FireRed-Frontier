@@ -5,7 +5,7 @@ import * as T from 'three';
 import {lightMood} from './forest-materials-v32.mjs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
-import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=260';
+import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=280';
 
 export function createArenaRenderer(canvas,world,onStatus,onError,stageIndex=0){
 const params=new URLSearchParams(location.search),low=params.has('low'),renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:!low,powerPreference:'high-performance'});

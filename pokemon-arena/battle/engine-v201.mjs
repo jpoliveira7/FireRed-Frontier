@@ -11,7 +11,7 @@ import {advanceOpponent} from './opponent-v36.mjs?v=270';
 import {difficulty,canEvade,rivalGuard} from './difficulty-v36.mjs?v=270';
 import {mul,norm,sub,cross,dot,view,proj,transform,createWorld} from './world-v14.mjs';
 import {createDirector,directCamera} from './camera-v36.mjs';
-import {createArenaRenderer} from './renderer-v37.mjs?v=260';
+import {createArenaRenderer} from './renderer-v37.mjs?v=280';
 const $=id=>document.getElementById(id),canvas=$('arena'),app=$('app'),PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 let failureReported=false;
 function fail(msg){if(failureReported)return;failureReported=true;const token=new URLSearchParams(location.search).get('integrated');if(token&&parent!==window){parent.postMessage({type:'arena20-v203-error',token,reason:String(msg).slice(0,160)},location.origin)}const e=$('error');e.hidden=false;e.textContent=msg+'. ';const a=document.createElement('a');a.href='../integration.html';a.textContent='Voltar ao jogo preservado';a.style.color='#c6edac';if(!token)e.append(a);$('start').disabled=true;}
