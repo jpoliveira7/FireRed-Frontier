@@ -1,3 +1,4 @@
+import {speciesPerformance} from './species-performance-v271.mjs';
 import {attachFallback,animateFallback} from './adaptive-motion-v260.mjs?v=2612';
 import {attachKabutoDeform,animateKabuto} from './kabuto-motion-v2591.mjs';
 import {locomotionProfile,signaturePose} from './living-motion-v216.mjs?v=2540';
@@ -40,11 +41,11 @@ function pose(s,mode,dt,m){
  if(r.id===25)nativePose(r,mode,m,v,T);}
  if(r.kabuto)animateKabuto(r.kabuto,mode,dt,r.clock,m);
  if(r.adaptive)animateFallback(r.adaptive,mode,dt,r.clock,m);
- const sig=signaturePose(r.id,mode,m);for(const [name,axis,angle] of sig.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle*(r.id===25||r.id===16?.5:1));
+ const perf=speciesPerformance(r.id,mode,r.clock,m);for(const [name,axis,angle] of perf.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle);const sig=signaturePose(r.id,mode,m);for(const [name,axis,angle] of sig.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle*(r.id===25||r.id===16?.5:1));
  updateFace(r.faceAtlas,r.id,mode,r.clock.age,r.clock.time,m.hpRatio??1,r.id===16?m.enemyStrike||0:m.ap||0,m.kind);
  for(const f of r.face){const p=(r.clock.time+1.6)%3.7;f.o.morphTargetInfluences[f.index]=p<.13?Math.sin(p/.13*Math.PI):0;}
  const u=clamp01(r.mixAge/(mode==='hit'?.045:.14)),blend=u*u*(3-2*u);if(r.transition&&blend<1)for(const [b,q] of r.transition)b.quaternion.copy(q.clone().slerp(b.quaternion.clone(),blend));
- const body=customBody||{lean:v.lean,roll:v.roll,lift:v.lift,breath:v.breath};for(const key of ['lean','roll','lift'])body[key]=(body[key]||0)+sig.body[key];body.lift=Math.max(0,body.lift);if(r.fromBody&&blend<1)for(const k of Object.keys(body))body[k]=T.MathUtils.lerp(r.fromBody[k]||0,body[k],blend);r.body=body;return body;
+ const body=customBody||{lean:v.lean,roll:v.roll,lift:v.lift,breath:v.breath};for(const key of ['lean','roll','lift'])body[key]=(body[key]||0)+sig.body[key]+perf.body[key];body.lift=Math.max(0,body.lift);if(r.fromBody&&blend<1)for(const k of Object.keys(body))body[k]=T.MathUtils.lerp(r.fromBody[k]||0,body[k],blend);r.body=body;return body;
 }
 // Skin-aware contact: exact full minimum on a periodic scan, cached block minima between scans.
 const gv=new T.Vector3();
