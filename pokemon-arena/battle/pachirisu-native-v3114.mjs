@@ -1,5 +1,4 @@
 import {loadHostedModel,hasHostedModel} from './hosted-models-v3117.mjs';
-import {loadHostedModel} from './hosted-models-v3117.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const PACHIRISU_FILE='pachirisu-female.glb';
 export const PACHIRISU_SHA='479827ff03aae009c6f12c920428d85b75b1cac900051adeb7907d90924f85e1';
@@ -22,7 +21,7 @@ async function request(mode,fn){const db=await openDB();try{return await new Pro
 export async function savePachirisu(file){const bytes=await file.arrayBuffer(),info=await inspectPachirisu(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
 export async function loadPachirisu(){const hosted=await loadHostedModel(417,inspectPachirisu);if(hosted)return hosted;return loadLocalPachirisu();}
 export async function availablePachirisu(){return await hasHostedModel(417)||!!(await loadLocalPachirisu());}
-async function loadLocalPachirisu(){const hosted=await loadHostedModel(417,inspectPachirisu);if(hosted)return hosted;try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectPachirisu(bytes);return bytes;}catch(e){console.warn('Pachirisu local indisponível',e);return null;}}
+async function loadLocalPachirisu(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectPachirisu(bytes);return bytes;}catch(e){console.warn('Pachirisu local indisponível',e);return null;}}
 export async function clearPachirisu(){await request('readwrite',s=>s.delete(KEY));}
 
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
