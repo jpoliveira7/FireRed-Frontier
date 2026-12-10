@@ -31,6 +31,7 @@ jobs:
       - run: node pokemon-arena/battle/charmander-native-v315.test.mjs
       - run: node pokemon-arena/battle/roster-v316.test.mjs
       - run: node pokemon-arena/battle/marill-native-v317.test.mjs
+      - run: node pokemon-arena/battle/eevee-native-v318.test.mjs
       - run: node -e "const s=require('fs').readFileSync('pokemon-arena/game.html','utf8');const a=s.indexOf('<script>'),b=s.lastIndexOf('</script>');if(a<0||b<=a)throw Error('Missing game script');new Function(s.slice(a+8,b));console.log('Game script parses')"
       - run: node pokemon-arena/battle/regression-v261.test.mjs
       - run: node pokemon-arena/battle/model-audit-v260.mjs > model-audit.json
@@ -86,8 +87,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --prefix .arena-qa --no-save playwright@1.56.1
-      - run: .arena-qa/node_modules/.bin/playwright install --with-deps webkit
+      - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
+      - name: Install WebKit with bounded retry
+        timeout-minutes: 8
+        run: |
+          for attempt in 1 2; do
+            if timeout 210s .arena-qa/node_modules/.bin/playwright install --with-deps webkit; then exit 0; fi
+            echo "WebKit installation attempt $attempt failed"
+          done
+          exit 1
       - run: node qa/arena-menu-v281-smoke.mjs
       - uses: actions/upload-artifact@v4
         if: always()
