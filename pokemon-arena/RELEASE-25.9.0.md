@@ -1,0 +1,2 @@
+# 25.9.0 — Command Centre
+Complete home layout replacement: compact companion card; 2 horizontal action cards; journey progress; main battle CTA; 3 direct mode shortcuts; mission; fixed bottom navigation with individually styled buttons. Existing assets, save format, combat, and summons preserved. Internal dashboard scrolling on shorter viewports; landscape columns; reduced-motion support. 46 structural/parse assertions executed. No Safari visual validation yet.
