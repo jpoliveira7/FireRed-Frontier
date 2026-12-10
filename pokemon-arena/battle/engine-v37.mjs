@@ -9,7 +9,7 @@ import {advanceOpponent} from './opponent-v36.mjs';
 import {difficulty,canEvade,rivalGuard} from './difficulty-v36.mjs';
 import {mul,norm,sub,cross,dot,view,proj,transform,createWorld} from './world-v14.mjs';
 import {createDirector,directCamera} from './camera-v36.mjs';
-import {createArenaRenderer} from './renderer-v37.mjs?v=31190';
+import {createArenaRenderer} from './renderer-v37.mjs?v=31200';
 const $=id=>document.getElementById(id),canvas=$('arena'),app=$('app'),PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 function fail(msg){const e=$('error');e.hidden=false;e.textContent=msg+'. ';const a=document.createElement('a');a.href='./v13.html?lite=1';a.textContent='Abrir versão de compatibilidade';a.style.color='#c6edac';e.append(a);$('start').disabled=true;}
 function status(n,errors){const text='BATTLE LAB / 37 · GLB '+n+'/6';document.querySelector('.topline span').textContent=text;const el=$('modelinfo');el.textContent=n===6?'Ancient Forest HD · GLB 6/6':('Motor 3D unificado · '+n+'/6 modelos'+(errors?' · compatibilidade ativa':''));const a=document.createElement('a');a.href='https://github.com/huanghdm88/pokemon-3d-models/blob/main/ATTRIBUTIONS.md';a.textContent=' · Créditos e licenças';a.target='_blank';a.rel='noopener';el.append(a);}

@@ -1,0 +1,3 @@
+import assert from 'node:assert/strict';import {MIMIKYU_CLIPS,mimikyuClip,inspectMimikyu} from './mimikyu-native-v3120.mjs';
+for(const mode of ['idle','intro','win','faint','hit','dodge','jump','charge','guard','rush','attack','wind','strike','run','move'])for(const kind of ['basic','melee','lunge','super','shot'])for(const ap of [0,.15,.4,.7,.9,1])assert.ok(MIMIKYU_CLIPS.includes(mimikyuClip(mode,{kind,ap,disguiseBreak:true},ap).name));
+assert.equal(mimikyuClip('hit',{disguiseBreak:true}).name,'Disguise Breaks');assert.equal(MIMIKYU_CLIPS.length,36);await assert.rejects(inspectMimikyu(new ArrayBuffer(16)));console.log('Mimikyu clip selection PASS');
