@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';
+import {speciesIds,anatomicalProfile,armDirections,anatomicalTraits} from './anatomical-motion-v290.mjs';
+const modes=["idle","run","guard","dodge","attack","rush","wind","hit","charge","win","intro","faint"];const norm=a=>Math.hypot(...a),angle=d=>Math.acos(Math.max(-1,Math.min(1,d.upper.reduce((a,x,i)=>a+x*d.fore[i],0)/(norm(d.upper)*norm(d.fore)))))*180/Math.PI;
+assert.equal(speciesIds.length,154);assert.equal(new Set(speciesIds).size,154);for(let i=1;i<=151;i++)assert.ok(speciesIds.includes(i));let checks=0;
+for(const id of speciesIds){const p=anatomicalProfile(id);assert.ok(p.name&&p.family&&p.tempo>0);for(const mode of modes)for(const side of [-1,1])for(const lower of [false,true])for(const t of [0,.24,.48,.8,1]){const d=armDirections(p,side,lower,mode,{time:t,age:t,phase:t,move:.7},{ap:t,style:1,kind:'super',hitProgress:t,dodgeProgress:t});assert.ok([...d.upper,...d.fore,d.impact,d.wind].every(Number.isFinite));assert.ok(norm(d.upper)>.01&&norm(d.fore)>.01);checks++}}
+const p=anatomicalProfile(68);assert.equal(p.arms,4);
+for(const lower of [false,true])for(const side of [-1,1]){const idle=angle(armDirections(p,side,lower,'idle',{time:0})),guard=angle(armDirections(p,side,lower,'guard',{time:0,age:1})),punch=angle(armDirections(p,side,lower,'attack',{time:0},{ap:.48,style:(lower?2:0)+(side<0?1:0)}));assert.ok(idle>45&&idle<160);assert.ok(guard>45&&guard<165);assert.ok(punch<idle-20);}
+const traits={stride:1,tempo:1,weight:1};assert.equal(anatomicalTraits(anatomicalProfile(25),traits),traits);assert.equal(anatomicalTraits(anatomicalProfile(16),traits),traits);console.log(checks+' anatomical direction checks PASS');
