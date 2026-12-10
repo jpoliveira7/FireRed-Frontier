@@ -9,9 +9,16 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 export function machampAction(mode,m={}){
  if(['attack','wind','strike','rush'].includes(mode)){
   const name=norm(m.attackName);
-  if(name.includes('supremo')||m.kind==='super')return 'ultimate';
-  if(name.includes('vacuo'))return 'vacuum';
+  if(name.includes('karate'))return 'chop';
+  if(name.includes('punho dreno'))return 'uppercut';
+  if(name.includes('corpo a corpo'))return 'flurry';
+  if(name.includes('dinamico'))return 'hook';
+  if(name.includes('investida'))return 'shoulder';
+  if(name.includes('pulso inicial'))return 'pulse-start';
+  if(name.includes('pulso')||name.includes('vacuo'))return 'vacuum';
   if(name.includes('cruzado'))return 'cross';
+  if(name.includes('supremo')||m.kind==='super')return 'ultimate';
+  if(m.kind==='shot')return 'quick-wave';
   return m.kind==='rush'?'rush':'jab';
  }
  return ({move:'run',strike:'jab',wind:'jab',defend:'guard',block:'guard',damage:'hit',ko:'faint',victory:'win'})[mode]||mode;
@@ -29,6 +36,21 @@ export function machampFrame(mode,clock={},m={}){
   const prep=pulse(p,0,.24,.46),hit=pulse(p,.25,.54,.88),second=action==='rush'?pulse(p,.52,.70,.96):0;
   wind(slot,prep);punch(slot,hit,action==='cross'?.48:.12);punch((slot+1)%4,second,.15);
   twist=lead*(-.42*prep+.65*hit-.42*second);lean=-.08*prep+.28*hit+.20*second;roll=-lead*.13*hit;step=.13*hit;crouch=.045*prep;
+ }else if(action==='chop'||action==='uppercut'||action==='hook'||action==='shoulder'){
+  const prep=pulse(p,0,.24,.46),hit=pulse(p,.25,.54,.88),s=lead;
+  if(action==='chop'){arm(slot,[s*.6,.72,-.3],[-s*.16,.9,.42],prep);arm(slot,[s*.25,.45,.95],[-s*.48,-.4,.85],hit);lean=.29*hit;twist=-s*.32*prep+s*.56*hit;}
+  if(action==='uppercut'){arm(slot,[s*.55,-.9,-.35],[-s*.12,-.45,.75],prep);arm(slot,[s*.12,.72,.68],[-s*.09,.95,.18],hit);crouch=.12*prep;lean=-.18*hit;twist=s*.42*hit;lift=.035*hit;}
+  if(action==='hook'){wind(slot,prep);arm(slot,[s*.58,.08,.72],[-s*.92,.12,.45],hit);twist=s*(-.55*prep+.86*hit);roll=-s*.20*hit;lean=.18*hit;}
+  if(action==='shoulder'){for(let i=0;i<4;i++){const k=i%2===0?1:-1;arm(i,[k*.35,-.65,-.50],[-k*.25,.70,.42],prep);arm(i,[k*.35,-.55,.50],[-k*.4,.65,.32],hit);}lean=.50*hit;crouch=.10*prep;roll=-s*.17*hit;}
+  step=.17*hit;
+ }else if(action==='flurry'){
+  const prep=pulse(p,0,.12,.26),finish=pulse(p,.42,.54,.83);let total=0;
+  for(let i=0;i<4;i++){const j=(slot+i)%4,w=pulse(p,.10+i*.085,.23+i*.085,.38+i*.085);wind(j,prep);punch(j,w,.24);if(j===slot)punch(j,finish,.30);total+=w;twist+=(j%2===0?1:-1)*.52*w;}
+  lean=.24*clamp(total)+.30*finish;crouch=.09*prep;step=.16*finish;
+ }else if(action==='quick-wave'||action==='pulse-start'){
+  const prep=pulse(p,0,.18,.40),cast=pulse(p,.22,.42,.86),s=lead;
+  wind(slot,prep);arm(slot,[s*.12,.2,1],[-s*.10,.12,1],cast);if(action==='pulse-start')arm((slot+2)%4,[s*.45,-.08,.90],[-s*.15,.35,.85],cast);
+  lean=.17*cast;twist=s*(-.20*prep+.24*cast);
  }else if(action==='vacuum'){
   const draw=pulse(p,0,.22,.42),cast=pulse(p,.24,.42,.90);
   for(let i=0;i<4;i++){const s=i%2===0?1:-1;arm(i,[s*.90,-.18,-.35],[-s*.12,.62,.65],draw);arm(i,[s*(i<2?.36:.75),i<2?.16:-.26,1],[-s*.25,.10,1],cast);}
@@ -58,6 +80,6 @@ export function machampFrame(mode,clock={},m={}){
   const w=smooth(age/.65);lean=.85*w;roll=.48*w;for(let i=0;i<4;i++){const s=i%2===0?1:-1;arm(i,[s*.22,-1,.16],[s*.16,-1,.15],w);}
  }
  const feet=[-1,1].map(s=>{if(action==='run'){const k=phase+(s<0?Math.PI:0),w=clamp(num(clock.move,1));return {x:s*.02,y:Math.max(0,Math.sin(k))*.14*w,z:Math.cos(k)*.22*w,plant:Math.sin(k)<=0};}return {x:s*(.035+crouch*.5)+(action==='dodge'?side*step*.4:0),y:0,z:s*lead*step,plant:true};});
- for(let i=0;i<4;i++){const a=arms[i];a.grip=action==='vacuum'?1-.90*pulse(p,.10,.42,.9):action==='faint'?1-smooth(age/.65):action==='hit'?.8-.45*Math.sin(Math.PI*clamp(num(m.hitProgress,age/.35))):action==='charge'?.45:.92;a.wrist=(i%2===0?1:-1)*(action==='vacuum'?-.18:action==='cross'?.24*pulse(p,.25,.54,.88):.06);}
+ for(let i=0;i<4;i++){const a=arms[i];a.grip=['vacuum','pulse-start','quick-wave'].includes(action)?1-.90*pulse(p,.10,.42,.9):action==='chop'?.12:action==='faint'?1-smooth(age/.65):action==='hit'?.8-.45*Math.sin(Math.PI*clamp(num(m.hitProgress,age/.35))):action==='charge'?.45:.92;a.wrist=(i%2===0?1:-1)*(action==='vacuum'?-.18:action==='cross'?.24*pulse(p,.25,.54,.88):.06);}
  return {action,arms,feet,twist,lean,roll,lift,crouch};
 }
