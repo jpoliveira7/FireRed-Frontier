@@ -7,7 +7,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {modelCandidates} from './model-sources-v2611.mjs';
 import {deadline,disposeModel,contextRecovery} from './stability-v261.mjs';
-import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=2612';
+import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=2710';
 
 export function createArenaRenderer(canvas,world,onStatus,onError,stageIndex=0){
 const params=new URLSearchParams(location.search),low=params.has('low'),renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:!low,powerPreference:'high-performance'});
