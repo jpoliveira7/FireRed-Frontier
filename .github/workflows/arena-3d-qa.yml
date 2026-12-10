@@ -29,6 +29,7 @@ jobs:
       - run: node pokemon-arena/battle/charizard-native-v313.test.mjs
       - run: node pokemon-arena/battle/mewtwo-native-v314.test.mjs
       - run: node pokemon-arena/battle/charmander-native-v315.test.mjs
+      - run: node pokemon-arena/battle/roster-v316.test.mjs
       - run: node pokemon-arena/battle/regression-v261.test.mjs
       - run: node pokemon-arena/battle/model-audit-v260.mjs > model-audit.json
       - uses: actions/upload-artifact@v4
