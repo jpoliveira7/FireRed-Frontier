@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {machampAction,machampFrame} from './machamp-choreography-v300.mjs';
+import {machampAction,machampFrame,machampComboPlan,MACHAMP_FLURRY_HITS} from './machamp-choreography-v300.mjs';
 const names=['Soco Cruzado','Onda de Vácuo','Soco Supremo'];
 assert.deepEqual(names.map(attackName=>machampAction('attack',{attackName})),['cross','vacuum','ultimate']);
 const clock={age:.5,time:.4,phase:.37,move:.9};
@@ -33,3 +33,15 @@ const academy=['Golpe de Karaté','Punho Dreno','Combate Corpo a Corpo','Soco Di
 assert.deepEqual(academy.map(attackName=>machampAction('attack',{attackName})),['chop','uppercut','flurry','hook','shoulder','shoulder','vacuum','pulse-start']);
 const signatures=academy.filter(n=>n!=='Investida técnica').map(attackName=>JSON.stringify([.24,.42,.54,.72].map(ap=>machampFrame('attack',clock,{attackName,ap}).arms)));
 assert.equal(new Set(signatures).size,signatures.length);
+
+const walk=(forward,side)=>machampFrame('run',{...clock,phase:.125},{forward,side});
+assert.ok(walk(1,0).lean>0&&walk(-1,0).lean<0);
+assert.ok(walk(1,0).feet[0].z*walk(-1,0).feet[0].z<0);
+assert.notDeepEqual(walk(0,1).feet,walk(0,-1).feet);
+const dodge=machampFrame('dodge',clock,{side:1,dodgeProgress:.5});
+assert.equal(dodge.feet.filter(f=>f.plant).length,1);
+assert.ok(dodge.feet.some(f=>f.y>0));
+for(const damage of [4,7,21,45,80]){const plan=machampComboPlan('Combate Corpo a Corpo',damage);assert.equal(plan.reduce((n,x)=>n+x.damage,0),damage);assert.deepEqual(plan.map(x=>x.at),MACHAMP_FLURRY_HITS);assert.ok(plan.every(x=>x.damage>0));}
+assert.equal(machampComboPlan('Soco Cruzado',21),null);
+for(let i=0;i<4;i++){const f=machampFrame('rush',clock,{attackName:'Combate Corpo a Corpo',ap:MACHAMP_FLURRY_HITS[i],style:0});assert.ok(f.arms[i].upper[2]>.95);}
+console.log('Directional locomotion, foot planting and four-contact damage plan PASS');
