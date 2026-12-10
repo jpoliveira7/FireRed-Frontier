@@ -1,3 +1,4 @@
+import {attachLucario,poseLucario} from './lucario-native-v3118.mjs';
 import {attachDitto,poseDitto} from './ditto-native-v3110.mjs';
 import {attachLarvitar,poseLarvitar} from './larvitar-native-v3113.mjs';
 import {attachTyranitar,poseTyranitar} from './tyranitar-native-v3115.mjs';
@@ -34,6 +35,7 @@ function rigFor(model,orient,holder,id,clips=[],clipMap=null,stadium=false){
  const face=[];model.traverse(o=>{if(o.morphTargetDictionary&&o.morphTargetInfluences){for(const [name,index] of Object.entries(o.morphTargetDictionary))if(/blink|eye.?close/i.test(name))face.push({o,index});}});
  const rig={id,clips,bones,rest,positions,meshes,legs,face,flameRest,faceAtlas:stadium?null:attachFace(model,id,T),native:id===25&&!stadium?collectNative(model,bones,clips,T):[],holder,orient,root,clock:createMotionState(),scanAge:1,body:null,transition:null,mode:'',mixAge:0};
  if(stadium&&id===417){rig.pachirisu=attachPachirisu(model,clips,T);return rig;}
+ if(stadium&&id===448){rig.lucario=attachLucario(model,clips,T);return rig;}
  if(stadium&&id===248){rig.tyranitar=attachTyranitar(model,clips,T);return rig;}
  if(stadium&&id===246){rig.larvitar=attachLarvitar(model,clips,T);return rig;}
  if(stadium&&id===132){rig.ditto=attachDitto(model,clips,T);return rig;}
@@ -79,6 +81,7 @@ function poseHand(c,d,r){
 }
 function pose(s,mode,dt,m){
  if(s.rig.pachirisu)return posePachirisu(s.rig.pachirisu,mode,dt,m);
+ if(s.rig.lucario)return poseLucario(s.rig.lucario,mode,dt,m);
  if(s.rig.tyranitar)return poseTyranitar(s.rig.tyranitar,mode,dt,m);
  if(s.rig.larvitar)return poseLarvitar(s.rig.larvitar,mode,dt,m);
  if(s.rig.ditto)return poseDitto(s.rig.ditto,mode,dt,m);
@@ -154,5 +157,5 @@ function strictRig(r){
  }
  return new Set([...ranges].filter(([,range])=>range[1]-range[0]>.05).map(([key])=>key.split(':')[0])).size>=2;
 }
-function hasAnimatedRig(r){if(r.stadium||r.charizard||r.mewtwo||r.charmander||r.marill||r.eevee||r.dratini||r.ditto||r.larvitar||r.pachirisu||r.tyranitar)return true;if(strictRig(r))return true;r.adaptive=attachFallback(r,r.clips,T,anatomy(r.id));return !!r.adaptive;}
+function hasAnimatedRig(r){if(r.stadium||r.charizard||r.mewtwo||r.charmander||r.marill||r.eevee||r.dratini||r.ditto||r.larvitar||r.pachirisu||r.tyranitar||r.lucario)return true;if(strictRig(r))return true;r.adaptive=attachFallback(r,r.clips,T,anatomy(r.id));return !!r.adaptive;}
 export {rigFor,pose,settle,clamp01,hasAnimatedRig};
