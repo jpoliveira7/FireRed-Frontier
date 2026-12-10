@@ -22,7 +22,7 @@ eq(R.claim(s,'month',t+60*D),{rank:'LEGEND'});eq(R.claim(s,'month',t+60*D),null)
 s=fresh();R.normalize(s,t);s.daily.wins=3;eq(R.claim(s,'first',t),{balls:20});eq(R.claim(s,'first',t),null);eq(R.claim(s,'daily',t),{balls:20,xp:100});eq(R.claim(s,'daily',t+D),null);
 s.wins=10;eq(R.claim(s,'week',t),{rank:'SSR'});eq(R.claim(s,'week',t),null);eq(R.claim(s,'event',t)?.rank,'SR');eq(R.claim(s,'season',t),{balls:20,xp:50});
 s.owned=Array.from({length:10},(_,i)=>i+1);eq(R.claim(s,'achievement:10',t),{balls:20});eq(R.claim(s,'achievement:10',t),null);
-R.normalize(s,t).birthday='12-07';eq(R.claim(s,'birthday',t),{balls:200});eq(R.claim(s,'birthday',t),null);
+s=fresh();R.normalize(s,t).birthday='12-07';eq(R.claim(s,'birthday',t),{balls:200});eq(R.claim(s,'birthday',t),null);
 const legacy={wins:55,owned:[25,150],balls:83,credits:420,summoning22:{pity:55}};
 R.normalize(legacy,t);eq(legacy.owned,[25,150]);eq(legacy.balls,83);eq(legacy.credits,420);eq(legacy.summoning22.pity,55);eq(R.available(legacy,t).weekly,0);
 for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){if(m[2].trim()&&!/type=["'](?:application\/json|module)/.test(m[1])){new vm.Script(m[2]);total++}}
