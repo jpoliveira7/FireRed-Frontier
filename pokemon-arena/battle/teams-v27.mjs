@@ -1,5 +1,6 @@
 const D=(id,name,types,base,iv,passive,attacks)=>({id,name,types,base,iv,passive,attacks});
 export const roster=[
+D(448,'Lucario',['fighting','steel'],[70,110,70,90],[16,16,16,16],'Foco Interior',[['Palma da Força','fighting'],['Canhão Flash','steel'],['Proteção','normal'],['Esfera de Aura','fighting']]),
 D(25,'Pikachu',['electric'],[35,55,40,90],[23,28,21,30],'Estática',[['Choque do Trovão','electric'],['Electrobola','electric'],['Proteção','normal'],['Trovão Supremo','electric']]),
 D(4,'Charmander',['fire'],[39,52,43,65],[25,26,22,25],'Chama',[['Brasa','fire'],['Lança-Chamas','fire'],['Proteção','normal'],['Explosão de Chamas','fire']]),
 D(1,'Bulbasaur',['grass','poison'],[45,49,49,45],[28,22,28,20],'Crescimento',[['Chicote de Vinha','grass'],['Folha Navalha','grass'],['Proteção','normal'],['Raio Solar','grass']]),
