@@ -29,6 +29,15 @@ try{
   await p.locator('[data-rewardtab281="daily"]').click();
   await p.screenshot({path:out+'/rewards-'+width+'.png'});
   await p.locator('#rewardClose28').click();
+  await p.locator('#settingsBtn').click();
+  await p.waitForFunction(()=>document.querySelector('#stadiumStatus312')?.textContent.includes('Pikachu HD ativo'));
+  assert.equal(await p.locator('#stadiumChoose312').isEnabled(),true);
+  assert.equal(await p.locator('#stadiumRestore312').isEnabled(),false);
+  await p.locator('#stadiumFile312').setInputFiles({name:'invalid.glb',mimeType:'model/gltf-binary',buffer:Buffer.alloc(16)});
+  await p.waitForFunction(()=>document.querySelector('#stadiumStatus312')?.textContent.includes('GLB original'));
+  assert.equal(await p.locator('#stadiumRestore312').isEnabled(),false);
+  await p.locator('#cancelSettings').click();
+
   await p.locator('#summonEntry22').click();
   await p.locator('.summonMenu281').waitFor();
   for(let i=0;i<5;i++){
