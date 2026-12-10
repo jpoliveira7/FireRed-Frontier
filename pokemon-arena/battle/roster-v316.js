@@ -2,6 +2,9 @@
 (function(g){
  'use strict';
  const models=Object.freeze([
+  Object.freeze({id:887,shiny:false,kind:'dragapult-local',rank:'SSR'}),
+  Object.freeze({id:937,shiny:true,kind:'ceruledge-local',rank:'SSR'}),
+  Object.freeze({id:936,shiny:false,kind:'armarouge-local',rank:'SSR'}),
   Object.freeze({id:778,shiny:false,kind:'mimikyu-local',rank:'SR'}),
   Object.freeze({id:448,shiny:true,kind:'lucario-local',rank:'SR'}),
   Object.freeze({id:417,shiny:false,kind:'pachirisu-local',rank:'R'}),
