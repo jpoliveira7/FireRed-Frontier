@@ -46,7 +46,10 @@ jobs:
         if: always()
         with:
           name: webkit-rig-audit
-          path: webkit-rig-audit.json
+          path: |
+            webkit-rig-audit.json
+            machamp-review-normal.png
+            machamp-review-shiny.png
   mobile-combat-smoke:
     needs: model-checks
     runs-on: ubuntu-24.04
