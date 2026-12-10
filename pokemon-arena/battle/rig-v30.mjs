@@ -25,7 +25,7 @@ function rigFor(model,orient,holder,id,clips=[],clipMap=null,stadium=false){
  const flameMaterials=new Set();if([4,5,6].includes(id))model.traverse(o=>{if(o.isMesh)for(const mat of (Array.isArray(o.material)?o.material:[o.material])){if(mat?.emissiveMap&&/flame|fire/i.test(o.name+' '+mat.name))flameMaterials.add(mat);}});const flameRest=[...flameMaterials].map(mat=>({mat,intensity:mat.emissiveIntensity}));
  const face=[];model.traverse(o=>{if(o.morphTargetDictionary&&o.morphTargetInfluences){for(const [name,index] of Object.entries(o.morphTargetDictionary))if(/blink|eye.?close/i.test(name))face.push({o,index});}});
  const rig={id,clips,bones,rest,positions,meshes,legs,face,flameRest,faceAtlas:stadium?null:attachFace(model,id,T),native:id===25&&!stadium?collectNative(model,bones,clips,T):[],holder,orient,root,clock:createMotionState(),scanAge:1,body:null,transition:null,mode:'',mixAge:0};
- if(stadium&&id===150){rig.mewtwo=attachMewtwo(model,clips,T);return rig;}
+ if(stadium&&id===150){rig.mewtwo=attachMewtwo(model,clips,T);const body=rig.meshes.filter(x=>x.mesh.material?.name==='body_a');if(body.length)rig.meshes=body;return rig;}
  if(stadium&&id===6){rig.charizard=attachCharizard(model,clips,T);return rig;}
  if(stadium&&id===25){rig.stadium=attachStadiumPikachu(model,clips,T);return rig;}
  rig.articulation=attachArticulation(rig,T);
