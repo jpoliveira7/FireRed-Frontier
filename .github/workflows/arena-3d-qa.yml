@@ -1,7 +1,9 @@
 name: Arena 3D QA
 on:
   push:
-    branches: [arena-3d-stability-260-qa]
+    branches: [arena-3d-stability-260-qa, pokemon-arena-legends]
+  pull_request:
+    branches: [pokemon-arena-legends]
   workflow_dispatch:
 jobs:
   model-checks:
@@ -12,7 +14,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --check pokemon-arena/battle/rig-v30.mjs && node --check pokemon-arena/battle/renderer-v37.mjs && node --check pokemon-arena/battle/engine-v201.mjs
-      - run: node pokemon-arena/battle/kabuto-motion-v2591.test.mjs && node pokemon-arena/battle/adaptive-motion-v260.test.mjs
+      - run: node pokemon-arena/battle/kabuto-motion-v2591.test.mjs && node pokemon-arena/battle/adaptive-motion-v260.test.mjs && node pokemon-arena/battle/stability-v261.test.mjs
       - run: node pokemon-arena/battle/model-audit-v260.mjs > model-audit.json
       - uses: actions/upload-artifact@v4
         if: always()
