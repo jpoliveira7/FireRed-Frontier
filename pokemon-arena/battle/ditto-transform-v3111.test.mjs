@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {formOf,transformed,transformDitto,revertDitto,transformCards,copyModelTeams} from './ditto-transform-v3111.mjs';
+import {createFighter,moveCards} from './teams-v27.mjs';
+const d=createFighter(132),t=createFighter(68),hp=d.hp,max=d.max,atk=d.atk;
+assert.equal(transformCards(d,moveCards(d))[3].transform,true);
+assert.equal(transformDitto(d,d),false);
+assert.equal(transformDitto(d,t),true);assert.equal(d.id,132);assert.equal(d.hp,hp);assert.equal(d.max,max);
+assert.equal(formOf(d).id,68);assert.deepEqual(d.types,t.types);assert.deepEqual(d.attacks,t.attacks);
+assert.notEqual(d.attacks,t.attacks);assert.equal(d.atk,t.atk);assert.equal(transformed(d),true);
+assert.equal(transformDitto(d,t),false);assert.equal(transformCards(d,moveCards(d))[3].transform,undefined);
+d.hp-=3;assert.equal(revertDitto(d),true);assert.equal(d.hp,hp-3);assert.equal(d.atk,atk);assert.equal(formOf(d).id,132);
+assert.deepEqual(copyModelTeams([[d],[t]]),[[{id:68,shiny:false}],[]]);
+console.log('Ditto transformation rules PASS');
