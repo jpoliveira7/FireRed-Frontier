@@ -1,0 +1,58 @@
+// Individual Machamp choreography. Character-space directions: +Z forward.
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const num=(x,d=0)=>Number.isFinite(x)?x:d;
+const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+const mix=(a,b,t)=>a+(b-a)*t;
+const blend=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
+const pulse=(p,a,b,c)=>p<a||p>c?0:p<b?smooth((p-a)/(b-a)):1-smooth((p-b)/(c-b));
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+export function machampAction(mode,m={}){
+ if(['attack','wind','strike','rush'].includes(mode)){
+  const name=norm(m.attackName);
+  if(name.includes('supremo')||m.kind==='super')return 'ultimate';
+  if(name.includes('vacuo'))return 'vacuum';
+  if(name.includes('cruzado'))return 'cross';
+  return m.kind==='rush'?'rush':'jab';
+ }
+ return ({move:'run',strike:'jab',wind:'jab',defend:'guard',block:'guard',damage:'hit',ko:'faint',victory:'win'})[mode]||mode;
+}
+export function machampFrame(mode,clock={},m={}){
+ const action=machampAction(mode,m),p=clamp(num(m.ap)),age=Math.max(0,num(clock.age)),t=num(clock.time),side=num(m.side,1)<0?-1:1,slot=((Math.trunc(num(m.style))%4)+4)%4,lead=slot%2===0?1:-1,phase=num(clock.phase)*Math.PI*2;
+ let twist=0,lean=.025,roll=0,lift=0,crouch=0,step=0;
+ const arms=Array.from({length:4},(_,i)=>{const s=i%2===0?1:-1,lower=i>=2;return {upper:[s*(lower?.46:.34),lower?-.72:-.48,.46],fore:[-s*.24,lower?.66:.83,.66]}});
+ function arm(i,u,f,w=1){arms[i].upper=blend(arms[i].upper,u,w);arms[i].fore=blend(arms[i].fore,f,w)}
+ function punch(i,w,cross=0){const s=i%2===0?1:-1;arm(i,[s*.18,-.05,1],[-s*cross,.03,1],w)}
+ function wind(i,w){const s=i%2===0?1:-1;arm(i,[s*.65,-.27,-.72],[-s*.12,.81,.62],w)}
+ const breathe=Math.sin(t*3)*.035;
+ for(let i=0;i<4;i++){arms[i].upper[1]+=breathe;arms[i].fore[1]+=breathe;}
+ if(action==='jab'||action==='cross'||action==='rush'){
+  const prep=pulse(p,0,.24,.46),hit=pulse(p,.25,.48,.86),second=action==='rush'?pulse(p,.52,.70,.96):0;
+  wind(slot,prep);punch(slot,hit,action==='cross'?.48:.12);punch((slot+1)%4,second,.15);
+  twist=lead*(-.42*prep+.65*hit-.42*second);lean=-.08*prep+.28*hit+.20*second;roll=-lead*.13*hit;step=.13*hit;crouch=.045*prep;
+ }else if(action==='vacuum'){
+  const draw=pulse(p,0,.31,.52),cast=pulse(p,.32,.54,.91);
+  for(let i=0;i<4;i++){const s=i%2===0?1:-1;arm(i,[s*.90,-.18,-.35],[-s*.12,.62,.65],draw);arm(i,[s*(i<2?.36:.75),i<2?.16:-.26,1],[-s*.25,.10,1],cast);}
+  lean=-.20*draw+.26*cast;crouch=.09*draw;step=.09*cast;
+ }else if(action==='ultimate'){
+  const prep=pulse(p,0,.14,.31),finish=pulse(p,.76,.88,1);let total=0;
+  for(let i=0;i<4;i++){const hit=pulse(p,.16+i*.14,.31+i*.14,.49+i*.14);wind(i,prep);punch(i,hit,.24);punch(i,finish,.10);total+=hit;twist+=(i%2===0?1:-1)*.52*hit;}
+  lean=-.16*prep+.20*clamp(total)+.28*finish;crouch=.08*prep;step=.16*finish;
+ }else if(action==='guard'||action==='charge'){
+  const w=smooth(age/.19);for(let i=0;i<4;i++){const s=i%2===0?1:-1;arm(i,[s*.19,i<2?-.22:-.62,.76],[-s*.48,i<2?.85:.72,.30],w);}crouch=.075*w;lean=.14*w;
+ }else if(action==='dodge'){
+  const w=Math.sin(Math.PI*clamp(num(m.dodgeProgress,age/.45)));roll=-side*.33*w;twist=side*.45*w;lean=.20*w;crouch=.10*w;step=.16*w;
+  for(let i=0;i<4;i++){const s=i%2===0?1:-1;arm(i,[s*.62,-.52,.38],[-s*.18,.9,.42],w);}
+ }else if(action==='run'){
+  const w=clamp(num(clock.move,1));lean=.24*w;twist=Math.sin(phase)*.16*w;roll=Math.sin(phase)*.07*w;
+  for(let i=0;i<4;i++){const s=i%2===0?1:-1,k=Math.sin(phase+i*Math.PI*.5)*w;arm(i,[s*.35,-.84,k*.64],[-s*.16,.67,.68],w);}
+ }else if(action==='hit'){
+  const w=Math.sin(Math.PI*clamp(num(m.hitProgress,age/.35)));lean=-.32*w;roll=side*.24*w;twist=-side*.34*w;
+  for(let i=0;i<4;i++){const s=i%2===0?1:-1;arm(i,[s*.85,-.37,-.40],[s*.23,-.52,.68],w);}
+ }else if(action==='intro'||action==='win'){
+  const w=smooth(age/.48);for(let i=0;i<4;i++){const s=i%2===0?1:-1;arm(i,[s*.86,i<2?.66:.08,.12],[-s*.40,.94,.18],w);}lean=-.10*w;lift=.025*Math.abs(Math.sin(t*4))*w;
+ }else if(action==='faint'){
+  const w=smooth(age/.65);lean=.85*w;roll=.48*w;for(let i=0;i<4;i++){const s=i%2===0?1:-1;arm(i,[s*.22,-1,.16],[s*.16,-1,.15],w);}
+ }
+ const feet=[-1,1].map(s=>{if(action==='run'){const k=phase+(s<0?Math.PI:0),w=clamp(num(clock.move,1));return {x:s*.02,y:Math.max(0,Math.sin(k))*.14*w,z:Math.cos(k)*.22*w,plant:Math.sin(k)<=0};}return {x:s*(.035+crouch*.5)+(action==='dodge'?side*step*.4:0),y:0,z:s*lead*step,plant:true};});
+ return {action,arms,feet,twist,lean,roll,lift,crouch};
+}
