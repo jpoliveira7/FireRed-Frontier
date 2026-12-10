@@ -1,3 +1,4 @@
+import {cinematicImpact} from './cinematic-impact-v254.mjs?v=2540';
 // Individual attack choreography. Rendering data only; damage stays in the simulation.
 const PI=Math.PI,TAU=PI*2,clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,t)=>a+(b-a)*t,hash=x=>{const n=Math.sin(x*127.1+311.7)*43758.5453;return n-Math.floor(n);};
 const palettes={electric:[0xffb52b,0xfff8b5,0xffdf53],flying:[0x74d9fa,0xe4faff,0xacebff],fire:[0xff4b19,0xffe6a1,0xffa53d],water:[0x259cfa,0xc3f7ff,0x65d4ff],grass:[0x55c94f,0xe5ffc2,0xb3ed58],dark:[0x9963e4,0xe9c9ff,0x5c56b8],normal:[0xe7d2af,0xfff6dd,0xc4e4f6]};
@@ -9,7 +10,7 @@ export function sampleEffects({time=0,active=null,player,enemy,projectiles=[],fx
  const line=(a,b,color,alpha)=>{if(alpha>.005)lines.push({a,b,color,alpha:clamp(alpha)});};
  const ring=(x,y,z,r,color,alpha)=>{if(alpha>.005&&r>0)rings.push({x,y,z,r,color,alpha:clamp(alpha)});};
  const light=(x,y,z,color,intensity)=>lights.push({x,y,z,color,intensity});
- const pal=t=>palettes[t]||palettes.normal;
+ const extraPalettes={"ice":[10479103,15334143,10479103],"rock":[12094295,14992538,12094295],"ground":[11499591,15907955,11499591],"fighting":[15303766,16766885,15303766],"psychic":[15497692,16234495,15497692],"ghost":[9724889,13022463,9724889],"steel":[9350344,15070463,9350344],"dragon":[6645224,16757357,6645224],"poison":[11098831,14917865,11098831],"bug":[10402627,14871947,10402627],"fairy":[15962572,16767470,15962572]};const pal=t=>palettes[t]||extraPalettes[t]||palettes.normal;
  const dx=enemy.x-player.x,dz=enemy.z-player.z,len=Math.hypot(dx,dz)||1,ux=dx/len,uz=dz/len,sx=-uz,sz=ux;
  function arc(a,b,seed,spread,c,alpha=1){let prev=a;const count=low?5:9;for(let i=1;i<=count;i++){const u=i/count,k=Math.sin(u*PI)*spread,h=seed+i*3.1+Math.floor(time*24)*.67,pt=[mix(a[0],b[0],u)+(hash(h)-.5)*k,mix(a[1],b[1],u)+(hash(h+1)-.5)*k,mix(a[2],b[2],u)+(hash(h+2)-.5)*k];line(prev,pt,c[0],alpha);line(prev,pt,c[1],alpha*.48);prev=pt;}}
  function circle(x,y,z,r,sx,sz,c,alpha,segments=16){for(let j=0;j<segments;j++){const a=j*TAU/segments,b=(j+1)*TAU/segments;const pt=q=>[x+sx*Math.cos(q)*r,y+Math.sin(q)*r,z+sz*Math.cos(q)*r];line(pt(a),pt(b),c,alpha);}}
@@ -47,6 +48,6 @@ export function sampleEffects({time=0,active=null,player,enemy,projectiles=[],fx
  if(enemyAttack?.projectile)travel({...enemyAttack.projectile,kind:'bolt'},enemyType,attackStyle(enemyType,'bolt'));
  if(kind==='basic'||kind==='rush'){const k=clamp(1-Math.abs(ap-.40)/.20);for(let i=0;i<6;i++){const w=(i%2?1:-1)*(.13+i*.04);line([player.x-ux*.1+sx*w,.23+i*.07,player.z-uz*.1+sz*w],[player.x-ux*.65+sx*w,.20+i*.07,player.z-uz*.65+sz*w],0xfff6dd,k*.65);}}
  for(const p of projectiles)travel(p,p.type||type,attackStyle(p.type||type,p.kind,p.id));
- for(const f of fx)if(f.actual)impact(f);
+ const accents={sprites:[],lines:[],rings:[]};for(const f of fx)if(f.actual){impact(f);const out=cinematicImpact({...f,type:f.type||(f.kind==='enemy'?enemyType:playerType)},low);for(const k of Object.keys(accents))accents[k].push(...out[k]);}sprites.unshift(...accents.sprites);lines.unshift(...accents.lines);rings.unshift(...accents.rings);
  return {sprites:sprites.slice(0,low?70:150),lines:lines.slice(0,low?180:420),rings:rings.slice(0,8),lights:lights.sort((a,b)=>b.intensity-a.intensity).slice(0,2)};
 }

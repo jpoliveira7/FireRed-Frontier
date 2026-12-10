@@ -1,4 +1,4 @@
-import {locomotionProfile,signaturePose} from './living-motion-v216.mjs';
+import {locomotionProfile,signaturePose} from './living-motion-v216.mjs?v=2540';
 import * as T from 'three';
 import {anatomy,skeletalPose} from './anatomy-v205.mjs?v=210';
 import {createMotionState,advanceMotion} from './motion-v30.mjs?v=260';

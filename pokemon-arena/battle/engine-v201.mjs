@@ -7,15 +7,15 @@ import {createPerformanceGovernor} from './performance-v22.mjs';
 import {sequence,advanceSequence,presentation,battleSummary} from './presentation-v29.mjs';
 import {roster,createFighter,createTeams,nextAlive,teamFraction,attackDamage,moveCards,academyCards,applyCondition,stepCondition,typeFactor} from './teams-v27.mjs?v=218';
 import {basicAction,scaledDamage,isMelee,isRanged,createProjectile,stepProjectile,canVanish,canQueue} from './rules-v31.mjs?v=282';
-import {advanceOpponent} from './opponent-v36.mjs?v=2530';
+import {advanceOpponent} from './opponent-v36.mjs?v=2540';
 import {ease,advanceMotion} from './dynamic-battle-v253.mjs?v=2530';
 import {rivalStep,captureFrame} from './tactics-v2182.mjs';
 import {createMind,observeMind,tacticalProfile,counterWindow,rivalChain} from './intelligent-combat-v252.mjs?v=2520';
 const minds=new WeakMap();function mindFor(mon){if(!minds.has(mon))minds.set(mon,createMind());return minds.get(mon)}
 import {difficulty,canEvade,rivalGuard} from './difficulty-v36.mjs?v=282';
 import {mul,norm,sub,cross,dot,view,proj,transform,createWorld} from './world-v14.mjs';
-import {createDirector,directCamera} from './camera-v36.mjs';
-import {createArenaRenderer} from './renderer-v37.mjs?v=282';
+import {createDirector,directCamera} from './camera-v36.mjs?v=2540';
+import {createArenaRenderer} from './renderer-v37.mjs?v=2540';
 const $=id=>document.getElementById(id),canvas=$('arena'),app=$('app'),PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 let failureReported=false;
 function fail(msg){if(failureReported)return;failureReported=true;const token=new URLSearchParams(location.search).get('integrated');if(token&&parent!==window){parent.postMessage({type:'arena20-v203-error',token,reason:String(msg).slice(0,160)},location.origin)}const e=$('error');e.hidden=false;e.textContent=msg+'. ';const a=document.createElement('a');a.href='../integration.html';a.textContent='Voltar ao jogo preservado';a.style.color='#c6edac';if(!token)e.append(a);$('start').disabled=true;}

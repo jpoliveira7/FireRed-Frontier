@@ -1,3 +1,4 @@
+import {speciesAccent} from './cinematic-impact-v254.mjs?v=2540';
 // Species-specific, presentation-only accents.
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 const fast=new Set([16,17,18,21,22,25,26,38,53,59,78,84,85,123,135,142,145,252,253,254]),heavy=new Set([3,6,9,31,34,68,76,80,89,95,103,112,113,115,128,130,131,143,149]);
@@ -12,4 +13,4 @@ else if(family==='wing'){add('lwing','z',.27*w-.35*k);add('rwing','z',-.27*w+.35
 else if(['blade','punch','kick','tail'].includes(family)){add('spine2','y',side*(-.22*w+.35*k));if(family==='kick'){add(side>0?'lthigh':'rthigh','x',-.35*k);add(side>0?'lleg':'rleg','x',.22*w)}else if(family==='tail'){add('tail1','y',side*(-.30*w+.44*k));add('tail2','y',side*.30*k)}else{add(side>0?'larm':'rarm','x',.22*w-.45*k);add(side>0?'lforearm':'rforearm','z',side*.24*k)}body.roll=side*(-.06*w+.14*k);body.lean=.09*k}
 else if(['earth','heavy'].includes(family)){add('spine1','x',.18*w-.22*k);add('larm','x',-.25*w+.28*k);add('rarm','x',-.25*w+.28*k);body.lean=-.09*w+.13*k;body.lift=.07*w}
 else if(family==='ghost'){add('head','z',side*(.19*w-.24*k));add('larm','z',.23*k);add('rarm','z',-.23*k);body.lift=.06*w+.08*k;body.roll=.07*side*k}
-else{add('spine1','x',.12*w-.23*k);body.lean=.13*k;body.lift=.035*k}return {family,bones,body}}
+else{add('spine1','x',.12*w-.23*k);body.lean=.13*k;body.lift=.035*k}const accent=speciesAccent(id,p);body.lean+=accent.lean;body.roll+=accent.roll*side;body.lift+=accent.lift;return {family,bones,body}}
