@@ -1,5 +1,5 @@
 import {sceneFor,createCinematicStage} from './cinematic-stage-v214.mjs';
-import {createBattleEffects} from './vfx-renderer-v36.mjs?v=2540';
+import {createBattleEffects} from './vfx-renderer-v36.mjs?v=2700';
 import {createHDStage} from './stage-v37.mjs?v=2700';
 import * as T from 'three';
 import {lightMood} from './forest-materials-v32.mjs';
