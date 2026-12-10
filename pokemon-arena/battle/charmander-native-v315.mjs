@@ -1,5 +1,4 @@
 import {loadHostedModel,hasHostedModel} from './hosted-models-v3117.mjs';
-import {loadHostedModel} from './hosted-models-v3117.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const CHARMANDER_FILE='charmander-shiny.glb';
 export const CHARMANDER_SHA='e27848653ce0b4e6afb5f8697919fdd24ff649ac253753960e3ca0c308c0ecce';
@@ -22,7 +21,7 @@ async function request(mode,fn){const db=await openDB();try{return await new Pro
 export async function saveCharmander(file){const bytes=await file.arrayBuffer(),info=await inspectCharmander(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
 export async function loadCharmander(){const hosted=await loadHostedModel(4,inspectCharmander);if(hosted)return hosted;return loadLocalCharmander();}
 export async function availableCharmander(){return await hasHostedModel(4)||!!(await loadLocalCharmander());}
-async function loadLocalCharmander(){const hosted=await loadHostedModel(4,inspectCharmander);if(hosted)return hosted;try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectCharmander(bytes);return bytes;}catch(e){console.warn('Charmander local indisponível',e);return null;}}
+async function loadLocalCharmander(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectCharmander(bytes);return bytes;}catch(e){console.warn('Charmander local indisponível',e);return null;}}
 export async function clearCharmander(){await request('readwrite',s=>s.delete(KEY));}
 
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
