@@ -1,5 +1,4 @@
 import {loadHostedModel,hasHostedModel} from './hosted-models-v3117.mjs';
-import {loadHostedModel} from './hosted-models-v3117.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const LARVITAR_FILE='larvitar.glb';
 export const LARVITAR_SHA='db1c2f648f8cd14abded2f316dedc753e2ee551eaf448f80cf78903c62628a08';
@@ -22,7 +21,7 @@ async function request(mode,fn){const db=await openDB();try{return await new Pro
 export async function saveLarvitar(file){const bytes=await file.arrayBuffer(),info=await inspectLarvitar(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
 export async function loadLarvitar(){const hosted=await loadHostedModel(246,inspectLarvitar);if(hosted)return hosted;return loadLocalLarvitar();}
 export async function availableLarvitar(){return await hasHostedModel(246)||!!(await loadLocalLarvitar());}
-async function loadLocalLarvitar(){const hosted=await loadHostedModel(246,inspectLarvitar);if(hosted)return hosted;try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectLarvitar(bytes);return bytes;}catch(e){console.warn('Larvitar local indisponível',e);return null;}}
+async function loadLocalLarvitar(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectLarvitar(bytes);return bytes;}catch(e){console.warn('Larvitar local indisponível',e);return null;}}
 export async function clearLarvitar(){await request('readwrite',s=>s.delete(KEY));}
 
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
