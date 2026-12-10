@@ -70,6 +70,20 @@ try{
    assert.equal(await p.locator('#nextBanner281').isVisible(),false);
   }
   await p.locator('#summonClose22').click();await p.locator('#dexBtn').click();await p.locator('#roster button[data-id]').first().waitFor();assert.deepEqual((await p.locator('#roster button[data-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.id)))).sort((a,b)=>a-b),[4,6,25,68,132,133,147,150,183,246,248,417]);await p.locator('#back').click();await p.locator('#arenaPlay240').click();assert.deepEqual((await p.locator('#modes button[data-mode]').evaluateAll(bs=>bs.map(b=>b.dataset.mode))).sort(),['free','survival','tower','training']);assert.equal(errors.length,0,errors.join('; '));
+  // Clean device: an owned but absent GLB must never block the first battle.
+  await p.locator('#modes button[data-mode="free"]').click();
+  await p.locator('#mlStart').waitFor();
+  assert.equal(await p.locator('#mlStart').isEnabled(),true);
+  assert.deepEqual(await p.locator('#mlRoster [data-ml-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.mlId))),[68]);
+  assert.equal(await p.locator('#mlRoster [data-ml-id="68"]').getAttribute('aria-pressed'),'true');
+  const stored=await p.evaluate(()=>JSON.parse(localStorage.getItem('arena-legends-v1')));
+  assert.ok(stored.owned.includes(4)&&stored.owned.includes(25)&&stored.owned.includes(68));
+  await p.locator('#mlStart').click();
+  await p.waitForFunction(()=>!!sessionStorage.getItem('arena20-v202-duel'));
+  const duel=await p.evaluate(()=>JSON.parse(sessionStorage.getItem('arena20-v202-duel')));
+  assert.ok(duel.curated&&duel.fighters.every(f=>f.id===68&&!f.shiny));
+  assert.equal(await p.locator('#modelBack316').count(),0);
+  assert.equal(errors.length,0,errors.join('; '));
   console.log('V28.1 menu smoke '+width+'x'+height+' PASS');
   await c.close();
  }
