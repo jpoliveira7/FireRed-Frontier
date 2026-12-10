@@ -7,6 +7,7 @@ const blend=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
 const pulse=(p,a,b,c)=>p<a||p>c?0:p<b?smooth((p-a)/(b-a)):1-smooth((p-b)/(c-b));
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 export function machampAction(mode,m={}){
+ if(mode==='idle'&&num(m.speed)>.18)return 'run';
  if(['attack','wind','strike','rush'].includes(mode)){
   const name=norm(m.attackName);
   if(name.includes('karate'))return 'chop';
