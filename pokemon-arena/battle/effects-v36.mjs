@@ -1,3 +1,4 @@
+import {projectileVFX} from './signature-vfx-v272.mjs';
 import {accentEffects} from './cinematic-v270.mjs';
 import {cinematicImpact} from './cinematic-impact-v254.mjs?v=2540';
 // Individual attack choreography. Rendering data only; damage stays in the simulation.
@@ -48,7 +49,7 @@ export function sampleEffects({time=0,active=null,player,enemy,projectiles=[],fx
  if(enemyAttack?.phase==='wind'){const q=clamp(enemyAttack.t/(enemyAttack.wind||1.30));prepare(enemy,-ux,-uz,enemyType,attackStyle(enemyType,'bolt'),q);ring(enemy.x,.05,enemy.z,.68+q*.17,0xf98747,.28+q*.42);}
  if(enemyAttack?.projectile)travel({...enemyAttack.projectile,kind:'bolt'},enemyType,attackStyle(enemyType,'bolt'));
  if(kind==='basic'||kind==='rush'){const k=clamp(1-Math.abs(ap-.40)/.20);for(let i=0;i<6;i++){const w=(i%2?1:-1)*(.13+i*.04);line([player.x-ux*.1+sx*w,.23+i*.07,player.z-uz*.1+sz*w],[player.x-ux*.65+sx*w,.20+i*.07,player.z-uz*.65+sz*w],0xfff6dd,k*.65);}}
- for(const p of projectiles)travel(p,p.type||type,attackStyle(p.type||type,p.kind,p.id));
+ for(const p of projectiles){const out=projectileVFX({...p,type:p.type||type},time,low);sprites.unshift(...out.sprites);lines.unshift(...out.lines);rings.unshift(...out.rings);light(p.x,.76,p.z,pal(p.type||type)[0],p.kind==='super'?7:3);}
  const accents={sprites:[],lines:[],rings:[]};for(const f of fx)if(f.actual){impact(f);const out=cinematicImpact({...f,type:f.type||(f.kind==='enemy'?enemyType:playerType)},low);const extra=accentEffects({...f,type:f.type||(f.kind==='enemy'?enemyType:playerType)},low);for(const k of Object.keys(accents))accents[k].push(...extra[k],...out[k]);}sprites.unshift(...accents.sprites);lines.unshift(...accents.lines);rings.unshift(...accents.rings);
  return {sprites:sprites.slice(0,low?70:150),lines:lines.slice(0,low?180:420),rings:rings.slice(0,8),lights:lights.sort((a,b)=>b.intensity-a.intensity).slice(0,2)};
 }
