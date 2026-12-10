@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import './roster-v316.js';
 const p=globalThis.ArenaRoster316;
-assert.deepEqual([...p.ids].sort((a,b)=>a-b),[4,6,25,68,150,183]);
-assert.equal(p.permits(4,true),true);assert.equal(p.permits(4,false),false);assert.equal(p.permits(7,false),false);assert.equal(p.permits(183,false),true);assert.equal(p.permits(25,true),false);assert.equal(p.permits(183,true),false);
+assert.deepEqual([...p.ids].sort((a,b)=>a-b),[4,6,25,68,133,150,183]);
+assert.equal(p.permits(4,true),true);assert.equal(p.permits(4,false),false);assert.equal(p.permits(7,false),false);assert.equal(p.permits(183,false),true);assert.equal(p.permits(25,true),false);assert.equal(p.permits(183,true),false);assert.equal(p.permits(133,false),true);assert.equal(p.permits(133,true),false);
 assert.deepEqual(p.odds(),{R:90,SR:0,SSR:9,LEGEND:1});
 assert.equal(p.rankFor('SR',true),'SSR');
 const ten=p.draw({count:10,pity:0,random:()=>.9});assert.equal(ten.result.at(-1).rank,'SSR');assert.ok(ten.result.every(v=>p.permits(v.id,v.shiny)));
