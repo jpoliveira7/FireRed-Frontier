@@ -1,3 +1,4 @@
+import {collectNativeCombat,nativeCombatPose} from './native-combat-v310.mjs';
 import {machampFrame,machampAction} from './machamp-choreography-v300.mjs?v=3000';
 import {attachArticulation,applyArticulation,anatomicalTraits} from './anatomical-motion-v290.mjs?v=2900';
 import {speciesPerformance} from './species-performance-v271.mjs?v=2740';
@@ -22,6 +23,7 @@ function rigFor(model,orient,holder,id,clips=[]){
  const rig={id,clips,bones,rest,positions,meshes,legs,face,flameRest,faceAtlas:attachFace(model,id,T),native:id===25?collectNative(model,bones,clips,T):[],holder,orient,root,clock:createMotionState(),scanAge:1,body:null,transition:null,mode:'',mixAge:0};
  rig.articulation=attachArticulation(rig,T);
  if(id===68)for(const c of rig.articulation.arms)c.digits=discoverDigits(c,rig);
+ if(id===68)rig.nativeCombat=collectNativeCombat(rig,model,clips,T);
  return rig;
 }
 // Rotate about an actual character-space axis, not an arbitrary imported bone axis.
@@ -80,6 +82,7 @@ function pose(s,mode,dt,m){
    const target=(bone,dir)=>bone.getWorldPosition(new T.Vector3()).add(new T.Vector3(...dir).normalize().applyQuaternion(q));
    aim(c.arm,c.elbow,target(c.arm,d.upper));aim(c.elbow,c.hand,target(c.elbow,d.fore));poseHand(c,d,r);
   }
+  if(nativeCombatPose(r,mode,individual.action,m,T)){individual.lean=0;individual.roll=0;individual.lift=0;r.nativeCombatActive=true;}else r.nativeCombatActive=false;
  }else applyArticulation(r,mode,m,T);
  updateFace(r.faceAtlas,r.id,mode,r.clock.age,r.clock.time,m.hpRatio??1,r.id===16?m.enemyStrike||0:m.ap||0,m.kind);
  for(const f of r.face){const p=(r.clock.time+1.6)%3.7;f.o.morphTargetInfluences[f.index]=p<.13?Math.sin(p/.13*Math.PI):0;}
