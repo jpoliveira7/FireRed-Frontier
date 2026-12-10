@@ -1,5 +1,7 @@
 const D=(id,name,types,base,iv,passive,attacks)=>({id,name,types,base,iv,passive,attacks});
 export const roster=[
+D(384,'Rayquaza',['dragon','flying'],[105,150,90,95],[16,16,16,16],'',[['Garra do Dragão','dragon'],['Pulso do Dragão','dragon'],['Proteção','normal'],['Ascensão do Dragão','flying']]),
+D(1000,'Gholdengo',['steel','ghost'],[87,60,95,84],[16,16,16,16],'',[['Bola Sombria','ghost'],['Chuva de Moedas','steel'],['Proteção','normal'],['Canhão Flash','steel']]),
 D(887,'Dragapult',['dragon','ghost'],[88,120,75,142],[16,16,16,16],'',[['Garra do Dragão','dragon'],['Bola Sombria','ghost'],['Proteção','normal'],['Pulso do Dragão','dragon']]),
 D(937,'Ceruledge',['fire','ghost'],[75,125,80,85],[16,16,16,16],'',[['Lâmina Amarga','fire'],['Garra Sombria','ghost'],['Proteção','normal'],['Espada Fantasma','ghost']]),
 D(936,'Armarouge',['fire','psychic'],[85,60,100,75],[16,16,16,16],'',[['Canhão de Armadura','fire'],['Psíquico','psychic'],['Proteção','normal'],['Explosão de Fogo','fire']]),
