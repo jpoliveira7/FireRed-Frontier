@@ -1,6 +1,6 @@
 import {sceneFor,createCinematicStage} from './cinematic-stage-v214.mjs';
 import {createBattleEffects} from './vfx-renderer-v36.mjs?v=2540';
-import {createHDStage} from './stage-v37.mjs';
+import {createHDStage} from './stage-v37.mjs?v=2700';
 import * as T from 'three';
 import {lightMood} from './forest-materials-v32.mjs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -136,6 +136,6 @@ let frameIndex=0;function draw({camera,target,aspect,dt,pm,em,yaw,playerGround,e
  const mm={...motion,actorSide:i,ap:i?(mode==='wind'?motion.enemyWind*.4:.42+motion.enemyStrike*.58):motion.ap,kind:i?'bolt':motion.kind,attackName:i?motion.enemyAttackName:motion.attackName,attackType:i?motion.enemyAttackType:motion.attackType,style:i?motion.enemyStyle:motion.style,speed,forward,side:mode==='dodge'?(i?motion.enemyDodgeSide:motion.dodgeSide):side,dodgeProgress:i?motion.enemyDodgeProgress:motion.dodgeProgress,alert:motion.alert,hpRatio:i?motion.enemyHP:motion.playerHP,hitProgress:i?motion.enemyHitProgress:motion.playerHitProgress,turnRate:dt>0?delta/dt:0,reset};
  s.root.matrix.makeRotationY(angle);s.root.matrix.setPosition(pos[0],0,pos[1]);s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);
  const body=pose(s,mode,dt,mm);s.root.matrix.makeRotationFromEuler(new T.Euler(body.lean,angle,body.roll,'YXZ'));if(absorb>0){const k=Math.max(.02,1-absorb);s.root.matrix.scale(new T.Vector3(k,k,k));}s.root.matrix.setPosition(pos[0],0,pos[1]);s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);settle(s,dt,body.lift*(1-absorb),qualityLow);
-});forest.update(dt);const mood=lightMood(effects?.time||0,effects);ambient.intensity=mood.ambient;sun.intensity=mood.sun;rim.intensity=mood.rim;if(effects)battleEffects.draw(effects);renderer.render(scene,cam);}
+});forest.clearSight?.(camera,[ [playerGround[0],.85,playerGround[1]],[enemyGround[0],.85,enemyGround[1]] ]);forest.update(dt);const mood=lightMood(effects?.time||0,effects);ambient.intensity=mood.ambient;sun.intensity=mood.sun;rim.intensity=mood.rim;if(effects)battleEffects.draw(effects);renderer.render(scene,cam);}
 onStatus(0,0);function setQuality(q){qualityLow=!q.shadows;const ratio=Math.max(.75,Math.min(1.5,q.ratio));if(ratio!==currentRatio){currentRatio=ratio;renderer.setPixelRatio(ratio);width=height=0;}renderer.shadowMap.enabled=q.shadows&&!low;sun.castShadow=q.shadows&&!low;sun.shadow.needsUpdate=true;}return {ready,prepareTeams,missingModels,modelKind:(id,side,shiny)=>slots.get(keyFor(id,side,shiny))?.kind,draw,setQuality,isSuspended:()=>disabled||recovery.lost(),setArenaPhoto:forest.setPhoto,resetArenaPhoto:forest.resetPhoto,arenaStats:forest.stats};
 }
