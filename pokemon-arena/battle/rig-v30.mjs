@@ -1,3 +1,4 @@
+import {attachArticulation,applyArticulation,anatomicalTraits} from './anatomical-motion-v290.mjs?v=2900';
 import {speciesPerformance} from './species-performance-v271.mjs?v=2740';
 import {flameMotion} from './visual-fidelity-v274.mjs';
 import {attachFallback,animateFallback} from './adaptive-motion-v260.mjs?v=2612';
@@ -17,7 +18,8 @@ function rigFor(model,orient,holder,id,clips=[]){
  for(const side of ['l','r']){const hip=bones.get(side+'thigh'),knee=bones.get(side+'leg'),foot=bones.get(side+'foot');if(!hip||!knee||!foot)continue;const a=hip.getWorldPosition(new T.Vector3()),b=knee.getWorldPosition(new T.Vector3()),c=foot.getWorldPosition(new T.Vector3()),ab=b.clone().sub(a),ac=c.clone().sub(a),pole=ab.clone().addScaledVector(ac,-ab.dot(ac)/(ac.lengthSq()||1));if(pole.lengthSq()<1e-10)pole.set(0,0,-1);const inv=root.getWorldQuaternion(new T.Quaternion()).invert();legs.push({side,hip,knee,foot,restFoot:root.worldToLocal(c.clone()),pole:pole.normalize().applyQuaternion(inv),footRot:inv.clone().multiply(foot.getWorldQuaternion(new T.Quaternion())),l1:a.distanceTo(b),l2:b.distanceTo(c)});}
  const flameMaterials=new Set();if([4,5,6].includes(id))model.traverse(o=>{if(o.isMesh)for(const mat of (Array.isArray(o.material)?o.material:[o.material])){if(mat?.emissiveMap&&/flame|fire/i.test(o.name+' '+mat.name))flameMaterials.add(mat);}});const flameRest=[...flameMaterials].map(mat=>({mat,intensity:mat.emissiveIntensity}));
  const face=[];model.traverse(o=>{if(o.morphTargetDictionary&&o.morphTargetInfluences){for(const [name,index] of Object.entries(o.morphTargetDictionary))if(/blink|eye.?close/i.test(name))face.push({o,index});}});
- return {id,clips,bones,rest,positions,meshes,legs,face,flameRest,faceAtlas:attachFace(model,id,T),native:id===25?collectNative(model,bones,clips,T):[],holder,orient,root,clock:createMotionState(),scanAge:1,body:null,transition:null,mode:'',mixAge:0};
+ const rig={id,clips,bones,rest,positions,meshes,legs,face,flameRest,faceAtlas:attachFace(model,id,T),native:id===25?collectNative(model,bones,clips,T):[],holder,orient,root,clock:createMotionState(),scanAge:1,body:null,transition:null,mode:'',mixAge:0};
+ rig.articulation=attachArticulation(rig,T);return rig;
 }
 // Rotate about an actual character-space axis, not an arbitrary imported bone axis.
 function turn(r,name,axis,angle){const b=r.bones.get(name.toLowerCase());if(!b||!b.parent||Math.abs(angle)<1e-6)return;b.parent.updateWorldMatrix(true,false);r.root.getWorldQuaternion(q1);b.parent.getWorldQuaternion(q2).invert();tmp.copy(axis).applyQuaternion(q1).applyQuaternion(q2).normalize();b.quaternion.premultiply(q3.setFromAxisAngle(tmp,angle));b.updateWorldMatrix(false,true);}
@@ -33,7 +35,7 @@ function wing(r,side,angle,fold){
 function pose(s,mode,dt,m){
  const r=s.rig;if(r.mode!==mode||m.reset){r.transition=new Map([...r.rest.keys()].map(b=>[b,b.quaternion.clone()]));r.fromBody=r.body?{...r.body}:null;r.mode=mode;r.mixAge=0;}r.mixAge+=dt;
  const custom=r.id!==25&&r.id!==16,family=anatomy(r.id),motionId=custom?(family==='bird'?16:25):r.id;const motion=m.actorSide===0&&motionId===16?{...m,enemyWind:m.ap,enemyStrike:m.ap}:m;
- const v=advanceMotion(r.clock,motionId,mode,dt,{...motion,traits:locomotionProfile(r.id)});let customBody=null;
+ const v=advanceMotion(r.clock,motionId,mode,dt,{...motion,traits:anatomicalTraits(r.articulation?.profile,locomotionProfile(r.id))});let customBody=null;
  for(const [b,q] of r.rest){b.quaternion.copy(q);b.position.copy(r.positions.get(b));}r.root.updateWorldMatrix(true,true);
  if(custom){const result=skeletalPose(r.id,mode,v,r.clock,m);customBody=result.body;for(const [name,axis,angle] of result.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle);if(family==='bird'){for(const side of ['l','r'])wing(r,side,v.wing,v.wingFold);for(const leg of r.legs)footIK(r,leg,leg.side==='l'?v.footL:v.footR);}else if(family==='biped'){for(const leg of r.legs)footIK(r,leg,leg.side==='l'?v.footL:v.footR);}}else{
  turn(r,'Spine1',X,v.spineX);turn(r,'Spine2',Y,v.spineY);turn(r,'Spine3',X,v.spineX*.35);turn(r,'Head',X,v.headX);turn(r,'Head',Y,v.headY);turn(r,'Head',Z,v.headZ);turn(r,'Waist',X,v.spineX*.28);turn(r,'Tail1',Y,v.tail);turn(r,'Tail2',Z,v.tail*.48);turn(r,'Tail3',Y,v.tail*.30);
@@ -45,6 +47,8 @@ function pose(s,mode,dt,m){
  if(r.adaptive)animateFallback(r.adaptive,mode,dt,r.clock,m);
  const perf=speciesPerformance(r.id,mode,r.clock,m);for(const [name,axis,angle] of perf.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle);const sig=signaturePose(r.id,mode,m);for(const [name,axis,angle] of sig.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle*(r.id===25||r.id===16?.5:1));
  if([4,5,6].includes(r.id)){let i=0;for(const [name] of r.bones){if(!/flame|fire/.test(name))continue;const f=flameMotion(r.clock.time,i++,mode);turn(r,name,X,f.x);turn(r,name,Z,f.z);}for(const {mat,intensity} of r.flameRest)if(Number.isFinite(intensity))mat.emissiveIntensity=intensity*flameMotion(r.clock.time,0,mode).glow;}
+ // Resolve arm chains in character space after all generic rotations and before blending.
+ applyArticulation(r,mode,m,T);
  updateFace(r.faceAtlas,r.id,mode,r.clock.age,r.clock.time,m.hpRatio??1,r.id===16?m.enemyStrike||0:m.ap||0,m.kind);
  for(const f of r.face){const p=(r.clock.time+1.6)%3.7;f.o.morphTargetInfluences[f.index]=p<.13?Math.sin(p/.13*Math.PI):0;}
  const u=clamp01(r.mixAge/(mode==='hit'?.045:.14)),blend=u*u*(3-2*u);if(r.transition&&blend<1)for(const [b,q] of r.transition)b.quaternion.copy(q.clone().slerp(b.quaternion.clone(),blend));
@@ -62,6 +66,7 @@ function strictRig(r){
  if(r.id===140&&r.bones.size<3){r.kabuto=attachKabutoDeform(r.meshes);return !!r.kabuto;}
  if(r.bones.size<3)return false;
  if(r.id===25||r.id===16)return true;
+ if(r.articulation?.arms.length>=2)return true;
  const v=Object.fromEntries(['headX','headY','headZ','tail','spineX','spineY','ear','armL','armR','elbowL','elbowR','lift','lean','roll','breath'].map(k=>[k,.2]));
  const ranges=new Map();
  for(const mode of ['idle','move','attack','hit','guard','dodge'])for(const t of [.1,.45,.8]){
