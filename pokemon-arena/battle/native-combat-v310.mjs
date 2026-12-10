@@ -18,12 +18,13 @@ export function nativeAction(mode,action,m={}){
  if(mode==='run'||action==='run'){if(m.forward<-.55)return 'back';if(Math.abs(m.side||0)>.65)return m.side<0?'left':'right';return 'run';}
  return action||mode;
 }
-export function findNativeClip(clips,key){
+export function findNativeClip(clips,key,map){
+ if(map&&Object.hasOwn(map,key))return clips.find(c=>c.name===map[key])||null;
  const names=aliases[key]||[key];
  for(const a of names){const c=clips.find(c=>normalize(c.name)===normalize(a));if(c)return c;}
  return null;
 }
-export function collectNativeCombat(r,model,clips,T){
+export function collectNativeCombat(r,model,clips,T,clipMap=null){
  const bank=new Map(),bones=new Map();model.traverse(b=>{if(b.isBone){bones.set(b.name,b);bones.set(b.uuid,b);}});
  for(const c of clips||[]){if(!Number.isFinite(c.duration)||c.duration<=.05)continue;const channels=[];
   for(const tr of c.tracks||[]){let parsed;try{parsed=T.PropertyBinding.parseTrackName(tr.name);}catch{continue;}
@@ -35,10 +36,10 @@ export function collectNativeCombat(r,model,clips,T){
   const valid=chains.length===4&&legs.length===2&&chains.every(c=>set.has(c.arm)&&set.has(c.elbow))&&legs.every(l=>set.has(l.hip)&&set.has(l.knee));
   bank.set(c,{channels,valid,coverage:channels.length});
  }
- return {clips:clips||[],bank};
+ return {clips:clips||[],bank,clipMap};
 }
 export function nativeCombatPose(r,mode,action,m,T){
- const lib=r.nativeCombat;if(!lib)return false;const key=nativeAction(mode,action,m),clip=findNativeClip(lib.clips,key),entry=lib.bank.get(clip);
+ const lib=r.nativeCombat;if(!lib)return false;const key=nativeAction(mode,action,m),clip=findNativeClip(lib.clips,key,lib.clipMap),entry=lib.bank.get(clip);
  if(!entry?.valid)return false;
  const loop=['idle','run','back','left','right','guard','charge'].includes(key);
  const phase=Number.isFinite(m.ap)?Math.max(0,Math.min(1,m.ap)):0;
@@ -49,4 +50,6 @@ export function nativeCombatPose(r,mode,action,m,T){
  for(const [bone,q] of sampled)bone.quaternion.copy(q);
  return true;
 }
-export function nativeCombatAudit(r){const lib=r.nativeCombat;if(!lib)return [];return lib.clips.map(c=>({name:c.name,duration:c.duration,channels:lib.bank.get(c)?.coverage||0,compatible:!!lib.bank.get(c)?.valid,actions:Object.keys(aliases).filter(k=>findNativeClip(lib.clips,k)===c)}));}
+export function nativeCombatAudit(r){const lib=r.nativeCombat;if(!lib)return [];return lib.clips.map(c=>({name:c.name,duration:c.duration,channels:lib.bank.get(c)?.coverage||0,compatible:!!lib.bank.get(c)?.valid,actions:Object.keys(aliases).filter(k=>findNativeClip(lib.clips,k,lib.clipMap)===c)}));}
+
+export function hasNativeActions(r,actions){const lib=r.nativeCombat;return !!lib&&actions.every(key=>lib.bank.get(findNativeClip(lib.clips,key,lib.clipMap))?.valid===true);}
