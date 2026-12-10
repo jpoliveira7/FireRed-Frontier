@@ -6,8 +6,8 @@ const u16=(v,i)=>v.getUint16(i,true),u32=(v,i)=>v.getUint32(i,true);
 export async function inspectPack(file){
  if(!file||file.size<22||file.size>96*1024*1024)throw fail();
  const e=new DataView(await read(file,file.size-22,file.size)),end=file.size-22;
- if(u32(e,0)!==0x06054b50||u16(e,4)||u16(e,6)||u16(e,8)!==u16(e,10)||![2,12].includes(u16(e,10))||u16(e,20))throw fail();
- const count=u16(e,10);let chosen=count===2?[[448,'lucario-native-v3118','Lucario',10427584]]:models;
+ if(u32(e,0)!==0x06054b50||u16(e,4)||u16(e,6)||u16(e,8)!==u16(e,10)||![2,4,12].includes(u16(e,10))||u16(e,20))throw fail();
+ const count=u16(e,10);let chosen=count===2?[[448,'lucario-native-v3118','Lucario',10427584]]:count===4?[[887,"final-native-v3230","Dragapult",14044120],[937,"final-native-v3230","Ceruledge",8907084],[936,"final-native-v3230","Armarouge",8918648]]:models;
  const size=u32(e,12),start=u32(e,16);if(start+size!==end||size>65536)throw fail();
  const dir=new DataView(await read(file,start,end)),entries=new Map(),ranges=[];
  const expected=new Map(chosen.map(([id,,,size])=>[id+'.glb',size]));expected.set('manifest.json',null);if(count===2)expected.set('778.glb',13025760);
@@ -23,7 +23,7 @@ export async function inspectPack(file){
  ranges.sort((a,b)=>a[0]-b[0]);if(p!==size||ranges[0][0]!==0||ranges.at(-1)[1]!==start||ranges.some((r,i)=>i>0&&ranges[i-1][1]!==r[0]))throw fail();
  if(count===2&&entries.has('778.glb'))chosen=[[778,'mimikyu-native-v3120','Mimikyu',13025760]];if(!entries.has('manifest.json')||chosen.some(([id])=>!entries.has(id+'.glb')))throw fail();
  const m=entries.get('manifest.json'),manifest=JSON.parse(dec.decode(await read(file,m.a,m.b)));
- if(manifest.app!=='pokemon-arena'||manifest.format!==2||manifest.kind!=='model-pack'||manifest.version!==(entries.has('778.glb')?'31.20.0':count===2?'31.18.0':'31.17.0')||Object.keys(manifest.files||{}).length!==chosen.length)throw fail();
+ if(manifest.app!=='pokemon-arena'||manifest.format!==2||manifest.kind!=='model-pack'||manifest.version!==(entries.has('778.glb')?'31.20.0':count===2?'31.18.0':count===4?'32.3.0':'31.17.0')||Object.keys(manifest.files||{}).length!==chosen.length)throw fail();
  return {entries,manifest,chosen};
 }
 export async function installModelPack(file,progress=()=>{}){
@@ -35,7 +35,7 @@ export async function installModelPack(file,progress=()=>{}){
  const {entries,manifest,chosen}=await inspectPack(source);
  const jobs=[],skipped=[];
  for(const [id,path,name] of chosen){
-  const module=await import('./'+path+'.mjs?v=31200'),entry=entries.get(id+'.glb'),expected=module[name.toUpperCase()+'_SHA'];
+  const module=await import('./'+path+'.mjs?v=31210'),entry=entries.get(id+'.glb'),expected=module[name.toUpperCase()+'_SHA'];
   if(!expected||manifest.files[id+'.glb']!==expected)throw fail();
   progress('A validar '+name+'…');
   const bytes=raw.slice(entry.a,entry.b);
