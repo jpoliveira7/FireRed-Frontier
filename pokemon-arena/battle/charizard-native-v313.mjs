@@ -1,5 +1,4 @@
 import {loadHostedModel,hasHostedModel} from './hosted-models-v3117.mjs';
-import {loadHostedModel} from './hosted-models-v3117.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const CHARIZARD_FILE='Charizard 2.glb';
 export const CHARIZARD_SHA='a56e8507cd876cfb1d499df103d30f4dc84051304f71f9e863708b906d2ccd19';
@@ -22,7 +21,7 @@ async function request(mode,fn){const db=await openDB();try{return await new Pro
 export async function saveCharizard(file){const bytes=await file.arrayBuffer(),info=await inspectCharizard(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
 export async function loadCharizard(){const hosted=await loadHostedModel(6,inspectCharizard);if(hosted)return hosted;return loadLocalCharizard();}
 export async function availableCharizard(){return await hasHostedModel(6)||!!(await loadLocalCharizard());}
-async function loadLocalCharizard(){const hosted=await loadHostedModel(6,inspectCharizard);if(hosted)return hosted;try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectCharizard(bytes);return bytes;}catch(e){console.warn('Charizard local indisponível',e);return null;}}
+async function loadLocalCharizard(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectCharizard(bytes);return bytes;}catch(e){console.warn('Charizard local indisponível',e);return null;}}
 export async function clearCharizard(){await request('readwrite',s=>s.delete(KEY));}
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
 export function charizardClip(mode,m={},age=0){
