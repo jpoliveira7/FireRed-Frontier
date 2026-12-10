@@ -42,6 +42,12 @@ try{
   await p.locator('#charizardFile313').setInputFiles({name:'invalid.glb',mimeType:'model/gltf-binary',buffer:Buffer.alloc(16)});
   await p.waitForFunction(()=>document.querySelector('#charizardStatus313')?.textContent.includes('Charizard 2.glb'));
   assert.equal(await p.locator('#charizardRestore313').isEnabled(),false);
+  await p.waitForFunction(()=>document.querySelector('#mewtwoStatus314')?.textContent.includes('Mewtwo HD ativo'));
+  assert.equal(await p.locator('#mewtwoChoose314').isEnabled(),true);
+  assert.equal(await p.locator('#mewtwoRestore314').isEnabled(),false);
+  await p.locator('#mewtwoFile314').setInputFiles({name:'invalid.glb',mimeType:'model/gltf-binary',buffer:Buffer.alloc(16)});
+  await p.waitForFunction(()=>document.querySelector('#mewtwoStatus314')?.textContent.includes('mewtwo.glb completo'));
+  assert.equal(await p.locator('#mewtwoRestore314').isEnabled(),false);
   await p.locator('#cancelSettings').click();
 
   await p.locator('#summonEntry22').click();

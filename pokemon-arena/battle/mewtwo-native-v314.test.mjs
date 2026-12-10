@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {MEWTWO_CLIPS,inspectMewtwo,mewtwoClip,attachMewtwo,poseMewtwo} from './mewtwo-native-v314.mjs';
+assert.equal(MEWTWO_CLIPS.length,71);
+await assert.rejects(inspectMewtwo(new ArrayBuffer(16)),/mewtwo.glb/);
+const cases=[['run',{speed:3},0,false,'Run'],['run',{speed:1},0,false,'Walk'],['run',{speed:5},0,true,'Hover Forward'],['idle',{},0,true,'Hover Idle'],['rush',{style:0,ap:.5},0,false,'Lunging Strike'],['rush',{style:1,ap:.5},0,false,'Spinning Tail Sweep'],['rush',{style:0,ap:.5},0,true,'Lunging Strike (Airborne)'],['attack',{kind:'shot',ap:.5},0,false,'Ranged Palm Thrust'],['attack',{kind:'super',ap:.1},0,true,'Start Sustained Ranged Attack (Airborne)'],['attack',{kind:'super',ap:.5},0,true,'Sustained Ranged Attack (Airborne)'],['attack',{kind:'super',ap:.9},0,true,'End Sustained Ranged Attack (Airborne)'],['hit',{hpRatio:.1},0,true,'Heavy Hit Reaction (Airborne)'],['dodge',{dodgeProgress:.4},0,false,'Hop Step'],['faint',{},0,false,'Collapse'],['faint',{},2,false,'Downed'],['win',{},0,false,'Pleased']];
+for(const [mode,m,age,air,name] of cases)assert.equal(mewtwoClip(mode,m,age,air).name,name);
+for(const mode of ['idle','move','run','charge','guard','intro','win','faint','hit','dodge','jump','rush','attack','wind','strike'])for(const air of [true,false])for(const ap of [0,.2,.4,.7,1])for(const kind of ['super','shot','rush'])assert.ok(MEWTWO_CLIPS.includes(mewtwoClip(mode,{ap,kind,speed:5},ap*2,air).name));
+class Mixer{constructor(){this.a=[];}clipAction(c){const a={name:c.name,time:0,weight:0,active:false,setLoop(){return this},play(){this.active=true;return this},stop(){this.active=false;this.weight=0;return this},setEffectiveWeight(w){this.weight=w;return this}};this.a.push(a);return a;}update(){const active=this.a.filter(a=>a.active);assert.ok(active.length<=2);assert.ok(Math.abs(active.reduce((n,a)=>n+a.weight,0)-1)<1e-8);}}
+const root={name:'origin.position',getValueSize:()=>3,values:new Float32Array([0,.1,4,0,.2,2])};
+const s=attachMewtwo({traverse:f=>f({isSkinnedMesh:true,skeleton:{bones:Array.from({length:87},()=>({}))}})},MEWTWO_CLIPS.map(name=>({name,duration:2,tracks:name==='Idle'?[root]:[]})),{AnimationMixer:Mixer,LoopOnce:2200});
+assert.deepEqual(Array.from(root.values).filter((_,i)=>i%3!==1),[0,0,0,0]);
+assert.equal(s.actions.size,0);
+for(let i=0;i<5;i++)poseMewtwo(s,'idle',.04,{alert:false});
+assert.equal(s.current,'Idle');
+for(let i=0;i<8;i++)poseMewtwo(s,'run',.04,{speed:5});
+assert.equal(s.current,'Hover Forward');assert.ok(s.lift>.1);
+for(const ap of [.1,.4,.8,1])poseMewtwo(s,'attack',.04,{kind:'super',ap});
+for(let i=0;i<6;i++)poseMewtwo(s,'hit',.04,{hpRatio:.1,hitProgress:.4});
+assert.equal(s.current,'Heavy Hit Reaction (Airborne)');
+assert.equal(s.actions.get(s.current).weight,1);
+console.log('Mewtwo 71 clips, native ground/air routing, root-motion correction and lazy mixer PASS');
