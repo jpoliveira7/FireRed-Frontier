@@ -1,8 +1,11 @@
+import {compactGLB,digestGLB,autoOptimizeEnabled} from './glb-optimize-v3119.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const CHARIZARD_FILE='Charizard 2.glb';
 export const CHARIZARD_SHA='a56e8507cd876cfb1d499df103d30f4dc84051304f71f9e863708b906d2ccd19';
 export const CHARIZARD_CLIPS=Object.freeze(['Appeal','Attack 1','Attack 3','Battle Idle','Damage 1','Damage 2','Damage 3','Down','Eye Animation','Happy','Idle','Idle Variation 3','Jump Up','Ranged Attack 1','Ranged Attack 2','Ranged Attack 2 (Loop 2)','Refresh','Roar']);
+const COMPACT={size:9621376,sha:'cf7ce74f4a9775e274c777281d57c4c4986f29b6f1ba63e4f3af9cfd22291122',keep:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].map(i=>CHARIZARD_CLIPS[i])};
 export async function inspectCharizard(bytes){
+ if(bytes instanceof ArrayBuffer&&bytes.byteLength===COMPACT.size){if(await digestGLB(bytes)!==COMPACT.sha)throw Error('GLB compacto inválido.');return {bytes:bytes.byteLength,clips:COMPACT.keep.length,joints:104};}
  if(!(bytes instanceof ArrayBuffer)||bytes.byteLength!==10051792)throw Error('Seleciona Charizard 2.glb completo (10,05 MB).');
  const v=new DataView(bytes),n=v.getUint32(12,true);
  if(v.getUint32(0,true)!==0x46546c67||v.getUint32(4,true)!==2||v.getUint32(8,true)!==bytes.byteLength||v.getUint32(16,true)!==0x4e4f534a||n+28>bytes.byteLength)throw Error('GLB inválido.');
@@ -17,8 +20,9 @@ export async function inspectCharizard(bytes){
 const DB='arena-local-charizard-v313',STORE='models',KEY='charizard-006';
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
-export async function saveCharizard(file){const bytes=await file.arrayBuffer(),info=await inspectCharizard(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
+export async function saveCharizard(file){let bytes=await file.arrayBuffer(),info=await inspectCharizard(bytes);if(autoOptimizeEnabled()&&bytes.byteLength!==COMPACT.size){try{const out=compactGLB(bytes,COMPACT.keep),report=await inspectCharizard(out);bytes=out;info=report;}catch(e){console.warn('Original preservado:',e);}}await request('readwrite',s=>s.put(bytes,KEY));return info;}
 export async function loadCharizard(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectCharizard(bytes);return bytes;}catch(e){console.warn('Charizard local indisponível',e);return null;}}
+export async function optimizeCharizard(){const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectCharizard(bytes);if(bytes.byteLength===COMPACT.size)return {before:bytes.byteLength,after:bytes.byteLength};const out=compactGLB(bytes,COMPACT.keep);await inspectCharizard(out);await request('readwrite',s=>s.put(out,KEY));return {before:bytes.byteLength,after:out.byteLength};}
 export async function clearCharizard(){await request('readwrite',s=>s.delete(KEY));}
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
 export function charizardClip(mode,m={},age=0){
@@ -40,7 +44,7 @@ export function charizardClip(mode,m={},age=0){
 }
 export function attachCharizard(model,clips,T){
  const bank=new Map(clips.map(c=>[c.name,c]));
- if(!CHARIZARD_CLIPS.every(n=>bank.has(n)&&Number.isFinite(bank.get(n).duration)&&bank.get(n).duration>0))throw Error('Clips Charizard incompletos');
+ if(!COMPACT.keep.every(n=>bank.has(n)&&Number.isFinite(bank.get(n).duration)&&bank.get(n).duration>0))throw Error('Clips Charizard incompletos');
  // Original GLB contains seven skins; count unique bone objects, not just first skin.
  const bones=new Set();model.traverse(o=>{if(o.isSkinnedMesh)for(const b of o.skeleton.bones)bones.add(b)});
  if(bones.size<99)throw Error('Esqueleto Charizard incompatível');

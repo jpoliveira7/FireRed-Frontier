@@ -1,8 +1,11 @@
+import {compactGLB,digestGLB,autoOptimizeEnabled} from './glb-optimize-v3119.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const PACHIRISU_FILE='pachirisu-female.glb';
 export const PACHIRISU_SHA='479827ff03aae009c6f12c920428d85b75b1cac900051adeb7907d90924f85e1';
 export const PACHIRISU_CLIPS=Object.freeze(["Idle","Battle Idle","Idle - Dips and Raises Tail","Idle - Dips and Perks Up","Turn Right 90°","Turn Left 90°","Walk","Run","Quick Step - Start","Quick Step","Quick Step - End","Jump - Takeoff","Jump - Rising","Jump - Start Falling","Jump - Falling","Jump - Land","Hopping - Takeoff","Hopping - Loop","Hopping - Settle","Rest - Settle","Rest - Sitting","Rest - Stand Up","Sleep - Lie Down","Sleep - Tail Curled","Sleep - Wake Up","Eating - Start","Eating - Chew","Eating - Finish","Cry","Shake Off","Attack - Forward Lunge","Attack - Leaping Tail Swing","Ranged Attack","Ranged Attack 2 - Wind Up","Ranged Attack 2 - Hold","Ranged Attack 2 - Recover","Hit - Flinch","Hit - Roll Back","Stun - Onset","Stun - Sway","Stun - Recover","Faint - Collapse","Faint - Lie Still","Faint - Get Up","Happy Bounce","Notice Something","Annoyed","Eyelid Movement Test","Mouth Movement Test"]);
+const COMPACT={size:6218172,sha:'089ba2d0bc736957bda04d05f574d282cd38cf1e64b5b7fbc4cc11ba0dabf253',keep:[0,1,6,7,8,9,10,11,12,14,15,28,30,31,32,33,34,35,36,37,38,39,40,41,42,44,47,48].map(i=>PACHIRISU_CLIPS[i])};
 export async function inspectPachirisu(bytes){
+ if(bytes instanceof ArrayBuffer&&bytes.byteLength===COMPACT.size){if(await digestGLB(bytes)!==COMPACT.sha)throw Error('GLB compacto inválido.');return {bytes:bytes.byteLength,clips:COMPACT.keep.length,joints:58};}
  if(!(bytes instanceof ArrayBuffer)||bytes.byteLength!==8658620)throw Error('Seleciona pachirisu-female.glb completo (8,66 MB).');
  const v=new DataView(bytes),n=v.getUint32(12,true);
  if(v.getUint32(0,true)!==0x46546c67||v.getUint32(4,true)!==2||v.getUint32(8,true)!==bytes.byteLength||v.getUint32(16,true)!==0x4e4f534a||n+28>bytes.byteLength)throw Error('GLB inválido.');
@@ -17,8 +20,9 @@ export async function inspectPachirisu(bytes){
 const DB='arena-local-pachirisu-v3114',STORE='models',KEY='pachirisu-417-female';
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
-export async function savePachirisu(file){const bytes=await file.arrayBuffer(),info=await inspectPachirisu(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
+export async function savePachirisu(file){let bytes=await file.arrayBuffer(),info=await inspectPachirisu(bytes);if(autoOptimizeEnabled()&&bytes.byteLength!==COMPACT.size){try{const out=compactGLB(bytes,COMPACT.keep),report=await inspectPachirisu(out);bytes=out;info=report;}catch(e){console.warn('Original preservado:',e);}}await request('readwrite',s=>s.put(bytes,KEY));return info;}
 export async function loadPachirisu(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectPachirisu(bytes);return bytes;}catch(e){console.warn('Pachirisu local indisponível',e);return null;}}
+export async function optimizePachirisu(){const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectPachirisu(bytes);if(bytes.byteLength===COMPACT.size)return {before:bytes.byteLength,after:bytes.byteLength};const out=compactGLB(bytes,COMPACT.keep);await inspectPachirisu(out);await request('readwrite',s=>s.put(out,KEY));return {before:bytes.byteLength,after:out.byteLength};}
 export async function clearPachirisu(){await request('readwrite',s=>s.delete(KEY));}
 
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
@@ -53,7 +57,7 @@ export function attachPachirisu(model,clips,T){
   }
   bank.set(clean.name,clean);
  }
- if(!PACHIRISU_CLIPS.every(n=>bank.has(n)&&Number.isFinite(bank.get(n).duration)&&bank.get(n).duration>0))throw Error('Clips Pachirisu incompletos');
+ if(!COMPACT.keep.every(n=>bank.has(n)&&Number.isFinite(bank.get(n).duration)&&bank.get(n).duration>0))throw Error('Clips Pachirisu incompletos');
  const bones=new Set();model.traverse(o=>{if(o.isSkinnedMesh)for(const b of o.skeleton.bones)bones.add(b)});
  if(bones.size!==58)throw Error('Esqueleto Pachirisu incompatível');
  return {mixer:new T.AnimationMixer(model),T,bank,actions:new Map(),key:null,previous:null,age:0,clipAge:0,lastTime:0,fade:0,air:false,lift:0};

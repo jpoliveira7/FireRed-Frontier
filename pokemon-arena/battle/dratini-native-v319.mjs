@@ -1,8 +1,11 @@
+import {compactGLB,digestGLB,autoOptimizeEnabled} from './glb-optimize-v3119.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const DRATINI_FILE='dratini.glb';
 export const DRATINI_SHA='e7205e0ed7444a4831843d40c86f06fae5677b86710e2ac970cb4e77634e670c';
 export const DRATINI_CLIPS=Object.freeze(["Idle","Battle Idle","Idle - Looks Around","Idle - Flicks Tail","Turn Right 90°","Turn Left 90°","Walk","Dash","Hop - Takeoff","Hop - Midair","Hop - Landing","Jump - Takeoff","Jump - Rising","Jump - Start Falling","Jump - Falling","Jump - Land","Curl Up to Sleep","Sleep","Wake Up","Eat Upright - Start","Eat Upright - Chew","Eat Upright - Finish","Eat Low - Start","Eat Low - Chew","Eat Low - Finish","Cry","Shake Off","Close Attack - Headfirst Lunge","Close Attack - Tail Sweep","Ranged Attack - Coil and Thrust","Sustained Ranged Attack - Start","Sustained Ranged Attack - Hold","Sustained Ranged Attack - Finish","Hit Reaction - Short","Hit Reaction - Long","Enter Stun","Stunned","Recover from Stun","Faint","Fainted","Recover from Fainting","Happy Hop","Perks Up","Displeased - Shakes Head","Blink Reference Pose","Jaw Reference Pose","Swimming - Idle","Swimming - Flicks Tail","Swimming - Turn Right 90°","Swimming - Turn Left 90°","Swimming - Slow","Swimming - Fast","Swimming - Hop Takeoff","Swimming - Hop Midair","Swimming - Hop Landing","Swimming - Jump Takeoff","Swimming - Jump Rising","Swimming - Jump Start Falling","Swimming - Jump Falling","Swimming - Splashdown","Swimming - Cry","Swimming - Tail Spin Attack","Swimming - Sustained Ranged Attack Start","Swimming - Sustained Ranged Attack Hold","Swimming - Sustained Ranged Attack Finish","Swimming - Hit Reaction Short","Swimming - Hit Reaction Long","Swimming - Enter Stun","Swimming - Stunned","Swimming - Recover from Stun","Swimming - Faint","Swimming - Fainted","Swimming - Recover from Fainting","Swimming - Perks Up"]);
+const COMPACT={size:2106748,sha:'bb82615fcad5fbdc44bb2c565930848aaaef923a4c25789b6ffe6a1b49900879',keep:[0,1,6,7,8,9,10,11,12,14,15,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,44,67,68,69,72].map(i=>DRATINI_CLIPS[i])};
 export async function inspectDratini(bytes){
+ if(bytes instanceof ArrayBuffer&&bytes.byteLength===COMPACT.size){if(await digestGLB(bytes)!==COMPACT.sha)throw Error('GLB compacto inválido.');return {bytes:bytes.byteLength,clips:COMPACT.keep.length,joints:39};}
  if(!(bytes instanceof ArrayBuffer)||bytes.byteLength!==4720464)throw Error('Seleciona dratini.glb completo (4,72 MB).');
  const v=new DataView(bytes),n=v.getUint32(12,true);
  if(v.getUint32(0,true)!==0x46546c67||v.getUint32(4,true)!==2||v.getUint32(8,true)!==bytes.byteLength||v.getUint32(16,true)!==0x4e4f534a||n+28>bytes.byteLength)throw Error('GLB inválido.');
@@ -17,8 +20,9 @@ export async function inspectDratini(bytes){
 const DB='arena-local-dratini-v319',STORE='models',KEY='dratini-147-normal';
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
-export async function saveDratini(file){const bytes=await file.arrayBuffer(),info=await inspectDratini(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
+export async function saveDratini(file){let bytes=await file.arrayBuffer(),info=await inspectDratini(bytes);if(autoOptimizeEnabled()&&bytes.byteLength!==COMPACT.size){try{const out=compactGLB(bytes,COMPACT.keep),report=await inspectDratini(out);bytes=out;info=report;}catch(e){console.warn('Original preservado:',e);}}await request('readwrite',s=>s.put(bytes,KEY));return info;}
 export async function loadDratini(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectDratini(bytes);return bytes;}catch(e){console.warn('Dratini local indisponível',e);return null;}}
+export async function optimizeDratini(){const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectDratini(bytes);if(bytes.byteLength===COMPACT.size)return {before:bytes.byteLength,after:bytes.byteLength};const out=compactGLB(bytes,COMPACT.keep);await inspectDratini(out);await request('readwrite',s=>s.put(out,KEY));return {before:bytes.byteLength,after:out.byteLength};}
 export async function clearDratini(){await request('readwrite',s=>s.delete(KEY));}
 
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
@@ -53,7 +57,7 @@ export function attachDratini(model,clips,T){
   }
   bank.set(clean.name,clean);
  }
- if(!DRATINI_CLIPS.every(n=>bank.has(n)&&Number.isFinite(bank.get(n).duration)&&bank.get(n).duration>0))throw Error('Clips Dratini incompletos');
+ if(!COMPACT.keep.every(n=>bank.has(n)&&Number.isFinite(bank.get(n).duration)&&bank.get(n).duration>0))throw Error('Clips Dratini incompletos');
  const bones=new Set();model.traverse(o=>{if(o.isSkinnedMesh)for(const b of o.skeleton.bones)bones.add(b)});
  if(bones.size!==39)throw Error('Esqueleto Dratini incompatível');
  return {mixer:new T.AnimationMixer(model),T,bank,actions:new Map(),key:null,previous:null,age:0,clipAge:0,lastTime:0,fade:0,air:false,lift:0};

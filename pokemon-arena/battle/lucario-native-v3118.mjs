@@ -1,8 +1,11 @@
+import {compactGLB,digestGLB,autoOptimizeEnabled} from './glb-optimize-v3119.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const LUCARIO_FILE='lucario-shiny.glb';
 export const LUCARIO_SHA='f6b161bf6ce1dd036a8395762415fa606871d05256befcfb6de689a728d0329f';
 export const LUCARIO_CLIPS=Object.freeze(["Idle","Battle Idle","Idle - Looks Around","Idle - Shifts Stance","Turn Right 90°","Turn Left 90°","Walk","Run","Hop - Takeoff","Hop - Midair","Hop - Landing","Jump - Takeoff","Jump - Rising","Jump - Start Falling","Jump - Falling","Jump - Land","Rest - Settle","Rest - Holding Pose","Rest - Stand Up","Fall Asleep","Sleep","Wake Up","Eat 1 - Start","Eat 1 - Chew","Eat 1 - Finish","Eat 2 - Start","Eat 2 - Chew","Eat 2 - Finish","Cry","Shake Off","Close Attack - Punch","Close Attack - Jumping Strike","Ranged Attack - Arm Thrust","Ranged Attack - Windup","Ranged Attack - Loop","Ranged Attack - Recover","Hit Reaction - Short","Hit Reaction - Long","Enter Stun","Stunned","Recover from Stun","Faint","Fainted","Recover from Fainting","Cheer","Notice","Displeased","08000 eye01","08100 mouth01"]);
+const COMPACT={size:7323328,sha:'06857101a99634f179175ff89480291223fabaf0b6ca7f7b878e179cadccaf89',keep:[0,1,6,7,8,9,10,11,12,14,15,28,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,47,48].map(i=>LUCARIO_CLIPS[i])};
 export async function inspectLucario(bytes){
+ if(bytes instanceof ArrayBuffer&&bytes.byteLength===COMPACT.size){if(await digestGLB(bytes)!==COMPACT.sha)throw Error('GLB compacto inválido.');return {bytes:bytes.byteLength,clips:COMPACT.keep.length,joints:83};}
  if(!(bytes instanceof ArrayBuffer)||bytes.byteLength!==10427584)throw Error('Seleciona lucario-shiny.glb completo (10,43 MB).');
  const v=new DataView(bytes),n=v.getUint32(12,true);
  if(v.getUint32(0,true)!==0x46546c67||v.getUint32(4,true)!==2||v.getUint32(8,true)!==bytes.byteLength||v.getUint32(16,true)!==0x4e4f534a||n+28>bytes.byteLength)throw Error('GLB inválido.');
@@ -17,8 +20,9 @@ export async function inspectLucario(bytes){
 const DB='arena-local-lucario-v3118',STORE='models',KEY='lucario-448-shiny';
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
-export async function saveLucario(file){const bytes=await file.arrayBuffer(),info=await inspectLucario(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
+export async function saveLucario(file){let bytes=await file.arrayBuffer(),info=await inspectLucario(bytes);if(autoOptimizeEnabled()&&bytes.byteLength!==COMPACT.size){try{const out=compactGLB(bytes,COMPACT.keep),report=await inspectLucario(out);bytes=out;info=report;}catch(e){console.warn('Original preservado:',e);}}await request('readwrite',s=>s.put(bytes,KEY));return info;}
 export async function loadLucario(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectLucario(bytes);return bytes;}catch(e){console.warn('Lucario local indisponível',e);return null;}}
+export async function optimizeLucario(){const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectLucario(bytes);if(bytes.byteLength===COMPACT.size)return {before:bytes.byteLength,after:bytes.byteLength};const out=compactGLB(bytes,COMPACT.keep);await inspectLucario(out);await request('readwrite',s=>s.put(out,KEY));return {before:bytes.byteLength,after:out.byteLength};}
 export async function clearLucario(){await request('readwrite',s=>s.delete(KEY));}
 
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
@@ -53,7 +57,7 @@ export function attachLucario(model,clips,T){
   }
   bank.set(clean.name,clean);
  }
- if(!LUCARIO_CLIPS.every(n=>bank.has(n)&&Number.isFinite(bank.get(n).duration)&&bank.get(n).duration>0))throw Error('Clips Lucario incompletos');
+ if(!COMPACT.keep.every(n=>bank.has(n)&&Number.isFinite(bank.get(n).duration)&&bank.get(n).duration>0))throw Error('Clips Lucario incompletos');
  const bones=new Set();model.traverse(o=>{if(o.isSkinnedMesh)for(const b of o.skeleton.bones)bones.add(b)});
  if(bones.size!==83)throw Error('Esqueleto Lucario incompatível');
  return {mixer:new T.AnimationMixer(model),T,bank,actions:new Map(),key:null,previous:null,age:0,clipAge:0,lastTime:0,fade:0,air:false,lift:0};

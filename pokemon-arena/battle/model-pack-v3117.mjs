@@ -34,7 +34,7 @@ export async function installModelPack(file,progress=()=>{}){
  const {entries,manifest,chosen}=await inspectPack(source);
  const jobs=[],skipped=[];
  for(const [id,path,name] of chosen){
-  const module=await import('./'+path+'.mjs'),entry=entries.get(id+'.glb'),expected=module[name.toUpperCase()+'_SHA'];
+  const module=await import('./'+path+'.mjs?v=31190'),entry=entries.get(id+'.glb'),expected=module[name.toUpperCase()+'_SHA'];
   if(!expected||manifest.files[id+'.glb']!==expected)throw fail();
   progress('A validar '+name+'…');
   const bytes=raw.slice(entry.a,entry.b);

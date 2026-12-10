@@ -1,8 +1,11 @@
+import {compactGLB,digestGLB,autoOptimizeEnabled} from './glb-optimize-v3119.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const MARILL_FILE='marill.glb';
 export const MARILL_SHA='f13c336294fd4b3516172aedea7ac0f182424061b3e8bed8e86a48fd1af0ba25';
 export const MARILL_CLIPS=Object.freeze(["Idle","Battle Idle - Swings Tail","Idle - Raises Paw and Blinks","Idle - Looks Over Shoulder","Turn Right 90°","Turn Left 90°","Walk","Run","Battle Entry - Crouch","Battle Entry - Hop","Battle Entry - Land and Settle","Jump - Takeoff","Jump - Rising Pose","Jump - Tuck Feet","Jump - Falling Pose","Jump - Landing","Rest - Sit Down","Rest - Sit Alert","Rest - Stand Up","Sleep - Yawn and Sit","Sleep - Doze Sitting","Sleep - Wake and Stand","Eat - Get Ready","Eat - Chew","Eat - Finish","Call with Raised Paws","Shake It Off","Close Attack - Diving Body Slam","Close Attack - Spinning Tail Swing","Ranged Attack - Short Burst","Ranged Attack - Wind Up","Ranged Attack - Sustained Burst","Ranged Attack - Recover","Take a Hit - Quick Recoil","Take a Hit - Backward Stumble","Stagger - Lose Balance","Stagger - Sway with Drooping Ears","Stagger - Steady Itself","Faint - Fall Back","Faint - Lie on Back","Faint - Spring to Feet","Joyful Spin","Perk Up","Displeased Turn Away","Blink Reference Pose","Mouth Reference Pose","Swimming - Float","Swimming - Float and Smile","Swimming - Turn Right","Swimming - Turn Left","Swimming - Slow Paddle","Swimming - Fast Paddle","Swimming Battle Entry - Dip","Swimming Battle Entry - Surge","Swimming Battle Entry - Settle","Water Jump - Takeoff","Water Jump - Rising Pose","Water Jump - Tuck Feet","Water Jump - Falling Pose","Water Jump - Splashdown","Swimming - Call with Raised Paw","Swimming Close Attack - Leaping Tail Sweep","Swimming Ranged Attack - Wind Up","Swimming Ranged Attack - Sustained Burst","Swimming Ranged Attack - Recover","Swimming - Quick Flinch","Swimming - Backward Tumble","Swimming - Start to Stagger","Swimming - Stagger","Swimming - Recover from Stagger","Swimming - Faint","Swimming - Float Limp","Swimming - Recover from Faint","Swimming - Perk Up"]);
+const COMPACT={size:4382444,sha:'b8b08f8ac04a953518508b7c488333f56a2a11b1cca8bf4abacaa047f094b11c',keep:[0,1,2,6,7,8,9,10,11,12,13,14,15,27,28,29,30,31,32,33,34,38,39,41,44,45,72].map(i=>MARILL_CLIPS[i])};
 export async function inspectMarill(bytes){
+ if(bytes instanceof ArrayBuffer&&bytes.byteLength===COMPACT.size){if(await digestGLB(bytes)!==COMPACT.sha)throw Error('GLB compacto inválido.');return {bytes:bytes.byteLength,clips:COMPACT.keep.length,joints:44};}
  if(!(bytes instanceof ArrayBuffer)||bytes.byteLength!==8733316)throw Error('Seleciona marill.glb completo (8,73 MB).');
  const v=new DataView(bytes),n=v.getUint32(12,true);
  if(v.getUint32(0,true)!==0x46546c67||v.getUint32(4,true)!==2||v.getUint32(8,true)!==bytes.byteLength||v.getUint32(16,true)!==0x4e4f534a||n+28>bytes.byteLength)throw Error('GLB inválido.');
@@ -17,8 +20,9 @@ export async function inspectMarill(bytes){
 const DB='arena-local-marill-v316',STORE='models',KEY='marill-183';
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
-export async function saveMarill(file){const bytes=await file.arrayBuffer(),info=await inspectMarill(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
+export async function saveMarill(file){let bytes=await file.arrayBuffer(),info=await inspectMarill(bytes);if(autoOptimizeEnabled()&&bytes.byteLength!==COMPACT.size){try{const out=compactGLB(bytes,COMPACT.keep),report=await inspectMarill(out);bytes=out;info=report;}catch(e){console.warn('Original preservado:',e);}}await request('readwrite',s=>s.put(bytes,KEY));return info;}
 export async function loadMarill(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectMarill(bytes);return bytes;}catch(e){console.warn('Marill local indisponível',e);return null;}}
+export async function optimizeMarill(){const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectMarill(bytes);if(bytes.byteLength===COMPACT.size)return {before:bytes.byteLength,after:bytes.byteLength};const out=compactGLB(bytes,COMPACT.keep);await inspectMarill(out);await request('readwrite',s=>s.put(out,KEY));return {before:bytes.byteLength,after:out.byteLength};}
 export async function clearMarill(){await request('readwrite',s=>s.delete(KEY));}
 
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
@@ -53,7 +57,7 @@ export function attachMarill(model,clips,T){
   }
   bank.set(clean.name,clean);
  }
- if(!MARILL_CLIPS.every(n=>bank.has(n)&&Number.isFinite(bank.get(n).duration)&&bank.get(n).duration>0))throw Error('Clips Marill incompletos');
+ if(!COMPACT.keep.every(n=>bank.has(n)&&Number.isFinite(bank.get(n).duration)&&bank.get(n).duration>0))throw Error('Clips Marill incompletos');
  const bones=new Set();model.traverse(o=>{if(o.isSkinnedMesh)for(const b of o.skeleton.bones)bones.add(b)});
  if(bones.size!==44)throw Error('Esqueleto Marill incompatível');
  return {mixer:new T.AnimationMixer(model),T,bank,actions:new Map(),key:null,previous:null,age:0,clipAge:0,lastTime:0,fade:0,air:false,lift:0};

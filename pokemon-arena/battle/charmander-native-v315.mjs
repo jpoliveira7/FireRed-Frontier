@@ -1,8 +1,11 @@
+import {compactGLB,digestGLB,autoOptimizeEnabled} from './glb-optimize-v3119.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const CHARMANDER_FILE='charmander-shiny.glb';
 export const CHARMANDER_SHA='e27848653ce0b4e6afb5f8697919fdd24ff649ac253753960e3ca0c308c0ecce';
 export const CHARMANDER_CLIPS=Object.freeze(["Idle","Battle Ready","Grin and Sway","Look Aside","Turn Right 90°","Turn Left 90°","Walk","Run","Forward Hop: Start","Forward Hop: Airborne","Forward Hop: Settle","Jump: Takeoff","Jump: Rising Loop","Jump: Start Descent","Jump: Falling Loop","Jump: Landing","Sit Down","Sit","Stand Up","Yawn and Lie Down","Sleep","Wake Up","Eat: Start","Eat","Eat: End","Pick Up and Eat: Start","Pick Up and Eat","Pick Up and Eat: End","Roar","Shake Off","Lunging Strike","Spinning Tail Sweep","Low Ranged Attack","Sustained Breath Attack: Start","Sustained Breath Attack","Sustained Breath Attack: End","Recoil (Short)","Recoil (Long)","Stun: Start","Stunned","Recover from Stun","Collapse","Downed","Get Up","Happy Hops","Lean In","Shake Head in Dislike","Blink","Jaw Motion","08201 loop01 loop"]);
+const COMPACT={size:3548260,sha:'cda9cfe3bd136265992ac1c3e0de4bcc657ed18d41113ac2ddf7ca034d44d521',keep:[0,1,6,7,8,9,10,11,12,14,15,28,30,31,32,33,34,35,36,37,38,39,40,41,42,44,47].map(i=>CHARMANDER_CLIPS[i])};
 export async function inspectCharmander(bytes){
+ if(bytes instanceof ArrayBuffer&&bytes.byteLength===COMPACT.size){if(await digestGLB(bytes)!==COMPACT.sha)throw Error('GLB compacto inválido.');return {bytes:bytes.byteLength,clips:COMPACT.keep.length,joints:68};}
  if(!(bytes instanceof ArrayBuffer)||bytes.byteLength!==6779452)throw Error('Seleciona charmander-shiny.glb completo (6,78 MB).');
  const v=new DataView(bytes),n=v.getUint32(12,true);
  if(v.getUint32(0,true)!==0x46546c67||v.getUint32(4,true)!==2||v.getUint32(8,true)!==bytes.byteLength||v.getUint32(16,true)!==0x4e4f534a||n+28>bytes.byteLength)throw Error('GLB inválido.');
@@ -17,8 +20,9 @@ export async function inspectCharmander(bytes){
 const DB='arena-local-charmander-v315',STORE='models',KEY='charmander-4-shiny';
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
-export async function saveCharmander(file){const bytes=await file.arrayBuffer(),info=await inspectCharmander(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
+export async function saveCharmander(file){let bytes=await file.arrayBuffer(),info=await inspectCharmander(bytes);if(autoOptimizeEnabled()&&bytes.byteLength!==COMPACT.size){try{const out=compactGLB(bytes,COMPACT.keep),report=await inspectCharmander(out);bytes=out;info=report;}catch(e){console.warn('Original preservado:',e);}}await request('readwrite',s=>s.put(bytes,KEY));return info;}
 export async function loadCharmander(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectCharmander(bytes);return bytes;}catch(e){console.warn('Charmander local indisponível',e);return null;}}
+export async function optimizeCharmander(){const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectCharmander(bytes);if(bytes.byteLength===COMPACT.size)return {before:bytes.byteLength,after:bytes.byteLength};const out=compactGLB(bytes,COMPACT.keep);await inspectCharmander(out);await request('readwrite',s=>s.put(out,KEY));return {before:bytes.byteLength,after:out.byteLength};}
 export async function clearCharmander(){await request('readwrite',s=>s.delete(KEY));}
 
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
@@ -53,7 +57,7 @@ export function attachCharmander(model,clips,T){
   }
   bank.set(clean.name,clean);
  }
- if(!CHARMANDER_CLIPS.every(n=>bank.has(n)&&Number.isFinite(bank.get(n).duration)&&bank.get(n).duration>0))throw Error('Clips Charmander incompletos');
+ if(!COMPACT.keep.every(n=>bank.has(n)&&Number.isFinite(bank.get(n).duration)&&bank.get(n).duration>0))throw Error('Clips Charmander incompletos');
  const bones=new Set();model.traverse(o=>{if(o.isSkinnedMesh)for(const b of o.skeleton.bones)bones.add(b)});
  if(bones.size!==68)throw Error('Esqueleto Charmander incompatível');
  return {mixer:new T.AnimationMixer(model),T,bank,actions:new Map(),key:null,previous:null,age:0,clipAge:0,lastTime:0,fade:0,air:false,lift:0};

@@ -1,8 +1,11 @@
+import {compactGLB,digestGLB,autoOptimizeEnabled} from './glb-optimize-v3119.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const EEVEE_FILE='eevee-female.glb';
 export const EEVEE_SHA='4ee96d8c97a0ab930bbccf7dbe5be53245ffd3c850adebe3a8655c0423f4822e';
 export const EEVEE_CLIPS=Object.freeze(["Idle","Battle Ready","Look Around","Twitch Ears","Turn Right 90°","Turn Left 90°","Walk","Run","Forward Hop: Start","Forward Hop: Airborne","Forward Hop: Settle","Jump: Takeoff","Jump: Rising Loop","Jump: Start Descent","Jump: Falling Loop","Jump: Landing","Sit Down","Sit","Stand Up","Lie Down to Sleep","Sleep","Wake Up","Eat: Start","Eat","Eat: End","Eat from the Ground: Start","Eat from the Ground","Eat from the Ground: End","Cry","Shake Off","Lunging Attack","Leaping Attack","Ranged Attack","Sustained Ranged Attack: Start","Sustained Ranged Attack","Sustained Ranged Attack: End","Recoil (Short)","Recoil (Long)","Stun: Start","Stunned","Recover from Stun","Collapse","Downed","Get Up","Happy Hop","Perk Up","Turn Away in Dislike","Blink","Mouth Expression Test","Tread Water","Look Around (Water)","Turn Right 90° (Water)","Turn Left 90° (Water)","Swim","Swim Fast","Forward Hop (Water): Start","Forward Hop (Water): Airborne","Forward Hop (Water): Settle","Jump (Water): Takeoff","Jump (Water): Rising Loop","Jump (Water): Start Descent","Jump (Water): Falling Loop","Jump (Water): Landing","Cry (Water)","Lunging Attack (Water)","Sustained Ranged Attack (Water): Start","Sustained Ranged Attack (Water)","Sustained Ranged Attack (Water): End","Recoil (Short, Water)","Recoil (Long, Water)","Stun (Water): Start","Stunned (Water)","Recover from Stun (Water)","Collapse (Water)","Downed (Water)","Recover from Collapse (Water)","Perk Up (Water)"]);
+const COMPACT={size:3944124,sha:'3c44989dd289edfa198d91beaf97034171f19239756c81d446c5126bda4fed32',keep:[0,1,6,7,8,9,10,11,12,14,15,30,31,32,33,34,35,36,37,38,39,40,41,42,44,47,48,70,71,72].map(i=>EEVEE_CLIPS[i])};
 export async function inspectEevee(bytes){
+ if(bytes instanceof ArrayBuffer&&bytes.byteLength===COMPACT.size){if(await digestGLB(bytes)!==COMPACT.sha)throw Error('GLB compacto inválido.');return {bytes:bytes.byteLength,clips:COMPACT.keep.length,joints:81};}
  if(!(bytes instanceof ArrayBuffer)||bytes.byteLength!==9219588)throw Error('Seleciona eevee-female.glb completo (9,22 MB).');
  const v=new DataView(bytes),n=v.getUint32(12,true);
  if(v.getUint32(0,true)!==0x46546c67||v.getUint32(4,true)!==2||v.getUint32(8,true)!==bytes.byteLength||v.getUint32(16,true)!==0x4e4f534a||n+28>bytes.byteLength)throw Error('GLB inválido.');
@@ -17,8 +20,9 @@ export async function inspectEevee(bytes){
 const DB='arena-local-eevee-v318',STORE='models',KEY='eevee-133-female';
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
-export async function saveEevee(file){const bytes=await file.arrayBuffer(),info=await inspectEevee(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
+export async function saveEevee(file){let bytes=await file.arrayBuffer(),info=await inspectEevee(bytes);if(autoOptimizeEnabled()&&bytes.byteLength!==COMPACT.size){try{const out=compactGLB(bytes,COMPACT.keep),report=await inspectEevee(out);bytes=out;info=report;}catch(e){console.warn('Original preservado:',e);}}await request('readwrite',s=>s.put(bytes,KEY));return info;}
 export async function loadEevee(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectEevee(bytes);return bytes;}catch(e){console.warn('Eevee local indisponível',e);return null;}}
+export async function optimizeEevee(){const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectEevee(bytes);if(bytes.byteLength===COMPACT.size)return {before:bytes.byteLength,after:bytes.byteLength};const out=compactGLB(bytes,COMPACT.keep);await inspectEevee(out);await request('readwrite',s=>s.put(out,KEY));return {before:bytes.byteLength,after:out.byteLength};}
 export async function clearEevee(){await request('readwrite',s=>s.delete(KEY));}
 
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
@@ -53,7 +57,7 @@ export function attachEevee(model,clips,T){
   }
   bank.set(clean.name,clean);
  }
- if(!EEVEE_CLIPS.every(n=>bank.has(n)&&Number.isFinite(bank.get(n).duration)&&bank.get(n).duration>0))throw Error('Clips Eevee incompletos');
+ if(!COMPACT.keep.every(n=>bank.has(n)&&Number.isFinite(bank.get(n).duration)&&bank.get(n).duration>0))throw Error('Clips Eevee incompletos');
  const bones=new Set();model.traverse(o=>{if(o.isSkinnedMesh)for(const b of o.skeleton.bones)bones.add(b)});
  if(bones.size!==81)throw Error('Esqueleto Eevee incompatível');
  return {mixer:new T.AnimationMixer(model),T,bank,actions:new Map(),key:null,previous:null,age:0,clipAge:0,lastTime:0,fade:0,air:false,lift:0};

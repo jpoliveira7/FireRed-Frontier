@@ -1,8 +1,11 @@
+import {compactGLB,digestGLB,autoOptimizeEnabled} from './glb-optimize-v3119.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const TYRANITAR_FILE='tyranitar.glb';
 export const TYRANITAR_SHA='787775b0504bc0d723141e7f6715e6e3ba4223fcb483c7892135c20b0f281a7a';
 export const TYRANITAR_CLIPS=Object.freeze(["Idle","Battle Idle","Idle - Nods and Lifts Tail","Idle - Looks Side to Side","Turn Right 90°","Turn Left 90°","Walk","Run","Hop - Takeoff","Hop - Midair","Hop - Landing","Jump - Takeoff","Jump - Rising","Jump - Start Falling","Jump - Falling","Jump - Land","Rest - Sit Down","Rest - Sitting","Rest - Stand Up","Yawn and Sit","Sleep","Wake Up","Eat - Start","Eat - Chew","Eat - Finish","Roar","Shake Off","Close Attack - Lunging Bite","Close Attack - Turning Sweep","Ranged Attack - Roaring Lunge","Sustained Ranged Attack - Start","Sustained Ranged Attack - Hold","Sustained Ranged Attack - Finish","Hit Reaction - Short","Hit Reaction - Long","Enter Stun","Stunned","Recover from Stun","Faint","Fainted","Recover from Fainting","Pleased - Rears and Calls","Perks Up","Displeased - Growls","Blink Reference Pose","Jaw Reference Pose"]);
+const COMPACT={size:4320644,sha:'ebb520807ebd6fd1e25f52e9ca7a48e6afcf056bc9f327838af3db384a3e9581',keep:[0,1,6,7,8,9,10,11,12,14,15,25,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,44].map(i=>TYRANITAR_CLIPS[i])};
 export async function inspectTyranitar(bytes){
+ if(bytes instanceof ArrayBuffer&&bytes.byteLength===COMPACT.size){if(await digestGLB(bytes)!==COMPACT.sha)throw Error('GLB compacto inválido.');return {bytes:bytes.byteLength,clips:COMPACT.keep.length,joints:58};}
  if(!(bytes instanceof ArrayBuffer)||bytes.byteLength!==6534444)throw Error('Seleciona tyranitar.glb completo (6,53 MB).');
  const v=new DataView(bytes),n=v.getUint32(12,true);
  if(v.getUint32(0,true)!==0x46546c67||v.getUint32(4,true)!==2||v.getUint32(8,true)!==bytes.byteLength||v.getUint32(16,true)!==0x4e4f534a||n+28>bytes.byteLength)throw Error('GLB inválido.');
@@ -17,8 +20,9 @@ export async function inspectTyranitar(bytes){
 const DB='arena-local-tyranitar-v3115',STORE='models',KEY='tyranitar-248-normal';
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
-export async function saveTyranitar(file){const bytes=await file.arrayBuffer(),info=await inspectTyranitar(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
+export async function saveTyranitar(file){let bytes=await file.arrayBuffer(),info=await inspectTyranitar(bytes);if(autoOptimizeEnabled()&&bytes.byteLength!==COMPACT.size){try{const out=compactGLB(bytes,COMPACT.keep),report=await inspectTyranitar(out);bytes=out;info=report;}catch(e){console.warn('Original preservado:',e);}}await request('readwrite',s=>s.put(bytes,KEY));return info;}
 export async function loadTyranitar(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectTyranitar(bytes);return bytes;}catch(e){console.warn('Tyranitar local indisponível',e);return null;}}
+export async function optimizeTyranitar(){const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectTyranitar(bytes);if(bytes.byteLength===COMPACT.size)return {before:bytes.byteLength,after:bytes.byteLength};const out=compactGLB(bytes,COMPACT.keep);await inspectTyranitar(out);await request('readwrite',s=>s.put(out,KEY));return {before:bytes.byteLength,after:out.byteLength};}
 export async function clearTyranitar(){await request('readwrite',s=>s.delete(KEY));}
 
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
@@ -53,7 +57,7 @@ export function attachTyranitar(model,clips,T){
   }
   bank.set(clean.name,clean);
  }
- if(!TYRANITAR_CLIPS.every(n=>bank.has(n)&&Number.isFinite(bank.get(n).duration)&&bank.get(n).duration>0))throw Error('Clips Tyranitar incompletos');
+ if(!COMPACT.keep.every(n=>bank.has(n)&&Number.isFinite(bank.get(n).duration)&&bank.get(n).duration>0))throw Error('Clips Tyranitar incompletos');
  const bones=new Set();model.traverse(o=>{if(o.isSkinnedMesh)for(const b of o.skeleton.bones)bones.add(b)});
  if(bones.size!==58)throw Error('Esqueleto Tyranitar incompatível');
  return {mixer:new T.AnimationMixer(model),T,bank,actions:new Map(),key:null,previous:null,age:0,clipAge:0,lastTime:0,fade:0,air:false,lift:0};

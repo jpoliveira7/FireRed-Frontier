@@ -1,8 +1,11 @@
+import {compactGLB,digestGLB,autoOptimizeEnabled} from './glb-optimize-v3119.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const LARVITAR_FILE='larvitar.glb';
 export const LARVITAR_SHA='db1c2f648f8cd14abded2f316dedc753e2ee551eaf448f80cf78903c62628a08';
 export const LARVITAR_CLIPS=Object.freeze(["Idle","Battle Idle","Idle - Looks Around","Idle - Swings Arms","Turn Right 90°","Turn Left 90°","Walk","Run","Hop - Takeoff","Hop - Midair","Hop - Landing","Jump - Takeoff","Jump - Rising","Jump - Start Falling","Jump - Falling","Jump - Land","Rest - Sit Down","Rest - Sitting","Rest - Stand Up","Doze Off","Sleep","Wake Up","Eat - Start","Eat - Chew","Eat - Finish","Pick Up Food - Start","Pick Up Food - Chew","Pick Up Food - Finish","Cry","Shake Off","Close Attack - Head Lunge","Close Attack - Jumping Slam","Ranged Attack - Rear and Thrust","Sustained Ranged Attack - Start","Sustained Ranged Attack - Hold","Sustained Ranged Attack - Finish","Hit Reaction - Short","Hit Reaction - Long","Enter Stun","Stunned","Recover from Stun","Faint","Fainted","Recover from Fainting","Happy Hop","Perks Up","Displeased - Shakes Head","Blink Reference Pose","Jaw Reference Pose"]);
+const COMPACT={size:3404868,sha:'d9cd7b9fcaddf9b30ba5a3b9d83ff1ca7966b0ee56991a2d902fce6f68940cc7',keep:[0,1,6,7,8,9,10,11,12,14,15,28,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,47].map(i=>LARVITAR_CLIPS[i])};
 export async function inspectLarvitar(bytes){
+ if(bytes instanceof ArrayBuffer&&bytes.byteLength===COMPACT.size){if(await digestGLB(bytes)!==COMPACT.sha)throw Error('GLB compacto inválido.');return {bytes:bytes.byteLength,clips:COMPACT.keep.length,joints:53};}
  if(!(bytes instanceof ArrayBuffer)||bytes.byteLength!==5208636)throw Error('Seleciona larvitar.glb completo (5,21 MB).');
  const v=new DataView(bytes),n=v.getUint32(12,true);
  if(v.getUint32(0,true)!==0x46546c67||v.getUint32(4,true)!==2||v.getUint32(8,true)!==bytes.byteLength||v.getUint32(16,true)!==0x4e4f534a||n+28>bytes.byteLength)throw Error('GLB inválido.');
@@ -17,8 +20,9 @@ export async function inspectLarvitar(bytes){
 const DB='arena-local-larvitar-v3113',STORE='models',KEY='larvitar-246-normal';
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
-export async function saveLarvitar(file){const bytes=await file.arrayBuffer(),info=await inspectLarvitar(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
+export async function saveLarvitar(file){let bytes=await file.arrayBuffer(),info=await inspectLarvitar(bytes);if(autoOptimizeEnabled()&&bytes.byteLength!==COMPACT.size){try{const out=compactGLB(bytes,COMPACT.keep),report=await inspectLarvitar(out);bytes=out;info=report;}catch(e){console.warn('Original preservado:',e);}}await request('readwrite',s=>s.put(bytes,KEY));return info;}
 export async function loadLarvitar(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectLarvitar(bytes);return bytes;}catch(e){console.warn('Larvitar local indisponível',e);return null;}}
+export async function optimizeLarvitar(){const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectLarvitar(bytes);if(bytes.byteLength===COMPACT.size)return {before:bytes.byteLength,after:bytes.byteLength};const out=compactGLB(bytes,COMPACT.keep);await inspectLarvitar(out);await request('readwrite',s=>s.put(out,KEY));return {before:bytes.byteLength,after:out.byteLength};}
 export async function clearLarvitar(){await request('readwrite',s=>s.delete(KEY));}
 
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
@@ -53,7 +57,7 @@ export function attachLarvitar(model,clips,T){
   }
   bank.set(clean.name,clean);
  }
- if(!LARVITAR_CLIPS.every(n=>bank.has(n)&&Number.isFinite(bank.get(n).duration)&&bank.get(n).duration>0))throw Error('Clips Larvitar incompletos');
+ if(!COMPACT.keep.every(n=>bank.has(n)&&Number.isFinite(bank.get(n).duration)&&bank.get(n).duration>0))throw Error('Clips Larvitar incompletos');
  const bones=new Set();model.traverse(o=>{if(o.isSkinnedMesh)for(const b of o.skeleton.bones)bones.add(b)});
  if(bones.size!==53)throw Error('Esqueleto Larvitar incompatível');
  return {mixer:new T.AnimationMixer(model),T,bank,actions:new Map(),key:null,previous:null,age:0,clipAge:0,lastTime:0,fade:0,air:false,lift:0};
