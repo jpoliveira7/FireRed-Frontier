@@ -1,3 +1,5 @@
+import {sampleMachampRun,runWeight} from './machamp-run-clip-v310.mjs';
+import {collectNativeCombat,nativeCombatPose} from './native-combat-v310.mjs';
 import {machampFrame,machampAction} from './machamp-choreography-v300.mjs?v=3000';
 import {attachArticulation,applyArticulation,anatomicalTraits} from './anatomical-motion-v290.mjs?v=2900';
 import {speciesPerformance} from './species-performance-v271.mjs?v=2740';
@@ -13,7 +15,7 @@ import {collectNative,nativePose} from './native-pikachu-v29.mjs';
 const clamp01=v=>Math.max(0,Math.min(1,v));
 const X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1),q1=new T.Quaternion(),q2=new T.Quaternion(),q3=new T.Quaternion(),tmp=new T.Vector3();
 const canonical=name=>{let k=name.replace(/^\d+\s*/,'').replace(/_\d+$/,'').toLowerCase().replace(/^bip001\s*/,'').replace(/[_\s]/g,'');return k.replace(/^([lr])upperarm$/,'$1arm').replace(/^([lr])calf$/,'$1leg');};
-function rigFor(model,orient,holder,id,clips=[]){
+function rigFor(model,orient,holder,id,clips=[],clipMap=null){
  const bones=new Map(),rest=new Map(),positions=new Map(),meshes=[];model.traverse(o=>{if(o.isBone){const key=canonical(o.name);bones.set(key,o);if(id===95){const numbered=/^bone(\d{3})$/.exec(key);if(numbered){const n=Number(numbered[1]);if(n>=2&&n<=12)bones.set('spine'+(n-1),o);else if(n===13)bones.set('head',o);}}rest.set(o,o.quaternion.clone());positions.set(o,o.position.clone());}if(o.isMesh&&o.geometry?.attributes.position){meshes.push({mesh:o,indices:[]});o.frustumCulled=false;}});
  const root=holder.parent;root.updateWorldMatrix(true,true);const legs=[];
  for(const side of ['l','r']){const hip=bones.get(side+'thigh'),knee=bones.get(side+'leg'),foot=bones.get(side+'foot');if(!hip||!knee||!foot)continue;const a=hip.getWorldPosition(new T.Vector3()),b=knee.getWorldPosition(new T.Vector3()),c=foot.getWorldPosition(new T.Vector3()),ab=b.clone().sub(a),ac=c.clone().sub(a),pole=ab.clone().addScaledVector(ac,-ab.dot(ac)/(ac.lengthSq()||1));if(pole.lengthSq()<1e-10)pole.set(0,0,-1);const inv=root.getWorldQuaternion(new T.Quaternion()).invert();legs.push({side,hip,knee,foot,restFoot:root.worldToLocal(c.clone()),pole:pole.normalize().applyQuaternion(inv),footRot:inv.clone().multiply(foot.getWorldQuaternion(new T.Quaternion())),l1:a.distanceTo(b),l2:b.distanceTo(c)});}
@@ -22,6 +24,7 @@ function rigFor(model,orient,holder,id,clips=[]){
  const rig={id,clips,bones,rest,positions,meshes,legs,face,flameRest,faceAtlas:attachFace(model,id,T),native:id===25?collectNative(model,bones,clips,T):[],holder,orient,root,clock:createMotionState(),scanAge:1,body:null,transition:null,mode:'',mixAge:0};
  rig.articulation=attachArticulation(rig,T);
  if(id===68)for(const c of rig.articulation.arms)c.digits=discoverDigits(c,rig);
+ if(id===68)rig.nativeCombat=collectNativeCombat(rig,model,clips,T,clipMap);
  return rig;
 }
 // Rotate about an actual character-space axis, not an arbitrary imported bone axis.
@@ -80,6 +83,15 @@ function pose(s,mode,dt,m){
    const target=(bone,dir)=>bone.getWorldPosition(new T.Vector3()).add(new T.Vector3(...dir).normalize().applyQuaternion(q));
    aim(c.arm,c.elbow,target(c.arm,d.upper));aim(c.elbow,c.hand,target(c.elbow,d.fore));poseHand(c,d,r);
   }
+  const w=runWeight(individual.action,r.clock,m);
+  r.importedRunWeight=w;
+  if(w>0){
+   const f=sampleMachampRun(r.clock.phase),q=r.root.getWorldQuaternion(new T.Quaternion());
+   const retarget=(bone,child,dir)=>{if(!bone||!child)return;const start=bone.getWorldPosition(new T.Vector3()),current=child.getWorldPosition(new T.Vector3()).sub(start).normalize(),wanted=new T.Vector3(...dir).applyQuaternion(q);aim(bone,child,start.clone().add(current.lerp(wanted,w).normalize()));};
+   for(const c of r.articulation.arms){const slot=(c.lower?2:0)+(c.side<0?1:0);retarget(c.arm,c.elbow,f[slot*2]);retarget(c.elbow,c.hand,f[slot*2+1]);}
+   for(const leg of r.legs){const l=leg.side==='l',index=l?8:10;retarget(leg.hip,leg.knee,f[index]);retarget(leg.knee,leg.foot,f[index+1]);retarget(leg.foot,r.bones.get(leg.side+'toe'),f[l?12:13]);}
+  }
+  if(nativeCombatPose(r,mode,individual.action,m,T)){individual.lean=0;individual.roll=0;individual.lift=0;r.nativeCombatActive=true;}else r.nativeCombatActive=false;
  }else applyArticulation(r,mode,m,T);
  updateFace(r.faceAtlas,r.id,mode,r.clock.age,r.clock.time,m.hpRatio??1,r.id===16?m.enemyStrike||0:m.ap||0,m.kind);
  for(const f of r.face){const p=(r.clock.time+1.6)%3.7;f.o.morphTargetInfluences[f.index]=p<.13?Math.sin(p/.13*Math.PI):0;}
