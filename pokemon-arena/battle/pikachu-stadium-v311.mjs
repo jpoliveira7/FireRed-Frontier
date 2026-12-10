@@ -1,3 +1,4 @@
+import {loadHostedModel,hasHostedModel} from './hosted-models-v3117.mjs';
 // Local-only Pokemon Stadium Pikachu import. No model bytes are uploaded or embedded.
 export const PIKACHU_FILE='import-pokemon-stadium-025-pikachu.glb';
 export const PIKACHU_SHA='899f01c44f2baefd57ca0c59155caca01a8bbea839666aaffbd6d2a3bed2aca3';
@@ -19,7 +20,9 @@ export async function inspectPikachu(bytes){
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE);};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado; fecha outras páginas do jogo.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result;};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
 export async function savePikachu(file){const bytes=await file.arrayBuffer();const report=await inspectPikachu(bytes);await request('readwrite',s=>s.put(bytes,KEY));return report;}
-export async function loadPikachu(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectPikachu(bytes);return bytes;}catch(e){console.warn('Modelo Stadium local indisponível',e);return null;}}
+export async function loadPikachu(){const hosted=await loadHostedModel(25,inspectPikachu);if(hosted)return hosted;return loadLocalPikachu();}
+export async function availablePikachu(){return await hasHostedModel(25)||!!(await loadLocalPikachu());}
+async function loadLocalPikachu(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectPikachu(bytes);return bytes;}catch(e){console.warn('Modelo Stadium local indisponível',e);return null;}}
 export async function clearPikachu(){await request('readwrite',s=>s.delete(KEY));}
 const clamp=v=>Math.max(0,Math.min(1,Number.isFinite(v)?v:0));
 // Nine attacks have generic export names, so this is a deterministic preliminary slot map,

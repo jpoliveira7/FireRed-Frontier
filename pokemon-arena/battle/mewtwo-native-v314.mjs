@@ -1,3 +1,4 @@
+import {loadHostedModel,hasHostedModel} from './hosted-models-v3117.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const MEWTWO_FILE='mewtwo.glb';
 export const MEWTWO_SHA='ee019221b229ecf937b7119b004a2d419bf7bf844da69a6f9f57b16754bc6671';
@@ -18,7 +19,9 @@ const DB='arena-local-mewtwo-v314',STORE='models',KEY='mewtwo-150';
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
 export async function saveMewtwo(file){const bytes=await file.arrayBuffer(),info=await inspectMewtwo(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
-export async function loadMewtwo(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectMewtwo(bytes);return bytes;}catch(e){console.warn('Mewtwo local indisponível',e);return null;}}
+export async function loadMewtwo(){const hosted=await loadHostedModel(150,inspectMewtwo);if(hosted)return hosted;return loadLocalMewtwo();}
+export async function availableMewtwo(){return await hasHostedModel(150)||!!(await loadLocalMewtwo());}
+async function loadLocalMewtwo(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectMewtwo(bytes);return bytes;}catch(e){console.warn('Mewtwo local indisponível',e);return null;}}
 export async function clearMewtwo(){await request('readwrite',s=>s.delete(KEY));}
 
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));

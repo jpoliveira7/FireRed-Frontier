@@ -1,3 +1,4 @@
+import {loadHostedModel,hasHostedModel} from './hosted-models-v3117.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const LARVITAR_FILE='larvitar.glb';
 export const LARVITAR_SHA='db1c2f648f8cd14abded2f316dedc753e2ee551eaf448f80cf78903c62628a08';
@@ -18,7 +19,9 @@ const DB='arena-local-larvitar-v3113',STORE='models',KEY='larvitar-246-normal';
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
 export async function saveLarvitar(file){const bytes=await file.arrayBuffer(),info=await inspectLarvitar(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
-export async function loadLarvitar(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectLarvitar(bytes);return bytes;}catch(e){console.warn('Larvitar local indisponível',e);return null;}}
+export async function loadLarvitar(){const hosted=await loadHostedModel(246,inspectLarvitar);if(hosted)return hosted;return loadLocalLarvitar();}
+export async function availableLarvitar(){return await hasHostedModel(246)||!!(await loadLocalLarvitar());}
+async function loadLocalLarvitar(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectLarvitar(bytes);return bytes;}catch(e){console.warn('Larvitar local indisponível',e);return null;}}
 export async function clearLarvitar(){await request('readwrite',s=>s.delete(KEY));}
 
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
