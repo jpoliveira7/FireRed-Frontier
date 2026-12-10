@@ -1,0 +1,20 @@
+/* V31.6: one authoritative whitelist. Archive catalog and save records are not deleted. */
+(function(g){
+ 'use strict';
+ const models=Object.freeze([
+  Object.freeze({id:4,shiny:true,kind:'charmander-local',rank:'R'}),
+  Object.freeze({id:25,shiny:false,kind:'stadium-local',rank:'R'}),
+  Object.freeze({id:6,shiny:false,kind:'charizard-local',rank:'SSR'}),
+  Object.freeze({id:68,shiny:false,kind:'machamp-developed',rank:'SSR'}),
+  Object.freeze({id:150,shiny:false,kind:'mewtwo-local',rank:'LEGEND'})
+ ]);
+ const ids=Object.freeze(models.map(m=>m.id)),byId=id=>models.find(m=>m.id===Number(id)),has=id=>!!byId(id),variant=id=>!!byId(id)?.shiny;
+ const modes=Object.freeze(['free','training','tower','survival']);
+ const ranks=['R','SR','SSR','LEGEND'],base={R:60,SR:30,SSR:9,LEGEND:1};
+ const activeRanks=()=>ranks.filter(r=>models.some(m=>m.rank===r));
+ function rankFor(request,guaranteed=false){const available=activeRanks(),i=ranks.indexOf(request);if(available.includes(request))return request;return guaranteed?(available.find(r=>ranks.indexOf(r)>=i)||available.at(-1)):(available.filter(r=>ranks.indexOf(r)<=i).at(-1)||available[0]);}
+ function odds(){const o={R:0,SR:0,SSR:0,LEGEND:0};for(const r of ranks)o[rankFor(r)]+=base[r];return o;}
+ function draw({count,pity=0,random=Math.random}){if(![1,10].includes(count))throw Error('Quantidade inválida');let streak=Math.max(0,Math.min(99,Math.floor(pity)||0)),result=[];for(let i=0;i<count;i++){const p=random();let r=streak>=99?rankFor('LEGEND',true):rankFor(p<.01?'LEGEND':p<.1?'SSR':p<.4?'SR':'R');if(count===10&&i===9&&result.every(v=>v.rank==='R')&&r==='R')r=rankFor('SR',true);const pool=models.filter(m=>m.rank===r),m=pool[Math.min(pool.length-1,Math.max(0,Math.floor(random()*pool.length)))];result.push({id:m.id,rank:r,shiny:m.shiny});streak=r==='LEGEND'?0:Math.min(99,streak+1);}return {result,pity:streak};}
+ const permits=(id,shiny)=>has(id)&&variant(id)===!!shiny;
+ g.ArenaRoster316=Object.freeze({models,ids,byId,has,variant,modes,ranks:Object.freeze(ranks),rankFor,odds,draw,permits});
+})(globalThis);

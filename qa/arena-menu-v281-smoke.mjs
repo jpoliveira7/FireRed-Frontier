@@ -30,19 +30,19 @@ try{
   await p.screenshot({path:out+'/rewards-'+width+'.png'});
   await p.locator('#rewardClose28').click();
   await p.locator('#settingsBtn').click();
-  await p.waitForFunction(()=>document.querySelector('#stadiumStatus312')?.textContent.includes('Pikachu HD ativo'));
+  await p.waitForFunction(()=>document.querySelector('#stadiumStatus312')?.textContent.includes('Pikachu por importar'));
   assert.equal(await p.locator('#stadiumChoose312').isEnabled(),true);
   assert.equal(await p.locator('#stadiumRestore312').isEnabled(),false);
   await p.locator('#stadiumFile312').setInputFiles({name:'invalid.glb',mimeType:'model/gltf-binary',buffer:Buffer.alloc(16)});
   await p.waitForFunction(()=>document.querySelector('#stadiumStatus312')?.textContent.includes('GLB original'));
   assert.equal(await p.locator('#stadiumRestore312').isEnabled(),false);
-  await p.waitForFunction(()=>document.querySelector('#charizardStatus313')?.textContent.includes('Charizard HD ativo'));
+  await p.waitForFunction(()=>document.querySelector('#charizardStatus313')?.textContent.includes('Charizard por importar'));
   assert.equal(await p.locator('#charizardChoose313').isEnabled(),true);
   assert.equal(await p.locator('#charizardRestore313').isEnabled(),false);
   await p.locator('#charizardFile313').setInputFiles({name:'invalid.glb',mimeType:'model/gltf-binary',buffer:Buffer.alloc(16)});
   await p.waitForFunction(()=>document.querySelector('#charizardStatus313')?.textContent.includes('Charizard 2.glb'));
   assert.equal(await p.locator('#charizardRestore313').isEnabled(),false);
-  await p.waitForFunction(()=>document.querySelector('#mewtwoStatus314')?.textContent.includes('Mewtwo HD ativo'));
+  await p.waitForFunction(()=>document.querySelector('#mewtwoStatus314')?.textContent.includes('Mewtwo por importar'));
   assert.equal(await p.locator('#mewtwoChoose314').isEnabled(),true);
   assert.equal(await p.locator('#mewtwoRestore314').isEnabled(),false);
   await p.locator('#mewtwoFile314').setInputFiles({name:'invalid.glb',mimeType:'model/gltf-binary',buffer:Buffer.alloc(16)});
@@ -52,7 +52,7 @@ try{
 
   await p.locator('#summonEntry22').click();
   await p.locator('.summonMenu281').waitFor();
-  for(let i=0;i<5;i++){
+  for(let i=0;i<1;i++){
    const banner=p.locator('.banner281');
    const layout=await p.evaluate(()=>{const b=document.querySelector('.banner281').getBoundingClientRect(),m=document.querySelector('.summonMenu281').getBoundingClientRect(),f=document.querySelector('.foot281').getBoundingClientRect();return {w:b.width,h:b.height,top:b.top,bottom:f.bottom,modalBottom:m.bottom,scroll:document.documentElement.scrollWidth,inner:innerWidth,footer:f.top}});
    assert.ok(layout.h>=200&&layout.w>=250&&layout.bottom<=layout.modalBottom+1&&layout.scroll<=layout.inner+1,JSON.stringify(layout));
@@ -60,12 +60,12 @@ try{
    const name=await banner.locator('h2').innerText();
    await p.screenshot({path:out+'/summon-'+width+'-'+i+'.png'});
    await p.locator('#catalog281').click();
-   assert.ok(await p.locator('.dex281 article').count()>0);
+   assert.equal(await p.locator('.dex281 article').count(),5);assert.deepEqual((await p.locator('.dex281 article img').evaluateAll(imgs=>imgs.map(im=>Number(im.dataset.sprite)))).sort((a,b)=>a-b),[4,6,25,68,150]);
    await p.locator('#backBanner281').click();
    assert.equal(await p.locator('.banner281 h2').innerText(),name);
-   await p.locator('#nextBanner281').click();
+   assert.equal(await p.locator('#nextBanner281').isVisible(),false);
   }
-  assert.equal(errors.length,0,errors.join('; '));
+  await p.locator('#summonClose22').click();await p.locator('#dexBtn').click();await p.locator('#roster button[data-id]').first().waitFor();assert.deepEqual((await p.locator('#roster button[data-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.id)))).sort((a,b)=>a-b),[4,6,25,68,150]);await p.locator('#back').click();await p.locator('#arenaPlay240').click();assert.deepEqual((await p.locator('#modes button[data-mode]').evaluateAll(bs=>bs.map(b=>b.dataset.mode))).sort(),['free','survival','tower','training']);assert.equal(errors.length,0,errors.join('; '));
   console.log('V28.1 menu smoke '+width+'x'+height+' PASS');
   await c.close();
  }
