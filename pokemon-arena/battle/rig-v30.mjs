@@ -42,6 +42,7 @@ function pose(s,mode,dt,m){
  if(r.kabuto)animateKabuto(r.kabuto,mode,dt,r.clock,m);
  if(r.adaptive)animateFallback(r.adaptive,mode,dt,r.clock,m);
  const perf=speciesPerformance(r.id,mode,r.clock,m);for(const [name,axis,angle] of perf.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle);const sig=signaturePose(r.id,mode,m);for(const [name,axis,angle] of sig.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle*(r.id===25||r.id===16?.5:1));
+ if(r.id===4){const t=r.clock.time,energy=mode==='attack'?1.5:mode==='hit'?.8:1;let i=0;for(const [name] of r.bones){if(!/flame|fire/.test(name))continue;const p=i++*.76;turn(r,name,X,energy*(.13*Math.sin(t*9+p)+.055*Math.sin(t*17+p)));turn(r,name,Z,energy*(.10*Math.sin(t*11-p)+.035*Math.cos(t*23+p)));}}
  updateFace(r.faceAtlas,r.id,mode,r.clock.age,r.clock.time,m.hpRatio??1,r.id===16?m.enemyStrike||0:m.ap||0,m.kind);
  for(const f of r.face){const p=(r.clock.time+1.6)%3.7;f.o.morphTargetInfluences[f.index]=p<.13?Math.sin(p/.13*Math.PI):0;}
  const u=clamp01(r.mixAge/(mode==='hit'?.045:.14)),blend=u*u*(3-2*u);if(r.transition&&blend<1)for(const [b,q] of r.transition)b.quaternion.copy(q.clone().slerp(b.quaternion.clone(),blend));

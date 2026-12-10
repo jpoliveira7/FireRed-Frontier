@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const game=readFileSync(new URL('../game.html',import.meta.url),'utf8'),renderer=readFileSync(new URL('./renderer-v37.mjs',import.meta.url),'utf8'),rig=readFileSync(new URL('./rig-v30.mjs',import.meta.url),'utf8');
+assert.ok(game.includes('cardImg(p.id,dexMode?false:'));
+assert.ok(game.includes('Exemplar ativo:'));
+assert.ok(game.includes('if(id===4)return hdArtURL(id,shiny===true)'));
+assert.ok(renderer.includes('keyFor(id,side,shiny)'));
+assert.ok(renderer.includes('spriteFor(id,side,shinies[side])'));
+assert.ok(rig.includes('/flame|fire/.test(name)'));
+console.log('V27.3 source invariants passed (not visual validation)');
