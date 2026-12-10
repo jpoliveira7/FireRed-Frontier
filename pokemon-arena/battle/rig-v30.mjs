@@ -1,4 +1,4 @@
-import {machampFrame} from './machamp-choreography-v300.mjs?v=3000';
+import {machampFrame,machampAction} from './machamp-choreography-v300.mjs?v=3000';
 import {attachArticulation,applyArticulation,anatomicalTraits} from './anatomical-motion-v290.mjs?v=2900';
 import {speciesPerformance} from './species-performance-v271.mjs?v=2740';
 import {flameMotion} from './visual-fidelity-v274.mjs';
@@ -53,7 +53,7 @@ function poseHand(c,d,r){
  for(const j of c.digits||[]){const rest=r.rest.get(j.bone);if(rest)j.bone.quaternion.copy(rest).multiply(new T.Quaternion().setFromAxisAngle(j.axis,(d.grip||0)*j.weight));}
 }
 function pose(s,mode,dt,m){
- const r=s.rig;if(r.mode!==mode||m.reset){r.transition=new Map([...r.rest.keys()].map(b=>[b,b.quaternion.clone()]));r.fromBody=r.body?{...r.body}:null;r.mode=mode;r.mixAge=0;}r.mixAge+=dt;
+ const r=s.rig,key=r.id===68?mode+'|'+machampAction(mode,m)+'|'+(['attack','rush','wind','strike'].includes(mode)?m.style||0:0):mode;if(r.mode!==key||m.reset){r.transition=new Map([...r.rest.keys()].map(b=>[b,b.quaternion.clone()]));r.fromBody=r.body?{...r.body}:null;r.fromPositions=new Map([...r.rest.keys()].map(b=>[b,b.position.clone()]));r.mode=key;r.mixAge=0;}r.mixAge+=dt;
  const custom=r.id!==25&&r.id!==16,family=anatomy(r.id),motionId=custom?(family==='bird'?16:25):r.id;const motion=m.actorSide===0&&motionId===16?{...m,enemyWind:m.ap,enemyStrike:m.ap}:m;
  const v=advanceMotion(r.clock,motionId,mode,dt,{...motion,traits:anatomicalTraits(r.articulation?.profile,locomotionProfile(r.id))});let customBody=null;
  for(const [b,q] of r.rest){b.quaternion.copy(q);b.position.copy(r.positions.get(b));}r.root.updateWorldMatrix(true,true);
@@ -74,7 +74,7 @@ function pose(s,mode,dt,m){
   for(const [b,q] of r.rest){b.quaternion.copy(q);b.position.copy(r.positions.get(b));}
   r.root.updateWorldMatrix(true,true);
   turn(r,'waist',Y,individual.twist*.35);turn(r,'spine1',Y,individual.twist*.35);turn(r,'spine2',Y,individual.twist*.30);turn(r,'spine1',X,individual.lean*.35);turn(r,'head',Y,-individual.twist*.2);
-  const pelvis=r.bones.get('pelvis')||r.bones.get('hips')||r.bones.get('waist');if(pelvis?.parent&&individual.crouch>0){const shift=new T.Vector3(0,-individual.crouch,0);r.root.localToWorld(shift);pelvis.position.copy(pelvis.parent.worldToLocal(pelvis.getWorldPosition(new T.Vector3()).add(shift.sub(r.root.getWorldPosition(new T.Vector3())))));pelvis.updateWorldMatrix(false,true);}
+  const pelvis=r.bones.get('pelvis')||r.bones.get('hips')||r.bones.get('waist');if(pelvis?.parent&&(individual.crouch>0||individual.weight)){const shift=new T.Vector3(individual.weight||0,-individual.crouch,0);r.root.localToWorld(shift);pelvis.position.copy(pelvis.parent.worldToLocal(pelvis.getWorldPosition(new T.Vector3()).add(shift.sub(r.root.getWorldPosition(new T.Vector3())))));pelvis.updateWorldMatrix(false,true);}
   for(const leg of r.legs){const offset=individual.feet[leg.side==='l'?0:1];footIK(r,leg,offset);}
   for(const c of r.articulation.arms){const slot=(c.lower?2:0)+(c.side<0?1:0),d=individual.arms[slot],q=r.root.getWorldQuaternion(new T.Quaternion());
    const target=(bone,dir)=>bone.getWorldPosition(new T.Vector3()).add(new T.Vector3(...dir).normalize().applyQuaternion(q));
@@ -83,7 +83,7 @@ function pose(s,mode,dt,m){
  }else applyArticulation(r,mode,m,T);
  updateFace(r.faceAtlas,r.id,mode,r.clock.age,r.clock.time,m.hpRatio??1,r.id===16?m.enemyStrike||0:m.ap||0,m.kind);
  for(const f of r.face){const p=(r.clock.time+1.6)%3.7;f.o.morphTargetInfluences[f.index]=p<.13?Math.sin(p/.13*Math.PI):0;}
- const u=clamp01(r.mixAge/(mode==='hit'?.045:.14)),blend=u*u*(3-2*u);if(r.transition&&blend<1)for(const [b,q] of r.transition)b.quaternion.copy(q.clone().slerp(b.quaternion.clone(),blend));
+ const u=clamp01(r.mixAge/(mode==='hit'?.045:individual?.action==='run'?.20:individual?.action==='guard'?.12:.14)),blend=u*u*(3-2*u);if(r.transition&&blend<1)for(const [b,q] of r.transition){b.quaternion.copy(q.clone().slerp(b.quaternion.clone(),blend));if(individual&&r.fromPositions?.has(b))b.position.copy(r.fromPositions.get(b).clone().lerp(b.position,blend));}
  const body=individual?{lean:individual.lean,roll:individual.roll,lift:individual.lift,breath:0}:customBody||{lean:v.lean,roll:v.roll,lift:v.lift,breath:v.breath};if(!individual)for(const key of ['lean','roll','lift'])body[key]=(body[key]||0)+sig.body[key]+perf.body[key];body.lift=Math.max(0,body.lift);if(r.fromBody&&blend<1)for(const k of Object.keys(body))body[k]=T.MathUtils.lerp(r.fromBody[k]||0,body[k],blend);r.body=body;return body;
 }
 // Skin-aware contact: exact full minimum on a periodic scan, cached block minima between scans.
