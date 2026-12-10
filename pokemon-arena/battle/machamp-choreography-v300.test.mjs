@@ -28,3 +28,8 @@ assert.ok(at('Onda de Vácuo',.42,'shot').arms.every(a=>a.grip<.2));
 assert.ok(at('Soco Supremo',.42,'super').arms.every(a=>a.upper[2]>.95));
 assert.notDeepEqual(machampFrame('charge',clock).arms,machampFrame('guard',clock).arms);
 assert.notDeepEqual(machampFrame('intro',clock).arms,machampFrame('win',clock).arms);
+
+const academy=['Golpe de Karaté','Punho Dreno','Combate Corpo a Corpo','Soco Dinâmico','Investida · Lutador','Investida técnica','Pulso · Lutador','Pulso inicial · Lutador'];
+assert.deepEqual(academy.map(attackName=>machampAction('attack',{attackName})),['chop','uppercut','flurry','hook','shoulder','shoulder','vacuum','pulse-start']);
+const signatures=academy.filter(n=>n!=='Investida técnica').map(attackName=>JSON.stringify([.24,.42,.54,.72].map(ap=>machampFrame('attack',clock,{attackName,ap}).arms)));
+assert.equal(new Set(signatures).size,signatures.length);
