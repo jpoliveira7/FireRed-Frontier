@@ -14,7 +14,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --check pokemon-arena/battle/rig-v30.mjs && node --check pokemon-arena/battle/renderer-v37.mjs && node --check pokemon-arena/battle/engine-v201.mjs
-      - run: node pokemon-arena/battle/kabuto-motion-v2591.test.mjs && node pokemon-arena/battle/adaptive-motion-v260.test.mjs && node pokemon-arena/battle/stability-v261.test.mjs
+      - run: node pokemon-arena/battle/kabuto-motion-v2591.test.mjs && node pokemon-arena/battle/adaptive-motion-v260.test.mjs && node pokemon-arena/battle/stability-v261.test.mjs && node pokemon-arena/battle/model-sources-v2611.test.mjs
       - run: node pokemon-arena/battle/regression-v261.test.mjs
       - run: node pokemon-arena/battle/model-audit-v260.mjs > model-audit.json
       - uses: actions/upload-artifact@v4
