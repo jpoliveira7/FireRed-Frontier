@@ -30,6 +30,7 @@ jobs:
       - run: node pokemon-arena/battle/mewtwo-native-v314.test.mjs
       - run: node pokemon-arena/battle/charmander-native-v315.test.mjs
       - run: node pokemon-arena/battle/roster-v316.test.mjs
+      - run: node -e "const s=require('fs').readFileSync('pokemon-arena/game.html','utf8');const a=s.indexOf('<script>'),b=s.lastIndexOf('</script>');if(a<0||b<=a)throw Error('Missing game script');new Function(s.slice(a+8,b));console.log('Game script parses')"
       - run: node pokemon-arena/battle/regression-v261.test.mjs
       - run: node pokemon-arena/battle/model-audit-v260.mjs > model-audit.json
       - uses: actions/upload-artifact@v4
