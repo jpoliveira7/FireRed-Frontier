@@ -4,7 +4,7 @@ D(25,'Pikachu',['electric'],[35,55,40,90],[23,28,21,30],'Estática',[['Choque do
 D(4,'Charmander',['fire'],[39,52,43,65],[25,26,22,25],'Chama',[['Brasa','fire'],['Lança-Chamas','fire'],['Proteção','normal'],['Explosão de Chamas','fire']]),
 D(1,'Bulbasaur',['grass','poison'],[45,49,49,45],[28,22,28,20],'Crescimento',[['Chicote de Vinha','grass'],['Folha Navalha','grass'],['Proteção','normal'],['Raio Solar','grass']]),
 D(16,'Pidgey',['normal','flying'],[40,45,40,56],[24,24,24,26],'Olhar atento',[['Rajada','flying'],['Lâmina de Ar','flying'],['Proteção','normal'],['Vendaval','flying']]),
-D(7,'Squirtle',['water'],[44,48,65,43],[25,23,30,21],'Torrente',[['Jato de Água','water'],['Pistola de Água','water'],['Proteção','normal'],['Hidro Bomba','water']]),
+D(183,'Marill',['water','fairy'],[70,20,50,40],[25,23,30,21],'Força pura',[['Jato de Água','water'],['Aqua Cauda','water'],['Proteção','normal'],['Hidro Bomba','water']]),
 D(19,'Rattata',['normal'],[30,56,35,72],[21,29,20,28],'Fuga',[['Ataque Rápido','normal'],['Pulso Sombrio','dark'],['Proteção','normal'],['Super Presa','normal']]),
 D(6,"Charizard",["fire","flying"],[78,84,78,100],[16,16,16,16],"Chama",[["Lança-Chamas","fire"],["Corte Aéreo","flying"],["Proteção","normal"],["Explosão de Fogo","fire"]]),
 D(12,"Butterfree",["bug","flying"],[60,45,50,70],[16,16,16,16],"Olhos compostos",[["Rajada","flying"],["Zumbido","bug"],["Proteção","normal"],["Vendaval","flying"]]),
