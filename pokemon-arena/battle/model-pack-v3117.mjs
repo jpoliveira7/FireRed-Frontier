@@ -25,17 +25,32 @@ export async function inspectPack(file){
  return {entries,manifest};
 }
 export async function installModelPack(file,progress=()=>{}){
- const {entries,manifest}=await inspectPack(file);
- const jobs=[];
+ if(!file||file.size<22||file.size>96*1024*1024)throw fail();
+ progress('A ler o ZIP completo…');
+ const raw=await file.arrayBuffer();if(raw.byteLength!==file.size)throw fail();
+ // Work from an in-memory buffer: avoid repeated native iOS file slices.
+ const source={size:raw.byteLength,slice:(a,b)=>({arrayBuffer:async()=>raw.slice(a,b)})};
+ const {entries,manifest}=await inspectPack(source);
+ const jobs=[],skipped=[];
  for(const [id,path,name] of models){
   const module=await import('./'+path+'.mjs'),entry=entries.get(id+'.glb'),expected=module[name.toUpperCase()+'_SHA'];
   if(!expected||manifest.files[id+'.glb']!==expected)throw fail();
   progress('A validar '+name+'…');
-  await module['inspect'+name](await read(file,entry.a,entry.b));jobs.push({module,name,entry});
+  const bytes=raw.slice(entry.a,entry.b);
+  try{await module['inspect'+name](bytes);}catch(e){
+   // The supplied Ditto is known to be truncated; do not install or pad it.
+   // Confirm exact original hash before allowing the remaining models.
+   const header=new DataView(bytes);
+   if(id===132&&bytes.byteLength===4378304&&header.getUint32(8,true)===4409760){
+    const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+    if(sha===expected){skipped.push({name,reason:'GLB original incompleto (faltam 31 456 bytes)'});continue;}
+   }
+   throw Error(name+' · validação: '+(e.message||e));
+  }jobs.push({module,name,entry});
  }
  for(const [i,{module,name,entry}] of jobs.entries()){
-  progress('A instalar '+name+' ('+(i+1)+'/11)…');
-  await module['save'+name](file.slice(entry.a,entry.b));
+  progress('A instalar '+name+' ('+(i+1)+'/'+jobs.length+')…');
+  try{await module['save'+name]({arrayBuffer:async()=>raw.slice(entry.a,entry.b)});}catch(e){throw Error(name+' · instalação: '+(e.message||e));}
  }
- return jobs.length;
+ return {installed:jobs.length,skipped};
 }
