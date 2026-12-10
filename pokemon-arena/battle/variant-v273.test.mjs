@@ -5,7 +5,7 @@ assert.ok(game.includes('cardImg(p.id,dexMode?false:'));
 assert.ok(game.includes('Modelo de combate:'));
 assert.ok(game.includes('s=activeShiny316(id)'));
 assert.ok(renderer.includes('curatedPolicy316.permits(id,shiny)'));
-assert.ok(renderer.includes('(strict316&&id!==68)||id===183||id===133||id===147||id===417||id===246||id===132?[]:modelCandidates(c,shiny)'));
+assert.ok(renderer.includes('(strict316&&id!==68)||id===183||id===133||id===147||id===248||id===417||id===246||id===132?[]:modelCandidates(c,shiny)'));
 assert.ok(game.includes('if(id===4)return hdArtURL(id,shiny===true)'));
 assert.ok(renderer.includes('keyFor(id,side,shiny)'));
 assert.ok(renderer.includes('spriteFor(id,side,shinies[side])'));
