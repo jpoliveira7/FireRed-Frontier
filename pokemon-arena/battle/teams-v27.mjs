@@ -154,6 +154,7 @@ D(151,"Mew",["psychic"],[100,100,100,100],[16,16,16,16],"",[["Confusão","psychi
 D(252,"Treecko",["grass"],[40,45,35,70],[16,16,16,16],"",[["Absorção","grass"],["Bomba de Sementes","grass"],["Proteção","normal"],["Raio Solar","grass"]]),
 D(253,"Grovyle",["grass"],[50,65,45,95],[16,16,16,16],"",[["Lâmina de Folha","grass"],["Bomba de Sementes","grass"],["Proteção","normal"],["Raio Solar","grass"]]),
 D(254,"Sceptile",["grass"],[70,85,65,120],[16,16,16,16],"",[["Lâmina de Folha","grass"],["Bomba de Sementes","grass"],["Proteção","normal"],["Raio Solar","grass"]]),
+D(248,'Tyranitar',['rock','dark'],[100,134,110,61],[16,16,16,16],'Tempestade de Areia',[['Triturar','dark'],['Lançamento de Rocha','rock'],['Proteção','normal'],['Gume de Pedra','rock']]),
 D(246,'Larvitar',['rock','ground'],[50,64,50,41],[16,16,16,16],'Determinação',[['Lançamento de Rocha','rock'],['Tiro de Lama','ground'],['Proteção','normal'],['Deslizamento de Rochas','rock']]),
 D(183,'Marill',['water','fairy'],[70,20,50,40],[25,23,30,21],'Força pura',[['Jato de Água','water'],['Aqua Cauda','water'],['Proteção','normal'],['Hidro Bomba','water']])];
 // Original game's complete 18-type effectiveness matrix.
