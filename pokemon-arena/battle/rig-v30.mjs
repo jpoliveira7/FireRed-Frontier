@@ -1,3 +1,4 @@
+import {attachKabutoDeform,animateKabuto} from './kabuto-motion-v2591.mjs';
 import {locomotionProfile,signaturePose} from './living-motion-v216.mjs?v=2540';
 import * as T from 'three';
 import {anatomy,skeletalPose} from './anatomy-v205.mjs?v=210';
@@ -36,6 +37,7 @@ function pose(s,mode,dt,m){
  for(const leg of r.legs)footIK(r,leg,leg.side==='l'?v.footL:v.footR);
  }else{for(const side of ['l','r']){wing(r,side,v.wing,v.wingFold);turn(r,side+'Thigh',X,v.feet*.65);turn(r,side+'Leg',X,-v.feet*.35);turn(r,side+'Foot',X,v.feet*.4);turn(r,side+'Feeler1',Z,v.ear*.4);}for(const leg of r.legs)if(leg.side==='l'?v.footL:v.footR)footIK(r,leg,leg.side==='l'?v.footL:v.footR);turn(r,'LowerBeak',X,v.beak);turn(r,'Hair',X,v.ear*.35);}
  if(r.id===25)nativePose(r,mode,m,v,T);}
+ if(r.kabuto)animateKabuto(r.kabuto,mode,dt,r.clock,m);
  const sig=signaturePose(r.id,mode,m);for(const [name,axis,angle] of sig.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle*(r.id===25||r.id===16?.5:1));
  updateFace(r.faceAtlas,r.id,mode,r.clock.age,r.clock.time,m.hpRatio??1,r.id===16?m.enemyStrike||0:m.ap||0,m.kind);
  for(const f of r.face){const p=(r.clock.time+1.6)%3.7;f.o.morphTargetInfluences[f.index]=p<.13?Math.sin(p/.13*Math.PI):0;}
@@ -51,6 +53,7 @@ function settle(s,dt,flight,low=false){const r=s.rig;r.holder.position.y=0;s.roo
 
 // Reject rigs whose named bones cannot actually receive the procedural animation.
 function hasAnimatedRig(r){
+ if(r.id===140&&r.bones.size<3){r.kabuto=attachKabutoDeform(r.meshes);return !!r.kabuto;}
  if(r.bones.size<3)return false;
  if(r.id===25||r.id===16)return true;
  const v=Object.fromEntries(['headX','headY','headZ','tail','spineX','spineY','ear','armL','armR','elbowL','elbowR','lift','lean','roll','breath'].map(k=>[k,.2]));
