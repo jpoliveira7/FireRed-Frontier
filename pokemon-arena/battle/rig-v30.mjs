@@ -1,4 +1,4 @@
-import {attachFallback,animateFallback} from './adaptive-motion-v260.mjs';
+import {attachFallback,animateFallback} from './adaptive-motion-v260.mjs?v=2612';
 import {attachKabutoDeform,animateKabuto} from './kabuto-motion-v2591.mjs';
 import {locomotionProfile,signaturePose} from './living-motion-v216.mjs?v=2540';
 import * as T from 'three';
