@@ -60,7 +60,7 @@ try{
    const name=await banner.locator('h2').innerText();
    await p.screenshot({path:out+'/summon-'+width+'-'+i+'.png'});
    await p.locator('#catalog281').click();
-   assert.equal(await p.locator('.dex281 article').count(),8);assert.deepEqual((await p.locator('.dex281 article img').evaluateAll(imgs=>imgs.map(im=>Number(im.dataset.sprite)))).sort((a,b)=>a-b),[4,6,25,68,132,133,147,150,183]);
+   assert.equal(await p.locator('.dex281 article').count(),9);assert.deepEqual((await p.locator('.dex281 article img').evaluateAll(imgs=>imgs.map(im=>Number(im.dataset.sprite)))).sort((a,b)=>a-b),[4,6,25,68,132,133,147,150,183]);
    await p.locator('#backBanner281').click();
    assert.equal(await p.locator('.banner281 h2').innerText(),name);
    assert.equal(await p.locator('#nextBanner281').isVisible(),false);
