@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {createForest} from './forest-v37.mjs';
+import {createForest} from './forest-v37.mjs?v=2700';
 import {noise} from './forest-materials-v32.mjs';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function stageLayout(){return {ruins:[{x:-6.6,z:-10.4,a:.14},{x:6.4,z:-12,a:-.22}],pool:{x:0,z:-16,w:11,h:6},waterfall:{x:1.9,z:-18.5,w:2.1,h:4.7},mountains:Array.from({length:17},(_,i)=>{const a=i*Math.PI*2/17;return {x:Math.cos(a)*31,z:Math.sin(a)*31,h:8+6*noise(i*2.7,2),w:7+4*noise(i*4.3,1),a};})};}
@@ -46,6 +46,6 @@ export function createHDStage(scene,renderer,low=false){
  async function setPhoto(blob){if(!(blob instanceof Blob)||blob.size>12*1024*1024)throw Error('Imagem até 12 MB');const token=++serial,url=URL.createObjectURL(blob);try{const im=new Image();im.src=url;await im.decode();if(token!==serial)return null;return installImage(im);}finally{URL.revokeObjectURL(url);}}
  function resetPhoto(){clearPhoto();for(const child of root.children)if(child.userData.far)child.visible=true;}
  function update(dt){forest.update(dt);waterUniform.value+=Math.max(0,dt);}
- return {update,setPhoto,resetPhoto,stats:{...forest.stats,ruinBlocks:blockCount,water:true,rockTexture:low?256:512},hasPhoto:()=>!!photo};
+ return {update,clearSight:forest.clearSight,setPhoto,resetPhoto,stats:{...forest.stats,ruinBlocks:blockCount,water:true,rockTexture:low?256:512},hasPhoto:()=>!!photo};
 }
 export function arenaStorage(){const name='arena-hd-v37';function db(){return new Promise((ok,no)=>{const req=indexedDB.open(name,1);req.onupgradeneeded=()=>req.result.createObjectStore('maps');req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error);});}async function op(mode,fn){const d=await db();try{return await new Promise((ok,no)=>{const tx=d.transaction('maps',mode),r=fn(tx.objectStore('maps'));let value;r.onsuccess=()=>{value=r.result};r.onerror=()=>no(r.error);tx.oncomplete=()=>ok(value);tx.onabort=()=>no(tx.error);tx.onerror=()=>no(tx.error);});}finally{d.close();}}return {load:()=>op('readonly',s=>s.get('forest')),save:b=>op('readwrite',s=>s.put(b,'forest')),clear:()=>op('readwrite',s=>s.delete('forest'))};}

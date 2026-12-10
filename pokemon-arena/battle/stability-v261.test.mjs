@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {deadline,disposeModel,contextRecovery} from './stability-v261.mjs';
+assert.equal(await deadline(()=>Promise.resolve(42),100),42);
+await assert.rejects(deadline(()=>Promise.reject(new Error('network')),100),/network/);
+let late=0;let complete;const pending=deadline(()=>new Promise(r=>{complete=r}),10,v=>late=v);await assert.rejects(pending,/excedeu/);complete(7);await new Promise(r=>setTimeout(r,0));assert.equal(late,7);
+let prevented=0,suspended=0,resumed=0,fatal=0;
+const ctx=contextRecovery({timeout:25,onSuspend:()=>suspended++,onResume:()=>resumed++,onFatal:()=>fatal++});
+ctx.lose({preventDefault:()=>prevented++});ctx.lose();assert.equal(prevented,1);assert.equal(suspended,1);assert.equal(ctx.lost(),true);assert.equal(ctx.restore(),true);assert.equal(resumed,1);assert.equal(ctx.lost(),false);assert.equal(ctx.restore(),false);
+ctx.lose();await new Promise(r=>setTimeout(r,45));assert.equal(fatal,1);assert.equal(ctx.dead(),true);assert.equal(ctx.restore(),false);ctx.dispose();
+let freed=0;const g={dispose:()=>freed++},tex={isTexture:true,dispose:()=>freed++},m={map:tex,dispose:()=>freed++},s={dispose:()=>freed++};disposeModel({traverse:f=>{f({geometry:g,material:m,skeleton:s});f({geometry:g,material:[m],skeleton:s})}});assert.equal(freed,4);
+console.log('Deadline, late disposal, context restoration, fatal timeout, deduplicated disposal: PASS');

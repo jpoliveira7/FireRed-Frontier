@@ -1,0 +1,2 @@
+# 26.0 QA — adaptive 3D stability
+Preserve strict rigs and Kabuto. Try native clips or family-aware bounded deformation for unskinned meshes, retry model source. Unsupported skinned models still fail explicitly. Run metadata audit for 154 IDs × 2 variants, verify actual visual movement and performance on Safari before promoting. Audit checks upstream regular and shiny files, not the custom local garden/supplemental assets. Native clip quality and fallback anatomy require visual QA. No gameplay or save changes.

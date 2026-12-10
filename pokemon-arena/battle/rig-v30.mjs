@@ -1,3 +1,5 @@
+import {speciesPerformance} from './species-performance-v271.mjs';
+import {attachFallback,animateFallback} from './adaptive-motion-v260.mjs?v=2612';
 import {attachKabutoDeform,animateKabuto} from './kabuto-motion-v2591.mjs';
 import {locomotionProfile,signaturePose} from './living-motion-v216.mjs?v=2540';
 import * as T from 'three';
@@ -13,7 +15,7 @@ function rigFor(model,orient,holder,id,clips=[]){
  const root=holder.parent;root.updateWorldMatrix(true,true);const legs=[];
  for(const side of ['l','r']){const hip=bones.get(side+'thigh'),knee=bones.get(side+'leg'),foot=bones.get(side+'foot');if(!hip||!knee||!foot)continue;const a=hip.getWorldPosition(new T.Vector3()),b=knee.getWorldPosition(new T.Vector3()),c=foot.getWorldPosition(new T.Vector3()),ab=b.clone().sub(a),ac=c.clone().sub(a),pole=ab.clone().addScaledVector(ac,-ab.dot(ac)/(ac.lengthSq()||1));if(pole.lengthSq()<1e-10)pole.set(0,0,-1);const inv=root.getWorldQuaternion(new T.Quaternion()).invert();legs.push({side,hip,knee,foot,restFoot:root.worldToLocal(c.clone()),pole:pole.normalize().applyQuaternion(inv),footRot:inv.clone().multiply(foot.getWorldQuaternion(new T.Quaternion())),l1:a.distanceTo(b),l2:b.distanceTo(c)});}
  const face=[];model.traverse(o=>{if(o.morphTargetDictionary&&o.morphTargetInfluences){for(const [name,index] of Object.entries(o.morphTargetDictionary))if(/blink|eye.?close/i.test(name))face.push({o,index});}});
- return {id,bones,rest,positions,meshes,legs,face,faceAtlas:attachFace(model,id,T),native:id===25?collectNative(model,bones,clips,T):[],holder,orient,root,clock:createMotionState(),scanAge:1,body:null,transition:null,mode:'',mixAge:0};
+ return {id,clips,bones,rest,positions,meshes,legs,face,faceAtlas:attachFace(model,id,T),native:id===25?collectNative(model,bones,clips,T):[],holder,orient,root,clock:createMotionState(),scanAge:1,body:null,transition:null,mode:'',mixAge:0};
 }
 // Rotate about an actual character-space axis, not an arbitrary imported bone axis.
 function turn(r,name,axis,angle){const b=r.bones.get(name.toLowerCase());if(!b||!b.parent||Math.abs(angle)<1e-6)return;b.parent.updateWorldMatrix(true,false);r.root.getWorldQuaternion(q1);b.parent.getWorldQuaternion(q2).invert();tmp.copy(axis).applyQuaternion(q1).applyQuaternion(q2).normalize();b.quaternion.premultiply(q3.setFromAxisAngle(tmp,angle));b.updateWorldMatrix(false,true);}
@@ -38,11 +40,12 @@ function pose(s,mode,dt,m){
  }else{for(const side of ['l','r']){wing(r,side,v.wing,v.wingFold);turn(r,side+'Thigh',X,v.feet*.65);turn(r,side+'Leg',X,-v.feet*.35);turn(r,side+'Foot',X,v.feet*.4);turn(r,side+'Feeler1',Z,v.ear*.4);}for(const leg of r.legs)if(leg.side==='l'?v.footL:v.footR)footIK(r,leg,leg.side==='l'?v.footL:v.footR);turn(r,'LowerBeak',X,v.beak);turn(r,'Hair',X,v.ear*.35);}
  if(r.id===25)nativePose(r,mode,m,v,T);}
  if(r.kabuto)animateKabuto(r.kabuto,mode,dt,r.clock,m);
- const sig=signaturePose(r.id,mode,m);for(const [name,axis,angle] of sig.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle*(r.id===25||r.id===16?.5:1));
+ if(r.adaptive)animateFallback(r.adaptive,mode,dt,r.clock,m);
+ const perf=speciesPerformance(r.id,mode,r.clock,m);for(const [name,axis,angle] of perf.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle);const sig=signaturePose(r.id,mode,m);for(const [name,axis,angle] of sig.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle*(r.id===25||r.id===16?.5:1));
  updateFace(r.faceAtlas,r.id,mode,r.clock.age,r.clock.time,m.hpRatio??1,r.id===16?m.enemyStrike||0:m.ap||0,m.kind);
  for(const f of r.face){const p=(r.clock.time+1.6)%3.7;f.o.morphTargetInfluences[f.index]=p<.13?Math.sin(p/.13*Math.PI):0;}
  const u=clamp01(r.mixAge/(mode==='hit'?.045:.14)),blend=u*u*(3-2*u);if(r.transition&&blend<1)for(const [b,q] of r.transition)b.quaternion.copy(q.clone().slerp(b.quaternion.clone(),blend));
- const body=customBody||{lean:v.lean,roll:v.roll,lift:v.lift,breath:v.breath};for(const key of ['lean','roll','lift'])body[key]=(body[key]||0)+sig.body[key];body.lift=Math.max(0,body.lift);if(r.fromBody&&blend<1)for(const k of Object.keys(body))body[k]=T.MathUtils.lerp(r.fromBody[k]||0,body[k],blend);r.body=body;return body;
+ const body=customBody||{lean:v.lean,roll:v.roll,lift:v.lift,breath:v.breath};for(const key of ['lean','roll','lift'])body[key]=(body[key]||0)+sig.body[key]+perf.body[key];body.lift=Math.max(0,body.lift);if(r.fromBody&&blend<1)for(const k of Object.keys(body))body[k]=T.MathUtils.lerp(r.fromBody[k]||0,body[k],blend);r.body=body;return body;
 }
 // Skin-aware contact: exact full minimum on a periodic scan, cached block minima between scans.
 const gv=new T.Vector3();
@@ -52,7 +55,7 @@ function settle(s,dt,flight,low=false){const r=s.rig;r.holder.position.y=0;s.roo
 }
 
 // Reject rigs whose named bones cannot actually receive the procedural animation.
-function hasAnimatedRig(r){
+function strictRig(r){
  if(r.id===140&&r.bones.size<3){r.kabuto=attachKabutoDeform(r.meshes);return !!r.kabuto;}
  if(r.bones.size<3)return false;
  if(r.id===25||r.id===16)return true;
@@ -66,4 +69,5 @@ function hasAnimatedRig(r){
  }
  return new Set([...ranges].filter(([,range])=>range[1]-range[0]>.05).map(([key])=>key.split(':')[0])).size>=2;
 }
+function hasAnimatedRig(r){if(strictRig(r))return true;r.adaptive=attachFallback(r,r.clips,T,anatomy(r.id));return !!r.adaptive;}
 export {rigFor,pose,settle,clamp01,hasAnimatedRig};
