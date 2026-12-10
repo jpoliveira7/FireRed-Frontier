@@ -1,3 +1,4 @@
+import {loadHostedModel} from './hosted-models-v3117.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const TYRANITAR_FILE='tyranitar.glb';
 export const TYRANITAR_SHA='787775b0504bc0d723141e7f6715e6e3ba4223fcb483c7892135c20b0f281a7a';
@@ -18,7 +19,7 @@ const DB='arena-local-tyranitar-v3115',STORE='models',KEY='tyranitar-248-normal'
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
 export async function saveTyranitar(file){const bytes=await file.arrayBuffer(),info=await inspectTyranitar(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
-export async function loadTyranitar(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectTyranitar(bytes);return bytes;}catch(e){console.warn('Tyranitar local indisponível',e);return null;}}
+export async function loadTyranitar(){const hosted=await loadHostedModel(248,inspectTyranitar);if(hosted)return hosted;try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectTyranitar(bytes);return bytes;}catch(e){console.warn('Tyranitar local indisponível',e);return null;}}
 export async function clearTyranitar(){await request('readwrite',s=>s.delete(KEY));}
 
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
