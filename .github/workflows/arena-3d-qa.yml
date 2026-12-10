@@ -21,6 +21,7 @@ jobs:
       - run: node pokemon-arena/battle/variant-v273.test.mjs && node pokemon-arena/battle/visual-fidelity-v274.test.mjs
       - run: node qa/arena-rewards-v280.test.mjs
       - run: node qa/arena-banners-v281.test.mjs
+      - run: node pokemon-arena/battle/anatomical-motion-v290.test.mjs
       - run: node pokemon-arena/battle/regression-v261.test.mjs
       - run: node pokemon-arena/battle/model-audit-v260.mjs > model-audit.json
       - uses: actions/upload-artifact@v4
