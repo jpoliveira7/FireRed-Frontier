@@ -1,3 +1,4 @@
+import {loadHostedModel} from './hosted-models-v3117.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const CHARIZARD_FILE='Charizard 2.glb';
 export const CHARIZARD_SHA='a56e8507cd876cfb1d499df103d30f4dc84051304f71f9e863708b906d2ccd19';
@@ -18,7 +19,7 @@ const DB='arena-local-charizard-v313',STORE='models',KEY='charizard-006';
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
 export async function saveCharizard(file){const bytes=await file.arrayBuffer(),info=await inspectCharizard(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
-export async function loadCharizard(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectCharizard(bytes);return bytes;}catch(e){console.warn('Charizard local indisponível',e);return null;}}
+export async function loadCharizard(){const hosted=await loadHostedModel(6,inspectCharizard);if(hosted)return hosted;try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectCharizard(bytes);return bytes;}catch(e){console.warn('Charizard local indisponível',e);return null;}}
 export async function clearCharizard(){await request('readwrite',s=>s.delete(KEY));}
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
 export function charizardClip(mode,m={},age=0){
