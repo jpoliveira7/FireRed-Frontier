@@ -22,3 +22,20 @@ jobs:
         with:
           name: model-audit
           path: model-audit.json
+  webkit-rig-checks:
+    needs: model-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
+      - run: .arena-qa/node_modules/.bin/playwright install --with-deps webkit
+      - run: node qa/arena-3d-webkit.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: webkit-rig-audit
+          path: webkit-rig-audit.json
