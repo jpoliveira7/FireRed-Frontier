@@ -1,4 +1,4 @@
-import {projectileVFX} from './signature-vfx-v272.mjs';
+import {projectileVFX} from './signature-vfx-v272.mjs?v=2740';
 import {accentEffects} from './cinematic-v270.mjs';
 import {cinematicImpact} from './cinematic-impact-v254.mjs?v=2540';
 // Individual attack choreography. Rendering data only; damage stays in the simulation.

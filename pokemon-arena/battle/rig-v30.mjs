@@ -1,4 +1,5 @@
-import {speciesPerformance} from './species-performance-v271.mjs';
+import {speciesPerformance} from './species-performance-v271.mjs?v=2740';
+import {flameMotion} from './visual-fidelity-v274.mjs';
 import {attachFallback,animateFallback} from './adaptive-motion-v260.mjs?v=2612';
 import {attachKabutoDeform,animateKabuto} from './kabuto-motion-v2591.mjs';
 import {locomotionProfile,signaturePose} from './living-motion-v216.mjs?v=2540';
@@ -14,8 +15,9 @@ function rigFor(model,orient,holder,id,clips=[]){
  const bones=new Map(),rest=new Map(),positions=new Map(),meshes=[];model.traverse(o=>{if(o.isBone){const key=canonical(o.name);bones.set(key,o);if(id===95){const numbered=/^bone(\d{3})$/.exec(key);if(numbered){const n=Number(numbered[1]);if(n>=2&&n<=12)bones.set('spine'+(n-1),o);else if(n===13)bones.set('head',o);}}rest.set(o,o.quaternion.clone());positions.set(o,o.position.clone());}if(o.isMesh&&o.geometry?.attributes.position){meshes.push({mesh:o,indices:[]});o.frustumCulled=false;}});
  const root=holder.parent;root.updateWorldMatrix(true,true);const legs=[];
  for(const side of ['l','r']){const hip=bones.get(side+'thigh'),knee=bones.get(side+'leg'),foot=bones.get(side+'foot');if(!hip||!knee||!foot)continue;const a=hip.getWorldPosition(new T.Vector3()),b=knee.getWorldPosition(new T.Vector3()),c=foot.getWorldPosition(new T.Vector3()),ab=b.clone().sub(a),ac=c.clone().sub(a),pole=ab.clone().addScaledVector(ac,-ab.dot(ac)/(ac.lengthSq()||1));if(pole.lengthSq()<1e-10)pole.set(0,0,-1);const inv=root.getWorldQuaternion(new T.Quaternion()).invert();legs.push({side,hip,knee,foot,restFoot:root.worldToLocal(c.clone()),pole:pole.normalize().applyQuaternion(inv),footRot:inv.clone().multiply(foot.getWorldQuaternion(new T.Quaternion())),l1:a.distanceTo(b),l2:b.distanceTo(c)});}
+ const flameMaterials=new Set();if([4,5,6].includes(id))model.traverse(o=>{if(o.isMesh)for(const mat of (Array.isArray(o.material)?o.material:[o.material])){if(mat?.emissiveMap&&/flame|fire/i.test(o.name+' '+mat.name))flameMaterials.add(mat);}});const flameRest=[...flameMaterials].map(mat=>({mat,intensity:mat.emissiveIntensity}));
  const face=[];model.traverse(o=>{if(o.morphTargetDictionary&&o.morphTargetInfluences){for(const [name,index] of Object.entries(o.morphTargetDictionary))if(/blink|eye.?close/i.test(name))face.push({o,index});}});
- return {id,clips,bones,rest,positions,meshes,legs,face,faceAtlas:attachFace(model,id,T),native:id===25?collectNative(model,bones,clips,T):[],holder,orient,root,clock:createMotionState(),scanAge:1,body:null,transition:null,mode:'',mixAge:0};
+ return {id,clips,bones,rest,positions,meshes,legs,face,flameRest,faceAtlas:attachFace(model,id,T),native:id===25?collectNative(model,bones,clips,T):[],holder,orient,root,clock:createMotionState(),scanAge:1,body:null,transition:null,mode:'',mixAge:0};
 }
 // Rotate about an actual character-space axis, not an arbitrary imported bone axis.
 function turn(r,name,axis,angle){const b=r.bones.get(name.toLowerCase());if(!b||!b.parent||Math.abs(angle)<1e-6)return;b.parent.updateWorldMatrix(true,false);r.root.getWorldQuaternion(q1);b.parent.getWorldQuaternion(q2).invert();tmp.copy(axis).applyQuaternion(q1).applyQuaternion(q2).normalize();b.quaternion.premultiply(q3.setFromAxisAngle(tmp,angle));b.updateWorldMatrix(false,true);}
@@ -42,7 +44,7 @@ function pose(s,mode,dt,m){
  if(r.kabuto)animateKabuto(r.kabuto,mode,dt,r.clock,m);
  if(r.adaptive)animateFallback(r.adaptive,mode,dt,r.clock,m);
  const perf=speciesPerformance(r.id,mode,r.clock,m);for(const [name,axis,angle] of perf.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle);const sig=signaturePose(r.id,mode,m);for(const [name,axis,angle] of sig.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle*(r.id===25||r.id===16?.5:1));
- if(r.id===4){const t=r.clock.time,energy=mode==='attack'?1.5:mode==='hit'?.8:1;let i=0;for(const [name] of r.bones){if(!/flame|fire/.test(name))continue;const p=i++*.76;turn(r,name,X,energy*(.13*Math.sin(t*9+p)+.055*Math.sin(t*17+p)));turn(r,name,Z,energy*(.10*Math.sin(t*11-p)+.035*Math.cos(t*23+p)));}}
+ if([4,5,6].includes(r.id)){let i=0;for(const [name] of r.bones){if(!/flame|fire/.test(name))continue;const f=flameMotion(r.clock.time,i++,mode);turn(r,name,X,f.x);turn(r,name,Z,f.z);}for(const {mat,intensity} of r.flameRest)if(Number.isFinite(intensity))mat.emissiveIntensity=intensity*flameMotion(r.clock.time,0,mode).glow;}
  updateFace(r.faceAtlas,r.id,mode,r.clock.age,r.clock.time,m.hpRatio??1,r.id===16?m.enemyStrike||0:m.ap||0,m.kind);
  for(const f of r.face){const p=(r.clock.time+1.6)%3.7;f.o.morphTargetInfluences[f.index]=p<.13?Math.sin(p/.13*Math.PI):0;}
  const u=clamp01(r.mixAge/(mode==='hit'?.045:.14)),blend=u*u*(3-2*u);if(r.transition&&blend<1)for(const [b,q] of r.transition)b.quaternion.copy(q.clone().slerp(b.quaternion.clone(),blend));
