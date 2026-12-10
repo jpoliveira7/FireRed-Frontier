@@ -36,6 +36,12 @@ try{
   await p.locator('#stadiumFile312').setInputFiles({name:'invalid.glb',mimeType:'model/gltf-binary',buffer:Buffer.alloc(16)});
   await p.waitForFunction(()=>document.querySelector('#stadiumStatus312')?.textContent.includes('GLB original'));
   assert.equal(await p.locator('#stadiumRestore312').isEnabled(),false);
+  await p.waitForFunction(()=>document.querySelector('#charizardStatus313')?.textContent.includes('Charizard HD ativo'));
+  assert.equal(await p.locator('#charizardChoose313').isEnabled(),true);
+  assert.equal(await p.locator('#charizardRestore313').isEnabled(),false);
+  await p.locator('#charizardFile313').setInputFiles({name:'invalid.glb',mimeType:'model/gltf-binary',buffer:Buffer.alloc(16)});
+  await p.waitForFunction(()=>document.querySelector('#charizardStatus313')?.textContent.includes('Charizard 2.glb'));
+  assert.equal(await p.locator('#charizardRestore313').isEnabled(),false);
   await p.locator('#cancelSettings').click();
 
   await p.locator('#summonEntry22').click();
