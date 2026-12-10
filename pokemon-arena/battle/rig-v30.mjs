@@ -1,3 +1,4 @@
+import {machampFrame,machampAction} from './machamp-choreography-v300.mjs?v=3000';
 import {attachArticulation,applyArticulation,anatomicalTraits} from './anatomical-motion-v290.mjs?v=2900';
 import {speciesPerformance} from './species-performance-v271.mjs?v=2740';
 import {flameMotion} from './visual-fidelity-v274.mjs';
@@ -19,7 +20,9 @@ function rigFor(model,orient,holder,id,clips=[]){
  const flameMaterials=new Set();if([4,5,6].includes(id))model.traverse(o=>{if(o.isMesh)for(const mat of (Array.isArray(o.material)?o.material:[o.material])){if(mat?.emissiveMap&&/flame|fire/i.test(o.name+' '+mat.name))flameMaterials.add(mat);}});const flameRest=[...flameMaterials].map(mat=>({mat,intensity:mat.emissiveIntensity}));
  const face=[];model.traverse(o=>{if(o.morphTargetDictionary&&o.morphTargetInfluences){for(const [name,index] of Object.entries(o.morphTargetDictionary))if(/blink|eye.?close/i.test(name))face.push({o,index});}});
  const rig={id,clips,bones,rest,positions,meshes,legs,face,flameRest,faceAtlas:attachFace(model,id,T),native:id===25?collectNative(model,bones,clips,T):[],holder,orient,root,clock:createMotionState(),scanAge:1,body:null,transition:null,mode:'',mixAge:0};
- rig.articulation=attachArticulation(rig,T);return rig;
+ rig.articulation=attachArticulation(rig,T);
+ if(id===68)for(const c of rig.articulation.arms)c.digits=discoverDigits(c,rig);
+ return rig;
 }
 // Rotate about an actual character-space axis, not an arbitrary imported bone axis.
 function turn(r,name,axis,angle){const b=r.bones.get(name.toLowerCase());if(!b||!b.parent||Math.abs(angle)<1e-6)return;b.parent.updateWorldMatrix(true,false);r.root.getWorldQuaternion(q1);b.parent.getWorldQuaternion(q2).invert();tmp.copy(axis).applyQuaternion(q1).applyQuaternion(q2).normalize();b.quaternion.premultiply(q3.setFromAxisAngle(tmp,angle));b.updateWorldMatrix(false,true);}
@@ -32,8 +35,25 @@ function wing(r,side,angle,fold){
  aim(arm,fore,arm.getWorldPosition(new T.Vector3()).add(d1));
  if(hand){const d2=new T.Vector3(sign*(1-f*.98),-.12-f*.24,-.12-f*1.0).normalize().applyQuaternion(q);aim(fore,hand,fore.getWorldPosition(new T.Vector3()).add(d2));turn(r,side+'hand',X,f*.24);}
 }
+// Derive finger flexion axes from the imported rest skeleton, rather than assuming exporter-local X.
+function discoverDigits(c,r){
+ const joints=[],hand=c.hand,origin=hand.getWorldPosition(new T.Vector3()),finger=/finger|thumb|index|middle|ring|pinky|little|digit/i;
+ hand.traverse(b=>{if(b===hand||!b.isBone||!finger.test(b.name))return;const child=b.children.find(o=>o.isBone);if(!child)return;
+  const from=b.getWorldPosition(new T.Vector3()),dir=child.getWorldPosition(new T.Vector3()).sub(from);if(dir.lengthSq()<1e-10)return;dir.normalize();
+  const towardPalm=origin.clone().sub(from);towardPalm.addScaledVector(dir,-towardPalm.dot(dir));
+  if(towardPalm.lengthSq()<1e-8){towardPalm.set(-c.side,-.5,0).applyQuaternion(r.root.getWorldQuaternion(new T.Quaternion()));towardPalm.addScaledVector(dir,-towardPalm.dot(dir));}
+  if(towardPalm.lengthSq()<1e-8)return;
+  const axis=new T.Vector3().crossVectors(dir,towardPalm.normalize()).normalize().applyQuaternion(b.getWorldQuaternion(new T.Quaternion()).invert());
+  joints.push({bone:b,axis,weight:/thumb/i.test(b.name)?.55:.85});
+ });return joints;
+}
+function poseHand(c,d,r){
+ const axis=c.hand.getWorldPosition(new T.Vector3()).sub(c.elbow.getWorldPosition(new T.Vector3()));
+ if(axis.lengthSq()>1e-9){axis.normalize().applyQuaternion(c.hand.getWorldQuaternion(new T.Quaternion()).invert());c.hand.quaternion.multiply(new T.Quaternion().setFromAxisAngle(axis,d.wrist||0));c.hand.updateWorldMatrix(false,true);}
+ for(const j of c.digits||[]){const rest=r.rest.get(j.bone);if(rest)j.bone.quaternion.copy(rest).multiply(new T.Quaternion().setFromAxisAngle(j.axis,(d.grip||0)*j.weight));}
+}
 function pose(s,mode,dt,m){
- const r=s.rig;if(r.mode!==mode||m.reset){r.transition=new Map([...r.rest.keys()].map(b=>[b,b.quaternion.clone()]));r.fromBody=r.body?{...r.body}:null;r.mode=mode;r.mixAge=0;}r.mixAge+=dt;
+ const r=s.rig,key=r.id===68?mode+'|'+machampAction(mode,m)+'|'+(['attack','rush','wind','strike'].includes(mode)?m.style||0:0):mode;if(r.mode!==key||m.reset){r.transition=new Map([...r.rest.keys()].map(b=>[b,b.quaternion.clone()]));r.fromBody=r.body?{...r.body}:null;r.fromPositions=new Map([...r.rest.keys()].map(b=>[b,b.position.clone()]));r.mode=key;r.mixAge=0;}r.mixAge+=dt;
  const custom=r.id!==25&&r.id!==16,family=anatomy(r.id),motionId=custom?(family==='bird'?16:25):r.id;const motion=m.actorSide===0&&motionId===16?{...m,enemyWind:m.ap,enemyStrike:m.ap}:m;
  const v=advanceMotion(r.clock,motionId,mode,dt,{...motion,traits:anatomicalTraits(r.articulation?.profile,locomotionProfile(r.id))});let customBody=null;
  for(const [b,q] of r.rest){b.quaternion.copy(q);b.position.copy(r.positions.get(b));}r.root.updateWorldMatrix(true,true);
@@ -47,12 +67,24 @@ function pose(s,mode,dt,m){
  if(r.adaptive)animateFallback(r.adaptive,mode,dt,r.clock,m);
  const perf=speciesPerformance(r.id,mode,r.clock,m);for(const [name,axis,angle] of perf.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle);const sig=signaturePose(r.id,mode,m);for(const [name,axis,angle] of sig.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle*(r.id===25||r.id===16?.5:1));
  if([4,5,6].includes(r.id)){let i=0;for(const [name] of r.bones){if(!/flame|fire/.test(name))continue;const f=flameMotion(r.clock.time,i++,mode);turn(r,name,X,f.x);turn(r,name,Z,f.z);}for(const {mat,intensity} of r.flameRest)if(Number.isFinite(intensity))mat.emissiveIntensity=intensity*flameMotion(r.clock.time,0,mode).glow;}
- // Resolve arm chains in character space after all generic rotations and before blending.
- applyArticulation(r,mode,m,T);
+ // Machamp uses individual choreography rather than generic arm overrides.
+ let individual=null;
+ if(r.id===68&&r.articulation?.arms.length===4){
+  individual=machampFrame(mode,r.clock,m);
+  for(const [b,q] of r.rest){b.quaternion.copy(q);b.position.copy(r.positions.get(b));}
+  r.root.updateWorldMatrix(true,true);
+  turn(r,'waist',Y,individual.twist*.35);turn(r,'spine1',Y,individual.twist*.35);turn(r,'spine2',Y,individual.twist*.30);turn(r,'spine1',X,individual.lean*.35);turn(r,'head',Y,-individual.twist*.2);
+  const pelvis=r.bones.get('pelvis')||r.bones.get('hips')||r.bones.get('waist');if(pelvis?.parent&&(individual.crouch>0||individual.weight)){const shift=new T.Vector3(individual.weight||0,-individual.crouch,0);r.root.localToWorld(shift);pelvis.position.copy(pelvis.parent.worldToLocal(pelvis.getWorldPosition(new T.Vector3()).add(shift.sub(r.root.getWorldPosition(new T.Vector3())))));pelvis.updateWorldMatrix(false,true);}
+  for(const leg of r.legs){const offset=individual.feet[leg.side==='l'?0:1];footIK(r,leg,offset);}
+  for(const c of r.articulation.arms){const slot=(c.lower?2:0)+(c.side<0?1:0),d=individual.arms[slot],q=r.root.getWorldQuaternion(new T.Quaternion());
+   const target=(bone,dir)=>bone.getWorldPosition(new T.Vector3()).add(new T.Vector3(...dir).normalize().applyQuaternion(q));
+   aim(c.arm,c.elbow,target(c.arm,d.upper));aim(c.elbow,c.hand,target(c.elbow,d.fore));poseHand(c,d,r);
+  }
+ }else applyArticulation(r,mode,m,T);
  updateFace(r.faceAtlas,r.id,mode,r.clock.age,r.clock.time,m.hpRatio??1,r.id===16?m.enemyStrike||0:m.ap||0,m.kind);
  for(const f of r.face){const p=(r.clock.time+1.6)%3.7;f.o.morphTargetInfluences[f.index]=p<.13?Math.sin(p/.13*Math.PI):0;}
- const u=clamp01(r.mixAge/(mode==='hit'?.045:.14)),blend=u*u*(3-2*u);if(r.transition&&blend<1)for(const [b,q] of r.transition)b.quaternion.copy(q.clone().slerp(b.quaternion.clone(),blend));
- const body=customBody||{lean:v.lean,roll:v.roll,lift:v.lift,breath:v.breath};for(const key of ['lean','roll','lift'])body[key]=(body[key]||0)+sig.body[key]+perf.body[key];body.lift=Math.max(0,body.lift);if(r.fromBody&&blend<1)for(const k of Object.keys(body))body[k]=T.MathUtils.lerp(r.fromBody[k]||0,body[k],blend);r.body=body;return body;
+ const u=clamp01(r.mixAge/(mode==='hit'?.045:individual?.action==='run'?.20:individual?.action==='guard'?.12:.14)),blend=u*u*(3-2*u);if(r.transition&&blend<1)for(const [b,q] of r.transition){b.quaternion.copy(q.clone().slerp(b.quaternion.clone(),blend));if(individual&&r.fromPositions?.has(b))b.position.copy(r.fromPositions.get(b).clone().lerp(b.position,blend));}
+ const body=individual?{lean:individual.lean,roll:individual.roll,lift:individual.lift,breath:0}:customBody||{lean:v.lean,roll:v.roll,lift:v.lift,breath:v.breath};if(!individual)for(const key of ['lean','roll','lift'])body[key]=(body[key]||0)+sig.body[key]+perf.body[key];body.lift=Math.max(0,body.lift);if(r.fromBody&&blend<1)for(const k of Object.keys(body))body[k]=T.MathUtils.lerp(r.fromBody[k]||0,body[k],blend);r.body=body;return body;
 }
 // Skin-aware contact: exact full minimum on a periodic scan, cached block minima between scans.
 const gv=new T.Vector3();

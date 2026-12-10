@@ -5,7 +5,7 @@ import {webkit} from '../.arena-qa/node_modules/playwright/index.mjs';
 const root=process.cwd(),origin='https://pokemon-arena-legends.onrender.com',out='arena-mobile-smoke',types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.wasm':'application/wasm','.glb':'model/gltf-binary'};
 await mkdir(out,{recursive:true});
 const browser=await webkit.launch({headless:true,env:{...process.env,LIBGL_ALWAYS_SOFTWARE:'1'}});
-const cases=[{name:'iphone15-first-round',width:393,height:852,ids:[25,102],auto:false,shiny:false},{name:'iphone-small-next-round',width:375,height:667,ids:[140,100],auto:true,shiny:true}];
+const cases=[{name:'iphone15-first-round',width:393,height:852,ids:[25,102],auto:false,shiny:false},{name:'iphone-small-next-round',width:375,height:667,ids:[140,100],auto:true,shiny:true},{name:'iphone15-machamp-contact',width:393,height:852,ids:[68,25],auto:false,shiny:false}];
 const results=[];
 try{for(const cfg of cases){const context=await browser.newContext({viewport:{width:cfg.width,height:cfg.height},deviceScaleFactor:1,hasTouch:true,serviceWorkers:'block'});const errors=[];const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
 const fighter=(id,enemy=false)=>({id,level:25,max:100,hp:enemy?1:100,iv:[15,15,15,15,15,15],shiny:enemy&&cfg.shiny});
