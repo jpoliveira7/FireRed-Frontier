@@ -19,7 +19,7 @@ try{
   });
   await p.addInitScript(()=>{localStorage.setItem('arena-legends-v1',JSON.stringify({owned:[1,4,7,25,133],xp:{},balls:220,trainerProfile:{name:'QA',createdAt:'2026-01-01'},quality:'low'}))});
   await p.goto(origin+'/game.html?qa=1',{waitUntil:'domcontentloaded'});
-  await p.locator('#tgSubmit').click({timeout:30000});
+  try{await p.locator('#tgSubmit').click({timeout:30000});}catch(e){console.error('Startup errors:',errors);await p.screenshot({path:out+'/startup-failure-'+width+'.png'}).catch(()=>{});throw e;}
   await p.locator('.rewardMenu281').waitFor();
   assert.equal(await p.locator('.calendar281 article').count(),7);
   await p.locator('[data-rewardtab281="pass"]').click();
@@ -60,6 +60,8 @@ try{
    const name=await banner.locator('h2').innerText();
    await p.screenshot({path:out+'/summon-'+width+'-'+i+'.png'});
    await p.locator('#catalog281').click();
+   assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(248).rank),'SR');
+   assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(417).rank),'R');
    assert.equal(await p.locator('.dex281 article').count(),12);assert.deepEqual((await p.locator('.dex281 article img').evaluateAll(imgs=>imgs.map(im=>Number(im.dataset.sprite)))).sort((a,b)=>a-b),[4,6,25,68,132,133,147,150,183,246,248,417]);
    await p.locator('#backBanner281').click();
    assert.equal(await p.locator('.banner281 h2').innerText(),name);
