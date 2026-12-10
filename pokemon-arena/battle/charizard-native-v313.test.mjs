@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {CHARIZARD_CLIPS,inspectCharizard,charizardClip,attachCharizard,poseCharizard} from './charizard-native-v313.mjs';
+assert.equal(CHARIZARD_CLIPS.length,18);
+await assert.rejects(inspectCharizard(new ArrayBuffer(16)),/Charizard 2/);
+assert.equal(charizardClip('rush',{style:0}).name,'Attack 1');
+assert.equal(charizardClip('rush',{style:1}).name,'Attack 3');
+assert.equal(charizardClip('attack',{kind:'super'}).name,'Ranged Attack 2 (Loop 2)');
+assert.equal(charizardClip('attack',{kind:'shot',style:0}).name,'Ranged Attack 1');
+assert.equal(charizardClip('attack',{kind:'shot',style:1}).name,'Ranged Attack 2');
+assert.equal(charizardClip('hit',{style:2}).name,'Damage 3');
+assert.equal(charizardClip('faint').name,'Down');
+assert.equal(charizardClip('win').name,'Happy');
+assert.equal(charizardClip('run').name,'Battle Idle');
+assert.equal(charizardClip('dodge').name,'Jump Up');
+assert.equal(charizardClip('charge').name,'Refresh');
+assert.equal(charizardClip('intro').name,'Roar');
+assert.equal(charizardClip('attack',{ap:2}).phase,1);
+class Mixer{constructor(){this.a=[];}clipAction(c){const a={name:c.name,time:0,weight:0,setLoop(){return this},play(){return this},setEffectiveWeight(w){this.weight=w;return this}};this.a.push(a);return a;}update(){assert.ok(Math.abs(this.a.reduce((n,a)=>n+a.weight,0)-1)<1e-8);}}
+const s=attachCharizard({traverse:f=>f({isSkinnedMesh:true,skeleton:{bones:Array.from({length:104},()=>({}))}})},CHARIZARD_CLIPS.map(name=>({name,duration:2})),{AnimationMixer:Mixer,LoopOnce:2200});
+poseCharizard(s,'idle',.04,{reset:true});assert.equal(s.current,'Idle');
+poseCharizard(s,'rush',.04,{ap:.5});assert.equal(s.current,'Attack 1');assert.equal(s.lastTime,1);
+for(let i=0;i<5;i++)poseCharizard(s,'rush',.04,{ap:.6});
+assert.equal(s.actions.get('Attack 1').weight,1);
+poseCharizard(s,'faint',.04,{});assert.equal(s.current,'Down');
+console.log('Charizard native clip mapping, transition and validation tests PASS');
