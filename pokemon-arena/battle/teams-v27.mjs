@@ -1,5 +1,8 @@
 const D=(id,name,types,base,iv,passive,attacks)=>({id,name,types,base,iv,passive,attacks});
 export const roster=[
+D(887,"Dragapult",["dragon","ghost"],[88,120,75,142],[16,16,16,16],'',[["Garra do Dragão","dragon"],["Bola Sombria","ghost"],["Proteção","normal"],["Dardos de Dragão","dragon"]]),
+D(937,"Ceruledge",["fire","ghost"],[75,125,80,85],[16,16,16,16],'',[["Lâmina Amarga","fire"],["Garra Sombria","ghost"],["Proteção","normal"],["Espada das Chamas","fire"]]),
+D(936,"Armarouge",["fire","psychic"],[85,60,100,75],[16,16,16,16],'',[["Golpe de Fogo","fire"],["Psíquico","psychic"],["Proteção","normal"],["Canhão de Armadura","fire"]]),
 D(778,'Mimikyu',['ghost','fairy'],[55,90,80,96],[16,16,16,16],'',[['Garra Sombria','ghost'],['Bola Sombria','ghost'],['Proteção','normal'],['Ataque de Sombra','ghost']]),
 D(448,'Lucario',['fighting','steel'],[70,110,70,90],[16,16,16,16],'Foco Interior',[['Palma da Força','fighting'],['Canhão Flash','steel'],['Proteção','normal'],['Esfera de Aura','fighting']]),
 D(25,'Pikachu',['electric'],[35,55,40,90],[23,28,21,30],'Estática',[['Choque do Trovão','electric'],['Electrobola','electric'],['Proteção','normal'],['Trovão Supremo','electric']]),
