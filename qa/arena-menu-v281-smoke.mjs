@@ -64,12 +64,12 @@ try{
    await p.locator('#catalog281').click();
    assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(248).rank),'SR');
    assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(417).rank),'R');
-   assert.equal(await p.locator('.dex281 article').count(),12);assert.deepEqual((await p.locator('.dex281 article img').evaluateAll(imgs=>imgs.map(im=>Number(im.dataset.sprite)))).sort((a,b)=>a-b),[4,6,25,68,132,133,147,150,183,246,248,417]);
+   assert.equal(await p.locator('.dex281 article').count(),13);assert.deepEqual((await p.locator('.dex281 article img').evaluateAll(imgs=>imgs.map(im=>Number(im.dataset.sprite)))).sort((a,b)=>a-b),[4,6,25,68,132,133,147,150,183,246,248,417,448]);
    await p.locator('#backBanner281').click();
    assert.equal(await p.locator('.banner281 h2').innerText(),name);
    assert.equal(await p.locator('#nextBanner281').isVisible(),false);
   }
-  await p.locator('#summonClose22').click();await p.locator('#dexBtn').click();await p.locator('#roster button[data-id]').first().waitFor();assert.deepEqual((await p.locator('#roster button[data-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.id)))).sort((a,b)=>a-b),[4,6,25,68,132,133,147,150,183,246,248,417]);await p.locator('#back').click();await p.locator('#arenaPlay240').click();assert.deepEqual((await p.locator('#modes button[data-mode]').evaluateAll(bs=>bs.map(b=>b.dataset.mode))).sort(),['free','survival','tower','training']);await p.locator('#modes button[data-mode="free"]').click();
+  await p.locator('#summonClose22').click();await p.locator('#dexBtn').click();await p.locator('#roster button[data-id]').first().waitFor();assert.deepEqual((await p.locator('#roster button[data-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.id)))).sort((a,b)=>a-b),[4,6,25,68,132,133,147,150,183,246,248,417,448]);await p.locator('#back').click();await p.locator('#arenaPlay240').click();assert.deepEqual((await p.locator('#modes button[data-mode]').evaluateAll(bs=>bs.map(b=>b.dataset.mode))).sort(),['free','survival','tower','training']);await p.locator('#modes button[data-mode="free"]').click();
   await p.locator('#availableClaim3116').waitFor();
   await p.locator('#availableClaim3116').click();
   await p.locator('#mlRoster [data-ml-id="68"]').waitFor();
