@@ -1,3 +1,4 @@
+import {separateFighters} from './dynamic-battle-v253.mjs?v=2530';
 import {rivalChoice,difficulty} from './difficulty-v36.mjs?v=282';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const WIND=1.30,STRIKE=1.02,LAUNCH=.23;
@@ -22,6 +23,6 @@ export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,
  }else if(a.phase==='retreat'&&a.t>=profile.recovery){enemyAttack=null;nextEnemy=elapsed+profile.rest+Math.random()*.7;}
  }
  if(enemyAttack){enemy.speed=0;enemy.mode=enemyAttack.phase==='strike'?'attack':'idle';}else if(enemy.evade){enemy.mode='dodge';}
- const sep=Math.hypot(player.x-enemy.x,player.z-enemy.z),min=active&&['basic','rush'].includes(active.kind)?1.05:1.75;if(sep<min){const x=sep>.001?(player.x-enemy.x)/sep:0,z=sep>.001?(player.z-enemy.z)/sep:1;enemy.x=clamp(player.x-x*min,-3.3,3.3);enemy.z=clamp(player.z-z*min,-6.5,6.1);}
+ separateFighters(player,enemy,active&&['basic','rush'].includes(active.kind)?1.05:1.75);
  return {enemyAttack,nextEnemy,pHP,superCharge,hitStop,playerStun,counterReady};
 }
