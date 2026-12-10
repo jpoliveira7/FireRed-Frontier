@@ -1,5 +1,4 @@
 import {loadHostedModel,hasHostedModel} from './hosted-models-v3117.mjs';
-import {loadHostedModel} from './hosted-models-v3117.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const MARILL_FILE='marill.glb';
 export const MARILL_SHA='f13c336294fd4b3516172aedea7ac0f182424061b3e8bed8e86a48fd1af0ba25';
@@ -22,7 +21,7 @@ async function request(mode,fn){const db=await openDB();try{return await new Pro
 export async function saveMarill(file){const bytes=await file.arrayBuffer(),info=await inspectMarill(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
 export async function loadMarill(){const hosted=await loadHostedModel(183,inspectMarill);if(hosted)return hosted;return loadLocalMarill();}
 export async function availableMarill(){return await hasHostedModel(183)||!!(await loadLocalMarill());}
-async function loadLocalMarill(){const hosted=await loadHostedModel(183,inspectMarill);if(hosted)return hosted;try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectMarill(bytes);return bytes;}catch(e){console.warn('Marill local indisponível',e);return null;}}
+async function loadLocalMarill(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectMarill(bytes);return bytes;}catch(e){console.warn('Marill local indisponível',e);return null;}}
 export async function clearMarill(){await request('readwrite',s=>s.delete(KEY));}
 
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
