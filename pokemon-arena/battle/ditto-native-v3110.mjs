@@ -1,5 +1,4 @@
 import {loadHostedModel,hasHostedModel} from './hosted-models-v3117.mjs';
-import {loadHostedModel} from './hosted-models-v3117.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const DITTO_FILE='ditto.glb';
 export const DITTO_SHA='e4620de9d5b556e1dfe67e43d06247b67d02640c37ddd43c67583d95b3eb1068';
@@ -22,7 +21,7 @@ async function request(mode,fn){const db=await openDB();try{return await new Pro
 export async function saveDitto(file){const bytes=await file.arrayBuffer(),info=await inspectDitto(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
 export async function loadDitto(){const hosted=await loadHostedModel(132,inspectDitto);if(hosted)return hosted;return loadLocalDitto();}
 export async function availableDitto(){return await hasHostedModel(132)||!!(await loadLocalDitto());}
-async function loadLocalDitto(){const hosted=await loadHostedModel(132,inspectDitto);if(hosted)return hosted;try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectDitto(bytes);return bytes;}catch(e){console.warn('Ditto local indisponível',e);return null;}}
+async function loadLocalDitto(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectDitto(bytes);return bytes;}catch(e){console.warn('Ditto local indisponível',e);return null;}}
 export async function clearDitto(){await request('readwrite',s=>s.delete(KEY));}
 
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
