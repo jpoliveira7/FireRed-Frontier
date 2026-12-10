@@ -59,7 +59,7 @@ export function attachMewtwo(model,clips,T){
  for(const clip of clips){
   // The file animates origin.position by up to 4.2 units. World motion belongs to the battle engine.
   // Remove only origin horizontal root motion, preserving the original vertical/limb tracks.
-  const clean=clip.clone();
+  const clean=clip;
   for(const track of clean.tracks)if(/(?:^|\.)origin\.position$/i.test(track.name)){
    const size=track.getValueSize();if(size===3)for(let i=0;i<track.values.length;i+=3){track.values[i]=0;track.values[i+2]=0;}
   }
