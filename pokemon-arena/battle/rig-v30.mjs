@@ -14,7 +14,7 @@ import {collectNative,nativePose} from './native-pikachu-v29.mjs';
 const clamp01=v=>Math.max(0,Math.min(1,v));
 const X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1),q1=new T.Quaternion(),q2=new T.Quaternion(),q3=new T.Quaternion(),tmp=new T.Vector3();
 const canonical=name=>{let k=name.replace(/^\d+\s*/,'').replace(/_\d+$/,'').toLowerCase().replace(/^bip001\s*/,'').replace(/[_\s]/g,'');return k.replace(/^([lr])upperarm$/,'$1arm').replace(/^([lr])calf$/,'$1leg');};
-function rigFor(model,orient,holder,id,clips=[]){
+function rigFor(model,orient,holder,id,clips=[],clipMap=null){
  const bones=new Map(),rest=new Map(),positions=new Map(),meshes=[];model.traverse(o=>{if(o.isBone){const key=canonical(o.name);bones.set(key,o);if(id===95){const numbered=/^bone(\d{3})$/.exec(key);if(numbered){const n=Number(numbered[1]);if(n>=2&&n<=12)bones.set('spine'+(n-1),o);else if(n===13)bones.set('head',o);}}rest.set(o,o.quaternion.clone());positions.set(o,o.position.clone());}if(o.isMesh&&o.geometry?.attributes.position){meshes.push({mesh:o,indices:[]});o.frustumCulled=false;}});
  const root=holder.parent;root.updateWorldMatrix(true,true);const legs=[];
  for(const side of ['l','r']){const hip=bones.get(side+'thigh'),knee=bones.get(side+'leg'),foot=bones.get(side+'foot');if(!hip||!knee||!foot)continue;const a=hip.getWorldPosition(new T.Vector3()),b=knee.getWorldPosition(new T.Vector3()),c=foot.getWorldPosition(new T.Vector3()),ab=b.clone().sub(a),ac=c.clone().sub(a),pole=ab.clone().addScaledVector(ac,-ab.dot(ac)/(ac.lengthSq()||1));if(pole.lengthSq()<1e-10)pole.set(0,0,-1);const inv=root.getWorldQuaternion(new T.Quaternion()).invert();legs.push({side,hip,knee,foot,restFoot:root.worldToLocal(c.clone()),pole:pole.normalize().applyQuaternion(inv),footRot:inv.clone().multiply(foot.getWorldQuaternion(new T.Quaternion())),l1:a.distanceTo(b),l2:b.distanceTo(c)});}
@@ -23,7 +23,7 @@ function rigFor(model,orient,holder,id,clips=[]){
  const rig={id,clips,bones,rest,positions,meshes,legs,face,flameRest,faceAtlas:attachFace(model,id,T),native:id===25?collectNative(model,bones,clips,T):[],holder,orient,root,clock:createMotionState(),scanAge:1,body:null,transition:null,mode:'',mixAge:0};
  rig.articulation=attachArticulation(rig,T);
  if(id===68)for(const c of rig.articulation.arms)c.digits=discoverDigits(c,rig);
- if(id===68)rig.nativeCombat=collectNativeCombat(rig,model,clips,T);
+ if(id===68)rig.nativeCombat=collectNativeCombat(rig,model,clips,T,clipMap);
  return rig;
 }
 // Rotate about an actual character-space axis, not an arbitrary imported bone axis.
