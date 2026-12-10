@@ -69,7 +69,14 @@ try{
    assert.equal(await p.locator('.banner281 h2').innerText(),name);
    assert.equal(await p.locator('#nextBanner281').isVisible(),false);
   }
-  await p.locator('#summonClose22').click();await p.locator('#dexBtn').click();await p.locator('#roster button[data-id]').first().waitFor();assert.deepEqual((await p.locator('#roster button[data-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.id)))).sort((a,b)=>a-b),[4,6,25,68,132,133,147,150,183,246,248,417]);await p.locator('#back').click();await p.locator('#arenaPlay240').click();assert.deepEqual((await p.locator('#modes button[data-mode]').evaluateAll(bs=>bs.map(b=>b.dataset.mode))).sort(),['free','survival','tower','training']);assert.equal(errors.length,0,errors.join('; '));
+  await p.locator('#summonClose22').click();await p.locator('#dexBtn').click();await p.locator('#roster button[data-id]').first().waitFor();assert.deepEqual((await p.locator('#roster button[data-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.id)))).sort((a,b)=>a-b),[4,6,25,68,132,133,147,150,183,246,248,417]);await p.locator('#back').click();await p.locator('#arenaPlay240').click();assert.deepEqual((await p.locator('#modes button[data-mode]').evaluateAll(bs=>bs.map(b=>b.dataset.mode))).sort(),['free','survival','tower','training']);await p.locator('#modes button[data-mode="free"]').click();
+  await p.locator('#availableClaim3116').waitFor();
+  await p.locator('#availableClaim3116').click();
+  await p.locator('#mlRoster [data-ml-id="68"]').waitFor();
+  assert.deepEqual(await p.locator('#mlRoster [data-ml-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.mlId))),[68]);
+  assert.equal(await p.locator('#mlStart').isEnabled(),true);
+  assert.equal(await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('arena-legends-v1'));return [4,25,133,68].every(id=>s.owned.includes(id))}),true);
+  assert.equal(errors.length,0,errors.join('; '));
   console.log('V28.1 menu smoke '+width+'x'+height+' PASS');
   await c.close();
  }
