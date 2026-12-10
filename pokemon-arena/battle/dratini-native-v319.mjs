@@ -1,5 +1,4 @@
 import {loadHostedModel,hasHostedModel} from './hosted-models-v3117.mjs';
-import {loadHostedModel} from './hosted-models-v3117.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const DRATINI_FILE='dratini.glb';
 export const DRATINI_SHA='e7205e0ed7444a4831843d40c86f06fae5677b86710e2ac970cb4e77634e670c';
@@ -22,7 +21,7 @@ async function request(mode,fn){const db=await openDB();try{return await new Pro
 export async function saveDratini(file){const bytes=await file.arrayBuffer(),info=await inspectDratini(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
 export async function loadDratini(){const hosted=await loadHostedModel(147,inspectDratini);if(hosted)return hosted;return loadLocalDratini();}
 export async function availableDratini(){return await hasHostedModel(147)||!!(await loadLocalDratini());}
-async function loadLocalDratini(){const hosted=await loadHostedModel(147,inspectDratini);if(hosted)return hosted;try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectDratini(bytes);return bytes;}catch(e){console.warn('Dratini local indisponível',e);return null;}}
+async function loadLocalDratini(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectDratini(bytes);return bytes;}catch(e){console.warn('Dratini local indisponível',e);return null;}}
 export async function clearDratini(){await request('readwrite',s=>s.delete(KEY));}
 
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
