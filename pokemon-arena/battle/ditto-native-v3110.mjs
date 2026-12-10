@@ -1,3 +1,4 @@
+import {loadHostedModel,hasHostedModel} from './hosted-models-v3117.mjs';
 import {loadHostedModel} from './hosted-models-v3117.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const DITTO_FILE='ditto.glb';
@@ -19,7 +20,9 @@ const DB='arena-local-ditto-v3110',STORE='models',KEY='ditto-132-normal';
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
 export async function saveDitto(file){const bytes=await file.arrayBuffer(),info=await inspectDitto(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
-export async function loadDitto(){const hosted=await loadHostedModel(132,inspectDitto);if(hosted)return hosted;try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectDitto(bytes);return bytes;}catch(e){console.warn('Ditto local indisponível',e);return null;}}
+export async function loadDitto(){const hosted=await loadHostedModel(132,inspectDitto);if(hosted)return hosted;return loadLocalDitto();}
+export async function availableDitto(){return await hasHostedModel(132)||!!(await loadLocalDitto());}
+async function loadLocalDitto(){const hosted=await loadHostedModel(132,inspectDitto);if(hosted)return hosted;try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectDitto(bytes);return bytes;}catch(e){console.warn('Ditto local indisponível',e);return null;}}
 export async function clearDitto(){await request('readwrite',s=>s.delete(KEY));}
 
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
