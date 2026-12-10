@@ -1,3 +1,4 @@
+import {attachCharmander,poseCharmander} from './charmander-native-v315.mjs';
 import {attachMewtwo,poseMewtwo} from './mewtwo-native-v314.mjs';
 import {attachCharizard,poseCharizard} from './charizard-native-v313.mjs';
 import {attachStadiumPikachu,poseStadium} from './pikachu-stadium-v311.mjs';
@@ -25,6 +26,7 @@ function rigFor(model,orient,holder,id,clips=[],clipMap=null,stadium=false){
  const flameMaterials=new Set();if([4,5,6].includes(id))model.traverse(o=>{if(o.isMesh)for(const mat of (Array.isArray(o.material)?o.material:[o.material])){if(mat?.emissiveMap&&/flame|fire/i.test(o.name+' '+mat.name))flameMaterials.add(mat);}});const flameRest=[...flameMaterials].map(mat=>({mat,intensity:mat.emissiveIntensity}));
  const face=[];model.traverse(o=>{if(o.morphTargetDictionary&&o.morphTargetInfluences){for(const [name,index] of Object.entries(o.morphTargetDictionary))if(/blink|eye.?close/i.test(name))face.push({o,index});}});
  const rig={id,clips,bones,rest,positions,meshes,legs,face,flameRest,faceAtlas:stadium?null:attachFace(model,id,T),native:id===25&&!stadium?collectNative(model,bones,clips,T):[],holder,orient,root,clock:createMotionState(),scanAge:1,body:null,transition:null,mode:'',mixAge:0};
+ if(stadium&&id===4){rig.charmander=attachCharmander(model,clips,T);const body=rig.meshes.filter(x=>x.mesh.material?.name==='body');if(body.length)rig.meshes=body;return rig;}
  if(stadium&&id===150){rig.mewtwo=attachMewtwo(model,clips,T);const body=rig.meshes.filter(x=>x.mesh.material?.name==='body_a');if(body.length)rig.meshes=body;return rig;}
  if(stadium&&id===6){rig.charizard=attachCharizard(model,clips,T);return rig;}
  if(stadium&&id===25){rig.stadium=attachStadiumPikachu(model,clips,T);return rig;}
@@ -62,6 +64,7 @@ function poseHand(c,d,r){
  for(const j of c.digits||[]){const rest=r.rest.get(j.bone);if(rest)j.bone.quaternion.copy(rest).multiply(new T.Quaternion().setFromAxisAngle(j.axis,(d.grip||0)*j.weight));}
 }
 function pose(s,mode,dt,m){
+ if(s.rig.charmander)return poseCharmander(s.rig.charmander,mode,dt,m);
  if(s.rig.mewtwo)return poseMewtwo(s.rig.mewtwo,mode,dt,m);
  if(s.rig.charizard)return poseCharizard(s.rig.charizard,mode,dt,m);
  if(s.rig.stadium)return poseStadium(s.rig.stadium,mode,dt,m);
@@ -130,5 +133,5 @@ function strictRig(r){
  }
  return new Set([...ranges].filter(([,range])=>range[1]-range[0]>.05).map(([key])=>key.split(':')[0])).size>=2;
 }
-function hasAnimatedRig(r){if(r.stadium||r.charizard||r.mewtwo)return true;if(strictRig(r))return true;r.adaptive=attachFallback(r,r.clips,T,anatomy(r.id));return !!r.adaptive;}
+function hasAnimatedRig(r){if(r.stadium||r.charizard||r.mewtwo||r.charmander)return true;if(strictRig(r))return true;r.adaptive=attachFallback(r,r.clips,T,anatomy(r.id));return !!r.adaptive;}
 export {rigFor,pose,settle,clamp01,hasAnimatedRig};
