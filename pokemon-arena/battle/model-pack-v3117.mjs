@@ -25,17 +25,22 @@ export async function inspectPack(file){
  return {entries,manifest};
 }
 export async function installModelPack(file,progress=()=>{}){
- const {entries,manifest}=await inspectPack(file);
+ if(!file||file.size<22||file.size>96*1024*1024)throw fail();
+ progress('A ler o ZIP completo…');
+ const raw=await file.arrayBuffer();if(raw.byteLength!==file.size)throw fail();
+ // Work from an in-memory buffer: avoid repeated native iOS file slices.
+ const source={size:raw.byteLength,slice:(a,b)=>({arrayBuffer:async()=>raw.slice(a,b)})};
+ const {entries,manifest}=await inspectPack(source);
  const jobs=[];
  for(const [id,path,name] of models){
   const module=await import('./'+path+'.mjs'),entry=entries.get(id+'.glb'),expected=module[name.toUpperCase()+'_SHA'];
   if(!expected||manifest.files[id+'.glb']!==expected)throw fail();
   progress('A validar '+name+'…');
-  await module['inspect'+name](await read(file,entry.a,entry.b));jobs.push({module,name,entry});
+  try{await module['inspect'+name](raw.slice(entry.a,entry.b));}catch(e){throw Error(name+' · validação: '+(e.message||e));}jobs.push({module,name,entry});
  }
  for(const [i,{module,name,entry}] of jobs.entries()){
   progress('A instalar '+name+' ('+(i+1)+'/11)…');
-  await module['save'+name](file.slice(entry.a,entry.b));
+  try{await module['save'+name]({arrayBuffer:async()=>raw.slice(entry.a,entry.b)});}catch(e){throw Error(name+' · instalação: '+(e.message||e));}
  }
  return jobs.length;
 }
