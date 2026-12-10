@@ -20,5 +20,5 @@ const frames=[
 [.898,.174,.404,.335,.684,.648,-.552,.091,.829,.06,.631,.773,.247,-.399,-.883,.156,-.761,.63,-.464,-.869,-.17,-.03,-.101,.994,.192,-.644,.74,-.068,-.991,.117,-.179,-.792,-.583,.085,-.315,-.945,.281,-.198,.939,-.288,-.919,-.268]
 ];
 const clamp=x=>Math.max(0,Math.min(1,x));
-export function runWeight(action,clock,m){if(action!=='run')return 0;return clamp((Number.isFinite(m.forward)?m.forward:1)-.25)*clamp(1.25-Math.abs(m.side||0)*2)*clamp(clock.move||0);}
+export function runWeight(action,clock,m){if(action!=='run')return 0;return clamp(((Number.isFinite(m.forward)?m.forward:1)-.25)/.75)*clamp(1.25-Math.abs(m.side||0)*2)*clamp(clock.move||0);}
 export function sampleMachampRun(phase){const p=((Number.isFinite(phase)?phase:0)%1+1)%1*frames.length,i=Math.floor(p),u=p-i,a=frames[i],b=frames[(i+1)%frames.length];return Array.from({length:14},(_,j)=>{const k=j*3,v=[0,1,2].map(n=>a[k+n]+(b[k+n]-a[k+n])*u),len=Math.hypot(...v)||1;return v.map(x=>x/len);});}
