@@ -30,6 +30,8 @@ try{
   await p.screenshot({path:out+'/rewards-'+width+'.png'});
   await p.locator('#rewardClose28').click();
   await p.locator('#settingsBtn').click();
+  for(const [id,file] of [['tyranitar','tyranitar.glb'],['pachirisu','pachirisu-female.glb']]){const v=id==='tyranitar'?'3115':'3114';await p.waitForFunction(({id,v,file})=>document.querySelector('#'+id+'Status'+v)?.textContent.includes(file),{id,v,file});assert.equal(await p.locator('#'+id+'Choose'+v).isEnabled(),true);assert.equal(await p.locator('#'+id+'Restore'+v).isEnabled(),false);await p.locator('#'+id+'File'+v).setInputFiles({name:file,mimeType:'model/gltf-binary',buffer:Buffer.alloc(16)});await p.waitForFunction(({id,v})=>document.querySelector('#'+id+'Status'+v)?.textContent.includes('completo'),{id,v});}
+
   await p.waitForFunction(()=>document.querySelector('#stadiumStatus312')?.textContent.includes('Pikachu por importar'));
   assert.equal(await p.locator('#stadiumChoose312').isEnabled(),true);
   assert.equal(await p.locator('#stadiumRestore312').isEnabled(),false);
