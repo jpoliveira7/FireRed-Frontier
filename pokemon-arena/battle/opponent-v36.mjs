@@ -1,4 +1,4 @@
-import {rivalChoice,difficulty} from './difficulty-v36.mjs?v=270';
+import {rivalChoice,difficulty} from './difficulty-v36.mjs?v=282';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const WIND=1.30,STRIKE=1.02,LAUNCH=.23;
 export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,pHP,active,charge,dodge,guard,superCharge,hitStop,fx,enemyStun,playerStun,counterReady,enemyDamage=18,enemySlow=false,profile=difficulty('normal')},dt,{notice,cue,beep,damage}){
@@ -12,7 +12,7 @@ export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,
  fx.push({kind:actual?'enemy':'miss',x:player.x,z:player.z,t:0,dur:.68,actual});
  }
  if(enemyStun>0){enemyAttack=null;enemy.speed=0;enemy.mode='idle';nextEnemy=Math.max(nextEnemy,elapsed+profile.recovery+.45);return {enemyAttack,nextEnemy,pHP,superCharge,hitStop,playerStun,counterReady};}
- if(!enemyAttack&&eHP>0){const next=rivalChoice({profile,player,enemy,charge,active,elapsed,nextEnemy});if(next){enemyAttack=next;notice(next.kind==='power'?'RIVAL PREPARA GOLPE FORTE':next.kind==='quick'?'RIVAL PREPARA GOLPE RÁPIDO':'RIVAL PREPARA ATAQUE','warn',next.wind);beep(220,.15,'triangle',.04);}}
+ if(!enemyAttack&&eHP>0&&!enemy.evade){const next=rivalChoice({profile,player,enemy,charge,active,elapsed,nextEnemy});if(next){enemyAttack=next;notice(next.kind==='power'?'RIVAL PREPARA GOLPE FORTE':next.kind==='quick'?'RIVAL PREPARA GOLPE RÁPIDO':'RIVAL PREPARA ATAQUE','warn',next.wind);beep(220,.15,'triangle',.04);}}
  if(enemyAttack){const a=enemyAttack;a.t+=dt;
  if(a.phase==='wind'&&a.t>=a.wind){a.phase='strike';a.t=0;a.x=player.x+(player.tx-player.x)*(a.aim??profile.aim);a.z=player.z+(player.tz-player.z)*(a.aim??profile.aim);}
  else if(a.phase==='strike'){
@@ -20,8 +20,8 @@ export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,
  const p=a.projectile;if(p){const x=p.x,z=p.z;p.x+=p.vx*dt;p.z+=p.vz*dt;p.life-=dt;const vx=p.x-x,vz=p.z-z,k=clamp(((player.x-x)*vx+(player.z-z)*vz)/(vx*vx+vz*vz||1),0,1);if(Math.hypot(x+vx*k-player.x,z+vz*k-player.z)<=.62){hit(a,false);a.projectile=null;}else if(p.life<=0){hit(a,true);a.projectile=null;}}
  if(a.t>=STRIKE&&!a.projectile){if(!a.hit)hit(a,true);a.phase='retreat';a.t=0;}
  }else if(a.phase==='retreat'&&a.t>=profile.recovery){enemyAttack=null;nextEnemy=elapsed+profile.rest+Math.random()*.7;}
- }else if(!active&&!charge){if(dist<3.65)move(profile.range,profile.move);else if(dist>6.8)move(5.8,profile.move*.65);}
- enemy.speed=Math.hypot(enemy.x-ox,enemy.z-oz)/Math.max(dt,.001);enemy.mode=enemyAttack?.phase==='strike'?'attack':enemy.speed>.15?'run':'idle';
+ }
+ if(enemyAttack){enemy.speed=0;enemy.mode=enemyAttack.phase==='strike'?'attack':'idle';}else if(enemy.evade){enemy.mode='dodge';}
  const sep=Math.hypot(player.x-enemy.x,player.z-enemy.z),min=active&&['basic','rush'].includes(active.kind)?1.05:1.75;if(sep<min){const x=sep>.001?(player.x-enemy.x)/sep:0,z=sep>.001?(player.z-enemy.z)/sep:1;enemy.x=clamp(player.x-x*min,-3.3,3.3);enemy.z=clamp(player.z-z*min,-6.5,6.1);}
  return {enemyAttack,nextEnemy,pHP,superCharge,hitStop,playerStun,counterReady};
 }
