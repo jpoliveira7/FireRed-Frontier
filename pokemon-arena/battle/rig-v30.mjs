@@ -1,3 +1,4 @@
+import {machampFrame} from './machamp-choreography-v300.mjs?v=3000';
 import {attachArticulation,applyArticulation,anatomicalTraits} from './anatomical-motion-v290.mjs?v=2900';
 import {speciesPerformance} from './species-performance-v271.mjs?v=2740';
 import {flameMotion} from './visual-fidelity-v274.mjs';
@@ -47,12 +48,23 @@ function pose(s,mode,dt,m){
  if(r.adaptive)animateFallback(r.adaptive,mode,dt,r.clock,m);
  const perf=speciesPerformance(r.id,mode,r.clock,m);for(const [name,axis,angle] of perf.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle);const sig=signaturePose(r.id,mode,m);for(const [name,axis,angle] of sig.bones)turn(r,name,axis==='x'?X:axis==='y'?Y:Z,angle*(r.id===25||r.id===16?.5:1));
  if([4,5,6].includes(r.id)){let i=0;for(const [name] of r.bones){if(!/flame|fire/.test(name))continue;const f=flameMotion(r.clock.time,i++,mode);turn(r,name,X,f.x);turn(r,name,Z,f.z);}for(const {mat,intensity} of r.flameRest)if(Number.isFinite(intensity))mat.emissiveIntensity=intensity*flameMotion(r.clock.time,0,mode).glow;}
- // Resolve arm chains in character space after all generic rotations and before blending.
- applyArticulation(r,mode,m,T);
+ // Machamp uses individual choreography rather than generic arm overrides.
+ let individual=null;
+ if(r.id===68&&r.articulation?.arms.length===4){
+  individual=machampFrame(mode,r.clock,m);
+  for(const [b,q] of r.rest){b.quaternion.copy(q);b.position.copy(r.positions.get(b));}
+  r.root.updateWorldMatrix(true,true);
+  turn(r,'waist',Y,individual.twist*.35);turn(r,'spine1',Y,individual.twist*.35);turn(r,'spine2',Y,individual.twist*.30);turn(r,'spine1',X,individual.lean*.35);turn(r,'head',Y,-individual.twist*.2);
+  for(const leg of r.legs){const offset=individual.feet[leg.side==='l'?0:1];footIK(r,leg,offset);}
+  for(const c of r.articulation.arms){const slot=(c.lower?2:0)+(c.side<0?1:0),d=individual.arms[slot],q=r.root.getWorldQuaternion(new T.Quaternion());
+   const target=(bone,dir)=>bone.getWorldPosition(new T.Vector3()).add(new T.Vector3(...dir).normalize().applyQuaternion(q));
+   aim(c.arm,c.elbow,target(c.arm,d.upper));aim(c.elbow,c.hand,target(c.elbow,d.fore));
+  }
+ }else applyArticulation(r,mode,m,T);
  updateFace(r.faceAtlas,r.id,mode,r.clock.age,r.clock.time,m.hpRatio??1,r.id===16?m.enemyStrike||0:m.ap||0,m.kind);
  for(const f of r.face){const p=(r.clock.time+1.6)%3.7;f.o.morphTargetInfluences[f.index]=p<.13?Math.sin(p/.13*Math.PI):0;}
  const u=clamp01(r.mixAge/(mode==='hit'?.045:.14)),blend=u*u*(3-2*u);if(r.transition&&blend<1)for(const [b,q] of r.transition)b.quaternion.copy(q.clone().slerp(b.quaternion.clone(),blend));
- const body=customBody||{lean:v.lean,roll:v.roll,lift:v.lift,breath:v.breath};for(const key of ['lean','roll','lift'])body[key]=(body[key]||0)+sig.body[key]+perf.body[key];body.lift=Math.max(0,body.lift);if(r.fromBody&&blend<1)for(const k of Object.keys(body))body[k]=T.MathUtils.lerp(r.fromBody[k]||0,body[k],blend);r.body=body;return body;
+ const body=individual?{lean:individual.lean,roll:individual.roll,lift:individual.lift,breath:0}:customBody||{lean:v.lean,roll:v.roll,lift:v.lift,breath:v.breath};if(!individual)for(const key of ['lean','roll','lift'])body[key]=(body[key]||0)+sig.body[key]+perf.body[key];body.lift=Math.max(0,body.lift);if(r.fromBody&&blend<1)for(const k of Object.keys(body))body[k]=T.MathUtils.lerp(r.fromBody[k]||0,body[k],blend);r.body=body;return body;
 }
 // Skin-aware contact: exact full minimum on a periodic scan, cached block minima between scans.
 const gv=new T.Vector3();
