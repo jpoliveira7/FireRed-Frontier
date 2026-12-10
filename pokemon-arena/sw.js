@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='31.0.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
+const VERSION='31.1.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
 const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','forest-223.jpg'];
 const urls=resources.map(p=>new URL(p,root).href);
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);
