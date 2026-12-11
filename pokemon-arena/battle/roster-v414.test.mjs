@@ -44,3 +44,18 @@ for(const id of approved){
   choreograph392({...a,hit:true},p,[],[{...a,actual:true,x:2,z:2,t:.2}],false,emit,line,color);
  });
 }
+
+const identity=JSON.parse(engine.match(/const identity331=Object\.freeze\((\{[^\n]+\})\)/)[1]);
+const powerAndGuard=Function(engine.slice(engine.indexOf('function powerFactor('),engine.indexOf('function identityDamage('))+';return {powerFactor,guardFactor}')();
+const {powerFactor,guardFactor}=powerAndGuard;
+test('all 63 identities are defined and bounded',()=>{
+ const keys=new Set(['ranged','melee','heavy','low','full','opening','counter','advantage','openingGuard','shield','rangedGuard','firstGuard','regen','drain']);
+ for(const id of approved){const [name,key,value]=identity[id];assert.ok(name&&keys.has(key)&&value>0&&value<=.5);}
+});
+for(const id of approved)test('distinct moves and bounded passive '+id,()=>{
+ const f=createFighter(id);assert.equal(new Set(f.attacks.map(a=>a[0])).size,4);
+ for(const ctx of [{ranged:true,heavy:true,hp:.25,elapsed:1,counter:true,advantage:true,first:true},{ranged:false,heavy:false,hp:.9,elapsed:30,counter:false,advantage:false,first:false}]){
+  const a=powerFactor(identity[id],ctx),b=guardFactor(identity[id],ctx);assert.ok(a>=1&&a<=1.5&&b>=.5&&b<=1);
+ }
+});
+test('combo state resets on transitions',()=>assert.ok(engine.includes('function startSequence(kind,side=0){superIntent405=null;counterReady=0;combo=comboTimer=0;')));
