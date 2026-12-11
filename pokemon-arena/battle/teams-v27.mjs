@@ -17,7 +17,7 @@ D(215,"Sneasel",["dark","ice"],[55,95,55,115],[16,16,16,16],"",[["Garra Sombria"
 D(196,"Espeon",["psychic"],[65,65,60,110],[16,16,16,16],'',[["Ataque Rápido","psychic"],["Psíquico","psychic"],["Proteção","normal"],["Explosão Psíquica","psychic"]]),
 D(999,"Gimmighoul Roaming",["ghost"],[45,30,25,80],[16,16,16,16],'',[["Espanto","ghost"],["Bola Sombria","ghost"],["Proteção","normal"],["Espectro do Tesouro","ghost"]]),
 D(1006,"Iron Valiant",["fairy","fighting"],[74,130,90,116],[16,16,16,16],'',[["Espada Sagrada","fairy"],["Explosão Lunar","fighting"],["Proteção","normal"],["Espada Lunar Suprema","fairy"]]),
-D(959,"Tinkaton",["fairy","steel"],[85,75,77,94],[16,16,16,16],'',[["Martelo Gigante","fairy"],["Explosão Lunar","steel"],["Proteção","normal"],["Martelo Gigante","steel"]]),
+D(959,"Tinkaton",["fairy","steel"],[85,75,77,94],[16,16,16,16],'',[["Jogo Bruto","fairy"],["Explosão Lunar","fairy"],["Proteção","normal"],["Martelo Gigante","steel"]]),
 D(157,"Typhlosion",["fire"],[78,84,78,100],[16,16,16,16],'',[["Investida","fire"],["Erupção","fire"],["Proteção","normal"],["Erupção Vulcânica","fire"]]),
 D(197,"Umbreon",["dark"],[95,65,110,65],[16,16,16,16],'',[["Mordida","dark"],["Pulso Sombrio","dark"],["Proteção","normal"],["Eclipse Lunar","dark"]]),
 
@@ -188,7 +188,7 @@ D(144,"Articuno",["ice","flying"],[90,85,100,85],[16,16,16,16],"",[["Vento Gelad
 D(145,"Zapdos",["electric","flying"],[90,90,85,100],[16,16,16,16],"",[["Choque do Trovão","electric"],["Corte Aéreo","flying"],["Proteção","normal"],["Trovão","electric"]]),
 D(146,"Moltres",["fire","flying"],[90,100,90,90],[16,16,16,16],"",[["Brasa","fire"],["Corte Aéreo","flying"],["Proteção","normal"],["Onda de Calor","fire"]]),
 D(149,"Dragonite",["dragon","flying"],[91,134,95,80],[16,16,16,16],"",[["Pulso do Dragão","dragon"],["Corte Aéreo","flying"],["Proteção","normal"],["Meteoro do Dragão","dragon"]]),
-D(150,"Mewtwo",["psychic"],[106,110,90,130],[16,16,16,16],"",[["Psicocorte","psychic"],["Psicocorte","psychic"],["Proteção","normal"],["Psíquico","psychic"]]),
+D(150,"Mewtwo",["psychic"],[106,110,90,130],[16,16,16,16],"",[["Psicocorte","psychic"],["Bola Sombria","ghost"],["Proteção","normal"],["Psíquico","psychic"]]),
 D(151,"Mew",["psychic"],[100,100,100,100],[16,16,16,16],"",[["Confusão","psychic"],["Psicocorte","psychic"],["Proteção","normal"],["Psíquico","psychic"]]),
 D(252,"Treecko",["grass"],[40,45,35,70],[16,16,16,16],"",[["Absorção","grass"],["Bomba de Sementes","grass"],["Proteção","normal"],["Raio Solar","grass"]]),
 D(253,"Grovyle",["grass"],[50,65,45,95],[16,16,16,16],"",[["Lâmina de Folha","grass"],["Bomba de Sementes","grass"],["Proteção","normal"],["Raio Solar","grass"]]),
