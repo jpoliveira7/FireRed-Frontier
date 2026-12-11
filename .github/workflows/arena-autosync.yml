@@ -26,6 +26,7 @@ jobs:
           node-version: '22'
       - run: node scripts/arena-release.mjs
       - run: node --test pokemon-arena/special-training-365.test.mjs pokemon-arena/hyper-boost-366.test.mjs
+      - run: node qa/arena-exp-373.test.mjs && node qa/arena-iv-372.test.mjs && node pokemon-arena/battle/regression-v261.test.mjs
   verify-live:
     if: github.ref == 'refs/heads/pokemon-arena-legends' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: validate
