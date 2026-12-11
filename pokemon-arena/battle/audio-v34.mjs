@@ -24,17 +24,17 @@ export function soundRecipe(event,{type='normal',kind='shot',id=25,species=0,sig
  return [fx(660,470,.10,.045,'sine')];
 }
 export function createBattleAudio(host=window){
- let atmosphere=atmosphere393('forest'),ambientFilter=null;
+ let atmosphere=atmosphere393('forest'),ambientFilter=null,disposed394=false;
  let ctx=null,master=null,bus=null,ambient=null,windGain=null,noiseBuffer=null,enabled=true,visible=true,playing=false,ready=false,loading=false,generation=0,clock=0,nextBird=3,nextCharge=0,nextStep=0;
  const buffers=new Map(),sources=new Set(),lastCry=new Map();
  function stopVoices(){for(const source of sources)try{source.stop();}catch{}sources.clear();}
  function track(source){sources.add(source);source.onended=()=>{sources.delete(source);try{source.disconnect();}catch{}};}
  function apply(){if(!ctx)return;const t=ctx.currentTime;master.gain.setTargetAtTime(enabled&&visible?.68:0,t,.025);windGain?.gain.setTargetAtTime(enabled&&visible&&playing?atmosphere.gain:0,t,.16);}
- function ensure(){if(ctx)return true;try{const C=host.AudioContext||host.webkitAudioContext;if(!C)return false;ctx=new C();master=ctx.createGain();master.gain.value=0;bus=ctx.createDynamicsCompressor();bus.threshold.value=-16;bus.ratio.value=5;bus.connect(master);master.connect(ctx.destination);
+ function ensure(){if(disposed394)return false;if(ctx)return true;try{const C=host.AudioContext||host.webkitAudioContext;if(!C)return false;ctx=new C();master=ctx.createGain();master.gain.value=0;bus=ctx.createDynamicsCompressor();bus.threshold.value=-16;bus.ratio.value=5;bus.connect(master);master.connect(ctx.destination);
  noiseBuffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const data=noiseBuffer.getChannelData(0);let v=0;for(let i=0;i<data.length;i++){v=(v+Math.random()*.04-.02)/1.018;data[i]=clamp(v*4,-1,1);}
  ambient=ctx.createBufferSource();ambient.buffer=noiseBuffer;ambient.loop=true;const filter=ctx.createBiquadFilter();filter.type='lowpass';ambientFilter=filter;filter.frequency.value=atmosphere.frequency;windGain=ctx.createGain();windGain.gain.value=0;ambient.connect(filter);filter.connect(windGain);windGain.connect(bus);ambient.start();apply();return true;}catch{return false;}}
  function loadCries(){if(loading||!ctx||!host.fetch)return;loading=true;for(const id of ids){const url='https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/'+id+'.ogg';host.fetch(url,{mode:'cors',credentials:'omit'}).then(r=>{if(!r.ok)throw Error('cry unavailable');return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b)).then(b=>{if(b.duration>0&&b.duration<8)buffers.set(id,b);}).catch(()=>{});}}
- function unlock(){if(!enabled||!ensure())return;try{const p=ctx.resume();Promise.resolve(p).then(()=>{ready=ctx.state==='running';apply();if(ready)loadCries();}).catch(()=>{});}catch{}}
+ function unlock(){if(disposed394||!enabled||!ensure())return;try{const p=ctx.resume();Promise.resolve(p).then(()=>{ready=ctx.state==='running';apply();if(ready)loadCries();}).catch(()=>{});}catch{}}
  function emit(spec){if(!ready||ctx.state!=='running'||sources.size>=28)return;const t=ctx.currentTime+spec.delay,d=spec.d,g=ctx.createGain();let source,tail;
  if(spec.w==='noise'){source=ctx.createBufferSource();source.buffer=noiseBuffer;source.loop=true;const f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=.75;f.frequency.setValueAtTime(spec.f,t);f.frequency.exponentialRampToValueAtTime(Math.max(35,spec.end),t+d);source.connect(f);tail=f;}else{source=ctx.createOscillator();source.type=spec.w;source.frequency.setValueAtTime(spec.f,t);source.frequency.exponentialRampToValueAtTime(Math.max(35,spec.end),t+d);tail=source;}
  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(spec.v,t+Math.min(.018,d*.2));g.gain.exponentialRampToValueAtTime(.0001,t+d);tail.connect(g);g.connect(bus);track(source);source.start(t);source.stop(t+d+.02);}
@@ -46,5 +46,6 @@ export function createBattleAudio(host=window){
  function update(dt,{charge=false,moving=false}={}){if(!enabled||!visible||!playing||!ready)return;clock+=clamp(dt,0,.1);if(clock>=nextBird){nextBird=clock+4+Math.random()*7;const accent=ambientAccent393(atmosphere.sound);if(accent)emit(accent);}if(charge&&clock>=nextCharge){nextCharge=clock+.43;play('charge');}if(moving&&clock>=nextStep){nextStep=clock+.26;play('step');}}
  function ui(f=440,d=.12,type='sine',vol=.05){if(!enabled||!visible||!ready||!ctx||ctx.state!=='running')return;try{emit({f:clamp(f,60,2200),end:Math.max(50,f*.65),d:clamp(d,.04,.22),v:Math.min(vol,.035),w:['sine','triangle','square','sawtooth'].includes(type)?type:'sine',delay:0});}catch{}}
  function setArena(kind){atmosphere=atmosphere393(kind);if(ctx&&ambientFilter)ambientFilter.frequency.setTargetAtTime(atmosphere.frequency,ctx.currentTime,.25);apply()}
- return {setArena,unlock,setEnabled,setVisible,setPlaying,update,play,cry,ui,stats:()=>({ready,enabled,visible,playing,loadedCries:buffers.size,voices:sources.size})};
+ function dispose(){if(disposed394)return;disposed394=true;playing=false;ready=false;visible=false;stopVoices();buffers.clear();lastCry.clear();try{ambient?.stop();ambient?.disconnect();ambientFilter?.disconnect();windGain?.disconnect();bus?.disconnect();master?.disconnect();ctx?.close()?.catch(()=>{});}catch{}}
+ return {dispose,setArena,unlock,setEnabled,setVisible,setPlaying,update,play,cry,ui,stats:()=>({ready,enabled,visible,playing,loadedCries:buffers.size,voices:sources.size})};
 }
