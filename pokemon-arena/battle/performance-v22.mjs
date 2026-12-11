@@ -3,6 +3,8 @@ export function createPerformanceGovernor({low=false,auto=true,dpr=1}={}){
  const cap=r=>Math.max(.75,Math.min(dpr,r)),levels=low?[{ratio:cap(1),fps:30,shadows:false,shadowEvery:0}]:[
  {ratio:cap(1.5),fps:60,shadows:true,shadowEvery:1},
  {ratio:cap(1.2),fps:60,shadows:true,shadowEvery:2},
+ {ratio:cap(1),fps:60,shadows:false,shadowEvery:0},
+ {ratio:cap(.85),fps:60,shadows:false,shadowEvery:0},
  {ratio:cap(1),fps:30,shadows:false,shadowEvery:0},
  {ratio:cap(.8),fps:30,shadows:false,shadowEvery:0}
  ];
