@@ -1,4 +1,4 @@
-import {loadFinal,specs} from './final-models-v323.mjs?v=32901';
+import {loadFinal,specs} from './final-models-v323.mjs?v=321000';
 import {loadMimikyu} from './mimikyu-native-v3120.mjs';
 import {loadLucario} from './lucario-native-v3118.mjs?v=31190';
 import {loadDitto} from './ditto-native-v3110.mjs';
@@ -8,7 +8,7 @@ import {loadPachirisu} from './pachirisu-native-v3114.mjs?v=31190';
 import {loadDratini} from './dratini-native-v319.mjs?v=31190';
 import {loadEevee} from './eevee-native-v318.mjs?v=31190';
 import {loadMarill} from './marill-native-v317.mjs?v=31190';
-import './roster-v316.js?v=32901';
+import './roster-v316.js?v=321000';
 const curatedPolicy316=globalThis.ArenaRoster316;
 import {loadCharmander} from './charmander-native-v315.mjs?v=31190';
 import {loadMewtwo} from './mewtwo-native-v314.mjs?v=31190';
@@ -25,7 +25,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {modelCandidates} from './model-sources-v2611.mjs?v=3100';
 import {deadline,disposeModel,contextRecovery} from './stability-v261.mjs';
-import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=32901';
+import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=321000';
 import {tunePokemonMaterial} from './visual-fidelity-v274.mjs';
 
 export function createArenaRenderer(canvas,world,onStatus,onError,stageIndex=0,strict316=false){
