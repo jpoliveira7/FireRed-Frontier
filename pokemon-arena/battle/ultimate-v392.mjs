@@ -21,13 +21,13 @@ export function ultimateStage392(a){
 }
 // World-space emitter. Two bounded batches, one for the active attack and one
 // for the most recent confirmed impact. All geometry is drawn by the game renderer.
-export function choreograph392(a,p,shots,hits,low,emit,line,color){
+export function choreograph392(a,p,shots,hits,low,emit,line,color,dimensions={}){
  const count=low?8:14,stage=ultimateStage392(a),q=shots.find(x=>!x.dead);
  if(stage==='charge'||stage==='release'&&q){
-  const profile=ultimateProfile392(a.species,a.signature,a.type),{width,height,tempo,angle,spin,style}=profile,c=color(a.type),u=clamp(a.t/a.dur),charge=stage==='charge';
+  const profile=ultimateProfile392(a.species,a.signature,a.type),{tempo,angle,spin,style}=profile,width=profile.width*Math.max(.08,Math.min(3,Number.isFinite(dimensions.casterWidth)?dimensions.casterWidth:1)),height=Math.max(.08,Math.min(12,Number.isFinite(dimensions.casterHeight)?dimensions.casterHeight:profile.height)),c=color(a.type),u=clamp(a.t/a.dur),charge=stage==='charge';
   const o=charge?p:q,v=charge?clamp(u/.42):clamp(1-q.life/1.6),strength=charge?.3+.7*v:.95;
   const facing=charge?Math.atan2((a.aim?.[1]??p.z)-p.z,(a.aim?.[0]??p.x)-p.x):Math.atan2(q.vz,q.vx),dx=Math.cos(facing),dz=Math.sin(facing);
-  const center=[o.x,height*.79,o.z],r=width*(charge?1.06-.68*v:.34);
+  const center=[o.x,charge?height*.58:(Number.isFinite(q.y)?Math.max(.035,q.y):height*.58),o.z],r=width*(charge?1.06-.68*v:.34);
   const at=(ang,rad,y)=>[center[0]+Math.cos(ang)*rad,y,center[2]+Math.sin(ang)*rad];
   for(let i=0;i<count;i++){
    const phase=i/count,theta=angle+phase*TAU+spin*u*TAU*tempo,y=height*(.42+.72*phase),k=.5+.5*Math.sin(theta*2);
@@ -50,11 +50,11 @@ export function choreograph392(a,p,shots,hits,low,emit,line,color){
   }
   // Rising energy core in the preparation shot, travelling core on release.
   const ri=(charge?.07+.17*v:.18)*width;
-  emit([center[0]+(charge?dx*.24:0),height*.82,center[2]+(charge?dz*.24:0)],[ri,ri,ri],c,.9);
+  emit([center[0]+(charge?dx*.24:0),center[1],center[2]+(charge?dz*.24:0)],[ri,ri,ri],c,.9);
  }
  const f=[...hits].reverse().find(x=>x.actual&&x.kind==='super'&&x.t>=0&&x.t<.48);
  if(!f)return;
- const {style,width,height,angle,spin}=ultimateProfile392(f.species,f.signature,f.type),c=color(f.type),u=f.t/.48,k=1-u,r=width*(.28+1.65*(1-k*k));
+ const profile=ultimateProfile392(f.species,f.signature,f.type),{style,angle,spin}=profile,width=profile.width*Math.max(.08,Math.min(3,Number.isFinite(dimensions.targetWidth)?dimensions.targetWidth:1)),height=Math.max(.08,Math.min(12,Number.isFinite(dimensions.targetHeight)?dimensions.targetHeight:profile.height)),c=color(f.type),u=f.t/.48,k=1-u,r=width*(.28+1.65*(1-k*k));
  for(let i=0;i<count;i++){
   const a0=i*TAU/count+angle+spin*u,dx=Math.cos(a0),dz=Math.sin(a0);
   const y=style==='storm'?height*(1.2-u):style==='vortex'?.22+u*.25:height*(.3+.5*Math.sin(u*Math.PI));
