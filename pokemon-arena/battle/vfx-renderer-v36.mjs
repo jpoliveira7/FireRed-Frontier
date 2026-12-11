@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {sampleEffects} from './effects-v36.mjs?v=2740';
+import {sampleEffects} from './effects-v36.mjs?v=332000';
 export function createBattleEffects(scene,low=false){
  const cap=low?70:150,lineCap=low?180:420,canvas=document.createElement('canvas');canvas.width=64;canvas.height=64;const c=canvas.getContext('2d'),g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,'rgba(255,255,255,.95)');g.addColorStop(.34,'rgba(255,255,255,.48)');g.addColorStop(.72,'rgba(255,255,255,.10)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64);const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
  const sprites=Array.from({length:cap},()=>{const m=new T.SpriteMaterial({map:tex,color:0xffffff,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending});const o=new T.Sprite(m);o.visible=false;scene.add(o);return o;});
