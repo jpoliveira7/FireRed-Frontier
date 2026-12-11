@@ -17,7 +17,7 @@ import {loadPikachu} from './pikachu-stadium-v311.mjs?v=31190';
 import {hasNativeActions} from './native-combat-v310.mjs';
 import {coreNativeActions} from './native-models-v310.mjs';
 import {sceneFor,createCinematicStage} from './cinematic-stage-v214.mjs';
-import {createBattleEffects} from './vfx-renderer-v36.mjs?v=332000';
+import {createBattleEffects} from './vfx-renderer-v36.mjs?v=334000';
 import {createHDStage} from './stage-v37.mjs?v=2700';
 import * as T from 'three';
 import {lightMood} from './forest-materials-v32.mjs';
