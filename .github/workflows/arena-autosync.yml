@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [pokemon-arena-legends]
   workflow_dispatch:
+    inputs:
+      test_recovery:
+        description: Testar deploy hook oficial (republica o build atual)
+        type: boolean
+        default: false
 concurrency:
   group: arena-autosync-${{ github.ref }}
   cancel-in-progress: true
@@ -33,13 +38,30 @@ jobs:
       - name: Reconcile official Render deployment
         env:
           RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          TEST_RECOVERY: ${{ inputs.test_recovery || false }}
         run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           import {createHash} from 'node:crypto';
           const expected=JSON.parse(fs.readFileSync('pokemon-arena/version.json'));
           const base='https://pokemon-arena-legends.onrender.com/';
+          const hook=process.env.RENDER_DEPLOY_HOOK_URL;
+          let u;
+          try{u=new URL(hook);}catch{throw Error('RENDER_DEPLOY_HOOK_URL ausente ou inválido.');}
+          if(u.protocol!=='https:'||u.hostname!=='api.render.com'||u.pathname!=='/deploy/srv-dcc64f7avr4c7387ign0'||!u.searchParams.get('key'))throw Error('Deploy hook inválido para o serviço oficial.');
+          u.searchParams.delete('ref');
+          console.log('Deploy hook oficial configurado.');
+          async function recover(){
+            const {execFileSync}=await import('node:child_process');
+            const head=execFileSync('git',['ls-remote','origin','refs/heads/pokemon-arena-legends'],{encoding:'utf8'}).trim().split(/\s+/)[0];
+            if(head!==process.env.GITHUB_SHA){console.log('Release substituída por um commit mais recente.');process.exit(0);}
+            let response;
+            try{response=await fetch(u,{method:'POST',signal:AbortSignal.timeout(20000),redirect:'error'});}catch{throw Error('Não foi possível contactar o deploy hook do Render.');}
+            if(!response.ok)throw Error('Render recusou o deploy hook (HTTP '+response.status+').');
+            console.log('Deploy de recuperação solicitado ao Render.');
+          }
           let requested=false;
+          if(process.env.TEST_RECOVERY==='true'){await recover();requested=true;}
           for(let i=0;i<40;i++){
             try{
               const response=await fetch(base+'version.json?qa='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(10000)});
@@ -51,23 +73,7 @@ jobs:
                 if(r.ok&&hash===m.gameBlob){console.log('Render confirmado',m.version);process.exit(0);}
               }
             }catch(e){console.log(e.message)}
-            if(i===5&&!requested){
-              const {execFileSync}=await import('node:child_process');
-              const head=execFileSync('git',['ls-remote','origin','refs/heads/pokemon-arena-legends'],{encoding:'utf8'}).trim().split(/\s+/)[0];
-              if(head!==process.env.GITHUB_SHA){console.log('Release substituída por um commit mais recente.');process.exit(0);}
-              const hook=process.env.RENDER_DEPLOY_HOOK_URL;
-              if(!hook)console.log('::warning::Auto-deploy não confirmado. Configure o secret RENDER_DEPLOY_HOOK_URL para ativar a recuperação automática.');
-              else{
-                const u=new URL(hook);
-                if(u.protocol!=='https:'||u.hostname!=='api.render.com'||u.pathname!=='/deploy/srv-dcc64f7avr4c7387ign0'||!u.searchParams.get('key'))throw Error('Deploy hook inválido para o serviço oficial.');
-                u.searchParams.delete('ref');
-                requested=true;
-                let response;
-                try{response=await fetch(u,{method:'POST',signal:AbortSignal.timeout(20000),redirect:'error'});}catch{throw Error('Não foi possível contactar o deploy hook do Render.');}
-                if(!response.ok)throw Error('Render recusou o deploy hook (HTTP '+response.status+').');
-                console.log('Deploy de recuperação solicitado ao Render.');
-              }
-            }
+            if(i===5&&!requested){await recover();requested=true;}
             await new Promise(r=>setTimeout(r,10000));
           }
           throw Error('Render ainda não publicou o build esperado.');
