@@ -1,6 +1,6 @@
 'use strict';
 const VERSION='42.0.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
-const RELEASE_BLOB='3ab9463897784eaff0be20c67b8aa0f3d36f48bc';
+const RELEASE_BLOB='bb89453e7e572d12b18fae577ab45e964c075ca3';
 const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','forest-223.jpg','battle/roster-v316.js?v=353200'];
 const urls=resources.map(p=>new URL(p,root).href);
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);
