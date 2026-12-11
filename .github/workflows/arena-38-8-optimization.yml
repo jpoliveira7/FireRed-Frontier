@@ -18,7 +18,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: command -v ffmpeg && command -v ffprobe
+      - name: Install FFmpeg when missing
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
+          command -v ffmpeg && command -v ffprobe
       - run: python3 scripts/arena-media-388.py
       - run: node scripts/arena-release.mjs && node pokemon-arena/release-cache.test.cjs && node --check pokemon-arena/battle/renderer-v37.mjs && node --check pokemon-arena/battle/engine-v201.mjs
       - run: node --test pokemon-arena/special-training-365.test.mjs pokemon-arena/hyper-boost-366.test.mjs && node qa/arena-exp-373.test.mjs && node qa/arena-iv-372.test.mjs && node pokemon-arena/battle/regression-v261.test.mjs
