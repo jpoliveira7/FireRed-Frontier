@@ -2,6 +2,16 @@
 (function(g){
  'use strict';
  const models=Object.freeze([
+Object.freeze({"id":331,"shiny":true,"kind":"cacnea-local","rank":"R"}),
+Object.freeze({"id":296,"shiny":false,"kind":"makuhita-local","rank":"R"}),
+Object.freeze({"id":194,"shiny":false,"kind":"wooper-local","rank":"R"}),
+Object.freeze({"id":335,"shiny":false,"kind":"zangoose-local","rank":"SR"}),
+Object.freeze({"id":447,"shiny":true,"kind":"riolu-local","rank":"SR"}),
+Object.freeze({"id":637,"shiny":false,"kind":"volcarona-local","rank":"SSR"}),
+Object.freeze({"id":242,"shiny":false,"kind":"blissey-local","rank":"SSR"}),
+Object.freeze({"id":156,"shiny":false,"kind":"quilava-local","rank":"SR"}),
+Object.freeze({"id":333,"shiny":false,"kind":"swablu-local","rank":"R"}),
+
 Object.freeze({"id":215,"shiny":false,"kind":"sneasel-local","rank":"SR"}),
 Object.freeze({"id":214,"shiny":false,"kind":"heracross-local","rank":"SSR"}),
 Object.freeze({"id":149,"shiny":true,"kind":"dragonite-local","rank":"SSR"}),

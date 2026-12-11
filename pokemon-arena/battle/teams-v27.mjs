@@ -1,5 +1,15 @@
 const D=(id,name,types,base,iv,passive,attacks)=>({id,name,types,base,iv,passive,attacks});
 export const roster=[
+D(331,"Cacnea",["grass"],[50,85,40,35],[16,16,16,16],'',[["Braço Espinhoso","grass"],["Sementes Bala","grass"],["Proteção","normal"],["Sementes Bala","grass"]]),
+D(296,"Makuhita",["fighting"],[72,60,30,25],[16,16,16,16],'',[["Palma da Força","fighting"],["Onda de Vácuo","fighting"],["Proteção","normal"],["Onda de Vácuo","fighting"]]),
+D(194,"Wooper",["water","ground"],[55,45,45,15],[16,16,16,16],'',[["Cabeçada","water"],["Jato de Água","water"],["Proteção","normal"],["Jato de Água","water"]]),
+D(335,"Zangoose",["normal"],[73,115,60,90],[16,16,16,16],'',[["Corte","normal"],["Estrela Cadente","normal"],["Proteção","normal"],["Estrela Cadente","normal"]]),
+D(447,"Riolu",["fighting"],[40,70,40,60],[16,16,16,16],'',[["Palma da Força","fighting"],["Onda de Vácuo","fighting"],["Proteção","normal"],["Onda de Vácuo","fighting"]]),
+D(637,"Volcarona",["bug","fire"],[85,60,65,100],[16,16,16,16],'',[["Ataque de Asa","bug"],["Dança de Fogo","fire"],["Proteção","normal"],["Dança de Fogo","fire"]]),
+D(242,"Blissey",["normal"],[255,10,10,55],[16,16,16,16],'',[["Pancada","normal"],["Voz Estrondosa","normal"],["Proteção","normal"],["Voz Estrondosa","normal"]]),
+D(156,"Quilava",["fire"],[58,64,58,80],[16,16,16,16],'',[["Investida","fire"],["Lança-chamas","fire"],["Proteção","normal"],["Lança-chamas","fire"]]),
+D(333,"Swablu",["normal","flying"],[45,40,60,50],[16,16,16,16],'',[["Bicada","flying"],["Voz Desarmante","normal"],["Proteção","normal"],["Voz Desarmante","normal"]]),
+
 D(200,"Misdreavus",["ghost"],[60,60,60,85],[16,16,16,16],"Levitação",[["Espanto","ghost"],["Bola Sombria","ghost"],["Proteção","normal"],["Pulso Sombrio","dark"]]),
 D(203,"Girafarig",["normal","psychic"],[70,80,65,85],[16,16,16,16],"",[["Investida","normal"],["Psíquico","psychic"],["Proteção","normal"],["Psicocorte","psychic"]]),
 D(214,"Heracross",["bug","fighting"],[80,125,75,85],[16,16,16,16],"",[["Megachifre","bug"],["Esfera de Aura","fighting"],["Proteção","normal"],["Combate Próximo","fighting"]]),

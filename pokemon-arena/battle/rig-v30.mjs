@@ -1,4 +1,4 @@
-import {attachFinal,poseFinal,specs} from './final-models-v323.mjs?v=352200';
+import {attachFinal,poseFinal,specs} from './final-models-v323.mjs?v=353200';
 import {attachMimikyu,poseMimikyu} from './mimikyu-native-v3120.mjs';
 import {attachLucario,poseLucario} from './lucario-native-v3118.mjs?v=31190';
 import {attachDitto,poseDitto} from './ditto-native-v3110.mjs';
