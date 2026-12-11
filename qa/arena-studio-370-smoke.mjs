@@ -27,9 +27,10 @@ try{
   await p.locator('[data-aca316="68"]').first().click();
   const modal=p.locator('#modal.studio370');
   await modal.waitFor();
+  assert.equal(await modal.locator('.studioTabs370 > button').count(),3);const hero=await modal.locator('#studioVisual381').boundingBox();assert.ok(hero&&hero.height>0,'persistent model stage absent');
   const footer=await modal.locator('.studioFoot370').boundingBox();
   assert.ok(footer&&footer.y+footer.height<=height+1,'footer overflow');
-  async function tab(key){await modal.locator('[data-studio-tab="'+key+'"]').click();await modal.locator('#academy242-'+key).waitFor();assert.equal(await modal.locator('.studioPane370:visible').count(),1);const foot=await modal.locator('.studioFoot370').boundingBox();assert.ok(Math.abs(foot.y-footer.y)<=1,'footer moved');assert.equal(await modal.locator('#academyTrain').isVisible(),true);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
+  async function tab(key){await modal.locator('[data-studio-tab="'+key+'"]').click();await modal.locator('#academy242-'+key).waitFor();assert.equal(await modal.locator('.studioPane370:visible').count(),1);const stage=await modal.locator('#studioVisual381').boundingBox();assert.ok(stage&&Math.abs(stage.y-hero.y)<=1&&Math.abs(stage.height-hero.height)<=1,'model stage moved');const foot=await modal.locator('.studioFoot370').boundingBox();assert.ok(Math.abs(foot.y-footer.y)<=1,'footer moved');assert.equal(await modal.locator('#academyTrain').isVisible(),true);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
   await tab('profile');await p.screenshot({path:out+'/profile-'+width+'.png'});
   await tab('stats');assert.equal(await modal.locator('meter').count(),6);
   await p.screenshot({path:out+'/stats-'+width+'.png'});
@@ -45,6 +46,6 @@ try{
   await modal.locator('#studioPrev370').click();assert.equal(await modal.locator('#studioPage370').innerText(),'2 / 3');
   await p.screenshot({path:out+'/moves-'+width+'.png'});
   await modal.locator('#academyBack').click();await p.locator('[data-aca316="68"]').first().waitFor();
-  assert.equal(errors.length,0,errors.join('; '));console.log('Studio 37.0 '+width+'x'+height+' PASS');await c.close();
+  assert.equal(errors.length,0,errors.join('; '));console.log('Studio 38.1 '+width+'x'+height+' PASS');await c.close();
  }
 }finally{await browser.close()}
