@@ -1,6 +1,6 @@
 import {aim36} from './vision36.mjs';
 import {separateFighters} from './dynamic-battle-v253.mjs?v=2530';
-import {rivalChoice,difficulty} from './difficulty-v36.mjs?v=333000';
+import {rivalChoice,difficulty} from './difficulty-v36.mjs?v=405000';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const WIND=1.30,STRIKE=1.02,LAUNCH=.23;
 export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,pHP,active,charge,dodge,guard,superCharge,hitStop,fx,enemyStun,playerStun,counterReady,enemyDamage=18,enemySlow=false,profile=difficulty('normal'),spacing405={contact:1.05,idle:1.75,playerRadius:.49,enemyRadius:.38}},dt,{notice,cue,beep,damage}){
