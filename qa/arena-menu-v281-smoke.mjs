@@ -76,7 +76,7 @@ try{
    assert.equal(await p.locator('.banner281 h2').innerText(),name);
    assert.equal(await p.locator('#nextBanner281').isVisible(),false);
   }
-  await p.locator('#summonClose22').click();await p.locator('#dexBtn').click();await p.locator('#roster button[data-id]').first().waitFor();assert.deepEqual((await p.locator('#roster button[data-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.id)))).sort((a,b)=>a-b),expectedRoster);await p.locator('#back').click();await p.locator('#arenaPlay240').click();assert.deepEqual((await p.locator('#modes button[data-mode]').evaluateAll(bs=>bs.map(b=>b.dataset.mode))).sort(),['free','survival','tower','training']);await p.locator('#modes button[data-mode="free"]').click();
+  await p.locator('#summonClose22').click();await p.locator('#dexBtn').click();await p.locator('#roster button[data-id]').first().waitFor();assert.deepEqual((await p.locator('#roster button[data-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.id)))).sort((a,b)=>a-b),expectedRoster);await p.locator('#back').click();await p.locator('#arenaPlay240').click();assert.deepEqual((await p.locator('#modes button[data-mode]').evaluateAll(bs=>bs.map(b=>b.dataset.mode))).sort(),['free','ranked339','survival','tower','training']);await p.locator('#modes button[data-mode="free"]').click();
   await p.locator('#availableClaim3116').waitFor();
   await p.locator('#availableClaim3116').click();
   await p.locator('#mlRoster [data-ml-id="68"]').waitFor();
