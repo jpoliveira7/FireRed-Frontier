@@ -19,7 +19,7 @@ export function cameraIntent({player,enemy,playerHeight=1.85,enemyHeight=1.85,pl
  if(active?.kind==='super'&&active.signature&&!active.hit){const w=Math.sin(u*Math.PI);const style=active.signature;if(style==='storm'){height+=.65*w;radius+=.4*w;focus+=.09*w}else if(style==='slashes'){side+=.80*w;focus+=.12*w}else if(style==='orbit'){side+=.65*w;height-=.2*w;focus-=.07*w}else if(style==='vortex'){height+=.4*w;side+=.4*w}else if(style==='comet'){radius+=.65*w;height+=.18*w}else if(style==='beam'){side+=.25*w;radius+=.35*w}else if(style==='spiral'){side+=.5*w;height+=.2*w}}
  if(!sequence&&aspect<.85){
   const far=smooth((d-2)/6),strike=active&&['basic','rush','melee','power'].includes(active.kind)?pulse(u,0,.45,1):0;
-  if(strike&&!hit)shot='approach';
+  if(strike&&!hit){shot=u<.45?'approach':'retreat';const retreat=smooth((u-.56)/.44);radius+=.32*retreat;side+=.16*retreat;}
   radius+=.25-.35*far-.20*strike;
   side=side*(.83-.05*far)+.10*strike;
   height+=.59*far+.10*close-.10*strike;
@@ -52,7 +52,7 @@ export function directCamera(d,frame,dt){dt=clamp(dt,0,.1);const dx=frame.enemy.
  if(!d.axis)d.axis=next;else{const old=Math.atan2(d.axis[0],d.axis[1]),a=Math.atan2(next[0],next[1]),delta=Math.atan2(Math.sin(a-old),Math.cos(a-old)),step=clamp(delta,-dt*2.6,dt*2.6);d.axis=[Math.sin(old+step),Math.cos(old+step)];}
  const intent=cameraIntent(frame,d.axis),cut=d.shot!==intent.shot&&(d.shot.startsWith('sequence-')||intent.shot.startsWith('sequence-'));if(d.shot!==intent.shot){d.shot=intent.shot;d.age=0;}d.age+=dt;
  if(!d.camera||cut){d.camera=intent.camera.slice();d.target=intent.target.slice();}
- else{const k=1-Math.exp(-dt*(frame.sequence?5.8:intent.shot==="approach"?9.6:intent.shot==="impact"?8:5.5));const old=sub(d.camera,d.target),want=sub(intent.camera,intent.target);
+ else{const k=1-Math.exp(-dt*(frame.sequence?5.8:frame.reduceMotion?4.5:intent.shot==="approach"?8.2:intent.shot==="retreat"?6.2:intent.shot==="impact"?8:5.5));const old=sub(d.camera,d.target),want=sub(intent.camera,intent.target);
  const oldAngle=Math.atan2(old[0],old[2]),newAngle=Math.atan2(want[0],want[2]),delta=Math.atan2(Math.sin(newAngle-oldAngle),Math.cos(newAngle-oldAngle));
  const angle=oldAngle+clamp(delta*k,-dt*2.7,dt*2.7),radius=mix(Math.max(.35,Math.hypot(old[0],old[2])),Math.max(.35,Math.hypot(want[0],want[2])),k);
  d.target=blend(d.target,intent.target,1-Math.exp(-dt*(frame.sequence?5.8:6.5)));d.camera=[d.target[0]+Math.sin(angle)*radius,d.target[1]+mix(old[1],want[1],k),d.target[2]+Math.cos(angle)*radius];}
