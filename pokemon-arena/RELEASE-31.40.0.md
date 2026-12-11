@@ -1,0 +1,2 @@
+# 31.40.0 — Performance Revolution, phase 1
+Suspend covered legacy Canvas work while the 3D iframe is active, resume on cleanup with no elapsed time catch-up. Avoid redundant camera projection recalculation and empty instance-buffer uploads; reuse rotation/scale scratch objects. No changes to models, textures, particle counts, lighting, shadows, gameplay, quality governor or existing saves. Structural checks completed; actual FPS and visual/device regression measurements pending.
