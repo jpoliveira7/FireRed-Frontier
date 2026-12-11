@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [pokemon-arena-legends]
   workflow_dispatch:
+concurrency:
+  group: arena-autosync-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -19,7 +22,7 @@ jobs:
       - run: node scripts/arena-release.mjs
       - run: node --test pokemon-arena/special-training-365.test.mjs pokemon-arena/hyper-boost-366.test.mjs
   verify-live:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/pokemon-arena-legends' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: validate
     runs-on: ubuntu-latest
     steps:
@@ -27,14 +30,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Confirm official server matches the release
+      - name: Reconcile official Render deployment
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
         run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           import {createHash} from 'node:crypto';
           const expected=JSON.parse(fs.readFileSync('pokemon-arena/version.json'));
           const base='https://pokemon-arena-legends.onrender.com/';
-          for(let i=0;i<30;i++){
+          let requested=false;
+          for(let i=0;i<40;i++){
             try{
               const response=await fetch(base+'version.json?qa='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(10000)});
               const m=await response.json();
@@ -45,6 +51,23 @@ jobs:
                 if(r.ok&&hash===m.gameBlob){console.log('Render confirmado',m.version);process.exit(0);}
               }
             }catch(e){console.log(e.message)}
+            if(i===5&&!requested){
+              const {execFileSync}=await import('node:child_process');
+              const head=execFileSync('git',['ls-remote','origin','refs/heads/pokemon-arena-legends'],{encoding:'utf8'}).trim().split(/\s+/)[0];
+              if(head!==process.env.GITHUB_SHA){console.log('Release substituída por um commit mais recente.');process.exit(0);}
+              const hook=process.env.RENDER_DEPLOY_HOOK_URL;
+              if(!hook)console.log('::warning::Auto-deploy não confirmado. Configure o secret RENDER_DEPLOY_HOOK_URL para ativar a recuperação automática.');
+              else{
+                const u=new URL(hook);
+                if(u.protocol!=='https:'||u.hostname!=='api.render.com'||u.pathname!=='/deploy/srv-dcc64f7avr4c7387ign0'||!u.searchParams.get('key'))throw Error('Deploy hook inválido para o serviço oficial.');
+                u.searchParams.delete('ref');
+                requested=true;
+                let response;
+                try{response=await fetch(u,{method:'POST',signal:AbortSignal.timeout(20000),redirect:'error'});}catch{throw Error('Não foi possível contactar o deploy hook do Render.');}
+                if(!response.ok)throw Error('Render recusou o deploy hook (HTTP '+response.status+').');
+                console.log('Deploy de recuperação solicitado ao Render.');
+              }
+            }
             await new Promise(r=>setTimeout(r,10000));
           }
           throw Error('Render ainda não publicou o build esperado.');
