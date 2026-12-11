@@ -2,11 +2,37 @@
   "forest-223.jpg": {
     "before": 772759,
     "after": 505027,
-    "saved": 267732
+    "saved": 267732,
+    "ssim": 0.989856,
+    "quality": 3,
+    "attempts": [
+      {
+        "quality": 3,
+        "bytes": 505027,
+        "ssim": 0.989856,
+        "accepted": true
+      }
+    ]
   },
   "forest-223.mp4": {
     "before": 6781058,
-    "after": 6781058,
-    "saved": 0
+    "after": 5363313,
+    "saved": 1417745,
+    "ssim": 0.977106,
+    "quality": 26,
+    "attempts": [
+      {
+        "quality": 23,
+        "bytes": 7017764,
+        "accepted": false,
+        "reason": "not smaller"
+      },
+      {
+        "quality": 26,
+        "bytes": 5363313,
+        "ssim": 0.977106,
+        "accepted": true
+      }
+    ]
   }
 }
