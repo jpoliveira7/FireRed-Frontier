@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import './roster-v316.js';
 const p=globalThis.ArenaRoster316;
-assert.deepEqual([...p.ids].sort((a,b)=>a-b),[4,6,25,52,57,58,59,68,80,82,88,93,94,100,123,128,132,133,147,149,150,151,157,183,195,196,197,200,203,214,215,246,248,384,417,418,448,454,478,479,658,701,706,744,745,778,887,936,937,959,999,1000,1006,10152]);
+assert.deepEqual([...p.ids].sort((a,b)=>a-b),[4,6,25,52,57,58,59,68,80,82,88,93,94,100,123,128,132,133,147,149,150,151,156,157,183,194,195,196,197,200,203,214,215,242,246,248,296,331,333,335,384,417,418,447,448,454,478,479,637,658,701,706,744,745,778,887,936,937,959,999,1000,1006,10152]);
 assert.equal(p.permits(4,true),true);assert.equal(p.permits(4,false),false);assert.equal(p.permits(7,false),false);assert.equal(p.permits(183,false),true);assert.equal(p.permits(25,true),false);assert.equal(p.permits(183,true),false);assert.equal(p.permits(133,false),true);assert.equal(p.permits(133,true),false);
 assert.deepEqual(p.odds(),{R:60,SR:30,SSR:9,LEGEND:1});
 assert.equal(p.rankFor('SR',true),'SR');
@@ -18,3 +18,5 @@ assert.equal(p.permits(778,false),true);assert.equal(p.permits(778,true),false);
 assert.equal(p.permits(706,true),true);assert.equal(p.permits(706,false),false);assert.equal(p.permits(745,false),true);assert.equal(p.permits(10152,false),true);
 
 for(const [id,shiny] of [[215,false],[214,false],[149,true],[200,false],[88,false],[203,false],[128,false]]){assert.equal(p.permits(id,shiny),true);assert.equal(p.permits(id,!shiny),false);}
+
+for(const [id,shiny] of [[156,false],[194,false],[242,false],[296,false],[331,true],[333,false],[335,false],[447,true],[637,false]]){assert.equal(p.permits(id,shiny),true);assert.equal(p.permits(id,!shiny),false);}
