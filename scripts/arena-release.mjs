@@ -1,0 +1,14 @@
+import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {execFileSync} from 'node:child_process';
+const root=new URL('../pokemon-arena/',import.meta.url),file=n=>new URL(n,root),read=n=>readFileSync(file(n),'utf8'),write=(n,s)=>writeFileSync(file(n),s),manifest=JSON.parse(read('version.json'));
+const hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
+const valid=v=>/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(v);
+const update=process.argv[2]==='--write';
+if(update){const v=process.argv[3]||manifest.version;if(!valid(v))throw Error('Versão inválida');const old=manifest.version;let game=read('game.html').replaceAll(old,v);write('game.html',game);manifest.version=v;manifest.gameBlob=hash(game);write('version.json',JSON.stringify(manifest,null,2)+'\n');for(const n of ['index.html','sw.js'])write(n,read(n).replaceAll(old,v).replace(/(const RELEASE_BLOB=')[a-f0-9]{40}(';)/g,'$1'+manifest.gameBlob+'$2'));}
+const game=read('game.html'),index=read('index.html'),sw=read('sw.js'),m=JSON.parse(read('version.json'));
+if(m.format!==1||m.app!=='pokemon-arena'||!valid(m.version)||m.game!=='game.html'||hash(game)!==m.gameBlob||!game.includes('<meta name="arena-release" content="'+m.version+'">')||!index.includes("const BASE='"+m.version+"'")||!sw.includes("const VERSION='"+m.version+"'")||![index,sw].every(s=>s.includes("const RELEASE_BLOB='"+m.gameBlob+"'")))throw Error('Release dessincronizada: executa node scripts/arena-release.mjs --write X.Y.Z');
+const dir=mkdtempSync(join(tmpdir(),'arena-release-'));try{for(const [name,html] of [['index',index],['game',game]]){let i=0;for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)){if(/\bsrc\s*=/.test(match[1])||!match[2].trim())continue;const p=join(dir,name+'-'+i+++(/type=["']module/.test(match[1])?'.mjs':'.js'));writeFileSync(p,match[2]);execFileSync(process.execPath,['--check',p],{stdio:'inherit'})}}execFileSync(process.execPath,['--check',file('sw.js').pathname],{stdio:'inherit'})}finally{rmSync(dir,{recursive:true,force:true})}
+console.log('Release validada:',m.version,m.gameBlob);

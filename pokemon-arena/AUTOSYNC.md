@@ -1,0 +1,5 @@
+# Arena AutoSync
+
+A única versão oficial é `pokemon-arena/version.json`. Para uma nova release, depois de editar os ficheiros, executar `node scripts/arena-release.mjs --write X.Y.Z` e validar com `node scripts/arena-release.mjs`. Publicar todos os ficheiros num único commit. O Render tem auto-deploy; a Action valida o código e verifica o servidor. Para garantir que nenhum deploy antecede a validação, configurar o Render para publicar apenas após os checks de CI ou mudar o build command para `node scripts/arena-release.mjs` (não ativado pelo conector atual).
+
+O iPhone consulta o manifesto no arranque e ao regressar ao lobby; confirma a identidade do HTML e ignora ZIP de código no funcionamento normal. O fallback offline usa cache da mesma versão validada. ZIP de código antigo permanece exportável e só é usado em modo de recuperação explícito (`?recovery=local`). Modelos GLB e progresso são independentes e não são apagados. Reverter o commit completo em caso de falha no servidor; não há rollback automático remoto configurado.

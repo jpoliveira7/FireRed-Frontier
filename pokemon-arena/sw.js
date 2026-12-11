@@ -1,5 +1,6 @@
 'use strict';
-const VERSION='36.0.1',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
+const VERSION='36.1.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
+const RELEASE_BLOB='650a4ae97b017f01ada78853cc2831649e77a7b2';
 const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','forest-223.jpg','battle/roster-v316.js?v=353200'];
 const urls=resources.map(p=>new URL(p,root).href);
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);
@@ -8,7 +9,7 @@ function staleCaches(keys){return keys.filter(k=>k.startsWith(PREFIX)&&validVers
 function gameRequestKind(v){return v===null||v===VERSION?'current':!validVersion(v)?'invalid':compareVersions(v,VERSION)<0?'older':'newer'}
 const unavailable=()=>new Response('Versão não disponível offline. Liga-te à internet.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
 async function cachedGame(v){const name=PREFIX+v;if(!(await caches.keys()).includes(name))return undefined;return (await caches.open(name)).match(new URL('game.html?v='+v,root).href)}
-self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(urls.map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting()})()));
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);const responses=await Promise.all(urls.map(url=>fetch(new Request(url,{cache:'reload'}))));if(responses.some(r=>!r.ok))throw Error('Release incompleta');const bytes=new Uint8Array(await responses[1].clone().arrayBuffer()),prefix=new TextEncoder().encode('blob '+bytes.length+'\0'),all=new Uint8Array(prefix.length+bytes.length);all.set(prefix);all.set(bytes,prefix.length);const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',all)),b=>b.toString(16).padStart(2,'0')).join('');if(hash!==RELEASE_BLOB)throw Error('Release incompatível');await Promise.all(urls.map((url,i)=>c.put(url,responses[i])));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{await self.clients.claim();for(const k of staleCaches(await caches.keys()))await caches.delete(k)})()));
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url),base=new URL(root);
@@ -20,7 +21,7 @@ self.addEventListener('fetch',e=>{
   // Never substitute current HTML for an explicitly requested older build.
   if(kind==='older'){try{return await cachedGame(v)||unavailable()}catch{return unavailable()}}
   if(kind==='invalid')return unavailable();
-  try{const response=await fetch(e.request,{cache:'no-cache'});if(response.ok||response.status<500)return response}catch{}
+  try{const response=await fetch(e.request,{cache:'no-store'});if(response.ok||response.status<500)return response}catch{}
   if(kind==='newer'){try{return await cachedGame(v)||unavailable()}catch{return unavailable()}}
   try{const c=await caches.open(CACHE),key=p==='game.html'?urls[1]:p===''||p==='index.html'?urls[0]:p==='battle/roster-v316.js'?new URL('battle/roster-v316.js?v=353200',root).href:new URL(p,root).href;return await c.match(key)||unavailable()}catch{return unavailable()}
  })());
