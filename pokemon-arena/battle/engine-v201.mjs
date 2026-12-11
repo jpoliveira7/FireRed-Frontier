@@ -27,7 +27,7 @@ import {readHandoff,trainingTeams} from '../team-bridge-v20.mjs?v=210';
 import {arenaStorage} from './stage-v37.mjs';
 import {decorateCard,cardState,updateCard} from './cards-v35.mjs?v=340000';
 import {createBattleAudio} from './audio-v34.mjs?v=394000';
-import {createPerformanceGovernor} from './performance-v22.mjs?v=394000';
+import {createPerformanceGovernor} from './performance-v22.mjs?v=406000';
 import {sequence,advanceSequence,presentation,battleSummary} from './presentation-v29.mjs?v=2700';
 import {roster,createFighter,createTeams,nextAlive,teamFraction,attackDamage as rawAttackDamage,moveCards,academyCards,applyCondition,stepCondition,typeFactor} from './teams-v27.mjs?v=353200';
 import {basicAction,scaledDamage,isMelee,isRanged,createProjectile,stepProjectile,canVanish,canQueue} from './rules-v31.mjs?v=2720';
