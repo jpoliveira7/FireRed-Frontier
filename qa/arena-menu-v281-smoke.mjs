@@ -29,6 +29,11 @@ try{
   await p.locator('[data-rewardtab281="daily"]').click();
   await p.screenshot({path:out+'/rewards-'+width+'.png'});
   await p.locator('#rewardClose28').click();
+  // Wallet regression: both balances must remain visible and within the lobby header.
+  await p.locator('#wallet381').waitFor();
+  await p.waitForFunction(()=>/^\d+ Yenes$/.test(document.querySelector('#balance')?.textContent||'')&&/^\d+ EXP$/.test(document.querySelector('#expWallet381')?.textContent||''));
+  const wallet=await p.evaluate(()=>{const h=document.querySelector('#menu .topright').getBoundingClientRect(),w=document.querySelector('#wallet381').getBoundingClientRect(),e=document.querySelector('#expWallet381').getBoundingClientRect(),b=document.querySelector('#balance').getBoundingClientRect();return {left:w.left>=h.left-1,right:w.right<=h.right+1,visible:e.width>0&&e.height>0&&b.width>0&&b.height>0,bottom:e.bottom<=w.bottom+1,top:b.top>=w.top-1};});
+  assert.ok(Object.values(wallet).every(Boolean),JSON.stringify(wallet));
   await p.locator('#settingsBtn').click();
   for(const [id,file] of [['tyranitar','tyranitar.glb'],['pachirisu','pachirisu-female.glb']]){const v=id==='tyranitar'?'3115':'3114';await p.waitForFunction(({id,v,file})=>document.querySelector('#'+id+'Status'+v)?.textContent.includes(file),{id,v,file});assert.equal(await p.locator('#'+id+'Choose'+v).isEnabled(),true);assert.equal(await p.locator('#'+id+'Restore'+v).isEnabled(),false);await p.locator('#'+id+'File'+v).setInputFiles({name:file,mimeType:'model/gltf-binary',buffer:Buffer.alloc(16)});await p.waitForFunction(({id,v})=>document.querySelector('#'+id+'Status'+v)?.textContent.includes('completo'),{id,v});}
 
@@ -36,7 +41,7 @@ try{
   assert.equal(await p.locator('#stadiumChoose312').isEnabled(),true);
   assert.equal(await p.locator('#stadiumRestore312').isEnabled(),false);
   await p.locator('#stadiumFile312').setInputFiles({name:'invalid.glb',mimeType:'model/gltf-binary',buffer:Buffer.alloc(16)});
-  await p.waitForFunction(()=>document.querySelector('#stadiumStatus312')?.textContent.includes('GLB original'));
+  await p.waitForFunction(()=>document.querySelector('#stadiumStatus312')?.textContent.includes('Pikachu-35.1-combate.glb'));
   assert.equal(await p.locator('#stadiumRestore312').isEnabled(),false);
   await p.waitForFunction(()=>document.querySelector('#charizardStatus313')?.textContent.includes('Charizard por importar'));
   assert.equal(await p.locator('#charizardChoose313').isEnabled(),true);
