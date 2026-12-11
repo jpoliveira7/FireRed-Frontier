@@ -18,13 +18,13 @@ export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,
  if(enemyAttack){const a=enemyAttack;a.t+=dt;
  if(a.phase==='wind'&&a.t>=a.wind){a.phase='strike';a.t=0;aim36(player,a,profile.eye36);}
  else if(a.phase==='strike'){
- if(a.kind==='melee'&&!a.hit){move(spacing405.contact+.03,5.6);if(a.t>=a.launch)hit(a,Math.hypot(player.x-enemy.x,player.z-enemy.z)>spacing405.contact+.35);}
+ if(a.kind==='melee'&&!a.hit){move(spacing405.contact+.03,6.6);const reached=Math.hypot(player.x-enemy.x,player.z-enemy.z)<=spacing405.contact+.35;if(a.t>=a.launch&&(reached||a.t>=.92))hit(a,!reached);}
  if(a.kind!=='melee'&&a.t>=a.launch&&!a.projectile&&!a.hit){const vx=a.x-enemy.x,vz=a.z-enemy.z,n=Math.hypot(vx,vz)||1,speed=profile.projectile*(a.velocity||1);a.projectile={x:enemy.x+vx/n*Math.min(n*.5,spacing405.enemyRadius+.04),z:enemy.z+vz/n*Math.min(n*.5,spacing405.enemyRadius+.04),vx:vx/n*speed,vz:vz/n*speed,life:Math.min(2.4,n/speed+.45)};notice('ESQUIVA AGORA','warn',.9);beep(330,.12,'triangle',.04);}
  const p=a.projectile;if(p){const x=p.x,z=p.z;p.x+=p.vx*dt;p.z+=p.vz*dt;p.life-=dt;const vx=p.x-x,vz=p.z-z,k=clamp(((player.x-x)*vx+(player.z-z)*vz)/(vx*vx+vz*vz||1),0,1);if(Math.hypot(x+vx*k-player.x,z+vz*k-player.z)<=spacing405.playerRadius+.13){hit(a,false);a.projectile=null;}else if(p.life<=0){hit(a,true);a.projectile=null;}}
  if(a.t>=STRIKE&&!a.projectile){if(!a.hit)hit(a,true);a.phase='retreat';a.t=0;}
- }else if(a.phase==='retreat'&&a.t>=profile.recovery){enemyAttack=null;nextEnemy=elapsed+profile.rest+Math.random()*.7;}
+ }else if(a.phase==='retreat'){if(a.kind==='melee')move(spacing405.idle,5.4);if(a.t>=profile.recovery){enemyAttack=null;nextEnemy=elapsed+profile.rest+Math.random()*.7;}}
  }
- if(enemyAttack){enemy.speed=Math.hypot(enemy.x-ox,enemy.z-oz)/Math.max(dt,.001);enemy.mode=enemyAttack.phase==='strike'?'attack':'idle';}else if(enemy.evade){enemy.mode='dodge';}
- separateFighters(player,enemy,(active&&['basic','rush'].includes(active.kind)||enemyAttack?.kind==='melee'&&enemyAttack.phase==='strike')?spacing405.contact:spacing405.idle);
+ if(enemyAttack){enemy.speed=Math.hypot(enemy.x-ox,enemy.z-oz)/Math.max(dt,.001);enemy.mode=enemyAttack.phase==='strike'?'attack':enemyAttack.phase==='retreat'&&enemy.speed>.1?'run':'idle';}else if(enemy.evade){enemy.mode='dodge';}
+ separateFighters(player,enemy,(active&&['basic','rush'].includes(active.kind)||enemyAttack?.kind==='melee'&&['strike','retreat'].includes(enemyAttack.phase))?spacing405.contact:spacing405.idle);
  return {enemyAttack,nextEnemy,pHP,superCharge,hitStop,playerStun,counterReady};
 }
