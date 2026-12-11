@@ -6,12 +6,12 @@ export function rivalStep(enemy,player,active,dt,elapsed,profile,{stun=0,attack=
  if(stun>0||lesson){enemy.evade=null;return false}
  if(active&&!active.hit&&active.kind!=='guard'&&active!==enemy.seenAttack&&active.t/active.dur>=.22&&active.t/active.dur<=.48){
  enemy.seenAttack=active;
- if(!attack&&elapsed>=(enemy.evadeAfter||0)&&random()<p.chance){
+ if(!attack&&elapsed>=(enemy.evadeAfter||0)&&random()<(profile.evadeChance??p.chance)){
  const dx=enemy.x-player.x,dz=enemy.z-player.z,len=Math.hypot(dx,dz)||1,ux=-dz/len,uz=dx/len;
  const candidates=[-1,1].map(side=>({side,x:clamp(enemy.x+ux*p.travel*side,-3.3,3.3),z:clamp(enemy.z+uz*p.travel*side,-6.5,6.1)}));
  candidates.sort((a,b)=>Math.hypot(b.x-enemy.x,b.z-enemy.z)-Math.hypot(a.x-enemy.x,a.z-enemy.z));
  const goal=Math.abs(Math.hypot(candidates[0].x-enemy.x,candidates[0].z-enemy.z)-Math.hypot(candidates[1].x-enemy.x,candidates[1].z-enemy.z))<.15?candidates[random()<.5?0:1]:candidates[0];
- if(Math.hypot(goal.x-enemy.x,goal.z-enemy.z)>.65){enemy.evade={...goal,left:.58};enemy.evadeAfter=elapsed+p.cd;enemy.evadeSide=goal.side;return true}
+ if(Math.hypot(goal.x-enemy.x,goal.z-enemy.z)>.65){enemy.evade={...goal,left:.58};enemy.evadeAfter=elapsed+(profile.evadeCD??p.cd);enemy.evadeSide=goal.side;return true}
  }}
  if(enemy.evade){const q=enemy.evade,dx=q.x-enemy.x,dz=q.z-enemy.z,len=Math.hypot(dx,dz),step=Math.min(len,p.speed*dt*(slow?.65:1));q.left-=dt;if(len>.001){enemy.x+=dx/len*step;enemy.z+=dz/len*step}enemy.tx=enemy.x;enemy.tz=enemy.z;enemy.speed=Math.hypot(enemy.x-ox,enemy.z-oz)/Math.max(dt,.001);enemy.mode='dodge';if(q.left<=0||len<.04)enemy.evade=null;return false}
  if(!attack&&!active){const dx=player.x-enemy.x,dz=player.z-enemy.z,len=Math.hypot(dx,dz)||1,side=Math.sin(elapsed*.65)>0?1:-1;const radial=clamp((len-profile.range)*.65,-1,1),vx=dx/len*radial-dz/len*side*.48,vz=dz/len*radial+dx/len*side*.48;enemy.x=clamp(enemy.x+vx*profile.move*dt,-3.3,3.3);enemy.z=clamp(enemy.z+vz*profile.move*dt,-6.5,6.1);enemy.tx=enemy.x;enemy.tz=enemy.z;enemy.speed=Math.hypot(enemy.x-ox,enemy.z-oz)/Math.max(dt,.001);enemy.mode=enemy.speed>.1?'run':'idle'}
