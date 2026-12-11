@@ -1,0 +1,2 @@
+# 31.37.0 — Equipment & Battle Balance
+Equipment keys now travel from the saved specimen to the integrated 3D engine. Level gates and allowed keys are revalidated in the engine; AI gear ignored. Physical = basic/rush or rival melee, special = other direct attacks. Attack multiplier and defense divisor apply outside the existing clamped base ratio; no effect on status ticks, immunity or HP. No new save schema or 3D assets. Existing synergy, passive and awakening mechanics preserved. Base 3D stat formula unchanged. Pure logic and structural checks executed; device QA pending.

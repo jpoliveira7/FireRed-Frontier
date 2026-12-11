@@ -1,0 +1,3 @@
+const GEAR337=Object.freeze({"brace":[1,1.1,1,1,1],"lens":[1,1,1.1,1,1],"vest":[1,1,1,1.1,1],"veil":[1,1,1,1,1.1],"band":[10,1.06,1.06,1,1],"shield":[20,1,1,1.06,1.06]});
+export function gear337(key,level){const row=typeof key==='string'&&Object.prototype.hasOwnProperty.call(GEAR337,key)?GEAR337[key]:null;if(!row||!Number.isInteger(level)||level<row[0]||level>100)return {atk:1,spa:1,def:1,spd:1};return {atk:row[1],spa:row[2],def:row[3],spd:row[4]};}
+export function directDamage337(d,from,to,special=false){if(!Number.isFinite(d)||d<=0)return d;const a=from?.gear337||{atk:1,spa:1},b=to?.gear337||{def:1,spd:1};const attack=special?a.spa:a.atk,defense=special?b.spd:b.def;return Math.max(1,Math.round(d*attack/defense));}
