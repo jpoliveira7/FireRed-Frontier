@@ -1,0 +1,42 @@
+name: Arena 38.8 optimization candidate
+on:
+  push:
+    branches: [arena-38-8-optimization]
+permissions:
+  contents: write
+concurrency:
+  group: arena-38-8-optimization
+  cancel-in-progress: false
+jobs:
+  optimize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: command -v ffmpeg && command -v ffprobe
+      - run: python3 scripts/arena-media-388.py
+      - run: node scripts/arena-release.mjs && node pokemon-arena/release-cache.test.cjs && node --check pokemon-arena/battle/renderer-v37.mjs && node --check pokemon-arena/battle/engine-v201.mjs
+      - run: node --test pokemon-arena/special-training-365.test.mjs pokemon-arena/hyper-boost-366.test.mjs && node qa/arena-exp-373.test.mjs && node qa/arena-iv-372.test.mjs && node pokemon-arena/battle/regression-v261.test.mjs
+      - name: Save verified media to candidate
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pokemon-arena/forest-223.jpg pokemon-arena/forest-223.mp4 docs/arena/MEDIA-38.8.0.json
+          if ! git diff --cached --quiet; then git commit -m "Arena 38.8.0 — verified media compression"; git push origin HEAD:refs/heads/arena-38-8-optimization; fi
+      - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
+      - run: .arena-qa/node_modules/.bin/playwright install --with-deps webkit
+      - run: node qa/arena-mobile-smoke.mjs
+      - run: node qa/arena-menu-v281-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-388-performance
+          path: |
+            docs/arena/MEDIA-38.8.0.json
+            arena-mobile-smoke/
+            arena-menu-smoke/
