@@ -1,12 +1,12 @@
 import {aim36} from './vision36.mjs';
 import {separateFighters} from './dynamic-battle-v253.mjs?v=2530';
-import {rivalChoice,difficulty} from './difficulty-v36.mjs?v=405000';
+import {rivalChoice,difficulty} from './difficulty-v36.mjs?v=412000';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const WIND=1.30,STRIKE=1.02,LAUNCH=.23;
-export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,pHP,active,charge,dodge,guard,superCharge,hitStop,fx,enemyStun,playerStun,counterReady,enemyDamage=18,enemySlow=false,profile=difficulty('normal'),spacing405={contact:1.05,idle:1.75,playerRadius:.49,enemyRadius:.38}},dt,{notice,cue,beep,damage}){
+export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,pHP,active,charge,dodge,guard,superCharge,hitStop,fx,enemyStun,playerStun,counterReady,enemyDamage=18,enemySlow=false,profile=difficulty('normal'),spacing405={contact:1.05,idle:1.75,playerRadius:.49,enemyRadius:.38}},dt,{notice,cue,beep,damage,onOutcome=()=>{}}){
  const ox=enemy.x,oz=enemy.z,dx=player.x-ox,dz=player.z-oz,dist=Math.hypot(dx,dz)||.001,ux=dx/dist,uz=dz/dist;
  function move(distance,speed){const x=clamp(player.x-ux*distance,-3.3,3.3),z=clamp(player.z-uz*distance,-6.5,6.1),vx=x-enemy.x,vz=z-enemy.z,len=Math.hypot(vx,vz);enemy.tx=x;enemy.tz=z;if(len>.001){const step=Math.min(len,speed*dt*(enemySlow?.65:1));enemy.x+=vx/len*step;enemy.z+=vz/len*step;}}
- function hit(a,miss){if(a.hit)return;a.hit=true;let actual=false;
+ function hit(a,miss){if(a.hit)return;a.hit=true;let actual=false;onOutcome(a.kind,dodge>0?'evade':miss?'miss':guard>0?'block':enemyDamage===0?'immune':'hit');
  if(dodge>0){notice('ESQUIVA','good',.45);}
  else if(miss)notice('ATAQUE FALHADO','good',1.1);
  else if(guard>0){notice('DEFESA PERFEITA','good',1.2);cue('BLOQUEADO');superCharge=clamp(superCharge+28,0,100);counterReady=1.8;}
