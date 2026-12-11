@@ -1,3 +1,5 @@
+import {createBeach395} from './beach-v395.mjs?v=395000';
+import {blocksSight395} from './view-v395.mjs?v=395000';
 import * as T from 'three';
 import {noise,barkPixel} from './forest-materials-v32.mjs';
 export const scenes=[
@@ -19,7 +21,7 @@ export const scenes=[
 ['Jardim imperial','garden',0x9bb7b5,0xb6c4ac,0xb6b79c,0x5c8063,0xffd0b6]];
 export function sceneFor(n){return scenes[Number.isInteger(n)&&n>=0&&n<scenes.length?n:0]}
 export function createCinematicStage(scene,renderer,low,index){
-const [name,kind,sky,fog,floor,edge,accent]=sceneFor(index),root=new T.Group();scene.add(root);
+const [name,kind,sky,fog,floor,edge,accent]=sceneFor(index);if(kind==='beach')return createBeach395(scene,renderer,low);const root=new T.Group();scene.add(root);
 const c=document.createElement('canvas'),n=low?256:512;c.width=c.height=n;const cx=c.getContext('2d'),im=cx.createImageData(n,n),color=new T.Color(floor);
 for(let y=0;y<n;y++)for(let x=0;x<n;x++){const q=(y*n+x)*4,u=x/n,v=y/n,grain=noise(x*.61,y*.61),mass=noise(u*8,v*8),strata=noise(u*21+mass*2,v*16),veins=Math.abs(Math.sin(u*36+v*25+mass*8));let a=.76+mass*.2+strata*.16+(grain-.5)*.08;if(kind==='snow')a=.78+mass*.31+Math.sin(u*38+v*12+mass*6)*.035;else if(kind==='desert'||kind==='beach')a+=.06*Math.sin(v*100+mass*12);else if(kind==='volcano'||kind==='cave')a*=veins<.06?.79:1;let line=['dojo','lab','city','power','sky','ruins','castle'].includes(kind)&&((x%64)<2||(y%64)<2)?.65:1;im.data[q]=Math.min(255,color.r**(1/2.2)*255*a*line);im.data[q+1]=Math.min(255,color.g**(1/2.2)*255*a*line);im.data[q+2]=Math.min(255,color.b**(1/2.2)*255*a*line);im.data[q+3]=255}cx.putImageData(im,0,0);
 const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(4,5);tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
@@ -80,6 +82,8 @@ for(const sign of [-1,1])for(let j=0;j<(low?4:7);j++){
  else if(kind==='beach'){put(cyl,dark,x,h*.67,z,.13,h*1.34,.13,a);for(let k=0;k<5;k++)put(sphere,mat,x+Math.sin(k*1.26)*.53,h*1.4,z+Math.cos(k*1.26)*.53,.65,.12,.32,k*1.26)}
  else if(kind==='garden'){put(cyl,dark,x,h*.65,z,.19,h*1.3,.19,a);put(sphere,bright,x,h*1.27,z,.8,.57,.8,a)}
 }
-for(const v of batches.values()){const mesh=new T.InstancedMesh(v.geo,v.material,v.items.length);v.items.forEach((m,j)=>mesh.setMatrixAt(j,m));mesh.instanceMatrix.needsUpdate=true;mesh.receiveShadow=true;mesh.castShadow=false;mesh.computeBoundingSphere();root.add(mesh)}
-return {update(dt){waterClock.value+=Math.max(0,Math.min(.1,dt||0));},setPhoto:async()=>{throw Error('Imagem personalizada disponível na Floresta de Viridian')},resetPhoto(){},stats:{name,kind,batches:batches.size,textureSize:n},hasPhoto:()=>false};
+const hide395=new T.Matrix4().makeScale(0,0,0);
+for(const v of batches.values()){const mesh=new T.InstancedMesh(v.geo,v.material,v.items.length);v.geo.computeBoundingSphere();v.bounds=v.items.map(m=>{const b=v.geo.boundingSphere.clone().applyMatrix4(m);return {center:b.center.toArray(),radius:b.radius}});v.hidden=new Set();v.mesh=mesh;v.items.forEach((m,j)=>mesh.setMatrixAt(j,m));mesh.instanceMatrix.needsUpdate=true;mesh.receiveShadow=true;mesh.castShadow=false;mesh.computeBoundingSphere();root.add(mesh)}
+function clearSight(camera,subjects){for(const b of batches.values()){let dirty=false;for(let i=0;i<b.bounds.length;i++){const v=b.bounds[i],hide=subjects.some(p=>blocksSight395(camera,p,v.center,v.radius+.12));if(hide===b.hidden.has(i))continue;b.mesh.setMatrixAt(i,hide?hide395:b.items[i]);if(hide)b.hidden.add(i);else b.hidden.delete(i);dirty=true;}if(dirty)b.mesh.instanceMatrix.needsUpdate=true;}}
+return {clearSight,update(dt){waterClock.value+=Math.max(0,Math.min(.1,dt||0));},setPhoto:async()=>{throw Error('Imagem personalizada disponível na Floresta de Viridian')},resetPhoto(){},stats:{name,kind,batches:batches.size,textureSize:n},hasPhoto:()=>false};
 }

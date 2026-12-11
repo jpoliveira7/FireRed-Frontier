@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {createForest} from './forest-v37.mjs?v=2700';
+import {createForest} from './forest-v37.mjs?v=395000';
 import {noise} from './forest-materials-v32.mjs';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function stageLayout(){return {ruins:[{x:-6.6,z:-10.4,a:.14},{x:6.4,z:-12,a:-.22}],pool:{x:0,z:-16,w:11,h:6},waterfall:{x:1.9,z:-18.5,w:2.1,h:4.7},mountains:Array.from({length:17},(_,i)=>{const a=i*Math.PI*2/17;return {x:Math.cos(a)*31,z:Math.sin(a)*31,h:8+6*noise(i*2.7,2),w:7+4*noise(i*4.3,1),a};})};}
