@@ -2,6 +2,16 @@
 (function(g){
  'use strict';
  const models=Object.freeze([
+Object.freeze({"id":59,"shiny":false,"kind":"arcanine-local","rank":"SSR"}),
+Object.freeze({"id":196,"shiny":true,"kind":"espeon-local","rank":"SSR"}),
+Object.freeze({"id":999,"shiny":true,"kind":"gimmighoul-roaming-local","rank":"R"}),
+Object.freeze({"id":1006,"shiny":true,"kind":"iron-valiant-local","rank":"SSR"}),
+Object.freeze({"id":57,"shiny":false,"kind":"primeape-local","rank":"SR"}),
+Object.freeze({"id":80,"shiny":false,"kind":"slowbro-local","rank":"SR"}),
+Object.freeze({"id":959,"shiny":false,"kind":"tinkaton-local","rank":"SSR"}),
+Object.freeze({"id":157,"shiny":false,"kind":"typhlosion-local","rank":"SSR"}),
+Object.freeze({"id":197,"shiny":true,"kind":"umbreon-local","rank":"SSR"}),
+
 Object.freeze({"id":744,"shiny":false,"kind":"rockruff-local","rank":"R"}),
 Object.freeze({"id":706,"shiny":true,"kind":"goodra-local","rank":"SSR"}),
 Object.freeze({"id":701,"shiny":false,"kind":"hawlucha-local","rank":"SR"}),
