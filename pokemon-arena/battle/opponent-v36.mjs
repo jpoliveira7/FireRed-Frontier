@@ -3,7 +3,7 @@ import {separateFighters} from './dynamic-battle-v253.mjs?v=2530';
 import {rivalChoice,difficulty} from './difficulty-v36.mjs?v=333000';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const WIND=1.30,STRIKE=1.02,LAUNCH=.23;
-export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,pHP,active,charge,dodge,guard,superCharge,hitStop,fx,enemyStun,playerStun,counterReady,enemyDamage=18,enemySlow=false,profile=difficulty('normal')},dt,{notice,cue,beep,damage}){
+export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,pHP,active,charge,dodge,guard,superCharge,hitStop,fx,enemyStun,playerStun,counterReady,enemyDamage=18,enemySlow=false,profile=difficulty('normal'),spacing405={contact:1.05,idle:1.75,playerRadius:.49,enemyRadius:.38}},dt,{notice,cue,beep,damage}){
  const ox=enemy.x,oz=enemy.z,dx=player.x-ox,dz=player.z-oz,dist=Math.hypot(dx,dz)||.001,ux=dx/dist,uz=dz/dist;
  function move(distance,speed){const x=clamp(player.x-ux*distance,-3.3,3.3),z=clamp(player.z-uz*distance,-6.5,6.1),vx=x-enemy.x,vz=z-enemy.z,len=Math.hypot(vx,vz);enemy.tx=x;enemy.tz=z;if(len>.001){const step=Math.min(len,speed*dt*(enemySlow?.65:1));enemy.x+=vx/len*step;enemy.z+=vz/len*step;}}
  function hit(a,miss){if(a.hit)return;a.hit=true;let actual=false;
@@ -18,13 +18,13 @@ export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,
  if(enemyAttack){const a=enemyAttack;a.t+=dt;
  if(a.phase==='wind'&&a.t>=a.wind){a.phase='strike';a.t=0;aim36(player,a,profile.eye36);}
  else if(a.phase==='strike'){
- if(a.kind==='melee'&&!a.hit){move(1.05,5.6);if(a.t>=a.launch)hit(a,Math.hypot(player.x-enemy.x,player.z-enemy.z)>1.38);}
- if(a.kind!=='melee'&&a.t>=a.launch&&!a.projectile&&!a.hit){const vx=a.x-enemy.x,vz=a.z-enemy.z,n=Math.hypot(vx,vz)||1,speed=profile.projectile*(a.velocity||1);a.projectile={x:enemy.x+vx/n*.42,z:enemy.z+vz/n*.42,vx:vx/n*speed,vz:vz/n*speed,life:Math.min(2.4,n/speed+.45)};notice('ESQUIVA AGORA','warn',.9);beep(330,.12,'triangle',.04);}
- const p=a.projectile;if(p){const x=p.x,z=p.z;p.x+=p.vx*dt;p.z+=p.vz*dt;p.life-=dt;const vx=p.x-x,vz=p.z-z,k=clamp(((player.x-x)*vx+(player.z-z)*vz)/(vx*vx+vz*vz||1),0,1);if(Math.hypot(x+vx*k-player.x,z+vz*k-player.z)<=.62){hit(a,false);a.projectile=null;}else if(p.life<=0){hit(a,true);a.projectile=null;}}
+ if(a.kind==='melee'&&!a.hit){move(spacing405.contact+.03,5.6);if(a.t>=a.launch)hit(a,Math.hypot(player.x-enemy.x,player.z-enemy.z)>spacing405.contact+.35);}
+ if(a.kind!=='melee'&&a.t>=a.launch&&!a.projectile&&!a.hit){const vx=a.x-enemy.x,vz=a.z-enemy.z,n=Math.hypot(vx,vz)||1,speed=profile.projectile*(a.velocity||1);a.projectile={x:enemy.x+vx/n*Math.min(n*.5,spacing405.enemyRadius+.04),z:enemy.z+vz/n*Math.min(n*.5,spacing405.enemyRadius+.04),vx:vx/n*speed,vz:vz/n*speed,life:Math.min(2.4,n/speed+.45)};notice('ESQUIVA AGORA','warn',.9);beep(330,.12,'triangle',.04);}
+ const p=a.projectile;if(p){const x=p.x,z=p.z;p.x+=p.vx*dt;p.z+=p.vz*dt;p.life-=dt;const vx=p.x-x,vz=p.z-z,k=clamp(((player.x-x)*vx+(player.z-z)*vz)/(vx*vx+vz*vz||1),0,1);if(Math.hypot(x+vx*k-player.x,z+vz*k-player.z)<=spacing405.playerRadius+.13){hit(a,false);a.projectile=null;}else if(p.life<=0){hit(a,true);a.projectile=null;}}
  if(a.t>=STRIKE&&!a.projectile){if(!a.hit)hit(a,true);a.phase='retreat';a.t=0;}
  }else if(a.phase==='retreat'&&a.t>=profile.recovery){enemyAttack=null;nextEnemy=elapsed+profile.rest+Math.random()*.7;}
  }
  if(enemyAttack){enemy.speed=Math.hypot(enemy.x-ox,enemy.z-oz)/Math.max(dt,.001);enemy.mode=enemyAttack.phase==='strike'?'attack':'idle';}else if(enemy.evade){enemy.mode='dodge';}
- separateFighters(player,enemy,(active&&['basic','rush'].includes(active.kind)||enemyAttack?.kind==='melee'&&enemyAttack.phase==='strike')?1.05:1.75);
+ separateFighters(player,enemy,(active&&['basic','rush'].includes(active.kind)||enemyAttack?.kind==='melee'&&enemyAttack.phase==='strike')?spacing405.contact:spacing405.idle);
  return {enemyAttack,nextEnemy,pHP,superCharge,hitStop,playerStun,counterReady};
 }
