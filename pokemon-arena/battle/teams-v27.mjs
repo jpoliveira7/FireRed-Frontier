@@ -1,5 +1,12 @@
 const D=(id,name,types,base,iv,passive,attacks)=>({id,name,types,base,iv,passive,attacks});
 export const roster=[
+D(196,"Espeon",["psychic"],[65,65,60,110],[16,16,16,16],'',[["Ataque Rápido","psychic"],["Psíquico","psychic"],["Proteção","normal"],["Psíquico","psychic"]]),
+D(999,"Gimmighoul Roaming",["ghost"],[45,30,25,80],[16,16,16,16],'',[["Espanto","ghost"],["Bola Sombria","ghost"],["Proteção","normal"],["Bola Sombria","ghost"]]),
+D(1006,"Iron Valiant",["fairy","fighting"],[74,130,90,116],[16,16,16,16],'',[["Espada Sagrada","fairy"],["Explosão Lunar","fighting"],["Proteção","normal"],["Explosão Lunar","fighting"]]),
+D(959,"Tinkaton",["fairy","steel"],[85,75,77,94],[16,16,16,16],'',[["Martelo Gigante","fairy"],["Explosão Lunar","steel"],["Proteção","normal"],["Explosão Lunar","steel"]]),
+D(157,"Typhlosion",["fire"],[78,84,78,100],[16,16,16,16],'',[["Investida","fire"],["Erupção","fire"],["Proteção","normal"],["Erupção","fire"]]),
+D(197,"Umbreon",["dark"],[95,65,110,65],[16,16,16,16],'',[["Mordida","dark"],["Pulso Sombrio","dark"],["Proteção","normal"],["Pulso Sombrio","dark"]]),
+
 D(744,"Rockruff",["rock"],[45,65,40,60],[16,16,16,16],'',[["Investida","rock"],["Lançamento de Rocha","rock"],["Proteção","normal"],["Lançamento de Rocha","rock"]]),
 D(706,"Goodra",["dragon"],[90,100,70,80],[16,16,16,16],'',[["Garra do Dragão","dragon"],["Pulso do Dragão","dragon"],["Proteção","normal"],["Pulso do Dragão","dragon"]]),
 D(701,"Hawlucha",["fighting","flying"],[78,92,75,118],[16,16,16,16],'',[["Golpe de Karaté","fighting"],["Ataque Aéreo","flying"],["Proteção","normal"],["Ataque Aéreo","fighting"]]),
