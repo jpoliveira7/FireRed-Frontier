@@ -34,6 +34,13 @@ jobs:
       - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
       - run: .arena-qa/node_modules/.bin/playwright install --with-deps webkit
       - run: node qa/arena-mobile-smoke.mjs
+      - name: Compare baseline FPS on the same runner
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/arena-baseline" 49ced6365d38926139db2e5dc5b3bf53a0cef443
+          cp qa/arena-mobile-smoke.mjs "$RUNNER_TEMP/arena-baseline/qa/arena-mobile-smoke.mjs"
+          ln -s "$PWD/.arena-qa" "$RUNNER_TEMP/arena-baseline/.arena-qa"
+          (cd "$RUNNER_TEMP/arena-baseline" && node qa/arena-mobile-smoke.mjs)
+          cp "$RUNNER_TEMP/arena-baseline/arena-mobile-smoke/results.json" arena-mobile-smoke/baseline-38.7.0.json
       - run: node qa/arena-menu-v281-smoke.mjs
       - uses: actions/upload-artifact@v4
         if: always()

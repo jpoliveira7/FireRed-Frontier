@@ -3,6 +3,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {webkit} from '../.arena-qa/node_modules/playwright/index.mjs';
 const root=resolve('pokemon-arena'),origin='https://pokemon-arena-legends.onrender.com',out='arena-menu-smoke';
+const expectedRoster=[4,6,25,52,57,58,59,68,80,82,88,93,94,100,123,128,132,133,147,149,150,151,156,157,183,194,195,196,197,200,203,214,215,242,246,248,296,331,333,335,384,417,418,447,448,454,478,479,637,658,701,706,744,745,778,887,936,937,959,999,1000,1006,10152];
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.mp4':'video/mp4'};
 await mkdir(out,{recursive:true});
 const browser=await webkit.launch({headless:true});
@@ -70,12 +71,12 @@ try{
    // Tyranitar has SSR rank in the existing power profile; do not change game data.
    assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(248).rank),'SSR');
    assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(417).rank),'R');
-   assert.equal(await p.locator('.dex281 article').count(),13);assert.deepEqual((await p.locator('.dex281 article img').evaluateAll(imgs=>imgs.map(im=>Number(im.dataset.sprite)))).sort((a,b)=>a-b),[4,6,25,68,132,133,147,150,183,246,248,417,448]);
+   assert.equal(await p.locator('.dex281 article').count(),expectedRoster.length);assert.deepEqual((await p.locator('.dex281 article img').evaluateAll(imgs=>imgs.map(im=>Number(im.dataset.sprite)))).sort((a,b)=>a-b),expectedRoster);
    await p.locator('#backBanner281').click();
    assert.equal(await p.locator('.banner281 h2').innerText(),name);
    assert.equal(await p.locator('#nextBanner281').isVisible(),false);
   }
-  await p.locator('#summonClose22').click();await p.locator('#dexBtn').click();await p.locator('#roster button[data-id]').first().waitFor();assert.deepEqual((await p.locator('#roster button[data-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.id)))).sort((a,b)=>a-b),[4,6,25,68,132,133,147,150,183,246,248,417,448]);await p.locator('#back').click();await p.locator('#arenaPlay240').click();assert.deepEqual((await p.locator('#modes button[data-mode]').evaluateAll(bs=>bs.map(b=>b.dataset.mode))).sort(),['free','survival','tower','training']);await p.locator('#modes button[data-mode="free"]').click();
+  await p.locator('#summonClose22').click();await p.locator('#dexBtn').click();await p.locator('#roster button[data-id]').first().waitFor();assert.deepEqual((await p.locator('#roster button[data-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.id)))).sort((a,b)=>a-b),expectedRoster);await p.locator('#back').click();await p.locator('#arenaPlay240').click();assert.deepEqual((await p.locator('#modes button[data-mode]').evaluateAll(bs=>bs.map(b=>b.dataset.mode))).sort(),['free','survival','tower','training']);await p.locator('#modes button[data-mode="free"]').click();
   await p.locator('#availableClaim3116').waitFor();
   await p.locator('#availableClaim3116').click();
   await p.locator('#mlRoster [data-ml-id="68"]').waitFor();
