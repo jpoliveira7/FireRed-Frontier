@@ -1,3 +1,4 @@
+import {perfectGuard} from './combos-v413.mjs?v=413000';
 import {aim36} from './vision36.mjs';
 import {separateFighters} from './dynamic-battle-v253.mjs?v=2530';
 import {rivalChoice,difficulty} from './difficulty-v36.mjs?v=412000';
@@ -9,7 +10,7 @@ export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,
  function hit(a,miss){if(a.hit)return;a.hit=true;let actual=false;onOutcome(a.kind,dodge>0?'evade':miss?'miss':guard>0?'block':enemyDamage===0?'immune':'hit');
  if(dodge>0){notice('ESQUIVA','good',.45);}
  else if(miss)notice('ATAQUE FALHADO','good',1.1);
- else if(guard>0){notice('DEFESA PERFEITA','good',1.2);cue('BLOQUEADO');superCharge=clamp(superCharge+28,0,100);counterReady=1.8;}
+ else if(guard>0){const perfect=perfectGuard(guard,profile.label==='Treino');notice(perfect?'DEFESA PERFEITA':'DEFESA','good',1.2);cue('BLOQUEADO');superCharge=clamp(superCharge+(perfect?28:12),0,100);if(perfect)counterReady=1.8;}
  else if(enemyDamage===0){cue('IMUNE');notice('SEM EFEITO','good',1.1);}else{actual=true;const n=Math.max(1,Math.round(enemyDamage*profile.damage*(a.power||1)));pHP=Math.max(0,pHP-n);playerStun=.42;hitStop=Math.max(hitStop,.065);damage(n,'player');notice('GOLPE RECEBIDO','warn',1);beep(95,.16,'triangle',.08);}
  fx.push({kind:actual?'enemy':'miss',type:a.moveType,x:player.x,z:player.z,t:0,dur:.68,actual});
  }
