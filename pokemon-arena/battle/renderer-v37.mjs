@@ -1,4 +1,4 @@
-import {motion407} from './moves-v407.mjs?v=407000';
+import {motion407} from './moves-v407.mjs?v=411000';
 import {dexDecimetres405,dimensions405} from './size-v405.mjs?v=405000';
 import {atmosphere393,lighting393,shadow393} from './arena-atmosphere-v393.mjs?v=393000';
 import {loadFinal,specs} from './final-models-v323.mjs?v=391000';

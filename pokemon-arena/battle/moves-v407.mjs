@@ -12,12 +12,24 @@ function motif407(a={}){
  if(/rapido|investida|cabecada|bicada|tackle|rush|mordida/.test(n)||k==='rush'||k==='basic')return 'dash';
  return ({fire:'flame',water:'water',ice:'crystal',electric:'lightning',grass:'leaves',bug:'leaves',poison:'orb',rock:'crystal',ground:'crystal',steel:'crystal',psychic:'pulse',ghost:'orbit',dark:'orbit',fairy:'orbit',flying:'slash',fighting:'strike',dragon:'flame'})[a.type]||((k==='shot'||k==='bolt')?'orb':'pulse');
 }
-function motion407(a,progress,mode,reduce=false){
- const u=clamp407(progress);if(reduce||!['rush','attack','strike','wind','guard'].includes(mode))return {lean:0,roll:0,lift:0};
- const q=Math.sin(Math.PI*u),s=Math.sin(2*Math.PI*u),m=motif407(a);
- const v=({dash:[-.10*q,0,.025*q],strike:[-.055*q,.075*s,.015*q],slash:[-.035*q,.10*s,.028*q],beam:[-.065*q,0,0],lightning:[.035*s,.035*s,0],pulse:[.055*s,0,0],shield:[.04*q,0,0],orb:[.035*s,.035*q,0],flame:[-.06*q,.025*s,0],water:[-.045*q,.045*s,0],crystal:[.045*s,0,.014*q],leaves:[-.035*q,.05*s,.015*q],orbit:[.025*s,.045*s,0]})[m]||[0,0,0];
- return {lean:v[0],roll:v[1],lift:v[2]};
+function cinematic411(m,progress,mode,reduce=false){
+ const u=Math.max(0,Math.min(1,Number.isFinite(progress)?progress:0));
+ if(reduce||!['rush','attack','strike','wind','guard'].includes(mode))return {lean:0,roll:0,lift:0};
+ const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ const pulse=(a,b,c)=>u<=b?smooth((u-a)/(b-a)):1-smooth((u-b)/(c-b));
+ const prep=pulse(0,.19,.41),release=pulse(.20,.46,.74),settle=pulse(.49,.69,1);
+ const wave=Math.sin(u*Math.PI*4)*release;
+ const profiles={
+ dash:[.075,-.17,.035,0,.065],strike:[.10,-.14,.055,.10,.045],slash:[.065,-.11,.03,.17,.065],
+ beam:[.10,-.085,.06,0,.01],lightning:[.04,-.055,.035,.075,.025],pulse:[.07,-.04,.05,.035,.015],
+ shield:[-.03,.065,-.025,0,0],orb:[.08,-.075,.035,.05,.025],flame:[.08,-.12,.045,.045,.02],
+ water:[.065,-.09,.035,.075,.03],crystal:[.08,-.065,.025,.035,.07],leaves:[.06,-.075,.035,.10,.055],
+ orbit:[.04,-.045,.025,.075,.045],super:[.12,-.14,.065,.045,.07]
+ };
+ const v=profiles[m]||profiles.pulse;
+ return {lean:v[0]*prep+v[1]*release+v[2]*settle,roll:v[3]*wave,lift:v[4]*release};
 }
+function motion407(a,progress,mode,reduce=false){return cinematic411(motif407(a),progress,mode,reduce)}
 function effects407(a,p,e,shots,low,emit,line,color,height=1.4,width=1){
  if(!a||a.kind==='super'||!Number.isFinite(a.dur)||a.dur<=0)return 0;
  const u=clamp407(a.t/a.dur),k=Math.sin(Math.PI*u),m=motif407(a);if(k<.025)return 0;
