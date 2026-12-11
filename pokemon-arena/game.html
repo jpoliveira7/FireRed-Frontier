@@ -5411,6 +5411,7 @@ function setupAcademy242(id){
  body.before(nav);select(academyTab242);
 }
 function showAcademy(id,back=showParty){
+ const esc=x=>String(x??'').replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[v]));
  const d=byId(id);if(!d||!R316.has(id)||!save.owned.includes(id))return;
  const lv=level(id),meta=activeMeta(id),o=ascensionOffer360(save,id,lv),f=boostFactors363(save,id),st=boostStats363(starStats360(gearStats335(stats(d,lv,false,activeIV(id)),meta.gear335,lv),o.stars),f),kit=equippedMoves(d,lv,save.moveLoadouts[id]),options=evoOptions(d).filter(q=>R316.has(q[0])),next=[8,12,20,40,60].find(n=>n>lv);
  const tabs=[['profile','Perfil','M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10M4 21c0-4 3-6 8-6s8 2 8 6'],['stats','Atributos','M4 20V12h4v8M10 20V4h4v16M16 20V8h4v12'],['develop','Evoluir','M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.8-5.4 2.8 1-6-4.4-4.3 6.1-.9Z'],['evolution','Formas','M4 8h12l-4-4m4 4-4 4M20 16H8l4-4m-4 4 4 4'],['moves','Ataques','M13 2 4 14h7l-1 8 10-13h-8Z']];
