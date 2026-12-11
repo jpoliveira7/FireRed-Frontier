@@ -1,5 +1,5 @@
 import {height395} from './view-v395.mjs?v=395000';
-import {ultimateProfile392} from './ultimate-v392.mjs?v=392000';
+import {ultimateProfile392} from './ultimate-v392.mjs?v=408000';
 import {cameraKick} from './cinematic-impact-v254.mjs?v=2540';
 import {norm,sub,cross,dot} from './world-v14.mjs';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);},pulse=(u,a,b,c)=>smooth((u-a)/(b-a))*(1-smooth((u-b)/(c-b)));
@@ -58,6 +58,6 @@ export function directCamera(d,frame,dt){dt=clamp(dt,0,.1);const dx=frame.enemy.
  d.target=blend(d.target,intent.target,1-Math.exp(-dt*(frame.sequence?5.8:6.5)));d.camera=[d.target[0]+Math.sin(angle)*radius,d.target[1]+mix(old[1],want[1],k),d.target[2]+Math.cos(angle)*radius];}
  // If an introductory cut crosses the arena, never let the camera pass through the subject.
  const delta=sub(d.camera,d.target),dist=Math.hypot(...delta);if(dist<.35){const back=norm(sub(intent.camera,intent.target));d.camera=d.target.map((v,i)=>v+back[i]*.35);}
- const camera=frameSubjects(d.camera,d.target,intent.subjects,frame.aspect,!!frame.sequence),hit=intent.hit;if(hit&&hit.t<.24&&!frame.sequence){const right=norm(cross([0,1,0],norm(sub(camera,d.target)))),shake=cameraKick(hit.t,hit.kind)*.65;camera[0]+=right[0]*shake;camera[2]+=right[2]*shake;}
+ const camera=frameSubjects(d.camera,d.target,intent.subjects,frame.aspect,!!frame.sequence),hit=intent.hit;if(hit&&hit.t<.24&&!frame.sequence&&!frame.reduceMotion){const right=norm(cross([0,1,0],norm(sub(camera,d.target)))),shake=cameraKick(hit.t,hit.kind)*.65*clamp(Math.max(frame.playerHeight||1,frame.enemyHeight||1)*.65,.15,1);camera[0]+=right[0]*shake;camera[2]+=right[2]*shake;}
  return {camera,target:d.target.slice(),phase:intent.phase,shot:intent.shot,cut};
 }
