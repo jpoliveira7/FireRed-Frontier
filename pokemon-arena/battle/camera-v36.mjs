@@ -29,10 +29,10 @@ export function directCamera(d,frame,dt){dt=clamp(dt,0,.1);const dx=frame.enemy.
  if(!d.axis)d.axis=next;else{const old=Math.atan2(d.axis[0],d.axis[1]),a=Math.atan2(next[0],next[1]),delta=Math.atan2(Math.sin(a-old),Math.cos(a-old)),step=clamp(delta,-dt*2.6,dt*2.6);d.axis=[Math.sin(old+step),Math.cos(old+step)];}
  const intent=cameraIntent(frame,d.axis),cut=d.shot!==intent.shot&&(d.shot.startsWith('sequence-')||intent.shot.startsWith('sequence-'));if(d.shot!==intent.shot){d.shot=intent.shot;d.age=0;}d.age+=dt;
  if(!d.camera||cut){d.camera=intent.camera.slice();d.target=intent.target.slice();}
- else{const k=1-Math.exp(-dt*(frame.sequence?5.8:4.7));const old=sub(d.camera,d.target),want=sub(intent.camera,intent.target);
+ else{const k=1-Math.exp(-dt*(frame.sequence?5.8:5.5));const old=sub(d.camera,d.target),want=sub(intent.camera,intent.target);
  const oldAngle=Math.atan2(old[0],old[2]),newAngle=Math.atan2(want[0],want[2]),delta=Math.atan2(Math.sin(newAngle-oldAngle),Math.cos(newAngle-oldAngle));
  const angle=oldAngle+clamp(delta*k,-dt*2.7,dt*2.7),radius=mix(Math.max(2.1,Math.hypot(old[0],old[2])),Math.max(2.1,Math.hypot(want[0],want[2])),k);
- d.target=blend(d.target,intent.target,1-Math.exp(-dt*5.8));d.camera=[d.target[0]+Math.sin(angle)*radius,d.target[1]+mix(old[1],want[1],k),d.target[2]+Math.cos(angle)*radius];}
+ d.target=blend(d.target,intent.target,1-Math.exp(-dt*(frame.sequence?5.8:6.5)));d.camera=[d.target[0]+Math.sin(angle)*radius,d.target[1]+mix(old[1],want[1],k),d.target[2]+Math.cos(angle)*radius];}
  // If an introductory cut crosses the arena, never let the camera pass through the subject.
  const delta=sub(d.camera,d.target),dist=Math.hypot(...delta);if(dist<2.1){const back=norm(sub(intent.camera,intent.target));d.camera=d.target.map((v,i)=>v+back[i]*2.1);}
  const camera=frameSubjects(d.camera,d.target,intent.subjects,frame.aspect,!!frame.sequence),hit=intent.hit;if(hit&&hit.t<.24&&!frame.sequence){const right=norm(cross([0,1,0],norm(sub(camera,d.target)))),shake=cameraKick(hit.t,hit.kind);camera[0]+=right[0]*shake;camera[2]+=right[2]*shake;}
