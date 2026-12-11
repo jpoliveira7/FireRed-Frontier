@@ -1,9 +1,10 @@
 // Small Web Audio mixer. All effects are original synthesized sounds; external cries are optional.
 const ids=[25,16,4,1,7,19],clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const voices={25:[780,1180,920],16:[1560,2180,1400],4:[250,430,190],1:[340,520,280],7:[470,680,360],19:[820,510,690]};
-export function soundRecipe(event,{type='normal',kind='shot',id=25}={}){
+export function soundRecipe(event,{type='normal',kind='shot',id=25,species=0,signature=''}={}){
  const fx=(f,end,d,v,w='sine',delay=0)=>({f,end,d,v,w,delay}),noise=(f,end,d,v,delay=0)=>({f,end,d,v,w:'noise',delay});
  if(event==='cry'){const v=voices[id]||voices[25];return v.map((f,i)=>fx(f,f*.76,.14,.065,'triangle',i*.095));}
+ if(event==='prepare'&&kind==='super'&&signature){const base=180+(species%11)*13;return [fx(base*.55,base*2.4,.42,.05,'triangle'),fx(base,base*3,.32,.035,'sine',.16),noise(460,1500,.32,.028,.1)]}
  if(event==='prepare')return [fx(kind==='super'?105:180,kind==='super'?780:490,kind==='super'?.58:.27,.042,'triangle'),noise(420,1900,.24,.055)];
  if(event==='launch'){if(type==='electric')return kind==='super'?[noise(4800,550,.36,.19),fx(750,100,.32,.11,'sawtooth'),noise(1300,3600,.18,.07,.07)]:kind==='bolt'?[noise(4800,1100,.22,.14),fx(910,170,.24,.085,'sawtooth')]:[fx(490,1250,.12,.08,'sine'),fx(980,320,.24,.08,'triangle',.05),noise(3000,800,.18,.07)];
  if(type==='flying')return [noise(1150,4800,.25,.13),noise(3400,700,.23,.09,.08)];

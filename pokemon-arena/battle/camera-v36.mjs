@@ -1,3 +1,4 @@
+import {ultimateProfile392} from './ultimate-v392.mjs?v=392000';
 import {cameraKick} from './cinematic-impact-v254.mjs?v=2540';
 import {norm,sub,cross,dot} from './world-v14.mjs';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);},pulse=(u,a,b,c)=>smooth((u-a)/(b-a))*(1-smooth((u-b)/(c-b)));
@@ -30,7 +31,7 @@ export function cameraIntent({player,enemy,active,aspect=1,projectiles=[],fx=[],
  }
  if(!sequence&&active?.kind==='super'&&!active.hit){
  const prep=pulse(u,0,.25,.46),travel=pulse(u,.40,.55,.83);
- side+=(active.species%2?.42:-.32)*prep;focus=clamp(focus-.13*prep+.11*travel,.18,.64);height-=.23*prep;radius-=.31*travel;
+ const profile=ultimateProfile392(active.species,active.signature,active.type);side+=(profile.seed-.5)*1.3*prep; height+=.24*(profile.height-1)*prep;radius+=.27*(profile.width-1)*prep;focus=clamp(focus-.13*prep+.11*travel,.18,.64);height-=.23*prep;radius-=.31*travel;
  }
  let camera=[player.x-ux*radius+rx*side,height,player.z-uz*radius+rz*side],target=[mix(player.x,enemy.x,focus),aspect<.85&&!sequence?.68:.94,mix(player.z,enemy.z,focus)],subjects=[player,enemy];
  if(sceneShot&&sequence){shot='sequence-'+sequence.kind+(sequence.kind==='start'?(sceneShot.u<.37?'-player':sceneShot.u<.74?'-rival':'-wide'):'');phase='';if(shot!=='sequence-start-wide'){camera=sceneShot.camera.slice();target=sceneShot.target.slice();if(sequence.kind==='ko'){const v=sub(camera,target),r=Math.hypot(...v);if(r>5.2)camera=target.map((x,i)=>x+v[i]*5.2/r);}}const side=sequence.side?enemy:player;
