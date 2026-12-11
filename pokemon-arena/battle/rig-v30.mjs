@@ -12,6 +12,7 @@ import {attachCharmander,poseCharmander} from './charmander-native-v315.mjs?v=31
 import {attachMewtwo,poseMewtwo} from './mewtwo-native-v314.mjs?v=31190';
 import {attachCharizard,poseCharizard} from './charizard-native-v313.mjs?v=31190';
 import {attachStadiumPikachu,poseStadium} from './pikachu-stadium-v311.mjs';
+import {attachPikachu351,posePikachu351} from './pikachu-native-v351.mjs?v=351000';
 import {sampleMachampRun,runWeight} from './machamp-run-clip-v310.mjs';
 import {collectNativeCombat,nativeCombatPose} from './native-combat-v310.mjs';
 import {machampFrame,machampAction} from './machamp-choreography-v300.mjs?v=3000';
@@ -49,7 +50,7 @@ function rigFor(model,orient,holder,id,clips=[],clipMap=null,stadium=false){
  if(stadium&&id===4){rig.charmander=attachCharmander(model,clips,T);const body=rig.meshes.filter(x=>x.mesh.material?.name==='body');if(body.length)rig.meshes=body;return rig;}
  if(stadium&&id===150){rig.mewtwo=attachMewtwo(model,clips,T);const body=rig.meshes.filter(x=>x.mesh.material?.name==='body_a');if(body.length)rig.meshes=body;return rig;}
  if(stadium&&id===6){rig.charizard=attachCharizard(model,clips,T);return rig;}
- if(stadium&&id===25){rig.stadium=attachStadiumPikachu(model,clips,T);return rig;}
+ if(stadium&&id===25){if(clips.some(c=>c.name==='Jumping Melee Attack'))rig.pikachu351=attachPikachu351(model,clips,T);else rig.stadium=attachStadiumPikachu(model,clips,T);return rig;}
  rig.articulation=attachArticulation(rig,T);
  if(id===68)for(const c of rig.articulation.arms)c.digits=discoverDigits(c,rig);
  if(id===68)rig.nativeCombat=collectNativeCombat(rig,model,clips,T,clipMap);
@@ -97,6 +98,7 @@ function pose(s,mode,dt,m){
  if(s.rig.charmander)return poseCharmander(s.rig.charmander,mode,dt,m);
  if(s.rig.mewtwo)return poseMewtwo(s.rig.mewtwo,mode,dt,m);
  if(s.rig.charizard)return poseCharizard(s.rig.charizard,mode,dt,m);
+ if(s.rig.pikachu351)return posePikachu351(s.rig.pikachu351,mode,dt,m);
  if(s.rig.stadium)return poseStadium(s.rig.stadium,mode,dt,m);
  const r=s.rig,key=r.id===68?mode+'|'+machampAction(mode,m)+'|'+(['attack','rush','wind','strike'].includes(mode)?m.style||0:0):mode;if(r.mode!==key||m.reset){r.transition=new Map([...r.rest.keys()].map(b=>[b,b.quaternion.clone()]));r.fromBody=r.body?{...r.body}:null;r.fromPositions=new Map([...r.rest.keys()].map(b=>[b,b.position.clone()]));r.mode=key;r.mixAge=0;}r.mixAge+=dt;
  const custom=r.id!==25&&r.id!==16,family=anatomy(r.id),motionId=custom?(family==='bird'?16:25):r.id;const motion=m.actorSide===0&&motionId===16?{...m,enemyWind:m.ap,enemyStrike:m.ap}:m;
@@ -163,5 +165,5 @@ function strictRig(r){
  }
  return new Set([...ranges].filter(([,range])=>range[1]-range[0]>.05).map(([key])=>key.split(':')[0])).size>=2;
 }
-function hasAnimatedRig(r){if(r.final||r.stadium||r.charizard||r.mewtwo||r.charmander||r.marill||r.eevee||r.dratini||r.ditto||r.larvitar||r.pachirisu||r.tyranitar||r.lucario||r.mimikyu)return true;if(strictRig(r))return true;r.adaptive=attachFallback(r,r.clips,T,anatomy(r.id));return !!r.adaptive;}
+function hasAnimatedRig(r){if(r.final||r.pikachu351||r.stadium||r.charizard||r.mewtwo||r.charmander||r.marill||r.eevee||r.dratini||r.ditto||r.larvitar||r.pachirisu||r.tyranitar||r.lucario||r.mimikyu)return true;if(strictRig(r))return true;r.adaptive=attachFallback(r,r.clips,T,anatomy(r.id));return !!r.adaptive;}
 export {rigFor,pose,settle,clamp01,hasAnimatedRig};
