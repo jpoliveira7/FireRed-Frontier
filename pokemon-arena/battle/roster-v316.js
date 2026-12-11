@@ -2,6 +2,9 @@
 (function(g){
  'use strict';
  const models=Object.freeze([
+Object.freeze({"id":418,"shiny":false,"kind":"buizel-local","rank":"R"}),
+Object.freeze({"id":454,"shiny":false,"kind":"toxicroak-local","rank":"SR"}),
+Object.freeze({"id":479,"shiny":false,"kind":"rotom-local","rank":"SSR"}),
   Object.freeze({"id":195,"shiny":false,"kind":"quagsire-local","rank":"SR"}),
   Object.freeze({"id":151,"shiny":true,"kind":"mew-local","rank":"LEGEND"}),
   Object.freeze({"id":123,"shiny":false,"kind":"scyther-local","rank":"SSR"}),
