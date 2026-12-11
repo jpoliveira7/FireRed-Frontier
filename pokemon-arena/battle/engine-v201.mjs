@@ -1,4 +1,4 @@
-import './roster-v316.js?v=352000';
+import './roster-v316.js?v=352200';
 const curatedPolicy316=globalThis.ArenaRoster316;
 // 31.34: temporary awakening, separate from permanent evolution and save data.
 function awakenReady334(mon,hp){return !mon.awakeUsed&&hp>0&&hp/mon.max<=.50&&(mon.awakeCharge||0)>=100}
@@ -24,7 +24,7 @@ import {decorateCard,cardState,updateCard} from './cards-v35.mjs?v=218';
 import {createBattleAudio} from './audio-v34.mjs';
 import {createPerformanceGovernor} from './performance-v22.mjs';
 import {sequence,advanceSequence,presentation,battleSummary} from './presentation-v29.mjs?v=2700';
-import {roster,createFighter,createTeams,nextAlive,teamFraction,attackDamage as rawAttackDamage,moveCards,academyCards,applyCondition,stepCondition,typeFactor} from './teams-v27.mjs?v=352000';
+import {roster,createFighter,createTeams,nextAlive,teamFraction,attackDamage as rawAttackDamage,moveCards,academyCards,applyCondition,stepCondition,typeFactor} from './teams-v27.mjs?v=352200';
 import {basicAction,scaledDamage,isMelee,isRanged,createProjectile,stepProjectile,canVanish,canQueue} from './rules-v31.mjs?v=2720';
 import {advanceOpponent} from './opponent-v36.mjs?v=333000';
 import {ease,advanceMotion} from './dynamic-battle-v253.mjs?v=2530';
@@ -35,7 +35,7 @@ import {difficulty,canEvade,rivalGuard} from './difficulty-v36.mjs?v=333000';
 import {mul,norm,sub,cross,dot,view,proj,transform,createWorld} from './world-v14.mjs';
 import {createDirector,directCamera} from './camera-v36.mjs?v=346000';
 import {createPacer346,canBuffer346} from './fluid-v346.mjs?v=346000';
-import {createArenaRenderer} from './renderer-v37.mjs?v=352000';
+import {createArenaRenderer} from './renderer-v37.mjs?v=352200';
 import {createFrameGate} from './frame-gate-v324.mjs?v=324000';
 const dom=new Map(),$=id=>{if(dom.has(id))return dom.get(id);const el=document.getElementById(id);if(el)dom.set(id,el);return el;},canvas=$('arena'),app=$('app'),PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 let failureReported=false;
@@ -43,7 +43,7 @@ function fail(msg){if(failureReported)return;failureReported=true;const token=ne
 function status(n,errors,slots=n){const token=new URLSearchParams(location.search).get('integrated');if(token&&parent!==window){try{const c=JSON.parse(sessionStorage.getItem('arena20-v202-duel')||'null'),total=c?.teams?.reduce((s,t)=>s+t.length,0);if(c?.token===token&&Number.isInteger(total)&&total>=1&&total<=6)parent.postMessage({type:'arena20-v203-progress',token,done:Math.min(total,slots),total},location.origin)}catch{}}const text='ARENA LEGENDS · '+n+' MODELOS';document.querySelector('.topline span').textContent=text;const el=$('modelinfo');el.textContent='Floresta Antiga HD · '+n+' modelos carregados sob pedido'+(errors?' · modelos indisponíveis':'');const a=document.createElement('a');a.href='https://github.com/huanghdm88/pokemon-3d-models/blob/main/ATTRIBUTIONS.md';a.textContent=' · Créditos e licenças';a.target='_blank';a.rel='noopener';el.append(a);}
 import {synergyForIds336,synergyDamage336} from './synergy-v336.mjs?v=352000';
 import {gear337,directDamage337} from './equipment-v337.mjs?v=337000';
-import {stats338,damage338,speed338} from './balance-v338.mjs?v=352000';
+import {stats338,damage338,speed338} from './balance-v338.mjs?v=352200';
 function attackDamage(n,from,to,type,special=false){const base=from.balance338&&to.balance338?damage338(n,from,to,type,special,typeFactor(type,to.types)):rawAttackDamage(n,from,to,type);return directDamage337(synergyDamage336(base,from.synergy336,to.synergy336),from,to,special);}
 function readIntegrated(){
  const token=new URLSearchParams(location.search).get('integrated');if(!token)return null;

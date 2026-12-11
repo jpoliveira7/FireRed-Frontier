@@ -1,5 +1,5 @@
 // Model-only ZIP installer. Original binary assets stay on this device.
-import {specs,inspectFinal,saveFinalPack} from './final-models-v323.mjs?v=352000';
+import {specs,compact352,inspectFinal,saveFinalPack} from './final-models-v323.mjs?v=352200';
 const modelList=ids=>ids.map(id=>[id,'final-models-v323',specs[id].name,specs[id].size]);
 const finalModels=modelList([887,937,936]),newModels=modelList([384,1000]),extraModels=modelList([52,478]),fourModels=modelList([94,93,82,58]),nextFour=modelList([195,151,123,100]),newThree=modelList([418,454,479]);
 const nineModels=modelList([59,196,999,1006,57,80,959,157,197]);
@@ -21,7 +21,7 @@ export async function inspectPack(file){
   if(p+46>size||u32(dir,p)!==0x02014b50)throw fail();
   const flag=u16(dir,p+8),method=u16(dir,p+10),len=u16(dir,p+28),extra=u16(dir,p+30),comment=u16(dir,p+32),bytes=u32(dir,p+24),off=u32(dir,p+42),next=p+46+len+extra+comment;
   if(next>size||flag&~0x800||method!==0||u32(dir,p+20)!==bytes||u16(dir,p+34)||off+30>start)throw fail();
-  const name=dec.decode(new Uint8Array(dir.buffer,p+46,len));if(!expected.has(name)||entries.has(name)||(name==='manifest.json'?bytes>4096||bytes<2:bytes!==expected.get(name)))throw fail();
+  const name=dec.decode(new Uint8Array(dir.buffer,p+46,len));if(!expected.has(name)||entries.has(name)||(name==='manifest.json'?bytes>4096||bytes<2:bytes!==expected.get(name)&&bytes!==compact352[Number(name.slice(0,-4))]?.size))throw fail();
   const h=new DataView(await read(file,off,off+30));if(u32(h,0)!==0x04034b50||u16(h,6)!==flag||u16(h,8)!==method||u32(h,14)!==u32(dir,p+16)||u32(h,18)!==bytes||u32(h,22)!==bytes||u16(h,26)!==len)throw fail();
   const a=off+30+len+u16(h,28),b=a+bytes;if(b>start||dec.decode(await read(file,off+30,off+30+len))!==name)throw fail();
   entries.set(name,{a,b});ranges.push([off,b]);p=next;
@@ -39,7 +39,7 @@ export async function installModelPack(file,progress=()=>{}){
  // Work from an in-memory buffer: avoid repeated native iOS file slices.
  const source={size:raw.byteLength,slice:(a,b)=>({arrayBuffer:async()=>raw.slice(a,b)})};
  const {entries,manifest,chosen}=await inspectPack(source);
- if([2,3,4,6,9].includes(chosen.length)&&chosen[0][1]==='final-models-v323'){const items=[];for(const [id,,name] of chosen){const e=entries.get(id+'.glb');if(manifest.files[id+'.glb']!==specs[id].sha)throw Error('Manifesto incompatível: '+name);progress('A validar '+name+'…');const b=raw.slice(e.a,e.b);await inspectFinal(id,b);items.push([id,b]);}progress('A guardar os modelos…');await saveFinalPack(items);return {installed:items.length,skipped:[]};}
+ if([2,3,4,6,9].includes(chosen.length)&&chosen[0][1]==='final-models-v323'){const items=[];for(const [id,,name] of chosen){const e=entries.get(id+'.glb');progress('A validar '+name+'…');const b=raw.slice(e.a,e.b);const verified=await inspectFinal(id,b);if(manifest.files[id+'.glb']!==verified.sha)throw Error('Manifesto incompatível: '+name);items.push([id,b]);}progress('A guardar os modelos…');await saveFinalPack(items);return {installed:items.length,skipped:[]};}
  const jobs=[],skipped=[];
  for(const [id,path,name] of chosen){
   const module=await import('./'+path+'.mjs?v=31200'),entry=entries.get(id+'.glb'),expected=module[name.toUpperCase()+'_SHA'];
