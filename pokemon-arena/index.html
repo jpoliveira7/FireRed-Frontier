@@ -37,7 +37,7 @@ async function readZip(file){
  const BASE='42.0.0',DB='pokemon-arena-updates-v1',STORE='packages',KEY='current',empty=()=>({active:null,previous:null});
  const $=id=>document.getElementById(id),frame=$('game'),dialog=$('installer'),status=$('status'),input=$('zip'),fallback=$('fallback');
  let dbPromise=null,current=empty(),storageOK=false,busy=false,launched=false,loadedVersion=BASE,localRecovery=false;
- const RELEASE_BLOB='3ab9463897784eaff0be20c67b8aa0f3d36f48bc';
+ const RELEASE_BLOB='bb89453e7e572d12b18fae577ab45e964c075ca3';
  const releaseDefault={format:1,app:'pokemon-arena',version:BASE,game:'game.html',gameBlob:RELEASE_BLOB};
  const releaseValid=m=>m?.format===1&&m.app==='pokemon-arena'&&/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(m.version)&&m.game==='game.html'&&/^[a-f0-9]{40}$/.test(m.gameBlob);
  async function timedFetch(url,options={},ms=7000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{...options,signal:c.signal})}finally{clearTimeout(t)}}
