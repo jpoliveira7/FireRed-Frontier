@@ -1,0 +1,2 @@
+# 31.39.0 — Ranked Arena
+Local competitive ladder vs AI, seven divisions, 1v1 at equal level, random eligible rival, 90 seconds, normal/hard difficulty by division. +30/-18/0 PR, win 35 CR and one-time promotion rewards, cap 5000 PR. No online multiplayer or leaderboard. Ranked results independent of regular win/loss and XP; confirmed quit after ready counts as loss. Loading errors do not penalize. Existing save field normalization and atomic persistence. No assets. Logic and structural checks executed; device QA pending.
