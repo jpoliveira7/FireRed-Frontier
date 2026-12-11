@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {synergy336 as s,synergyDamage336 as d,synergyForIds336 as ids} from './synergy-v336.mjs';
+const p=(id,...types)=>({id,types});
+assert.equal(s([p(1,'fire'),p(2,'fire'),p(3,'fire')]).attack,1.06);
+assert.equal(s([p(1,'fire'),p(2,'fire'),p(3,'water')]).attack,1.03);
+assert.equal(s([p(1,'fire'),p(2,'water'),p(3,'rock')]).defense,.95);
+assert.equal(ids([744,745,10152]).attack,1.06);
+assert.equal(ids([744,744,745]).attack,1);
+assert.equal(ids([744]).defense,1);
+assert.equal(d(100,{attack:1.06},null),106);
+assert.equal(d(100,null,{defense:.95}),95);
+assert.equal(d(0,{attack:1.06},null),0);
+console.log('Synergy checks passed');
