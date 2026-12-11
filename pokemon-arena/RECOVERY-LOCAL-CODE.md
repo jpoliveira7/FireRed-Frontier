@@ -1,0 +1,2 @@
+# Recuperação de versão local
+O botão Exportar ZIP da versão local lê apenas o pacote HTML ativo em IndexedDB, verifica SHA-256 e reconstrói o ZIP formato 1 sem compressão. Não altera o pacote ativo, o progresso, modelos nem a versão publicada. A versão 32.2.0 original não estava disponível para análise; não existe ainda fusão validada. Teste sintático e ZIP de exemplo com APIs simuladas; Safari real pendente.
