@@ -1,3 +1,4 @@
+import {aim36} from './vision36.mjs';
 import {separateFighters} from './dynamic-battle-v253.mjs?v=2530';
 import {rivalChoice,difficulty} from './difficulty-v36.mjs?v=333000';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -6,7 +7,7 @@ export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,
  const ox=enemy.x,oz=enemy.z,dx=player.x-ox,dz=player.z-oz,dist=Math.hypot(dx,dz)||.001,ux=dx/dist,uz=dz/dist;
  function move(distance,speed){const x=clamp(player.x-ux*distance,-3.3,3.3),z=clamp(player.z-uz*distance,-6.5,6.1),vx=x-enemy.x,vz=z-enemy.z,len=Math.hypot(vx,vz);enemy.tx=x;enemy.tz=z;if(len>.001){const step=Math.min(len,speed*dt*(enemySlow?.65:1));enemy.x+=vx/len*step;enemy.z+=vz/len*step;}}
  function hit(a,miss){if(a.hit)return;a.hit=true;let actual=false;
- if(dodge>0){notice('ESQUIVA PERFEITA','good',1.2);cue('PERFEITA');superCharge=clamp(superCharge+30,0,100);counterReady=1.8;}
+ if(dodge>0){notice('ESQUIVA','good',.45);}
  else if(miss)notice('ATAQUE FALHADO','good',1.1);
  else if(guard>0){notice('DEFESA PERFEITA','good',1.2);cue('BLOQUEADO');superCharge=clamp(superCharge+28,0,100);counterReady=1.8;}
  else if(enemyDamage===0){cue('IMUNE');notice('SEM EFEITO','good',1.1);}else{actual=true;const n=Math.max(1,Math.round(enemyDamage*profile.damage*(a.power||1)));pHP=Math.max(0,pHP-n);playerStun=.42;hitStop=Math.max(hitStop,.065);damage(n,'player');notice('GOLPE RECEBIDO','warn',1);beep(95,.16,'triangle',.08);}
@@ -15,7 +16,7 @@ export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,
  if(enemyStun>0){enemyAttack=null;enemy.speed=0;enemy.mode='idle';nextEnemy=Math.max(nextEnemy,elapsed+profile.recovery+.45);return {enemyAttack,nextEnemy,pHP,superCharge,hitStop,playerStun,counterReady};}
  if(!enemyAttack&&eHP>0&&!enemy.evade){const next=rivalChoice({profile,player,enemy,charge,active,elapsed,nextEnemy});if(next){enemyAttack=next;notice(next.kind==='melee'?'RIVAL PREPARA INVESTIDA':next.kind==='power'?'RIVAL PREPARA GOLPE FORTE':next.kind==='quick'?'RIVAL PREPARA GOLPE RÁPIDO':'RIVAL PREPARA ATAQUE','warn',next.wind);beep(220,.15,'triangle',.04);}}
  if(enemyAttack){const a=enemyAttack;a.t+=dt;
- if(a.phase==='wind'&&a.t>=a.wind){a.phase='strike';a.t=0;a.x=player.x+(player.tx-player.x)*(a.aim??profile.aim);a.z=player.z+(player.tz-player.z)*(a.aim??profile.aim);}
+ if(a.phase==='wind'&&a.t>=a.wind){a.phase='strike';a.t=0;aim36(player,a,profile.eye36);}
  else if(a.phase==='strike'){
  if(a.kind==='melee'&&!a.hit){move(1.05,5.6);if(a.t>=a.launch)hit(a,Math.hypot(player.x-enemy.x,player.z-enemy.z)>1.38);}
  if(a.kind!=='melee'&&a.t>=a.launch&&!a.projectile&&!a.hit){const vx=a.x-enemy.x,vz=a.z-enemy.z,n=Math.hypot(vx,vz)||1,speed=profile.projectile*(a.velocity||1);a.projectile={x:enemy.x+vx/n*.42,z:enemy.z+vz/n*.42,vx:vx/n*speed,vz:vz/n*speed,life:Math.min(2.4,n/speed+.45)};notice('ESQUIVA AGORA','warn',.9);beep(330,.12,'triangle',.04);}

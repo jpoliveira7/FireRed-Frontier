@@ -1,0 +1,36 @@
+@layer battle35{
+.integrated .hud{padding:7px 8px!important;background:linear-gradient(120deg,#092535ed,#0b172bec)!important;border-radius:7px 20px!important}
+.integrated .brand,.integrated #perfinfo,.integrated .zone,.integrated .foot small{display:none!important}
+.integrated .topline{position:absolute!important;right:6px!important;top:4px!important;width:41px!important;height:41px!important;z-index:4!important}
+.integrated #pause{width:40px!important;height:40px!important;min-height:40px!important;font-size:15px!important}
+.integrated .stats{margin:0 46px 0 0!important;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr)!important;gap:4px!important}
+.integrated .portrait{width:30px!important;height:31px!important}
+.integrated .name b{font-size:10px!important;letter-spacing:0!important}
+.integrated .health{height:8px!important;border-radius:5px!important}
+.integrated .health i{transition:width .16s ease-out!important}
+.integrated .matchup{margin-top:4px!important;font-size:9px!important}
+.integrated .meters{display:grid!important;grid-template-columns:42px minmax(0,1fr) 55px 60px!important;align-items:center!important;gap:5px!important;margin-bottom:6px!important}
+.integrated .meters:has(#awakemeter[hidden]){grid-template-columns:42px minmax(0,1fr) 55px!important}
+.integrated .energybadge{width:42px!important;height:42px!important}
+.integrated .supermeter{height:45px!important;width:100%!important;min-width:0!important;border-radius:12px 4px!important;font-size:8px!important;padding:2px!important}
+.integrated .supermeter:enabled{box-shadow:0 0 11px #ffce6580!important;border-color:#ffdb80!important}
+.integrated .bottom{padding:5px 8px max(5px,env(safe-area-inset-bottom))!important;background:linear-gradient(0deg,#051327,#061a2bdb 70%,transparent)!important}
+.integrated .hand{gap:5px!important}
+.integrated .art{height:clamp(88px,12dvh,112px)!important;border-radius:6px 15px!important;border-top:3px solid var(--skill)!important}
+.integrated .art .label{font-size:10px!important;line-height:1.08!important}
+.integrated .art .skill-state{font-size:8px!important}
+.integrated .art .cost{font-size:14px!important}
+.integrated .foot{margin-top:4px!important;justify-content:flex-end!important}
+.integrated .foot button{min-height:36px!important;min-width:72px!important}
+.integrated #combo35{margin-right:auto;color:#ffde86;font-weight:950;font-style:italic;font-size:15px;letter-spacing:.6px;pointer-events:none}
+.integrated #combo35 span{display:block;height:3px;border-radius:4px;background:#8be8c3;transform-origin:left}
+.integrated .damage{font-size:21px!important;text-shadow:0 2px 4px #06142d!important}
+}
+@layer battle35{
+.integrated .fighter{grid-template-columns:30px minmax(0,1fr)!important;column-gap:3px!important}
+.integrated .fighter.enemy{grid-template-columns:minmax(0,1fr) 30px!important}
+.integrated .name{display:flex!important;flex-wrap:wrap!important;gap:1px 3px!important;align-items:baseline!important}
+.integrated .name b{font-size:clamp(9px,2.45vw,11px)!important;white-space:normal!important;line-height:1.15!important;overflow-wrap:anywhere!important}
+.integrated .name span{font-size:8px!important}
+.integrated .enemy .name{justify-content:flex-end!important}
+}
