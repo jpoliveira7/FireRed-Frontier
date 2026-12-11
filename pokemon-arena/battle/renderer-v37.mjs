@@ -1,4 +1,4 @@
-import {loadFinal,specs} from './final-models-v323.mjs?v=353200';
+import {loadFinal,specs} from './final-models-v323.mjs?v=391000';
 import {loadMimikyu} from './mimikyu-native-v3120.mjs';
 import {loadLucario} from './lucario-native-v3118.mjs?v=31190';
 import {loadDitto} from './ditto-native-v3110.mjs';
@@ -14,7 +14,7 @@ import {loadCharmander} from './charmander-native-v315.mjs?v=31190';
 import {loadMewtwo} from './mewtwo-native-v314.mjs?v=31190';
 import {loadCharizard} from './charizard-native-v313.mjs?v=31190';
 import {loadPikachu} from './pikachu-stadium-v311.mjs?v=31190';
-import {loadPikachu351} from './pikachu-native-v351.mjs?v=351000';
+import {loadPikachu351} from './pikachu-native-v351.mjs?v=391000';
 import {hasNativeActions} from './native-combat-v310.mjs';
 import {coreNativeActions} from './native-models-v310.mjs';
 import {sceneFor,createCinematicStage} from './cinematic-stage-v214.mjs';
@@ -26,7 +26,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {modelCandidates} from './model-sources-v2611.mjs?v=3100';
 import {deadline,disposeModel,contextRecovery} from './stability-v261.mjs';
-import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=353200';
+import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=391000';
 import {tunePokemonMaterial} from './visual-fidelity-v274.mjs';
 
 export function createArenaRenderer(canvas,world,onStatus,onError,stageIndex=0,strict316=false){
@@ -156,7 +156,7 @@ let frameIndex=0;function draw({camera,target,aspect,viewportWidth,viewportHeigh
  const id=ids[i],key=keyFor(id,i,shinies[i]),s=slots.get(key),pos=i?enemyGround:playerGround,absorb=i&&captureAnim?captureAnim.absorb*(1-captureAnim.reveal):0;if(absorb>=.995)return;if(!s){const o=fallback.get(key);if(o&&o.material.map){o.visible=true;o.position.set(pos[0],.85,pos[1]);const hit=i?motion.hitEnemy:motion.recoil;o.material.rotation=(i?-1:1)*hit*.55;const mode=i?e:p,u=sceneSequence?Math.min(1,sceneSequence.t/sceneSequence.duration):0,fall=mode==='faint'?Math.min(1,u*2):0,bounce=mode==='win'?Math.sin(u*Math.PI*4)*.11:mode==='intro'?Math.sin(u*Math.PI)*.17:0;o.material.rotation=(i?-1:1)*(hit*.55+fall*1.35);o.position.y=.85-fall*.55+bounce;o.scale.set(1.7*(1+hit*.15),1.7*(1-hit*.12-fall*.25),1);}return;}s.root.visible=true;const desired=yaw+(i?Math.PI:0),mode=i?e:p,actual=i?motion.enemyPos:motion.playerPos,point=actual||pos,reset=s.lastActiveFrame!==frameIndex-1,old=reset?point:(s.previousPos||point),dx=point[0]-old[0],dz=point[1]-old[1],distance=Math.hypot(dx,dz),speed=dt>0?Math.min(12,distance/dt):0;const prior=reset||!Number.isFinite(s.facing)?desired:s.facing,delta=Math.atan2(Math.sin(desired-prior),Math.cos(desired-prior)),angle=prior+delta*(1-Math.exp(-dt*15));s.facing=angle;s.lastActiveFrame=frameIndex;
  if(dt>0||!s.previousPos||reset)s.previousPos=[...point];const forward=distance>.0001?(dx*Math.sin(angle)+dz*Math.cos(angle))/distance:0,side=distance>.0001?(dx*Math.cos(angle)-dz*Math.sin(angle))/distance:0;
  const mm={...motion,actorSide:i,ap:i?(mode==='wind'?motion.enemyWind*.4:.42+motion.enemyStrike*.58):motion.ap,kind:i?'bolt':motion.kind,attackName:i?motion.enemyAttackName:motion.attackName,attackType:i?motion.enemyAttackType:motion.attackType,style:i?motion.enemyStyle:motion.style,speed,forward,side:mode==='dodge'?(i?motion.enemyDodgeSide:motion.dodgeSide):side,dodgeProgress:i?motion.enemyDodgeProgress:motion.dodgeProgress,alert:motion.alert,hpRatio:i?motion.enemyHP:motion.playerHP,hitProgress:i?motion.enemyHitProgress:motion.playerHitProgress,turnRate:dt>0?delta/dt:0,reset};
- if((id===68||id===6&&s.rig.charizard||id===150&&s.rig.mewtwo||id===4&&s.rig.charmander||id===183&&s.rig.marill||id===133&&s.rig.eevee||id===147&&s.rig.dratini||id===132&&s.rig.ditto||id===246&&s.rig.larvitar||id===417&&s.rig.pachirisu||id===248&&s.rig.tyranitar||id===448&&s.rig.lucario||id===778&&s.rig.mimikyu||s.rig.final)&&i&&['wind','attack','strike','rush'].includes(mode)){const peak=motion.enemyAttackKind==='melee'?.54:.42,launch=Math.max(.01,Math.min(.95,motion.enemyLaunchRatio||.23/1.02)),t=Math.max(0,Math.min(1,motion.enemyStrike||0));mm.ap=mode==='wind'?.24*(motion.enemyWind||0):t<launch?.24+(peak-.24)*t/launch:peak+(1-peak)*(t-launch)/(1-launch);mm.kind=motion.enemyAttackKind==='melee'?'rush':motion.enemyAttackKind==='power'?'super':'shot';}
+ if((id===68||id===25||id===6&&s.rig.charizard||id===150&&s.rig.mewtwo||id===4&&s.rig.charmander||id===183&&s.rig.marill||id===133&&s.rig.eevee||id===147&&s.rig.dratini||id===132&&s.rig.ditto||id===246&&s.rig.larvitar||id===417&&s.rig.pachirisu||id===248&&s.rig.tyranitar||id===448&&s.rig.lucario||id===778&&s.rig.mimikyu||s.rig.final)&&i&&['wind','attack','strike','rush'].includes(mode)){const peak=motion.enemyAttackKind==='melee'?.54:.42,launch=Math.max(.01,Math.min(.95,motion.enemyLaunchRatio||.23/1.02)),t=Math.max(0,Math.min(1,motion.enemyStrike||0));mm.ap=mode==='wind'?.24*(motion.enemyWind||0):t<launch?.24+(peak-.24)*t/launch:peak+(1-peak)*(t-launch)/(1-launch);mm.kind=motion.enemyAttackKind==='melee'?'rush':motion.enemyAttackKind==='power'?'super':'shot';}
  s.root.matrix.makeRotationY(angle);s.root.matrix.setPosition(pos[0],0,pos[1]);s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);
  const body=pose(s,mode,dt,mm);s.root.matrix.makeRotationFromEuler(bodyEuler340.set(body.lean,angle,body.roll,'YXZ'));if(absorb>0){const k=Math.max(.02,1-absorb);s.root.matrix.scale(bodyScale340.set(k,k,k));}s.root.matrix.setPosition(pos[0],0,pos[1]);s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);settle(s,dt,body.lift*(1-absorb),qualityLow);
 });forest.clearSight?.(camera,[ [playerGround[0],.85,playerGround[1]],[enemyGround[0],.85,enemyGround[1]] ]);forest.update(dt);const mood=lightMood(effects?.time||0,effects);ambient.intensity=mood.ambient;sun.intensity=mood.sun;rim.intensity=mood.rim;if(effects)battleEffects.draw(effects);renderer.render(scene,cam);}

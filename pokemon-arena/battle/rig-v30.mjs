@@ -1,4 +1,5 @@
-import {attachFinal,poseFinal,specs} from './final-models-v323.mjs?v=353200';
+import {createPoseBlend391,blendPose391} from './pose-transition-v391.mjs?v=391000';
+import {attachFinal,poseFinal,specs} from './final-models-v323.mjs?v=391000';
 import {attachMimikyu,poseMimikyu} from './mimikyu-native-v3120.mjs';
 import {attachLucario,poseLucario} from './lucario-native-v3118.mjs?v=31190';
 import {attachDitto,poseDitto} from './ditto-native-v3110.mjs';
@@ -12,7 +13,7 @@ import {attachCharmander,poseCharmander} from './charmander-native-v315.mjs?v=31
 import {attachMewtwo,poseMewtwo} from './mewtwo-native-v314.mjs?v=31190';
 import {attachCharizard,poseCharizard} from './charizard-native-v313.mjs?v=31190';
 import {attachStadiumPikachu,poseStadium} from './pikachu-stadium-v311.mjs';
-import {attachPikachu351,posePikachu351} from './pikachu-native-v351.mjs?v=351000';
+import {attachPikachu351,posePikachu351} from './pikachu-native-v351.mjs?v=391000';
 import {sampleMachampRun,runWeight} from './machamp-run-clip-v310.mjs';
 import {collectNativeCombat,nativeCombatPose} from './native-combat-v310.mjs';
 import {machampFrame,machampAction} from './machamp-choreography-v300.mjs?v=3000';
@@ -85,6 +86,19 @@ function poseHand(c,d,r){
  for(const j of c.digits||[]){const rest=r.rest.get(j.bone);if(rest)j.bone.quaternion.copy(rest).multiply(new T.Quaternion().setFromAxisAngle(j.axis,(d.grip||0)*j.weight));}
 }
 function pose(s,mode,dt,m){
+ const r=s.rig;
+ // These native adapters switch clips immediately. Other species already use
+ // weighted native/captured transitions inside their own pose controllers.
+ const adapter=r.final||r.pikachu351;
+ if(adapter){
+  const state=r.blend391??=createPoseBlend391(r.rest.keys());
+  const body=r.final?poseFinal(adapter,mode,dt,m):posePikachu351(adapter,mode,dt,m);
+  const key=mode+'|'+adapter.name+'|'+(m.attackName||'')+'|'+(m.style||0);
+  return blendPose391(state,key,mode,dt,m,body)
+ }
+ return poseLegacy391(s,mode,dt,m);
+}
+function poseLegacy391(s,mode,dt,m){
  if(s.rig.final)return poseFinal(s.rig.final,mode,dt,m);
  if(s.rig.pachirisu)return posePachirisu(s.rig.pachirisu,mode,dt,m);
  if(s.rig.mimikyu)return poseMimikyu(s.rig.mimikyu,mode,dt,m);
@@ -139,7 +153,7 @@ function pose(s,mode,dt,m){
  }else applyArticulation(r,mode,m,T);
  updateFace(r.faceAtlas,r.id,mode,r.clock.age,r.clock.time,m.hpRatio??1,r.id===16?m.enemyStrike||0:m.ap||0,m.kind);
  for(const f of r.face){const p=(r.clock.time+1.6)%3.7;f.o.morphTargetInfluences[f.index]=p<.13?Math.sin(p/.13*Math.PI):0;}
- const u=clamp01(r.mixAge/(mode==='hit'?.045:individual?.action==='run'?.20:individual?.action==='guard'?.12:.14)),blend=u*u*(3-2*u);if(r.transition&&blend<1)for(const [b,q] of r.transition){b.quaternion.copy(q.clone().slerp(b.quaternion.clone(),blend));if(individual&&r.fromPositions?.has(b))b.position.copy(r.fromPositions.get(b).clone().lerp(b.position,blend));}
+ const u=clamp01(r.mixAge/(mode==='hit'?.045:individual?.action==='run'?.20:individual?.action==='guard'?.12:.14)),blend=u*u*(3-2*u);if(r.transition&&blend<1)for(const [b,q] of r.transition){b.quaternion.slerp(q,1-blend).normalize();if(individual&&r.fromPositions?.has(b))b.position.lerp(r.fromPositions.get(b),1-blend);}
  const body=individual?{lean:individual.lean,roll:individual.roll,lift:individual.lift,breath:0}:customBody||{lean:v.lean,roll:v.roll,lift:v.lift,breath:v.breath};if(!individual)for(const key of ['lean','roll','lift'])body[key]=(body[key]||0)+sig.body[key]+perf.body[key];body.lift=Math.max(0,body.lift);if(r.fromBody&&blend<1)for(const k of Object.keys(body))body[k]=T.MathUtils.lerp(r.fromBody[k]||0,body[k],blend);r.body=body;return body;
 }
 // Skin-aware contact: exact full minimum on a periodic scan, cached block minima between scans.
