@@ -1,5 +1,9 @@
 const D=(id,name,types,base,iv,passive,attacks)=>({id,name,types,base,iv,passive,attacks});
 export const roster=[
+D(200,"Misdreavus",["ghost"],[60,60,60,85],[16,16,16,16],"Levitação",[["Espanto","ghost"],["Bola Sombria","ghost"],["Proteção","normal"],["Pulso Sombrio","dark"]]),
+D(203,"Girafarig",["normal","psychic"],[70,80,65,85],[16,16,16,16],"",[["Investida","normal"],["Psíquico","psychic"],["Proteção","normal"],["Psicocorte","psychic"]]),
+D(214,"Heracross",["bug","fighting"],[80,125,75,85],[16,16,16,16],"",[["Megachifre","bug"],["Esfera de Aura","fighting"],["Proteção","normal"],["Combate Próximo","fighting"]]),
+D(215,"Sneasel",["dark","ice"],[55,95,55,115],[16,16,16,16],"",[["Garra Sombria","dark"],["Fragmento de Gelo","ice"],["Proteção","normal"],["Pulso Sombrio","dark"]]),
 D(196,"Espeon",["psychic"],[65,65,60,110],[16,16,16,16],'',[["Ataque Rápido","psychic"],["Psíquico","psychic"],["Proteção","normal"],["Psíquico","psychic"]]),
 D(999,"Gimmighoul Roaming",["ghost"],[45,30,25,80],[16,16,16,16],'',[["Espanto","ghost"],["Bola Sombria","ghost"],["Proteção","normal"],["Bola Sombria","ghost"]]),
 D(1006,"Iron Valiant",["fairy","fighting"],[74,130,90,116],[16,16,16,16],'',[["Espada Sagrada","fairy"],["Explosão Lunar","fighting"],["Proteção","normal"],["Explosão Lunar","fighting"]]),

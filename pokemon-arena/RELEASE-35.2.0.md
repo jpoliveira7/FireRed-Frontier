@@ -1,0 +1,2 @@
+# 35.2.0 — Seven local combat models
+Two model-only ZIPs 35.2.0 (Sneasel, Heracross, shiny Dragonite, Misdreavus) and 35.2.1 (Grimer, Girafarig, Tauros). Exact SHA-256, byte sizes, 16 combat slots, original geometry/skin/textures and retained animations. The original model binaries remain on the device. Existing approved models and Pikachu 35.1 loader are unchanged. Dragonair, Magikarp and Teddiursa input files were truncated and excluded. No save migration. Visual Safari/WebGL QA pending.

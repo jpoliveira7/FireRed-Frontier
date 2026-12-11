@@ -2,6 +2,13 @@
 (function(g){
  'use strict';
  const models=Object.freeze([
+Object.freeze({"id":215,"shiny":false,"kind":"sneasel-local","rank":"SR"}),
+Object.freeze({"id":214,"shiny":false,"kind":"heracross-local","rank":"SSR"}),
+Object.freeze({"id":149,"shiny":true,"kind":"dragonite-local","rank":"SSR"}),
+Object.freeze({"id":200,"shiny":false,"kind":"misdreavus-local","rank":"SR"}),
+Object.freeze({"id":88,"shiny":false,"kind":"grimer-local","rank":"R"}),
+Object.freeze({"id":203,"shiny":false,"kind":"girafarig-local","rank":"SR"}),
+Object.freeze({"id":128,"shiny":false,"kind":"tauros-local","rank":"SR"}),
 Object.freeze({"id":59,"shiny":false,"kind":"arcanine-local","rank":"SSR"}),
 Object.freeze({"id":196,"shiny":true,"kind":"espeon-local","rank":"SSR"}),
 Object.freeze({"id":999,"shiny":true,"kind":"gimmighoul-roaming-local","rank":"R"}),
