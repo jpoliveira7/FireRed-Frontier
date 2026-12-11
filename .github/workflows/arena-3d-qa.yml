@@ -40,6 +40,7 @@ jobs:
       - run: node pokemon-arena/battle/model-pack-v3117.test.mjs
       - run: node pokemon-arena/battle/lucario-native-v3118.test.mjs
       - run: node qa/arena-iv-372.test.mjs
+      - run: node qa/arena-exp-373.test.mjs
       - run: node scripts/arena-release.mjs
       - run: node pokemon-arena/battle/regression-v261.test.mjs
       - run: node pokemon-arena/battle/model-audit-v260.mjs > model-audit.json
