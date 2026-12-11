@@ -1,5 +1,6 @@
 const D=(id,name,types,base,iv,passive,attacks)=>({id,name,types,base,iv,passive,attacks});
 export const roster=[
+D(195,'Quagsire',['water','ground'],[95,85,85,35],[16,16,16,16],'',[['Tiro de Lama','ground'],['Jato de Água','water'],['Proteção','normal'],['Terramoto','ground']]),
 D(478,'Froslass',['ice','ghost'],[70,80,70,110],[16,16,16,16],'',[['Raio de Gelo','ice'],['Bola Sombria','ghost'],['Proteção','normal'],['Nevasca','ice']]),
 D(384,'Rayquaza',['dragon','flying'],[105,150,90,95],[16,16,16,16],'',[['Garra do Dragão','dragon'],['Pulso do Dragão','dragon'],['Proteção','normal'],['Ascensão do Dragão','flying']]),
 D(1000,'Gholdengo',['steel','ghost'],[87,60,95,84],[16,16,16,16],'',[['Bola Sombria','ghost'],['Chuva de Moedas','steel'],['Proteção','normal'],['Canhão Flash','steel']]),
