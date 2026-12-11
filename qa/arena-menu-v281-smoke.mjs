@@ -67,7 +67,8 @@ try{
    const name=await banner.locator('h2').innerText();
    await p.screenshot({path:out+'/summon-'+width+'-'+i+'.png'});
    await p.locator('#catalog281').click();
-   assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(248).rank),'SR');
+   // Tyranitar has SSR rank in the existing power profile; do not change game data.
+   assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(248).rank),'SSR');
    assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(417).rank),'R');
    assert.equal(await p.locator('.dex281 article').count(),13);assert.deepEqual((await p.locator('.dex281 article img').evaluateAll(imgs=>imgs.map(im=>Number(im.dataset.sprite)))).sort((a,b)=>a-b),[4,6,25,68,132,133,147,150,183,246,248,417,448]);
    await p.locator('#backBanner281').click();
