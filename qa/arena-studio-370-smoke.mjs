@@ -23,7 +23,7 @@ try{
   await p.locator('.rewardMenu281').waitFor();
   await p.locator('#rewardClose28').click();
   await p.locator('#partyBtn').click();
-  const party=p.locator('#modal.party371');await party.waitFor();assert.equal(await party.locator('.partyGrid371>article').count(),6);const g=await party.locator('.partyGrid371').boundingBox();for(const b of await party.locator('.partyGrid371>article').all()){const r=await b.boundingBox();assert.ok(r&&g&&r.y>=g.y-1&&r.y+r.height<=g.y+g.height+1,'team card clipped')}await party.locator('[data-party-tab="reserve"]').click();assert.equal(await party.locator('.partyGrid371>article').count(),6);await party.locator('[data-party-tab="synergy"]').click();await party.locator('#synergy336').waitFor();await party.locator('[data-party-tab="team"]').click();
+  const party=p.locator('#modal.party371');await party.waitFor();assert.equal(await party.locator('.partyGrid371>article').count(),6);const g=await party.locator('.partyGrid371').boundingBox();for(const b of await party.locator('.partyGrid371>article').all()){const r=await b.boundingBox();assert.ok(r&&g&&r.y>=g.y-1&&r.y+r.height<=g.y+g.height+1,'team card clipped')}await party.locator('.partyTabs371 [data-party-tab="reserve"]').click();assert.equal(await party.locator('.partyGrid371>article').count(),6);await party.locator('[data-party-tab="synergy"]').click();await party.locator('#synergy336').waitFor();await party.locator('[data-party-tab="team"]').click();
   await p.locator('[data-aca316="68"]').first().click();
   const modal=p.locator('#modal.studio370');
   await modal.waitFor();
