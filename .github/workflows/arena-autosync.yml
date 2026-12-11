@@ -17,6 +17,7 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/arena-release.mjs
+      - run: node --test pokemon-arena/special-training-365.test.mjs pokemon-arena/hyper-boost-366.test.mjs
   verify-live:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     needs: validate
