@@ -1,0 +1,3 @@
+import assert from 'node:assert/strict';
+async function bounded345(items,limit,worker){let cursor=0;await Promise.all(Array.from({length:Math.min(items.length,Math.max(1,limit|0))},async()=>{while(cursor<items.length){const i=cursor++;await worker(items[i],i)}}));}
+for(const n of [0,1,2,3,47])for(const limit of [1,2,4]){let active=0,peak=0,done=[];await bounded345(Array.from({length:n},(_,i)=>i),limit,async i=>{active++;peak=Math.max(peak,active);await Promise.resolve();done.push(i);active--});assert.equal(done.length,n);assert.equal(new Set(done).size,n);assert.ok(peak<=limit)}console.log('Bounded loading checks passed');

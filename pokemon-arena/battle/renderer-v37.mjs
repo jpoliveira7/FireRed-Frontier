@@ -17,7 +17,7 @@ import {loadPikachu} from './pikachu-stadium-v311.mjs?v=31190';
 import {hasNativeActions} from './native-combat-v310.mjs';
 import {coreNativeActions} from './native-models-v310.mjs';
 import {sceneFor,createCinematicStage} from './cinematic-stage-v214.mjs';
-import {createBattleEffects} from './vfx-renderer-v36.mjs?v=334000';
+import {createBattleEffects} from './vfx-renderer-v36.mjs?v=345000';
 import {createHDStage} from './stage-v37.mjs?v=2700';
 import * as T from 'three';
 import {lightMood} from './forest-materials-v32.mjs';
@@ -158,5 +158,5 @@ let frameIndex=0;function draw({camera,target,aspect,dt,pm,em,yaw,playerGround,e
  s.root.matrix.makeRotationY(angle);s.root.matrix.setPosition(pos[0],0,pos[1]);s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);
  const body=pose(s,mode,dt,mm);s.root.matrix.makeRotationFromEuler(bodyEuler340.set(body.lean,angle,body.roll,'YXZ'));if(absorb>0){const k=Math.max(.02,1-absorb);s.root.matrix.scale(bodyScale340.set(k,k,k));}s.root.matrix.setPosition(pos[0],0,pos[1]);s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);settle(s,dt,body.lift*(1-absorb),qualityLow);
 });forest.clearSight?.(camera,[ [playerGround[0],.85,playerGround[1]],[enemyGround[0],.85,enemyGround[1]] ]);forest.update(dt);const mood=lightMood(effects?.time||0,effects);ambient.intensity=mood.ambient;sun.intensity=mood.sun;rim.intensity=mood.rim;if(effects)battleEffects.draw(effects);renderer.render(scene,cam);}
-onStatus(0,0);function setQuality(q){qualityLow=!q.shadows;const ratio=Math.max(.75,Math.min(1.5,q.ratio));if(ratio!==currentRatio){currentRatio=ratio;renderer.setPixelRatio(ratio);width=height=0;}renderer.shadowMap.enabled=q.shadows&&!low;sun.castShadow=q.shadows&&!low;sun.shadow.needsUpdate=true;}return {ready,prepareTeams,missingModels,modelKind:(id,side,shiny)=>slots.get(keyFor(id,side,shiny))?.kind,draw,setQuality,isSuspended:()=>disabled||recovery.lost(),setArenaPhoto:forest.setPhoto,resetArenaPhoto:forest.resetPhoto,arenaStats:forest.stats};
+let disposed345=false;function dispose345(){if(disposed345)return;disposed345=true;disabled=true;recovery.dispose();draco.dispose();disposeModel(scene);renderer.dispose();}window.addEventListener('pagehide',event=>{if(!event.persisted)dispose345()},{once:true});onStatus(0,0);function setQuality(q){qualityLow=!q.shadows;const ratio=Math.max(.75,Math.min(1.5,q.ratio));if(ratio!==currentRatio){currentRatio=ratio;renderer.setPixelRatio(ratio);width=height=0;}renderer.shadowMap.enabled=q.shadows&&!low;sun.castShadow=q.shadows&&!low;sun.shadow.needsUpdate=true;}return {ready,prepareTeams,missingModels,dispose:dispose345,modelKind:(id,side,shiny)=>slots.get(keyFor(id,side,shiny))?.kind,draw,setQuality,isSuspended:()=>disabled||recovery.lost(),setArenaPhoto:forest.setPhoto,resetArenaPhoto:forest.resetPhoto,arenaStats:forest.stats};
 }
