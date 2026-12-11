@@ -2,6 +2,10 @@
 (function(g){
  'use strict';
  const models=Object.freeze([
+  Object.freeze({id:94,shiny:true,kind:'gengar-local',rank:'SSR'}),
+  Object.freeze({id:93,shiny:true,kind:'haunter-local',rank:'SR'}),
+  Object.freeze({id:82,shiny:true,kind:'magneton-local',rank:'SR'}),
+  Object.freeze({id:58,shiny:false,kind:'growlithe-local',rank:'R'}),
   Object.freeze({id:52,shiny:false,kind:'meowth-local',rank:'R'}),
   Object.freeze({id:478,shiny:false,kind:'froslass-local',rank:'SSR'}),
   Object.freeze({id:384,shiny:false,kind:'rayquaza-local',rank:'LEGEND'}),
