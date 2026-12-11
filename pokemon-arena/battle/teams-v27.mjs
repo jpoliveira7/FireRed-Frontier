@@ -1,5 +1,11 @@
 const D=(id,name,types,base,iv,passive,attacks)=>({id,name,types,base,iv,passive,attacks});
 export const roster=[
+D(744,"Rockruff",["rock"],[45,65,40,60],[16,16,16,16],'',[["Investida","rock"],["Lançamento de Rocha","rock"],["Proteção","normal"],["Lançamento de Rocha","rock"]]),
+D(706,"Goodra",["dragon"],[90,100,70,80],[16,16,16,16],'',[["Garra do Dragão","dragon"],["Pulso do Dragão","dragon"],["Proteção","normal"],["Pulso do Dragão","dragon"]]),
+D(701,"Hawlucha",["fighting","flying"],[78,92,75,118],[16,16,16,16],'',[["Golpe de Karaté","fighting"],["Ataque Aéreo","flying"],["Proteção","normal"],["Ataque Aéreo","fighting"]]),
+D(658,"Greninja",["water","dark"],[72,95,67,122],[16,16,16,16],'',[["Shuriken de Água","water"],["Pulso Sombrio","dark"],["Proteção","normal"],["Pulso Sombrio","water"]]),
+D(745,"Lycanroc Midday",["rock"],[75,115,65,112],[16,16,16,16],'',[["Acelerrocha","rock"],["Deslize de Rocha","rock"],["Proteção","normal"],["Deslize de Rocha","rock"]]),
+D(10152,"Lycanroc Dusk",["rock"],[75,117,65,110],[16,16,16,16],'',[["Acelerrocha","rock"],["Deslize de Rocha","rock"],["Proteção","normal"],["Deslize de Rocha","rock"]]),
 D(418,'Buizel',['water'],[55,65,35,85],[16,16,16,16],'',[['Aqua Jet','water'],['Pistola de Água','water'],['Proteção','normal'],['Hidrobomba','water']]),
 D(454,'Toxicroak',['poison','fighting'],[83,106,65,85],[16,16,16,16],'',[['Golpe de Veneno','poison'],['Soco Dreno','fighting'],['Proteção','normal'],['Bomba de Lodo','poison']]),
 D(479,'Rotom',['electric','ghost'],[50,95,77,91],[16,16,16,16],'',[['Choque Elétrico','electric'],['Bola Sombra','ghost'],['Proteção','normal'],['Trovão','electric']]),

@@ -2,6 +2,12 @@
 (function(g){
  'use strict';
  const models=Object.freeze([
+Object.freeze({"id":744,"shiny":false,"kind":"rockruff-local","rank":"R"}),
+Object.freeze({"id":706,"shiny":true,"kind":"goodra-local","rank":"SSR"}),
+Object.freeze({"id":701,"shiny":false,"kind":"hawlucha-local","rank":"SR"}),
+Object.freeze({"id":658,"shiny":false,"kind":"greninja-local","rank":"SSR"}),
+Object.freeze({"id":745,"shiny":false,"kind":"lycanroc-midday-local","rank":"SR"}),
+Object.freeze({"id":10152,"shiny":false,"kind":"lycanroc-dusk-local","rank":"SSR"}),
 Object.freeze({"id":418,"shiny":false,"kind":"buizel-local","rank":"R"}),
 Object.freeze({"id":454,"shiny":false,"kind":"toxicroak-local","rank":"SR"}),
 Object.freeze({"id":479,"shiny":false,"kind":"rotom-local","rank":"SSR"}),
