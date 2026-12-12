@@ -1,7 +1,7 @@
 'use strict';
 const VERSION='46.0.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
-const RELEASE_BLOB='456f96d758161490f70c3a4b1a81c189aa0cfdb5';
-const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','forest-223.jpg','battle/roster-v316.js?v=451000','story/index.html','story/ui.mjs','story/content.mjs','story/engine.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs'];
+const RELEASE_BLOB='a3d37662c9f196c1e16b6e187742cc3ddcb8f150';
+const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','forest-223.jpg','battle/roster-v316.js?v=451000','story/index.html','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs'];
 const urls=resources.map(p=>new URL(p,root).href);
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);
 function compareVersions(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]<y[i]?-1:1}return 0}
@@ -15,7 +15,7 @@ self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url),base=new URL(root);
  if(e.request.method!=='GET'||u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return;
  const p=u.pathname.slice(base.pathname.length);
- if(!['','index.html','game.html','manifest.webmanifest','icon.svg','forest-223.jpg','battle/roster-v316.js','story/index.html','story/ui.mjs','story/content.mjs','story/engine.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs'].includes(p))return;
+ if(!['','index.html','game.html','manifest.webmanifest','icon.svg','forest-223.jpg','battle/roster-v316.js','story/index.html','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs'].includes(p))return;
  e.respondWith((async()=>{
   const v=p==='game.html'?u.searchParams.get('v'):null,kind=p==='game.html'?gameRequestKind(v):null;
   // Never substitute current HTML for an explicitly requested older build.
