@@ -58,9 +58,21 @@ export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,
  if(sequence&&subjects.length===1){const f=subjects[0],h=actualHeight405(f===player?playerHeight:enemyHeight),w=f===player?playerWidth:enemyWidth,span=Math.max(h,w*.8,.14),dir=norm(sub(camera,target));target=[f.x,h*.48,f.z];camera=target.map((v,i)=>v+dir[i]*Math.max(.4,span*1.65));}
  return {camera,target,shot,phase,subjects:subjects.map(f=>({...f,height:actualHeight405(f===player?playerHeight:enemyHeight),width:Math.max(.05,f===player?playerWidth:enemyWidth)})),hit};
 }
-export function frameSubjects(camera,target,subjects,aspect,sequence=false){const back=norm(sub(camera,target)),right=norm(cross([0,1,0],back)),up=cross(back,right),tv=Math.tan(Math.PI/6.3),th=tv*Math.max(.2,aspect);let extra=0;
- for(const f of subjects)for(const y of [.015,actualHeight405(f.height??1.85)]){const rel=sub([f.x,y,f.z],camera),depth=-dot(rel,back);extra=Math.max(extra,(Math.abs(dot(rel,right))+Math.max(.045,(f.width||.2)*.52))/(th*.90)-depth,(Math.abs(dot(rel,up))+Math.max(.04,Math.min(.35,f.height*.10)))/(tv*(sequence?.77:.63))-depth,.23-depth);}
- return camera.map((v,i)=>v+back[i]*Math.max(0,extra));}
+// Fit the actual model envelope, including depth, wings and motion padding.
+export function frameSubjects(camera,target,subjects,aspect,sequence=false){
+ const back=norm(sub(camera,target)),right=norm(cross([0,1,0],back)),up=cross(back,right);
+ const tv=Math.tan(Math.PI/6.3),th=tv*Math.max(.2,aspect),safeX=th*.88,safeY=tv*(sequence?.72:.58);
+ let extra=0;
+ for(const f of subjects){
+  const h=actualHeight405(f.height),w=Math.max(.05,Number.isFinite(f.width)?f.width:1.3);
+  const half=w*.53+Math.max(.06,h*.045),pad=Math.max(.08,h*.08);
+  for(const x of [-half,half])for(const z of [-half,half])for(const y of [-pad,h+pad]){
+   const rel=sub([f.x+x,y,f.z+z],camera),depth=-dot(rel,back);
+   extra=Math.max(extra,Math.abs(dot(rel,right))/safeX-depth,Math.abs(dot(rel,up))/safeY-depth,.35-depth);
+  }
+ }
+ return camera.map((v,i)=>v+back[i]*Math.max(0,extra));
+}
 export function directCamera(d,frame,dt){dt=clamp(dt,0,.1);const dx=frame.enemy.x-frame.player.x,dz=frame.enemy.z-frame.player.z,len=Math.hypot(dx,dz);const next=len>.001?[dx/len,dz/len]:d.axis||[0,-1];
  if(!d.axis)d.axis=next;else{const old=Math.atan2(d.axis[0],d.axis[1]),a=Math.atan2(next[0],next[1]),delta=Math.atan2(Math.sin(a-old),Math.cos(a-old)),step=clamp(delta,-dt*2.6,dt*2.6);d.axis=[Math.sin(old+step),Math.cos(old+step)];}
  const intent=cameraIntent(frame,d.axis),leavingWide=d.shot==='sequence-start-wide'&&intent.shot==='battle',cut=d.shot!==intent.shot&&!leavingWide&&(d.shot.startsWith('sequence-')||intent.shot.startsWith('sequence-'));if(d.shot!==intent.shot){d.shot=intent.shot;d.age=0;}d.age+=dt;
