@@ -13,7 +13,11 @@ export function soundRecipe(event,{type='normal',kind='shot',id=25,species=0,sig
  if(type==='water')return [noise(2800,640,.32,.12),fx(460,155,.17,.065,'sine')];
  if(type==='grass')return [noise(3900,1300,.18,.12),fx(880,620,.13,.04)];
  return [noise(1600,480,.22,.10),fx(290,85,.22,.07,'triangle')];}
- if(event==='impact')return [fx(kind==='super'?78:130,42,kind==='super'?.37:.16,.15,'triangle'),noise(2400,170,.20,.16),...(kind==='super'?[noise(1000,90,.48,.13,.06)]:[])];
+ if(event==='impact'){
+  const heavy=kind==='super'||kind==='power',close=kind==='basic'||kind==='rush'||kind==='melee';
+  const [freq,end,wave,air]=({electric:[1120,185,'sawtooth',5100],water:[490,168,'sine',1800],fire:[180,53,'triangle',830],grass:[560,130,'triangle',3400],ice:[1640,820,'sine',4400],rock:[138,40,'triangle',610],ground:[112,37,'sine',720],steel:[1260,560,'sine',2900],fighting:[225,56,'triangle',1350],psychic:[430,810,'sine',2200],ghost:[580,133,'sine',1050],dragon:[275,62,'triangle',960],dark:[146,49,'triangle',690],bug:[860,190,'triangle',3600],fairy:[980,1490,'sine',3100],poison:[426,81,'sine',1260],flying:[320,115,'sine',3950]})[type]||[295,75,'triangle',2300];
+  return [fx(heavy?87:close?162:130,42,heavy?.33:close?.18:.125,.123,'triangle'),noise(air,160,heavy?.27:.14,.107),fx(freq,end,close?.095:.18,wave==='sawtooth'?.027:.054,wave,.014),...(heavy?[noise(870,93,.33,.079,.065)]:[])]
+ }
  if(event==='dodge')return [noise(950,4100,.15,.13),fx(1100,230,.12,.055,'sine',.04)];
  if(event==='guard')return [fx(670,510,.28,.065,'sine'),fx(1340,1020,.22,.035,'sine'),noise(2100,800,.16,.045)];
  if(event==='step')return [noise(700,180,.085,.035)];
