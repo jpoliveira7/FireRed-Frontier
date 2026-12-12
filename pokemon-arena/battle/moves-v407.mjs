@@ -30,11 +30,14 @@ function cinematic411(m,progress,mode,reduce=false){
  const v=profiles[m]||profiles.pulse;
  return {lean:v[0]*prep+v[1]*release+v[2]*settle,roll:v[3]*wave,lift:v[4]*release};
 }
-function motion407(a,progress,mode,reduce=false){const pose=cinematic411(motif407(a),progress,mode,reduce);
+function motion407(a,progress,mode,reduce=false){const step=clamp407(a?.chainStep,0,3),u=clamp407(progress);
+ const linked=step>0&&['basic','rush'].includes(a?.kind)&&!reduce;
+ const phase=linked?u+.025*step*Math.sin(Math.PI*u)**2:u;
+ const pose=cinematic411(motif407(a),phase,mode,reduce);
  if(!reduce&&a?.chainStep>0&&['basic','rush'].includes(a.kind)&&['rush','attack','strike'].includes(mode)){
-  const beat=Math.sin(Math.PI*clamp407(progress))**2;
+  const beat=Math.sin(Math.PI*phase)**2;
   pose.roll+=(a.chainStep%2?-.09:.09)*beat;
-  pose.lean-=.018*a.chainStep*beat;
+  pose.lean-=.018*step*beat;
  }
  return pose}
 function effects407(a,p,e,shots,low,emit,line,color,height=1.4,width=1,targetHeight=height){

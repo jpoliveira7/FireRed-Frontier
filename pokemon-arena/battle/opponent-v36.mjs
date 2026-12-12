@@ -4,15 +4,15 @@ import {separateFighters} from './dynamic-battle-v253.mjs?v=2530';
 import {rivalChoice,difficulty} from './difficulty-v36.mjs?v=426000';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const WIND=1.30,STRIKE=1.02,LAUNCH=.23;
-export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,pHP,active,charge,dodge,guard,superCharge,hitStop,fx,enemyStun,playerStun,counterReady,enemyDamage=18,enemySlow=false,profile=difficulty('normal'),spacing405={contact:1.05,idle:1.75,playerRadius:.49,enemyRadius:.38}},dt,{notice,cue,beep,damage,onOutcome=()=>{}}){
+export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,pHP,active,charge,dodge,guard,superCharge,hitStop,fx,enemyStun,playerStun,counterReady,playerMaxHP=pHP,enemyDamage=18,enemySlow=false,profile=difficulty('normal'),spacing405={contact:1.05,idle:1.75,playerRadius:.49,enemyRadius:.38}},dt,{notice,cue,beep,damage,onOutcome=()=>{}}){
  const ox=enemy.x,oz=enemy.z,dx=player.x-ox,dz=player.z-oz,dist=Math.hypot(dx,dz)||.001,ux=dx/dist,uz=dz/dist;
  function move(distance,speed){const x=clamp(player.x-ux*distance,-3.3,3.3),z=clamp(player.z-uz*distance,-6.5,6.1),vx=x-enemy.x,vz=z-enemy.z,len=Math.hypot(vx,vz);enemy.tx=x;enemy.tz=z;if(len>.001){const step=Math.min(len,speed*dt*(enemySlow?.65:1));enemy.x+=vx/len*step;enemy.z+=vz/len*step;}}
- function hit(a,miss){if(a.hit)return;a.hit=true;let actual=false;onOutcome(a.kind,dodge>0?'evade':miss?'miss':guard>0?'block':enemyDamage===0?'immune':'hit');
+ function hit(a,miss){if(a.hit)return;a.hit=true;const before=pHP;let actual=false;onOutcome(a.kind,dodge>0?'evade':miss?'miss':guard>0?'block':enemyDamage===0?'immune':'hit');
  if(dodge>0){notice('ESQUIVA','good',.45);}
  else if(miss)notice('ATAQUE FALHADO','good',1.1);
  else if(guard>0){const perfect=perfectGuard(guard,profile.label==='Treino');notice(perfect?'DEFESA PERFEITA':'DEFESA','good',1.2);cue('BLOQUEADO');superCharge=clamp(superCharge+(perfect?28:12),0,100);if(perfect)counterReady=1.8;}
  else if(enemyDamage===0){cue('IMUNE');notice('SEM EFEITO','good',1.1);}else{actual=true;const n=Math.max(1,Math.round(enemyDamage*profile.damage*(a.power||1)));pHP=Math.max(0,pHP-n);playerStun=.42;hitStop=Math.max(hitStop,.065);damage(n,'player');notice('GOLPE RECEBIDO','warn',1);beep(95,.16,'triangle',.08);}
- fx.push({kind:actual?'enemy':'miss',type:a.moveType,x:player.x,z:player.z,t:0,dur:.68,actual});
+ fx.push({loss:before-pHP,maxHP:playerMaxHP,melee:a.kind==='melee',fromX:ox,fromZ:oz,kind:actual?'enemy':'miss',type:a.moveType,x:player.x,z:player.z,t:0,dur:.68,actual});
  }
  if(enemyStun>0){enemyAttack=null;enemy.speed=0;enemy.mode='idle';nextEnemy=Math.max(nextEnemy,elapsed+profile.recovery+.45);return {enemyAttack,nextEnemy,pHP,superCharge,hitStop,playerStun,counterReady};}
  if(!enemyAttack&&eHP>0&&!enemy.evade){const next=rivalChoice({profile,player,enemy,charge,active,elapsed,nextEnemy});if(next){enemyAttack=next;notice(next.kind==='melee'?'RIVAL PREPARA INVESTIDA':next.kind==='power'?'RIVAL PREPARA GOLPE FORTE':next.kind==='quick'?'RIVAL PREPARA GOLPE RÁPIDO':'RIVAL PREPARA ATAQUE','warn',next.wind);beep(220,.15,'triangle',.04);}}

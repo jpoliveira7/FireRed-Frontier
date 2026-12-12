@@ -1,3 +1,4 @@
+import {latestContact,force429} from './impact-v429.mjs?v=429000';
 import {height395} from './view-v395.mjs?v=395000';
 import {ultimateProfile392} from './ultimate-v392.mjs?v=408000';
 import {cameraKick} from './cinematic-impact-v254.mjs?v=2540';
@@ -9,13 +10,13 @@ export function createDirector(){return {camera:null,target:null,axis:null,shot:
 export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,enemyHeight=1.85,playerWidth=1.3,enemyWidth=1.3,active,aspect=1,projectiles=[],fx=[],dodge=0,enemyAttack,sceneShot=null,sequence=null},axis){
  const [ux,uz]=axis,rx=-uz,rz=ux,d=Math.hypot(enemy.x-player.x,enemy.z-player.z),close=clamp((4-d)/3,0,1);
  let shot='battle',radius=3.7+.55*close,side=2.65+.65*close,height=2.65+.35*close,focus=.50,weight=0,phase='';
- const u=active?clamp(active.t/active.dur,0,1):0,hit=fx.find(f=>f.actual&&f.t<.46);
+ const u=active?clamp(active.t/active.dur,0,1):0,hit=reduceMotion||sequence?undefined:latestContact(fx,null,.46);
  if(active?.kind==='super'&&!active.hit){if(!active.launched){shot='super-charge';weight=pulse(u,0,.24,.46);radius-=.35*weight;side+=1.02*weight;height-=.26*weight;focus-=.21*weight;phase='PREPARAÇÃO';}else{shot='super-release';weight=pulse(u,.39,.57,.91);radius+=.20*weight;side+=.70*weight;focus+=.10*weight;phase='ATAQUE SUPREMO';}}
  else if(active?.kind==='bolt'&&!active.launched){shot='bolt-charge';weight=pulse(u,0,.25,.46);side+=.45*weight;radius-=.15*weight;focus-=.07*weight;}
  else if(active?.kind==='shot'&&!active.launched){shot='orb-charge';weight=pulse(u,0,.25,.46);side+=.24*weight;focus-=.04*weight;}
  if(enemyAttack?.phase==='wind'&&!active){shot='rival-charge';weight=pulse(clamp(enemyAttack.t/(enemyAttack.wind||1.30),0,1),0,.65,1.15);focus+=.10*weight;side+=.25*weight;}
  if(dodge>0){shot='dodge';weight=Math.sin(Math.PI*clamp(1-dodge/.52,0,1));side+=.40*weight;radius+=.30*weight;focus-=.08*weight;}
- if(hit){shot='impact';const w=pulse(hit.t,0,.075,.46),big=hit.kind==='super';focus+=(hit.kind==='enemy'?-.16:.18)*w;radius-=.18*w;side+=.45*w;height-=.13*w;if(big){phase='IMPACTO';height+=.46*w;radius+=.52*w;}}
+ if(hit){shot='impact';const w=pulse(hit.t,0,.075,.46)*force429(hit),big=hit.kind==='super';focus+=(hit.kind==='enemy'?-.16:.18)*w;radius-=.18*w;side+=(hit.kind==='enemy'?-.32:.39)*w;height-=.13*w;if(big){phase='IMPACTO';height+=.46*w;radius+=.52*w;}}
  if(active?.kind==='super'&&active.signature&&!active.hit){const w=Math.sin(u*Math.PI);const style=active.signature;if(style==='storm'){height+=.65*w;radius+=.4*w;focus+=.09*w}else if(style==='slashes'){side+=.80*w;focus+=.12*w}else if(style==='orbit'){side+=.65*w;height-=.2*w;focus-=.07*w}else if(style==='vortex'){height+=.4*w;side+=.4*w}else if(style==='comet'){radius+=.65*w;height+=.18*w}else if(style==='beam'){side+=.25*w;radius+=.35*w}else if(style==='spiral'){side+=.5*w;height+=.2*w}}
  if(!sequence&&aspect<.85){
   const far=smooth((d-2)/6),strike=active&&['basic','rush','melee','power'].includes(active.kind)?pulse(u,0,.45,1):0;
@@ -70,6 +71,6 @@ export function directCamera(d,frame,dt){dt=clamp(dt,0,.1);const dx=frame.enemy.
  d.target=blend(d.target,intent.target,1-Math.exp(-dt*(frame.sequence?5.8:6.5)));d.camera=[d.target[0]+Math.sin(angle)*radius,d.target[1]+mix(old[1],want[1],k),d.target[2]+Math.cos(angle)*radius];}
  // If an introductory cut crosses the arena, never let the camera pass through the subject.
  const delta=sub(d.camera,d.target),dist=Math.hypot(...delta);if(dist<.35){const back=norm(sub(intent.camera,intent.target));d.camera=d.target.map((v,i)=>v+back[i]*.35);}
- const camera=frameSubjects(d.camera,d.target,intent.subjects,frame.aspect,!!frame.sequence),hit=intent.hit;if(hit&&hit.t<.24&&!frame.sequence&&!frame.reduceMotion){const right=norm(cross([0,1,0],norm(sub(camera,d.target)))),shake=cameraKick(hit.t,hit.kind)*.65*clamp(Math.max(frame.playerHeight||1,frame.enemyHeight||1)*.65,.15,1);camera[0]+=right[0]*shake;camera[2]+=right[2]*shake;}
+ const camera=frameSubjects(d.camera,d.target,intent.subjects,frame.aspect,!!frame.sequence),hit=intent.hit;if(hit&&hit.t<.24&&!frame.sequence&&!frame.reduceMotion){const right=norm(cross([0,1,0],norm(sub(camera,d.target)))),shake=cameraKick(hit.t,hit.kind)*.58*force429(hit)*clamp(Math.max(frame.playerHeight||1,frame.enemyHeight||1)*.65,.15,1);camera[0]+=right[0]*shake;camera[2]+=right[2]*shake;}
  return {camera,target:d.target.slice(),phase:intent.phase,shot:intent.shot,cut};
 }

@@ -1,3 +1,4 @@
+import {contactFan,force429} from './impact-v429.mjs?v=429000';
 import {hasTrail} from './cinematic-strikes-v4258.mjs?v=428000';
 import {flightHeight} from './trajectory-v427.mjs?v=427000';
 import {projectileVFX} from './signature-vfx-v272.mjs?v=2740';
@@ -40,7 +41,8 @@ export function sampleEffects({time=0,active=null,player,enemy,projectiles=[],fx
   let prev=[p.x-ux*len,yAt(len),p.z-uz*len];for(let i=1;i<=n;i++){const u=i/n,w=Math.sin(i*2.3+time*19)*.12*Math.sin(u*PI),pt=[p.x-ux*len*(1-u)-uz*w,yAt(len*(1-u))+Math.cos(i*2.3+time*19)*.07*Math.sin(u*PI),p.z-uz*len*(1-u)+ux*w];line(prev,pt,c[i%3],.90);prev=pt;if(i%2===0)emit(...pt,.11,c[i%3],.62);}
   light(p.x,yAt(0),p.z,c[0],2.4);
  }
- function impact(f){const q=clamp(f.t/f.dur),a=(1-q)**1.5,type=f.type||(f.kind==='enemy'?enemyType:playerType),c=pal(type),style=attackStyle(type,f.kind,f.id),big=f.kind==='super',r=big?2.45:1.12,x=f.x,z=f.z,y=Math.max(.16,(f.kind==='enemy'?playerHeight:enemyHeight)*.52);
+ function impact(f){const q=clamp(f.t/f.dur),a=(1-q)**1.5,type=f.type||(f.kind==='enemy'?enemyType:playerType),c=pal(type),style=attackStyle(type,f.kind,f.id),big=f.kind==='super',r=(big?2.45:1.12)*Math.sqrt(force429(f)),x=f.x,z=f.z,y=Math.max(.16,(f.kind==='enemy'?playerHeight:enemyHeight)*.52);
+  contactFan(f,y,c,low,line);
   if(f.chainStep>0&&!big&&q<.5){
    const stage=Math.min(3,f.chainStep),side=stage%2?1:-1;
    for(let j=0;j<stage;j++){
