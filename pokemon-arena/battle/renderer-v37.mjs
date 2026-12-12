@@ -1,4 +1,4 @@
-import {motion407} from './moves-v407.mjs?v=426000';
+import {motion407} from './moves-v407.mjs?v=427000';
 import {dexDecimetres405,dimensions405} from './size-v405.mjs?v=425900';
 import {atmosphere393,lighting393,shadow393} from './arena-atmosphere-v393.mjs?v=393000';
 import {loadFinal,specs} from './final-models-v323.mjs?v=391000';
@@ -21,7 +21,7 @@ import {loadPikachu351} from './pikachu-native-v351.mjs?v=391000';
 import {hasNativeActions} from './native-combat-v310.mjs';
 import {coreNativeActions} from './native-models-v310.mjs';
 import {sceneFor,createCinematicStage} from './cinematic-stage-v214.mjs?v=395000';
-import {createBattleEffects} from './vfx-renderer-v36.mjs?v=426000';
+import {createBattleEffects} from './vfx-renderer-v36.mjs?v=427000';
 import {createHDStage} from './stage-v37.mjs?v=395000';
 import * as T from 'three';
 import {lightMood} from './forest-materials-v32.mjs';
