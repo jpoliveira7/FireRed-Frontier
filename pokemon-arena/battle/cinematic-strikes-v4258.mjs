@@ -11,7 +11,34 @@ export function cinematicStrike4258(a,p,e,shots,low,emit,line,height=1.4,width=1
  const E=(a,x,y,z,c,alpha)=>emit(a,[x*R,y*R,z*R],c,alpha);
  const colors={electric:[[1,.64,.04],[1,.94,.46],[1,1,.85]],fire:[[.92,.17,.025],[1,.48,.055],[1,.83,.29]],water:[[.035,.34,.92],[.12,.73,1],[.72,.97,1]],grass:[[.09,.46,.075],[.35,.86,.12],[.79,1,.43]],ice:[[.14,.62,.94],[.56,.91,1],[.91,1,1]],psychic:[[.58,.13,.92],[1,.29,.8],[1,.79,.98]],flying:[[.23,.67,.91],[.67,.9,1],[.95,1,1]],dragon:[[.31,.13,.84],[.75,.34,1],[1,.69,.8]]};
  const [dark,c,bright]=colors[type];
- if(type==='electric'){
+ // The front stays on the simulated projectile. Only its wake changes.
+ if(a.motif==='beam'){
+  L(at(0),at(1),dark,.118);L(at(0),at(1),bright,.044);
+  for(let j=0;j<2;j++){
+   let prev=at(0);
+   for(let i=1;i<=n;i++){
+    const u=i/n,q=u*9-t*17+j*Math.PI,w=.18*Math.sin(Math.PI*u);
+    const pt=at(u,w*Math.cos(q),w*Math.sin(q));L(prev,pt,c,.032);prev=pt;
+   }
+  }
+ }else if(a.motif==='slash'){
+  for(let j=-1;j<=1;j++){
+   let prev=at(.52,-.52,j*.16-.25);
+   for(let i=1;i<=n;i++){
+    const u=i/n,pt=at(.52+.48*Math.sin(Math.PI*u),1.04*u-.52,j*.16+.5*u-.25);
+    L(prev,pt,j?c:bright,.018+.043*Math.sin(Math.PI*u));prev=pt;
+   }
+  }
+ }else if(a.motif==='pulse'||a.motif==='orb'){
+  const orb=a.motif==='orb',steps=low?6:10;
+  for(let j=0;j<3;j++){
+   const u=orb?.85:.22+.36*j,r=orb?.23:.12+.32*u;
+   const point=q=>at(u+(orb?.14*Math.sin(q)*Math.sin(j*2.1):0),r*Math.cos(q),r*Math.sin(q)*(orb?Math.cos(j*2.1):1));
+   let prev=point(t*5);
+   for(let i=1;i<=steps;i++){const pt=point(t*5+i*2*Math.PI/steps);L(prev,pt,j===1?bright:c,.035);prev=pt}
+  }
+  L(at(0),at(1),dark,.063);
+ }else if(type==='electric'){
   let prev=at(0);for(let i=1;i<=n;i++){const u=i/n,w=Math.sin(u*Math.PI),pt=at(u,Math.sin(i*12.7+t*36)*.34*w,Math.cos(i*8.3+t*29)*.28*w);L(prev,pt,dark,.115);L(prev,pt,bright,.047);if(i%2===0&&i<n){const b=at(Math.min(1,u+.17),Math.sin(i*3.7+t*12)*.62*w,Math.cos(i*2.7+t*16)*.51*w);L(pt,b,c,.036)}prev=pt;}
  }else if(type==='fire'||type==='dragon'){
   for(let i=0;i<n;i++){const u=(i+.5)/n,w=.17+.38*Math.sin(u*Math.PI),q=i*2.4+t*19;const start=at(Math.max(0,u-.22),Math.sin(q)*w*.45,Math.cos(q)*w*.38),end=at(Math.min(1,u+.10),Math.sin(q+.8)*w,Math.cos(q+.8)*w+.10);L(start,end,i%2?c:dark,.095+.065*Math.sin(u*Math.PI));E(end,.07,.11,.07,i%3?c:bright,.72);if(i%3===0)L(at(Math.max(0,u-.15)),at(u),bright,.058);}

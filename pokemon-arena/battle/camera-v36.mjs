@@ -6,7 +6,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=x=>
 const actualHeight405=h=>Math.max(.08,Number.isFinite(h)?h:1.4);
 const blend=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k));
 export function createDirector(){return {camera:null,target:null,axis:null,shot:'',age:0};}
-export function cameraIntent({player,enemy,playerHeight=1.85,enemyHeight=1.85,playerWidth=1.3,enemyWidth=1.3,active,aspect=1,projectiles=[],fx=[],dodge=0,enemyAttack,sceneShot=null,sequence=null},axis){
+export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,enemyHeight=1.85,playerWidth=1.3,enemyWidth=1.3,active,aspect=1,projectiles=[],fx=[],dodge=0,enemyAttack,sceneShot=null,sequence=null},axis){
  const [ux,uz]=axis,rx=-uz,rz=ux,d=Math.hypot(enemy.x-player.x,enemy.z-player.z),close=clamp((4-d)/3,0,1);
  let shot='battle',radius=3.7+.55*close,side=2.65+.65*close,height=2.65+.35*close,focus=.50,weight=0,phase='';
  const u=active?clamp(active.t/active.dur,0,1):0,hit=fx.find(f=>f.actual&&f.t<.46);
@@ -34,6 +34,18 @@ export function cameraIntent({player,enemy,playerHeight=1.85,enemyHeight=1.85,pl
  if(!sequence&&active?.kind==='super'&&!active.hit){
  const prep=pulse(u,0,.25,.46),travel=pulse(u,.40,.55,.83);
  const profile=ultimateProfile392(active.species,active.signature,active.type);side+=(profile.seed-.5)*1.3*prep; height+=.24*(profile.height-1)*prep;radius+=.27*(profile.width-1)*prep;focus=clamp(focus-.13*prep+.11*travel,.18,.64);height-=.23*prep;radius-=.31*travel;
+ }
+ if(!sequence&&!reduceMotion&&!hit){
+  const rival=enemyAttack?.projectile;
+  if(rival&&!rival.dead&&!enemyAttack.hit&&Number.isFinite(rival.x)&&Number.isFinite(rival.z)){
+   const progress=clamp(((enemy.x-rival.x)*ux+(enemy.z-rival.z)*uz)/Math.max(d,.01),0,1);
+   const arc=Math.sin(Math.PI*progress);
+   focus-=.14*arc;side+=.24*arc;height+=.12*arc;
+  }
+  if(active?.chainStep>0&&['basic','rush'].includes(active.kind)){
+   const beat=pulse(u,0,.46,1);
+   side+=(active.chainStep%2?-.32:.32)*beat;radius-=.08*active.chainStep*beat;
+  }
  }
  let camera=[player.x-ux*radius+rx*side,height,player.z-uz*radius+rz*side],target=[mix(player.x,enemy.x,focus),aspect<.85&&!sequence?Math.max(.34,(height395(playerHeight)+height395(enemyHeight))*.18-.16*smooth((d-2)/6)):.94,mix(player.z,enemy.z,focus)],subjects=[player,enemy];
  if(!sequence||sequence.kind==='start'&&sceneShot?.u>=.74){const ph=actualHeight405(playerHeight),eh=actualHeight405(enemyHeight),size=Math.max(ph,eh,playerWidth*.55,enemyWidth*.55,.18),wide=aspect>=.85;focus=.5+clamp((focus-.5)*.24,-.08,.08);const cx=mix(player.x,enemy.x,focus),cz=mix(player.z,enemy.z,focus),cy=Math.max(.08,Math.max(ph,eh)*.44);const motionScale=clamp((size+d)*.20,.25,1.3),lateral=Math.max(.35,d*(wide?.72:.68)+size*.82+(side-(2.65+.65*close))*motionScale*.45),behind=Math.max(.12,d*(wide?.15:.34)+size*.15+(radius-(3.7+.55*close))*motionScale*.4);target=[cx,cy,cz];camera=[cx-ux*behind+rx*lateral,cy+Math.max(.16,size*.40+d*.12+(height-(2.65+.35*close))*motionScale*.35),cz-uz*behind+rz*lateral];}

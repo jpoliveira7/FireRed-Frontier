@@ -38,7 +38,14 @@ export function sampleEffects({time=0,active=null,player,enemy,projectiles=[],fx
   let prev=[p.x-ux*len,y,p.z-uz*len];for(let i=1;i<=n;i++){const u=i/n,w=Math.sin(i*2.3+time*19)*.12*Math.sin(u*PI),pt=[p.x-ux*len*(1-u)-uz*w,y+Math.cos(i*2.3+time*19)*.07,p.z-uz*len*(1-u)+ux*w];line(prev,pt,c[i%3],.90);prev=pt;if(i%2===0)emit(...pt,.11,c[i%3],.62);}
   light(p.x,y,p.z,c[0],2.4);
  }
- function impact(f){const q=clamp(f.t/f.dur),a=(1-q)**1.5,type=f.type||(f.kind==='enemy'?enemyType:playerType),c=pal(type),style=attackStyle(type,f.kind,f.id),big=f.kind==='super',r=big?2.45:1.12,x=f.x,z=f.z,y=.73;
+ function impact(f){const q=clamp(f.t/f.dur),a=(1-q)**1.5,type=f.type||(f.kind==='enemy'?enemyType:playerType),c=pal(type),style=attackStyle(type,f.kind,f.id),big=f.kind==='super',r=big?2.45:1.12,x=f.x,z=f.z,y=Math.max(.16,(f.kind==='enemy'?playerHeight:enemyHeight)*.52);
+  if(f.chainStep>0&&!big&&q<.5){
+   const stage=Math.min(3,f.chainStep),side=stage%2?1:-1;
+   for(let j=0;j<stage;j++){
+    const offset=(j-(stage-1)/2)*.13,reach=.15+q*1.6;
+    line([x-side*reach,Math.max(.05,y+offset-reach*.45),z],[x+side*reach,y+offset+reach*.45,z],c[1],a*(1-2*q));
+   }
+  }
   emit(x,y,z,(big?1.0:.52)*(1+q*.5),c[0],a*.74);emit(x,y,z,(big?.48:.21),c[1],a*.8);ring(x,.055,z,.15+q*r,c[0],a*.85);
   if(big||type==='flying')ring(x,.09,z,.20+q*r*.77,c[1],a*.58);
   if(style==='thunderstorm'&&q<.65){for(let j=0;j<(low?3:6);j++){const ang=j*TAU/6+time*2;arc([x+Math.cos(ang)*.6,3.8,z+Math.sin(ang)*.6],[x+Math.cos(ang)*.28,.25,z+Math.sin(ang)*.28],j+55,.62,c,a);}}
