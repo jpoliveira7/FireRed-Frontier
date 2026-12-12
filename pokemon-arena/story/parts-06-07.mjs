@@ -192,10 +192,10 @@ export const extraParts = [
         [
           "O despertar das águas",
           "Birch",
-          "As imagens mostram Kyogre a emergir. Não é um adversário que possamos deter com um duelo.",
+          "Kyogre emerge, preso ao sinal de Atlas. Temos de conter a sua fúria enquanto os técnicos desligam o recetor.",
           "Lia",
-          "Vamos avisar as populações costeiras e procurar uma forma de cortar o sinal.",
-          0
+          "Machamp, protege a costa. Não queremos capturá-lo; vamos libertá-lo do sinal!",
+          382
         ],
         [
           "A última defesa Aqua",
@@ -213,10 +213,10 @@ export const extraParts = [
         [
           "O rugido da terra",
           "Narrador",
-          "Groudon desperta junto da zona vulcânica, enquanto o oceano se eleva no horizonte.",
+          "Groudon desperta junto da zona vulcânica. A frequência de Atlas obriga-o a atacar quem se aproxima.",
           "Nara",
-          "Os dois estão a responder ao mesmo sinal. Temos de chegar ao centro de controlo.",
-          0
+          "Resiste a Groudon enquanto isolamos a frequência. Depois poderemos chegar ao centro de controlo.",
+          383
         ],
         [
           "A estrada impossível",

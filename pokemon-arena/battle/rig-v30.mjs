@@ -1,6 +1,6 @@
 import {contactBlocks394,refreshContact394,initialContact394,stableContact441} from './contact-budget-v394.mjs?v=441000';
 import {createPoseBlend391,blendPose391} from './pose-transition-v391.mjs?v=391000';
-import {attachFinal,poseFinal,specs} from './final-models-v323.mjs?v=391000';
+import {attachFinal,poseFinal,specs} from './final-models-v323.mjs?v=463000';
 import {attachMimikyu,poseMimikyu} from './mimikyu-native-v3120.mjs';
 import {attachLucario,poseLucario} from './lucario-native-v3118.mjs?v=31190';
 import {attachDitto,poseDitto} from './ditto-native-v3110.mjs';

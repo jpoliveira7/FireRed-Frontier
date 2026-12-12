@@ -32,6 +32,8 @@ D(454,'Toxicroak',['poison','fighting'],[83,106,65,85],[16,16,16,16],'',[['Golpe
 D(479,'Rotom',['electric','ghost'],[50,95,77,91],[16,16,16,16],'',[['Choque Elétrico','electric'],['Bola Sombra','ghost'],['Proteção','normal'],['Trovão','electric']]),
 D(195,'Quagsire',['water','ground'],[95,85,85,35],[16,16,16,16],'',[['Tiro de Lama','ground'],['Jato de Água','water'],['Proteção','normal'],['Terramoto','ground']]),
 D(478,'Froslass',['ice','ghost'],[70,80,70,110],[16,16,16,16],'',[['Raio de Gelo','ice'],['Bola Sombria','ghost'],['Proteção','normal'],['Nevasca','ice']]),
+D(382,'Kyogre',['water'],[100,100,90,90],[16,16,16,16],'',[['Cascata','water'],['Hidrobomba','water'],['Proteção','normal'],['Pulso Primordial','water']]),
+D(383,'Groudon',['ground'],[100,150,140,90],[16,16,16,16],'',[['Terremoto','ground'],['Poder da Terra','ground'],['Proteção','normal'],['Lâminas do Abismo','ground']]),
 D(384,'Rayquaza',['dragon','flying'],[105,150,90,95],[16,16,16,16],'',[['Garra do Dragão','dragon'],['Pulso do Dragão','dragon'],['Proteção','normal'],['Ascensão do Dragão','flying']]),
 D(1000,'Gholdengo',['steel','ghost'],[87,60,95,84],[16,16,16,16],'',[['Bola Sombria','ghost'],['Chuva de Moedas','steel'],['Proteção','normal'],['Canhão Flash','steel']]),
 D(887,'Dragapult',['dragon','ghost'],[88,120,75,142],[16,16,16,16],'',[['Garra do Dragão','dragon'],['Bola Sombria','ghost'],['Proteção','normal'],['Pulso do Dragão','dragon']]),

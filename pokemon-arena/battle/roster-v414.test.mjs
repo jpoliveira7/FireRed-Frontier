@@ -16,7 +16,7 @@ const box={x:1,y:1,z:1},p={x:0,z:0},e={x:2,z:2},color=()=>[1,1,1];
 const vec=a=>assert.ok(Array.isArray(a)&&a.every(Number.isFinite));
 const emit=(a,b,c,w)=>{vec(a);vec(b);assert.ok(Number.isFinite(w)&&w>=0)};
 const line=(a,b,c,w)=>{vec(a);vec(b);assert.ok(Number.isFinite(w)&&w>0)};
-test('63 unique approved models',()=>{assert.equal(approved.length,63);assert.equal(new Set(approved).size,63);});
+test('65 unique approved models',()=>{assert.equal(approved.length,65);assert.equal(new Set(approved).size,65);});
 for(const id of approved){
  test('roster, cards, ultimate and balance '+id,()=>{
   assert.equal(roster.filter(x=>x.id===id).length,1);
@@ -48,7 +48,7 @@ for(const id of approved){
 const identity=JSON.parse(engine.match(/const identity331=Object\.freeze\((\{[^\n]+\})\)/)[1]);
 const powerAndGuard=Function(engine.slice(engine.indexOf('function powerFactor('),engine.indexOf('function identityDamage('))+';return {powerFactor,guardFactor}')();
 const {powerFactor,guardFactor}=powerAndGuard;
-test('all 63 identities are defined and bounded',()=>{
+test('all 65 identities are defined and bounded',()=>{
  const keys=new Set(['ranged','melee','heavy','low','full','opening','counter','advantage','openingGuard','shield','rangedGuard','firstGuard','regen','drain']);
  for(const id of approved){const [name,key,value]=identity[id];assert.ok(name&&keys.has(key)&&value>0&&value<=.5);}
 });

@@ -1,6 +1,7 @@
 // Model-only ZIP installer. Original binary assets stay on this device.
-import {specs,compact352,inspectFinal,saveFinalPack} from './final-models-v323.mjs?v=353200';
+import {specs,compact352,inspectFinal,saveFinalPack} from './final-models-v323.mjs?v=463000';
 const modelList=ids=>ids.map(id=>[id,'final-models-v323',specs[id].name,specs[id].size]);
+const hoennModels=modelList([382,383]);
 const finalModels=modelList([887,937,936]),newModels=modelList([384,1000]),extraModels=modelList([52,478]),fourModels=modelList([94,93,82,58]),nextFour=modelList([195,151,123,100]),newThree=modelList([418,454,479]);
 const nineModels=modelList([59,196,999,1006,57,80,959,157,197]);
 const sixModels=modelList([744,706,701,658,745,10152]);
@@ -17,7 +18,7 @@ export async function inspectPack(file){
  const count=u16(e,10);let chosen=count===10?nineModels:count===7?sixModels:count===5?fourModels:count===3?newModels:count===4?finalModels:count===2?[[448,'lucario-native-v3118','Lucario',10427584]]:models;
  const size=u32(e,12),start=u32(e,16);if(start+size!==end||size>65536)throw fail();
  const dir=new DataView(await read(file,start,end)),entries=new Map(),ranges=[];
- const expected=new Map(chosen.map(([id,,,size])=>[id+'.glb',size]));expected.set('manifest.json',null);if(count===4)for(const [id,,,size] of [...expansion353A,...expansion353B,...expansion353C])expected.set(id+'.glb',size);if(count===5)for(const [id,,,size] of expansion352A)expected.set(id+'.glb',size);if(count===4)for(const [id,,,size] of expansion352B)expected.set(id+'.glb',size);if(count===4)for(const [id,,,size] of newThree)expected.set(id+'.glb',size);if(count===5)for(const [id,,,size] of nextFour)expected.set(id+'.glb',size);if(count===2)expected.set('778.glb',13025760);if(count===3)for(const [id,,,size] of extraModels)expected.set(id+'.glb',size);
+ const expected=new Map(chosen.map(([id,,,size])=>[id+'.glb',size]));expected.set('manifest.json',null);if(count===4)for(const [id,,,size] of [...expansion353A,...expansion353B,...expansion353C])expected.set(id+'.glb',size);if(count===5)for(const [id,,,size] of expansion352A)expected.set(id+'.glb',size);if(count===4)for(const [id,,,size] of expansion352B)expected.set(id+'.glb',size);if(count===4)for(const [id,,,size] of newThree)expected.set(id+'.glb',size);if(count===5)for(const [id,,,size] of nextFour)expected.set(id+'.glb',size);if(count===2)expected.set('778.glb',13025760);if(count===3)for(const [id,,,size] of [...extraModels,...hoennModels])expected.set(id+'.glb',size);
  let p=0;for(let i=0;i<count;i++){
   if(p+46>size||u32(dir,p)!==0x02014b50)throw fail();
   const flag=u16(dir,p+8),method=u16(dir,p+10),len=u16(dir,p+28),extra=u16(dir,p+30),comment=u16(dir,p+32),bytes=u32(dir,p+24),off=u32(dir,p+42),next=p+46+len+extra+comment;
@@ -28,9 +29,9 @@ export async function inspectPack(file){
   entries.set(name,{a,b});ranges.push([off,b]);p=next;
  }
  ranges.sort((a,b)=>a[0]-b[0]);if(p!==size||ranges[0][0]!==0||ranges.at(-1)[1]!==start||ranges.some((r,i)=>i>0&&ranges[i-1][1]!==r[0]))throw fail();
- if(count===4&&entries.has('331.glb'))chosen=expansion353A;else if(count===4&&entries.has('335.glb'))chosen=expansion353B;else if(count===4&&entries.has('242.glb'))chosen=expansion353C;else if(count===5&&entries.has('215.glb'))chosen=expansion352A;else if(count===4&&entries.has('88.glb'))chosen=expansion352B;else if(count===4&&entries.has('418.glb'))chosen=newThree;if(count===5&&entries.has('195.glb'))chosen=nextFour;if(count===3&&entries.has('52.glb'))chosen=extraModels;if(count===2&&entries.has('778.glb'))chosen=[[778,'mimikyu-native-v3120','Mimikyu',13025760]];if(!entries.has('manifest.json')||chosen.some(([id])=>!entries.has(id+'.glb')))throw fail();
+ if(count===4&&entries.has('331.glb'))chosen=expansion353A;else if(count===4&&entries.has('335.glb'))chosen=expansion353B;else if(count===4&&entries.has('242.glb'))chosen=expansion353C;else if(count===5&&entries.has('215.glb'))chosen=expansion352A;else if(count===4&&entries.has('88.glb'))chosen=expansion352B;else if(count===4&&entries.has('418.glb'))chosen=newThree;if(count===5&&entries.has('195.glb'))chosen=nextFour;if(count===3&&entries.has('382.glb'))chosen=hoennModels;else if(count===3&&entries.has('52.glb'))chosen=extraModels;if(count===2&&entries.has('778.glb'))chosen=[[778,'mimikyu-native-v3120','Mimikyu',13025760]];if(!entries.has('manifest.json')||chosen.some(([id])=>!entries.has(id+'.glb')))throw fail();
  const m=entries.get('manifest.json'),manifest=JSON.parse(dec.decode(await read(file,m.a,m.b)));
- if(manifest.app!=='pokemon-arena'||manifest.format!==2||manifest.kind!=='model-pack'||manifest.version!==(chosen===expansion353A?'35.3.0':chosen===expansion353B?'35.3.1':chosen===expansion353C?'35.3.2':chosen===expansion352A?'35.2.0':chosen===expansion352B?'35.2.1':count===10?'32.10.0':count===7?'32.9.0':count===5?(entries.has('195.glb')?'32.7.0':'32.6.0'):count===3?(entries.has('52.glb')?'32.5.0':'32.4.0'):count===4?(entries.has('418.glb')?'32.8.0':'32.3.0'):entries.has('778.glb')?'31.20.0':count===2?'31.18.0':'31.17.0')||Object.keys(manifest.files||{}).length!==chosen.length)throw fail();
+ if(manifest.app!=='pokemon-arena'||manifest.format!==2||manifest.kind!=='model-pack'||manifest.version!==(chosen===hoennModels?'46.3.0':chosen===expansion353A?'35.3.0':chosen===expansion353B?'35.3.1':chosen===expansion353C?'35.3.2':chosen===expansion352A?'35.2.0':chosen===expansion352B?'35.2.1':count===10?'32.10.0':count===7?'32.9.0':count===5?(entries.has('195.glb')?'32.7.0':'32.6.0'):count===3?(entries.has('52.glb')?'32.5.0':'32.4.0'):count===4?(entries.has('418.glb')?'32.8.0':'32.3.0'):entries.has('778.glb')?'31.20.0':count===2?'31.18.0':'31.17.0')||Object.keys(manifest.files||{}).length!==chosen.length)throw fail();
  return {entries,manifest,chosen};
 }
 export async function installModelPack(file,progress=()=>{}){

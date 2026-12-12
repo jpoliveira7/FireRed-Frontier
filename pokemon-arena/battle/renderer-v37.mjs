@@ -1,9 +1,9 @@
 import {motion440} from './combat-motion-v440.mjs?v=441000';
 import {beginPose} from './entry-v428.mjs?v=428000';
 import {motion407} from './moves-v407.mjs?v=429000';
-import {dexDecimetres405,dimensions405} from './size-v405.mjs?v=425900';
+import {dexDecimetres405,dimensions405} from './size-v405.mjs?v=463000';
 import {atmosphere393,lighting393,shadow393} from './arena-atmosphere-v393.mjs?v=393000';
-import {loadFinal,specs} from './final-models-v323.mjs?v=391000';
+import {loadFinal,specs} from './final-models-v323.mjs?v=463000';
 import {loadMimikyu} from './mimikyu-native-v3120.mjs';
 import {loadLucario} from './lucario-native-v3118.mjs?v=31190';
 import {loadDitto} from './ditto-native-v3110.mjs';
@@ -31,7 +31,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {modelCandidates} from './model-sources-v2611.mjs?v=3100';
 import {deadline,disposeModel,contextRecovery} from './stability-v261.mjs';
-import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=441000';
+import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=463000';
 import {tunePokemonMaterial} from './visual-fidelity-v274.mjs';
 
 export function createArenaRenderer(canvas,world,onStatus,onError,stageIndex=0,strict316=false){
@@ -143,7 +143,7 @@ const base='https://raw.githubusercontent.com/huanghdm88/pokemon-3d-models/main/
 {"id":252,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/252.glb","height":1,"rx":0},
 {"id":253,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/253.glb","height":1.4,"rx":0},
 {"id":254,"url":"https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/254.glb","height":1.9,"rx":0}];let width=0,height=0,disabled=false,currentRatio=renderer.getPixelRatio(),qualityLow=low;
-const fallback=new Map(),textureLoader=new T.TextureLoader(),pending=new Set(),failed=new Set(),retryAfter=new Map(),catalog=new Map(config.map(c=>[c.id,c]));for(const [id,height] of [[331,0.8],[296,1],[194,0.65],[335,1.35],[447,0.9],[637,1.65],[242,1.45],[156,1.05],[333,0.85]])catalog.set(id,{id,height,rx:0,url:''});for(const [id,height] of [[88,.9],[128,1.4],[149,2.1],[200,.8],[203,1.5],[214,1.5],[215,.95]])catalog.set(id,{id,height,rx:0,url:''});catalog.set(183,{id:183,height:.95,rx:0,url:''});catalog.set(246,{id:246,height:.85,rx:0,url:''});for(const [id,height] of [[195,1.4],[151,.8],[123,1.85],[100,.8],[94,1.5],[93,1.2],[82,1.0],[58,.8],[52,.65],[478,1.25],[384,2.4],[1000,1.2],[887,1.6],[937,1.8],[936,1.8]])catalog.set(id,{id,height,rx:0,url:''});catalog.set(778,{id:778,height:.75,rx:0,url:''});catalog.set(448,{id:448,height:1.55,rx:0,url:''});catalog.set(248,{id:248,height:2.1,rx:0,url:''});catalog.set(417,{id:417,height:.65,rx:0,url:''});/* AutoSync 36.1.1: every approved final GLB has a renderer entry. */ const modelHeights3611={"157":1.7,"196":1.05,"197":1.05,"418":0.85,"454":1.35,"479":0.8,"658":1.55,"701":1.05,"706":1.8,"744":0.7,"745":1.35,"959":1.35,"999":0.65,"1006":1.75,"10152":1.35};for(const m of curatedPolicy316.models){if(specs[m.id]&&!catalog.has(m.id))catalog.set(m.id,{id:m.id,height:modelHeights3611[m.id]||1.2,rx:0,url:''});}
+const fallback=new Map(),textureLoader=new T.TextureLoader(),pending=new Set(),failed=new Set(),retryAfter=new Map(),catalog=new Map(config.map(c=>[c.id,c]));for(const [id,height] of [[331,0.8],[296,1],[194,0.65],[335,1.35],[447,0.9],[637,1.65],[242,1.45],[156,1.05],[333,0.85]])catalog.set(id,{id,height,rx:0,url:''});for(const [id,height] of [[88,.9],[128,1.4],[149,2.1],[200,.8],[203,1.5],[214,1.5],[215,.95]])catalog.set(id,{id,height,rx:0,url:''});catalog.set(183,{id:183,height:.95,rx:0,url:''});catalog.set(246,{id:246,height:.85,rx:0,url:''});for(const [id,height] of [[195,1.4],[151,.8],[123,1.85],[100,.8],[94,1.5],[93,1.2],[82,1.0],[58,.8],[52,.65],[478,1.25],[382,2.0],[383,3.5],[384,2.4],[1000,1.2],[887,1.6],[937,1.8],[936,1.8]])catalog.set(id,{id,height,rx:0,url:''});catalog.set(778,{id:778,height:.75,rx:0,url:''});catalog.set(448,{id:448,height:1.55,rx:0,url:''});catalog.set(248,{id:248,height:2.1,rx:0,url:''});catalog.set(417,{id:417,height:.65,rx:0,url:''});/* AutoSync 36.1.1: every approved final GLB has a renderer entry. */ const modelHeights3611={"157":1.7,"196":1.05,"197":1.05,"418":0.85,"454":1.35,"479":0.8,"658":1.55,"701":1.05,"706":1.8,"744":0.7,"745":1.35,"959":1.35,"999":0.65,"1006":1.75,"10152":1.35};for(const m of curatedPolicy316.models){if(specs[m.id]&&!catalog.has(m.id))catalog.set(m.id,{id:m.id,height:modelHeights3611[m.id]||1.2,rx:0,url:''});}
 const keyFor=(id,side,shiny=false)=>id+':'+side+':'+Number(shiny);
 function spriteFor(id,side,shiny=false){const key=keyFor(id,side,shiny);if(fallback.has(key))return fallback.get(key);const material=new T.SpriteMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,toneMapped:false});const root=new T.Sprite(material);root.scale.set(1.7,1.7,1);root.visible=false;scene.add(root);textureLoader.load('https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+(shiny?'shiny/':'')+id+'.png',t=>{if(disabled){t.dispose();return;}t.colorSpace=T.SRGBColorSpace;material.map=t;material.opacity=1;material.needsUpdate=true;},undefined,()=>{material.opacity=0;});fallback.set(key,root);return root;}
 let localMimikyuPromise=null,localPikachuPromise=null,localCharizardPromise=null,localMewtwoPromise=null,localCharmanderPromise=null,localMarillPromise=null,localEeveePromise=null,localDratiniPromise=null,localDittoPromise=null,localLarvitarPromise=null,localPachirisuPromise=null,localTyranitarPromise=null,localLucarioPromise=null;
