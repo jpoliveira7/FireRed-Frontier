@@ -1,5 +1,0 @@
-import {books} from './content.mjs';
-export const chapters=books.flatMap((b,book)=>b[1].map((c,chapter)=>({id:book*8+chapter+1,book:book+1,chapter:chapter+1,title:c[0],lines:[[c[1],c[2]],[c[3],c[4]]],enemy:c[5]})));
-export function normalize(raw,total){const n=Number.isSafeInteger(raw?.cleared)?Math.max(0,Math.min(total,raw.cleared)):0;return {version:1,cleared:n,stars:Array.from({length:n},(_,i)=>Number.isInteger(raw?.stars?.[i])?Math.max(1,Math.min(3,raw.stars[i])):1)}}
-export function unlock(progress,id,total){return Number.isSafeInteger(id)&&id>=1&&id<=total&&id<=progress.cleared+1}
-export function complete(progress,chapter,outcome,total){const p=normalize(progress,total);if(!unlock(p,chapter.id,total)||!outcome||chapter.enemy&&outcome.win!==true||!chapter.enemy&&outcome.read!==true)return null;const score=chapter.enemy?1+Number(outcome.hp>=.5)+Number(outcome.seconds<=60):3;const first=chapter.id===p.cleared+1;if(first)p.cleared++;p.stars[chapter.id-1]=Math.max(p.stars[chapter.id-1]||0,score);return {progress:p,first,score}}
