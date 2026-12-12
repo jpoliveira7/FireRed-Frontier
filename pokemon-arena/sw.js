@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='47.2.1',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
+const VERSION='47.2.2',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
 const RELEASE_BLOB='d7d6b3a55f230d49d4dc376e29035d7157eb8c0f';
 const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','forest-223.jpg','battle/roster-v316.js?v=463000','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'];
 const urls=resources.map(p=>new URL(p,root).href);
@@ -9,7 +9,8 @@ function staleCaches(keys){return keys.filter(k=>k.startsWith(PREFIX)&&validVers
 function gameRequestKind(v){return v===null||v===VERSION?'current':!validVersion(v)?'invalid':compareVersions(v,VERSION)<0?'older':'newer'}
 const unavailable=()=>new Response('Versão não disponível offline. Liga-te à internet.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
 async function cachedGame(v){const name=PREFIX+v;if(!(await caches.keys()).includes(name))return undefined;return (await caches.open(name)).match(new URL('game.html?v='+v,root).href)}
-self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);const responses=await Promise.all(urls.map(url=>fetch(new Request(url,{cache:'reload'}))));if(responses.some(r=>!r.ok))throw Error('Release incompleta');const bytes=new Uint8Array(await responses[1].clone().arrayBuffer()),prefix=new TextEncoder().encode('blob '+bytes.length+'\0'),all=new Uint8Array(prefix.length+bytes.length);all.set(prefix);all.set(bytes,prefix.length);const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',all)),b=>b.toString(16).padStart(2,'0')).join('');if(hash!==RELEASE_BLOB)throw Error('Release incompatível');await Promise.all(urls.map((url,i)=>c.put(url,responses[i])));await self.skipWaiting()})()));
+async function verifiedGame(response){if(!response?.ok)return false;const bytes=new Uint8Array(await response.clone().arrayBuffer()),prefix=new TextEncoder().encode('blob '+bytes.length+'\0'),all=new Uint8Array(prefix.length+bytes.length);all.set(prefix);all.set(bytes,prefix.length);const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',all)),b=>b.toString(16).padStart(2,'0')).join('');return hash===RELEASE_BLOB}
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);const responses=await Promise.all(urls.map(url=>fetch(new Request(url,{cache:'reload'}))));if(responses.some(r=>!r.ok))throw Error('Release incompleta');if(!await verifiedGame(responses[1]))throw Error('Release incompatível');await Promise.all(urls.map((url,i)=>c.put(url,responses[i])));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{await self.clients.claim();for(const k of staleCaches(await caches.keys()))await caches.delete(k)})()));
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url),base=new URL(root);
@@ -21,6 +22,8 @@ self.addEventListener('fetch',e=>{
   // Never substitute current HTML for an explicitly requested older build.
   if(kind==='older'){try{return await cachedGame(v)||unavailable()}catch{return unavailable()}}
   if(kind==='invalid')return unavailable();
+  // The installed game's bytes are pinned to this worker's release, even while a newer release is being deployed.
+  if(kind==='current'){try{const hit=await cachedGame(VERSION);if(hit?.ok)return hit;const response=await fetch(e.request,{cache:'no-store'});return await verifiedGame(response)?response:unavailable()}catch{return unavailable()}}
   try{const response=await fetch(e.request,{cache:'no-store'});if(response.ok||response.status<500)return response}catch{}
   if(kind==='newer'){try{return await cachedGame(v)||unavailable()}catch{return unavailable()}}
   try{const c=await caches.open(CACHE),key=p==='game.html'?urls[1]:p===''||p==='index.html'?urls[0]:p==='battle/roster-v316.js'?new URL('battle/roster-v316.js?v=463000',root).href:new URL(p,root).href;return await c.match(key)||unavailable()}catch{return unavailable()}
