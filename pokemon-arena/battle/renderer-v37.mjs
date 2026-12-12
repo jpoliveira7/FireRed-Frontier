@@ -1,4 +1,4 @@
-import {motion440} from './combat-motion-v440.mjs?v=441000';
+import {motion440} from './combat-motion-v440.mjs?v=464000';
 import {beginPose} from './entry-v428.mjs?v=428000';
 import {motion407} from './moves-v407.mjs?v=429000';
 import {dexDecimetres405,dimensions405} from './size-v405.mjs?v=463000';

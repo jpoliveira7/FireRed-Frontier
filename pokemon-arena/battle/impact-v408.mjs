@@ -8,7 +8,7 @@ export function impact408(f,height,width,low,reduced,emit,line,color){
  const E=(p,size,col=c,alpha=k)=>{emit(p,size,col,alpha);calls++};
  const L=(a,b,th=q*.55,col=c)=>{if(Math.hypot(...a.map((v,i)=>v-b[i]))>1e-5){line(a,b,col,th);calls++}};
  for(let j=0;j<count;j++){
-  const a=j*tau/count+.31,sg=j%2?1:-1,y=y0+s*(.13+u*.44-u*u*.53+(j%3)*.10),p=P(a,r,y);
+  const a=j*tau/count+.31+(f.type==="water"?u*1.35:f.type==="fire"?u*.48:0),sg=j%2?1:-1,y=y0+s*(.13+u*.44-u*u*.53+(j%3)*.10+(f.type==="fire"?u*.75:f.type==="water"?u*(.65-u):0)),p=P(a,r,y);
   if(reduced){E(p,[q,q*1.35,q]);continue}
   switch(f.type){
    case 'fire': E(p,[q*1.5,q*3.4,q*1.5],j%2?c:dark);L(P(a,r*.65,y-s*.13),P(a+.18,r,y+s*.17),q*.72,hi);break;
@@ -21,7 +21,12 @@ export function impact408(f,height,width,low,reduced,emit,line,color){
    case 'dragon': case 'flying': L(P(a-.35,r*.68,y-s*.08),P(a+.15,r,y+s*.16),q*.92,c);L(p,P(a+.36,r*.82,y+s*.12),q*.45,hi);break;
    default: L(P(a,r*.55,y-s*.07),P(a,r*1.13,y+s*.11),q*1.1,hi);E(p,[q,q*1.4,q],c);
   }
-  if(big&&j%2===0)L(P(a,r,.045),P(a+tau/count,r,.045),q*.45,dark);
+  if(big&&!low&&u<.74){
+   const radius=s*(.22+1.65*(1-(1-u)**3)),b=a+u*.48;
+   const lift=f.type==='water'?.14:f.type==='fire'?.22:f.type==='electric'?.08:.04;
+   const base=.055+s*lift*Math.sin(Math.PI*u/.74);
+   L(P(b,radius,base),P(b+tau/count,radius,base),q*.95*(1-u/.74),j%2?hi:c);
+  }
  }
  return calls;
 }
