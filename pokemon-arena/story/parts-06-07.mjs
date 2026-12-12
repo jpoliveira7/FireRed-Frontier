@@ -513,7 +513,7 @@ export const extraParts = [
           0
         ],
         [
-          "A ponte quebrada",
+          "A ponte quebrada de Hoenn",
           "Agente Atlas",
           "Tinkaton, impede-os de restaurar a passagem!",
           "Elias",
@@ -521,7 +521,7 @@ export const extraParts = [
           959
         ],
         [
-          "A ordem impossível",
+          "A ordem impossível de Hoenn",
           "Íris",
           "Atlas está a tentar obrigar Rayquaza a atravessar uma fenda que não pertence a este mundo.",
           "Nara",
