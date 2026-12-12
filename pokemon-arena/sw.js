@@ -1,7 +1,7 @@
 'use strict';
-const VERSION='45.1.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
-const RELEASE_BLOB='e3d0922923d01f9cc16e3aca01127cc19484d9c3';
-const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','forest-223.jpg','battle/roster-v316.js?v=451000'];
+const VERSION='46.0.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
+const RELEASE_BLOB='456f96d758161490f70c3a4b1a81c189aa0cfdb5';
+const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','forest-223.jpg','battle/roster-v316.js?v=451000','story/ui.mjs','story/content.mjs','story/engine.mjs'];
 const urls=resources.map(p=>new URL(p,root).href);
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);
 function compareVersions(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]<y[i]?-1:1}return 0}
@@ -15,7 +15,7 @@ self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url),base=new URL(root);
  if(e.request.method!=='GET'||u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return;
  const p=u.pathname.slice(base.pathname.length);
- if(!['','index.html','game.html','manifest.webmanifest','icon.svg','forest-223.jpg','battle/roster-v316.js'].includes(p))return;
+ if(!['','index.html','game.html','manifest.webmanifest','icon.svg','forest-223.jpg','battle/roster-v316.js','story/ui.mjs','story/content.mjs','story/engine.mjs'].includes(p))return;
  e.respondWith((async()=>{
   const v=p==='game.html'?u.searchParams.get('v'):null,kind=p==='game.html'?gameRequestKind(v):null;
   // Never substitute current HTML for an explicitly requested older build.
