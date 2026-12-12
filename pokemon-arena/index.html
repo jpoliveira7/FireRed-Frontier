@@ -34,10 +34,10 @@ async function readZip(file){
 }
 (function installer(){
  'use strict';
- const BASE='42.5.5',DB='pokemon-arena-updates-v1',STORE='packages',KEY='current',empty=()=>({active:null,previous:null});
+ const BASE='42.5.6',DB='pokemon-arena-updates-v1',STORE='packages',KEY='current',empty=()=>({active:null,previous:null});
  const $=id=>document.getElementById(id),frame=$('game'),dialog=$('installer'),status=$('status'),input=$('zip'),fallback=$('fallback');
  let dbPromise=null,current=empty(),storageOK=false,busy=false,launched=false,loadedVersion=BASE,localRecovery=false;
- const RELEASE_BLOB='23e9f992c888a51647b093c6a5cfc592c598ea36';
+ const RELEASE_BLOB='35909603032ad77a787a5fdcd0748ef8e9160d57';
  const releaseDefault={format:1,app:'pokemon-arena',version:BASE,game:'game.html',gameBlob:RELEASE_BLOB};
  const releaseValid=m=>m?.format===1&&m.app==='pokemon-arena'&&/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(m.version)&&m.game==='game.html'&&/^[a-f0-9]{40}$/.test(m.gameBlob);
  async function timedFetch(url,options={},ms=7000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{...options,signal:c.signal})}finally{clearTimeout(t)}}
@@ -205,7 +205,7 @@ panel.append(output,copy);host.append(panel,toggle);document.body.append(host);
 let prev=null,lastReport='',fpsHistory=[],metricIdentity=null,screenIdentity='';
 function calculateFPS(draws,prevDraws,elapsed){if(!Number.isFinite(elapsed)||elapsed<250||elapsed>3500||draws<prevDraws)return null;return Math.round((draws-prevDraws)*1000/elapsed*10)/10}
 function findMetrics(w,depth=0){if(!w||depth>3)return null;try{for(const f of w.document.querySelectorAll('iframe')){if(!f.getClientRects().length)continue;const nested=findMetrics(f.contentWindow,depth+1);if(nested)return nested}return w.__arenaQA||null}catch{return null}}
-function sample(){if(document.hidden){prev=null;fpsHistory=[];return}const m=findMetrics(window),now=performance.now();if(!m){output.textContent='Diagnóstico 42.5.5\nA aguardar motor compatível…';toggle.textContent='QA · …';prev=null;return}
+function sample(){if(document.hidden){prev=null;fpsHistory=[];return}const m=findMetrics(window),now=performance.now();if(!m){output.textContent='Diagnóstico 42.5.6\nA aguardar motor compatível…';toggle.textContent='QA · …';prev=null;return}
 if(metricIdentity!==m||screenIdentity!==m.screen){prev=null;fpsHistory=[];metricIdentity=m;screenIdentity=m.screen}
 let fps=prev?calculateFPS(m.draws,prev.draws,now-prev.now):null;prev={draws:m.draws,now};if(fps!==null){fpsHistory.push(fps);if(fpsHistory.length>10)fpsHistory.shift()}
 const mean=fpsHistory.length?Math.round(fpsHistory.reduce((a,b)=>a+b,0)/fpsHistory.length*10)/10:null;
