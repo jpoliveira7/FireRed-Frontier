@@ -10,5 +10,9 @@ function pick41(p,dist,charge,random=Math.random){const a=p.ai41,contact=p.conta
  if(a.lastOutcome==="block"||a.lastOutcome==="evade"){const k=a.outcomeKind;if(weights[k]>0)weights[k]*=hard?.46:.68;if(near&&k!=="melee")weights.melee*=1.24;if(k!=="quick")weights.quick*=1.18;}
  if(a.lastOutcome==="miss"&&a.outcomeKind==="melee"&&!near)weights.ranged*=1.24;
  if(hard&&charge&&dist>contact+2.25)weights.quick*=1.24;
+ if(a.lastOutcome==='miss'&&weights[a.outcomeKind]>0)weights[a.outcomeKind]*=hard?.48:.72;
+ if(near&&charge)weights.power*=.55;
+ if(dist>contact+3.5&&!charge)weights.ranged*=1.22;
  let roll=cap41(random(),0,.999999)*Object.values(weights).reduce((x,y)=>x+y,0);let kind="ranged";for(const k of Object.keys(weights)){roll-=weights[k];if(roll<0){kind=k;break}}const w=p.wind,l=p.launch,aim=p.aim;return kind==="melee"?{kind,wind:Math.max(.85,w*.88),launch:.38,power:.95,aim:0}:kind==="quick"?{kind,wind:Math.max(hard?.82:.90,w*.88),launch:l,velocity:1.10,power:.80,aim}:kind==="power"?{kind,wind:w*1.35,launch:l+.08,velocity:.85,power:1.22,aim:aim*.7}:{kind,wind:w,launch:l,velocity:1,power:1,aim}}
 export {memory41,choice41,outcome41,profile41,pick41};
+
