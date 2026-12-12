@@ -14,3 +14,4 @@ assert.deepEqual(motion440(state,'faint',1/60),{lean:0,roll:0,lift:0});
 assert.deepEqual(motion440(state,'idle',0,{reset:true}),{lean:0,roll:0,lift:0});
 for(const mode of ['idle','run','charge','wind','attack','rush','dodge','hit','guard']){const o=sample(mode,{ap:Infinity,speed:NaN,hitProgress:NaN,dodgeProgress:NaN});assert.ok(Object.values(o).every(Number.isFinite));assert.ok(Math.abs(o.lean)<=.21&&Math.abs(o.roll)<=.2&&o.lift<=.08)}
 console.log('44.0 motion checks passed');
+assert.deepEqual(sample('idle'),{lean:0,roll:0,lift:0});

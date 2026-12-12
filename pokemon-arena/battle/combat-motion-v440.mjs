@@ -10,7 +10,7 @@ export function motion440(state,mode,dt,m={},reduced=false){
  let lean=0,roll=0,lift=0;
  const t=state.time,p=unit(m.ap),d=unit(m.dodgeProgress),hit=unit(m.hitProgress),side=Math.sign(m.side||1),speed=unit((m.speed||0)/3);
  const pulse=wave(p),early=wave(Math.min(1,p*2)),late=wave(Math.max(0,p*2-1));
- if(mode==='idle'){lean=.018*Math.sin(t*3.1);roll=.014*Math.sin(t*2.2);lift=.012*(1+Math.sin(t*3.1))*.5}
+ if(mode==='idle'){/* Native rig owns idle; do not layer root oscillation. */}
  else if(mode==='run'||mode==='move'||mode==='walk'){lean=.085*speed*(m.forward<-.2?-1:1);roll=.045*speed*Math.sin(t*13)+.04*clamp(m.side,-1,1)*speed;lift=.022*speed*Math.abs(Math.sin(t*13))}
  else if(mode==='charge'){lean=-.085;roll=.022*Math.sin(t*13);lift=.022*(1+Math.sin(t*8))*.5}
  else if(mode==='wind'){lean=-.10*unit(m.enemyWind??p);roll=.045*unit(m.enemyWind??p)}
