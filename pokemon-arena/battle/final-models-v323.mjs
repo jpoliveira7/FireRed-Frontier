@@ -40,7 +40,36 @@ export async function inspectFinal(id,b){const primary=specs[id],alt=compact352[
 function db(){return new Promise((ok,no)=>{const r=indexedDB.open('arena-local-final-v323',1);r.onupgradeneeded=()=>r.result.createObjectStore('models');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(Error('Armazenamento ocupado'));});}
 async function tx(mode,fn){const d=await db();try{return await new Promise((ok,no)=>{const t=d.transaction('models',mode);let value;const r=fn(t.objectStore('models'));if(r)r.onsuccess=()=>{value=r.result};t.oncomplete=()=>ok(value);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error||Error('Instalação cancelada'));});}finally{d.close();}}
 export async function saveFinalPack(items){for(const [id,b] of items)await inspectFinal(id,b);await tx('readwrite',s=>{for(const [id,b] of items)s.put(b,Number(id));});}
-export async function loadFinal(id){try{const b=await tx('readonly',s=>s.get(Number(id)));if(!b)return null;await inspectFinal(id,b);return b}catch{return null}}
+// Hoenn models can be distributed with the game itself. Keep local imports as an offline fallback.
+const bundledHoenn=new Map();
+async function fetchBundledHoenn(id){
+ if(![382,383].includes(id))return null;
+ if(bundledHoenn.has(id))return bundledHoenn.get(id);
+ const job=(async()=>{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  try{
+   const url=new URL('../models/'+id+'.glb',import.meta.url);
+   url.searchParams.set('sha',specs[id].sha);
+   const response=await fetch(url,{signal:controller.signal,credentials:'same-origin'});
+   if(!response.ok)return null;
+   const length=response.headers.get('content-length');
+   if(length&&Number(length)!==specs[id].size)return null;
+   const bytes=await response.arrayBuffer();
+   await inspectFinal(id,bytes);
+   try{await saveFinalPack([[id,bytes]])}catch{/* valid online model remains usable if storage is unavailable */}
+   return bytes;
+  }catch{return null}finally{clearTimeout(timer)}
+ })();
+ bundledHoenn.set(id,job);
+ const bytes=await job;
+ bundledHoenn.delete(id);
+ return bytes;
+}
+export async function loadFinal(id){
+ id=Number(id);
+ try{const b=await tx('readonly',s=>s.get(id));if(b){await inspectFinal(id,b);return b}}catch{/* try the official bundled asset */}
+ return fetchBundledHoenn(id);
+}
 export const loadGengar=()=>loadFinal(94),loadHaunter=()=>loadFinal(93),loadMagneton=()=>loadFinal(82),loadGrowlithe=()=>loadFinal(58);
 export const loadMeowth=()=>loadFinal(52),loadFroslass=()=>loadFinal(478);
 export const loadRayquaza=()=>loadFinal(384),loadGholdengo=()=>loadFinal(1000);

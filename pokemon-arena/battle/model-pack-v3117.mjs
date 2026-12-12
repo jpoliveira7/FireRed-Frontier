@@ -1,5 +1,5 @@
 // Model-only ZIP installer. Original binary assets stay on this device.
-import {specs,compact352,inspectFinal,saveFinalPack} from './final-models-v323.mjs?v=463000';
+import {specs,compact352,inspectFinal,saveFinalPack} from './final-models-v323.mjs?v=463002';
 const modelList=ids=>ids.map(id=>[id,'final-models-v323',specs[id].name,specs[id].size]);
 const hoennModels=modelList([382,383]);
 const finalModels=modelList([887,937,936]),newModels=modelList([384,1000]),extraModels=modelList([52,478]),fourModels=modelList([94,93,82,58]),nextFour=modelList([195,151,123,100]),newThree=modelList([418,454,479]);

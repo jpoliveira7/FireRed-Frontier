@@ -3,7 +3,7 @@ import {beginPose} from './entry-v428.mjs?v=428000';
 import {motion407} from './moves-v407.mjs?v=429000';
 import {dexDecimetres405,dimensions405} from './size-v405.mjs?v=463000';
 import {atmosphere393,lighting393,shadow393} from './arena-atmosphere-v393.mjs?v=393000';
-import {loadFinal,specs} from './final-models-v323.mjs?v=463000';
+import {loadFinal,specs} from './final-models-v323.mjs?v=463002';
 import {loadMimikyu} from './mimikyu-native-v3120.mjs';
 import {loadLucario} from './lucario-native-v3118.mjs?v=31190';
 import {loadDitto} from './ditto-native-v3110.mjs';
