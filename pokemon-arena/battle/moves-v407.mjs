@@ -1,3 +1,4 @@
+import {cinematicStrike4258} from './cinematic-strikes-v4258.mjs?v=425800';
 function clamp407(v,min=0,max=1){return Math.max(min,Math.min(max,Number.isFinite(v)?v:min))}
 function motif407(a={}){
  const n=String(a.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),k=a.kind;
@@ -32,6 +33,7 @@ function cinematic411(m,progress,mode,reduce=false){
 function motion407(a,progress,mode,reduce=false){return cinematic411(motif407(a),progress,mode,reduce)}
 function effects407(a,p,e,shots,low,emit,line,color,height=1.4,width=1){
  if(!a||a.kind==='super'||!Number.isFinite(a.dur)||a.dur<=0)return 0;
+ if(cinematicStrike4258(a,p,e,shots,low,emit,line,height,width))return 1;
  const u=clamp407(a.t/a.dur),k=Math.sin(Math.PI*u),m=motif407(a);if(k<.025)return 0;
  const h=clamp407(height,.25,12),w=clamp407(width,.20,9),scale=clamp407(Math.sqrt(h*w)*.55,.20,1.35),y=h*.56,c=color(a.type),dx=e.x-p.x,dz=e.z-p.z,len=Math.hypot(dx,dz)||1,ux=dx/len,uz=dz/len,rx=-uz,rz=ux,shot=shots?.find(x=>!x.dead&&Number.isFinite(x.x)&&Number.isFinite(x.z)),o=shot||p,cy=shot&&Number.isFinite(shot.y)?Math.max(.06,shot.y):y,N=low?4:8;let count=0;
  const at=(r,dy,side)=>[o.x+scale*(ux*r+rx*side),Math.max(.035,cy+dy*scale),o.z+scale*(uz*r+rz*side)];
