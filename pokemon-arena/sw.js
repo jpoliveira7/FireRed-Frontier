@@ -1,7 +1,7 @@
 'use strict';
-const VERSION='47.2.8',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
-const RELEASE_BLOB='8e6bb73fa1aed83029b3d33d2253c2bd9e011826';
-const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','forest-223.jpg','intro-fallback-4256.webp','battle/roster-v316.js?v=463000','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'];
+const VERSION='47.3.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
+const RELEASE_BLOB='d8fe758b8564f2ac8c640393897037e34b9455d1';
+const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','forest-223.jpg','intro-poster-4730.webp','battle/roster-v316.js?v=463000','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'];
 const urls=resources.map(p=>new URL(p,root).href);
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);
 function compareVersions(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]<y[i]?-1:1}return 0}
@@ -21,7 +21,7 @@ self.addEventListener('fetch',e=>{
    try{
     const cache=await caches.open(CACHE),key=new URL('intro-mobile.mp4?v=475000',root).href;let hit=await cache.match(key);
     if(!hit){for(const name of (await caches.keys()).filter(k=>k.startsWith(PREFIX)&&k!==CACHE)){hit=await (await caches.open(name)).match(key);if(hit){await cache.put(key,hit.clone());break}}}
-    if(!hit)return fetch(e.request);
+    if(!hit){if(!e.request.headers.get('Range')){const response=await fetch(e.request);if(response.ok&&response.status===200)await cache.put(key,response.clone());return response}return fetch(e.request)}
     const range=e.request.headers.get('Range');if(!range)return hit;
     const m=/^bytes=(\d+)-(\d*)$/.exec(range);if(!m)return fetch(e.request);
     const bytes=await hit.arrayBuffer(),start=Number(m[1]),end=m[2]?Math.min(Number(m[2]),bytes.byteLength-1):bytes.byteLength-1;
@@ -30,7 +30,7 @@ self.addEventListener('fetch',e=>{
    }catch{return fetch(e.request)}
   })());return;
  }
- if(!['','index.html','game.html','manifest.webmanifest','icon.svg','forest-223.jpg','intro-fallback-4256.webp','battle/roster-v316.js','battle/index.html','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'].includes(p))return;
+ if(!['','index.html','game.html','manifest.webmanifest','icon.svg','forest-223.jpg','intro-poster-4730.webp','battle/roster-v316.js','battle/index.html','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'].includes(p))return;
  e.respondWith((async()=>{
   const v=p==='game.html'?u.searchParams.get('v'):null,kind=p==='game.html'?gameRequestKind(v):null;
   // Never substitute current HTML for an explicitly requested older build.
@@ -38,7 +38,7 @@ self.addEventListener('fetch',e=>{
   if(kind==='invalid')return unavailable();
   // The installed game's bytes are pinned to this worker's release, even while a newer release is being deployed.
   if(kind==='current'){try{const hit=await cachedGame(VERSION);if(hit?.ok)return hit;const response=await fetch(e.request,{cache:'no-store'});return await verifiedGame(response)?response:unavailable()}catch{return unavailable()}}
-  if(p==='battle/roster-v316.js'&&u.searchParams.get('v')==='463000'||p==='intro-fallback-4256.webp'){try{const hit=await (await caches.open(CACHE)).match(u.href);if(hit?.ok)return hit}catch{}}
+  if(p==='battle/roster-v316.js'&&u.searchParams.get('v')==='463000'||p==='intro-poster-4730.webp'){try{const hit=await (await caches.open(CACHE)).match(u.href);if(hit?.ok)return hit}catch{}}
   try{const response=await fetch(e.request,{cache:'no-store'});if(response.ok||response.status<500)return response}catch{}
   if(kind==='newer'){try{return await cachedGame(v)||unavailable()}catch{return unavailable()}}
   try{const c=await caches.open(CACHE),key=p==='game.html'?urls[1]:p===''||p==='index.html'?urls[0]:p==='battle/roster-v316.js'?new URL('battle/roster-v316.js?v=463000',root).href:new URL(p,root).href;return await c.match(key)||unavailable()}catch{return unavailable()}
