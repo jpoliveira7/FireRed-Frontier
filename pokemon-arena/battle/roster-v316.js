@@ -69,7 +69,7 @@ Object.freeze({"id":479,"shiny":false,"kind":"rotom-local","rank":"SSR"}),
   Object.freeze({id:150,shiny:false,kind:'mewtwo-local',rank:'LEGEND'})
  ]);
  const ids=Object.freeze(models.map(m=>m.id)),byId=id=>models.find(m=>m.id===Number(id)),has=id=>!!byId(id),variant=id=>!!byId(id)?.shiny;
- const modes=Object.freeze(['free','training','tower','survival']);
+ const modes=Object.freeze(['ranked339','training','survival']);
  const ranks=['R','SR','SSR','LEGEND'],base={R:60,SR:30,SSR:9,LEGEND:1};
  const activeRanks=()=>ranks.filter(r=>models.some(m=>m.rank===r));
  function rankFor(request,guaranteed=false){const available=activeRanks(),i=ranks.indexOf(request);if(available.includes(request))return request;return guaranteed?(available.find(r=>ranks.indexOf(r)>=i)||available.at(-1)):(available.filter(r=>ranks.indexOf(r)<=i).at(-1)||available[0]);}
