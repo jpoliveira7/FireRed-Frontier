@@ -22,7 +22,7 @@ import {loadPikachu} from './pikachu-stadium-v311.mjs?v=31190';
 import {loadPikachu351} from './pikachu-native-v351.mjs?v=391000';
 import {hasNativeActions} from './native-combat-v310.mjs';
 import {coreNativeActions} from './native-models-v310.mjs';
-import {sceneFor,createCinematicStage} from './cinematic-stage-v214.mjs?v=395000';
+import {sceneFor,createCinematicStage} from './cinematic-stage-v214.mjs?v=484100';
 import {createBattleEffects} from './vfx-renderer-v36.mjs?v=480002';
 import {createHDStage} from './stage-v37.mjs?v=395000';
 import * as T from 'three';
