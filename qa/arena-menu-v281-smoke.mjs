@@ -39,6 +39,9 @@ try{
    await p.locator('.tpBody[data-section="'+tab+'"]').waitFor();
    const fit=await p.evaluate(()=>{const m=document.querySelector('#modal.trainer387'),b=m.querySelector('.tpBody'),f=m.querySelector('.tpFooter'),n=m.querySelector('.tpTabs');const r=m.getBoundingClientRect();return b.scrollWidth<=b.clientWidth+1&&f.getBoundingClientRect().bottom<=r.bottom+1&&n.getBoundingClientRect().top>=r.top-1&&b.clientHeight>0});
    assert.ok(fit,'Passport layout '+tab+' '+width);
+   const staticFrame=await p.evaluate(()=>{const m=document.querySelector('#modal.trainer387'),b=m.querySelector('.tpBody'),h=m.querySelector('.tpHead'),n=m.querySelector('.tpTabs'),f=m.querySelector('.tpFooter'),o=document.querySelector('#overlay');const pos=()=>[m,h,n,f].map(el=>{const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height]});const first=JSON.stringify(pos());b.scrollTop=b.scrollHeight;const fixed=first===JSON.stringify(pos());b.scrollTop=0;return fixed&&getComputedStyle(m).overflowY==='hidden'&&getComputedStyle(b).overflowY==='auto'&&m.clientHeight===o.clientHeight&&[m,...m.querySelectorAll('*')].every(el=>getComputedStyle(el).animationName==='none'&&getComputedStyle(el).transitionDuration.split(',').every(t=>parseFloat(t)===0));});
+   assert.ok(staticFrame,'Static passport frame '+tab+' '+width);
+
    await p.screenshot({path:out+'/passport-'+tab+'-'+width+'.png'});
    if(tab==='history'){await p.locator('[data-te-filter="training"]').click();assert.equal(await p.locator('[data-te-filter="training"]').getAttribute('aria-pressed'),'true');}
    if(tab==='custom'){await p.locator('#tpName').fill('QA Arena');await p.locator('#tpNameForm button[type=submit]').click();await p.locator('#tpNameError').waitFor();assert.equal(await p.locator('#tpName').inputValue(),'QA Arena');}
@@ -66,7 +69,7 @@ try{
    await p.screenshot({path:out+'/summon-'+width+'-'+i+'.png'});
    await p.locator('#catalog281').click();
    // Check the authoritative current rarity and roster.
-   assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(248).rank),'SR');
+   assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(248).rank),'SSR');
    assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(417).rank),'R');
    assert.equal(await p.locator('.dex281 article').count(),expectedRoster.length);assert.deepEqual((await p.locator('.dex281 article img').evaluateAll(imgs=>imgs.map(im=>Number(im.dataset.sprite)))).sort((a,b)=>a-b),expectedRoster);
    await p.locator('#backBanner281').click();
