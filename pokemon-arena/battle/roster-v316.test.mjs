@@ -8,7 +8,7 @@ assert.equal(p.rankFor('SR',true),'SR');
 const ten=p.draw({count:10,pity:0,random:()=>.9});assert.equal(ten.result.at(-1).rank,'SR');assert.ok(ten.result.every(v=>p.permits(v.id,v.shiny)));
 assert.equal(p.draw({count:1,pity:99,random:()=>.9}).result[0].rank,'LEGEND');
 for(let i=0;i<1000;i++)for(const v of p.draw({count:10,pity:i%100}).result)assert.ok(p.permits(v.id,v.shiny));
-assert.deepEqual(p.modes,['free','training','tower','survival']);
+assert.deepEqual(p.modes,['ranked339','training','survival']);
 console.log('Curated roster, variants, odds, guarantee, and mode policy PASS');
 
 assert.equal(p.permits(448,true),true);assert.equal(p.permits(448,false),false);

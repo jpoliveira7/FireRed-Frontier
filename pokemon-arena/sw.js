@@ -1,7 +1,7 @@
 'use strict';
-const VERSION='45.0.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
-const RELEASE_BLOB='8f5c077cc5b19a1ad14dd6eddf48036f9518599d';
-const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','forest-223.jpg','battle/roster-v316.js?v=353200'];
+const VERSION='45.1.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
+const RELEASE_BLOB='e3d0922923d01f9cc16e3aca01127cc19484d9c3';
+const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','forest-223.jpg','battle/roster-v316.js?v=451000'];
 const urls=resources.map(p=>new URL(p,root).href);
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);
 function compareVersions(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]<y[i]?-1:1}return 0}
@@ -23,6 +23,6 @@ self.addEventListener('fetch',e=>{
   if(kind==='invalid')return unavailable();
   try{const response=await fetch(e.request,{cache:'no-store'});if(response.ok||response.status<500)return response}catch{}
   if(kind==='newer'){try{return await cachedGame(v)||unavailable()}catch{return unavailable()}}
-  try{const c=await caches.open(CACHE),key=p==='game.html'?urls[1]:p===''||p==='index.html'?urls[0]:p==='battle/roster-v316.js'?new URL('battle/roster-v316.js?v=353200',root).href:new URL(p,root).href;return await c.match(key)||unavailable()}catch{return unavailable()}
+  try{const c=await caches.open(CACHE),key=p==='game.html'?urls[1]:p===''||p==='index.html'?urls[0]:p==='battle/roster-v316.js'?new URL('battle/roster-v316.js?v=451000',root).href:new URL(p,root).href;return await c.match(key)||unavailable()}catch{return unavailable()}
  })());
 });

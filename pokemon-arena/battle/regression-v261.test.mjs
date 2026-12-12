@@ -9,15 +9,15 @@ const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filt
 for(const m of scripts)new Script(m[2],{filename:'game.html'});
 const source=html.slice(html.indexOf('function commitWaveReward(){'),html.indexOf('function survivalChoice(){'));
 assert.ok(source.startsWith('function commitWaveReward'));
-for(const mode of ['tower','survival'])for(const success of [true,false]){
- const initial={credits:100,tower:0,universe:{records:{survival:0}},xp:{25:10},exp373:0};
+for(const mode of ['survival'])for(const success of [true,false]){
+ const initial={credits:100,universe:{records:{survival:0}},xp:{25:10},exp373:0};
  const ctx={save:structuredClone(initial),mode,wave:3,selected:25,matchWins:0,console:{warn(){}},persist:()=>success};
  ctx.awardXp=(id,n)=>ctx.save.xp[id]+=n;
  ctx.creditExp373=(s,n)=>s.exp373+=n;
  assert.equal(runInNewContext(source+'\ncommitWaveReward()',ctx),success);
  assert.equal(ctx.matchWins,success?1:0);
  if(!success)assert.deepEqual(JSON.parse(JSON.stringify(ctx.save)),initial);
- else{assert.equal(ctx.save.credits,169);assert.equal(ctx.save.xp[25],35);assert.equal(ctx.save.exp373,25);assert.equal(mode==='tower'?ctx.save.tower:ctx.save.universe.records.survival,3);}
+ else{assert.equal(ctx.save.credits,169);assert.equal(ctx.save.xp[25],35);assert.equal(ctx.save.exp373,25);assert.equal(ctx.save.universe.records.survival,3);}
 }
 assert.ok(html.includes("if(r.type!=='arena20-v202-result'||!roundReady)return;"));
 assert.ok(html.includes("roundToken='';player.hp="));
