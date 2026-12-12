@@ -1,7 +1,7 @@
 'use strict';
-const VERSION='47.2.4',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
+const VERSION='47.2.5',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
 const RELEASE_BLOB='d7d6b3a55f230d49d4dc376e29035d7157eb8c0f';
-const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','forest-223.jpg','intro-fallback-4256.webp','battle/roster-v316.js?v=463000','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'];
+const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','forest-223.jpg','intro-fallback-4256.webp','battle/roster-v316.js?v=463000','intro-mobile.mp4?v=475000','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'];
 const urls=resources.map(p=>new URL(p,root).href);
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);
 function compareVersions(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]<y[i]?-1:1}return 0}
@@ -16,6 +16,19 @@ self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url),base=new URL(root);
  if(e.request.method!=='GET'||u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return;
  const p=u.pathname.slice(base.pathname.length);
+ if(p==='intro-mobile.mp4'&&u.searchParams.get('v')==='475000'){
+  e.respondWith((async()=>{
+   try{
+    const cache=await caches.open(CACHE),key=new URL('intro-mobile.mp4?v=475000',root).href,hit=await cache.match(key);
+    if(!hit)return fetch(e.request);
+    const range=e.request.headers.get('Range');if(!range)return hit;
+    const m=/^bytes=(\d+)-(\d*)$/.exec(range);if(!m)return fetch(e.request);
+    const bytes=await hit.arrayBuffer(),start=Number(m[1]),end=m[2]?Math.min(Number(m[2]),bytes.byteLength-1):bytes.byteLength-1;
+    if(start>=bytes.byteLength||end<start)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+bytes.byteLength}});
+    return new Response(bytes.slice(start,end+1),{status:206,headers:{'Content-Type':'video/mp4','Accept-Ranges':'bytes','Content-Length':String(end-start+1),'Content-Range':'bytes '+start+'-'+end+'/'+bytes.byteLength}})
+   }catch{return fetch(e.request)}
+  })());return;
+ }
  if(!['','index.html','game.html','manifest.webmanifest','icon.svg','forest-223.jpg','intro-fallback-4256.webp','battle/roster-v316.js','battle/index.html','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'].includes(p))return;
  e.respondWith((async()=>{
   const v=p==='game.html'?u.searchParams.get('v'):null,kind=p==='game.html'?gameRequestKind(v):null;
