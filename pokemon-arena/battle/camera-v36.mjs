@@ -32,9 +32,9 @@ export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,
   }
   focus=clamp(focus,.21,.62);
  }
- if(!sequence&&active?.kind==='super'&&!active.hit){
+ if(!sequence&&!reduceMotion&&active?.kind==='super'&&!active.hit){
  const prep=pulse(u,0,.25,.46),travel=pulse(u,.40,.55,.83);
- const profile=ultimateProfile392(active.species,active.signature,active.type);side+=(profile.seed-.5)*1.3*prep; height+=.24*(profile.height-1)*prep;radius+=.27*(profile.width-1)*prep;focus=clamp(focus-.13*prep+.11*travel,.18,.64);height-=.23*prep;radius-=.31*travel;
+ const profile=ultimateProfile392(active.species,active.signature,active.type);side+=(profile.seed-.5)*1.3*prep; height+=.24*(profile.height-1)*prep;radius+=.27*(profile.width-1)*prep;focus=clamp(focus-.13*prep+.11*travel,.18,.64);height-=.23*prep;radius-=.31*travel;side+=.26*travel;focus=clamp(focus+.08*travel,.18,.70);
  }
  if(!sequence&&!reduceMotion&&!hit){
   const rival=enemyAttack?.projectile;

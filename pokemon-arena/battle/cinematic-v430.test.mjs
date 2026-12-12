@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cinematic43} from './cinematic-v430.mjs';
+import {pick41,outcome41} from './advanced-ai-v412.mjs';
+const palette=()=>[1,2,3], base={player:{x:0,z:2},enemy:{x:0,z:-2},playerHeight:1.4,enemyHeight:2};
+test('charge, super, confirmed impact and sequence generate bounded finite geometry',()=>{for(const low of [false,true])for(const reduceMotion of [false,true])for(const opts of [{charge:true,energy:80},{active:{kind:'super',t:1,dur:2.8}},{active:{kind:'super',launched:true,t:2,dur:2.8},projectiles:[{kind:'super',x:0,z:0,vx:0,vz:-1,y:1}]},{fx:[{actual:true,kind:'super',t:.15,x:0,z:-2}]},{sequence:{kind:'result',t:1,duration:2.65},result:1},{sequence:{kind:'start',t:.5,duration:2.6}}]){const v=cinematic43({...base,...opts,reduceMotion},low,palette);assert(v.sprites.length+v.lines.length+v.rings.length>0);assert(v.sprites.length<=30&&v.lines.length<=30&&v.rings.length<=6);for(const q of v.sprites)assert([q.x,q.y,q.z,q.size,q.alpha].every(Number.isFinite));}});
+test('miss and idle do not invent impacts',()=>assert.deepEqual(cinematic43({...base,fx:[{kind:'super',actual:false,t:.1}]},false,palette),{sprites:[],lines:[],rings:[],lights:[]}));
+test('AI selects a valid readable attack across distances',()=>{const m={};outcome41(m,'ranged','block');for(const dist of [1.1,3,7])for(let i=0;i<100;i++){const a=pick41({ai41:m.ai41,label:'Desafio',wind:1.12,launch:.22,aim:.16,contact405:1.05},dist,false,()=>i/100);assert(['melee','quick','ranged','power'].includes(a.kind));assert(a.wind>=.82);if(dist>3.3)assert.notEqual(a.kind,'melee');}});

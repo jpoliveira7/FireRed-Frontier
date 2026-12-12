@@ -1,5 +1,5 @@
 // Difficulty modifies the rival, not the player's movement or attack animations.
-import {pick41} from './advanced-ai-v412.mjs?v=426000';
+import {pick41} from './advanced-ai-v412.mjs?v=430000';
 export const profiles={
  easy:{label:'Treino',wind:1.75,launch:.34,projectile:6.8,damage:.45,rest:3.5,recovery:.95,move:0.85,range:4.7,interrupt:2.2,pressure:0,aim:0,guard:0,vanish:42},
  normal:{label:'Normal',wind:1.30,launch:.23,projectile:9,damage:.72,rest:2.25,recovery:.70,move:1.35,range:4.5,interrupt:1.15,pressure:.18,aim:.08,guard:.12,vanish:32},
