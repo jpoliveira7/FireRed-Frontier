@@ -2,10 +2,10 @@
 export function cinematicStrike4258(a,p,e,shots,low,emit,line,height=1.4,width=1){
  const type=a?.type,kind=a?.kind,types=['electric','fire','water','grass','ice','psychic','flying','dragon'];
  if(!types.includes(type)||!['shot','bolt'].includes(kind))return false;
- const s=shots?.find(v=>!v.dead&&Number.isFinite(v.x)&&Number.isFinite(v.z));if(!s||a.hit)return true;
- const scale=Math.max(.38,Math.min(1.25,Math.sqrt(Math.max(.1,height)*Math.max(.1,width))*.7)),dx=s.x-p.x,dz=s.z-p.z,dist=Math.hypot(dx,dz),v=Math.hypot(s.vx||0,s.vz||0),ux=dist>.035?dx/dist:v?(s.vx||0)/v:0,uz=dist>.035?dz/dist:v?(s.vz||0)/v:1;
- if(dist<.035)return true;
- const n=low?6:11,t=Number.isFinite(a.t)?a.t:0,h=Math.max(.16,height*.58),len=Math.min(dist,Math.max(1.3,scale*3.4)),R=scale;
+ const s=shots?.find(v=>!v.dead&&Number.isFinite(v.x)&&Number.isFinite(v.z));if(!s||a.hit)return false;
+ const scale=Math.max(.65,Math.min(1.25,Math.sqrt(Math.max(.1,height)*Math.max(.1,width))*.85)),dx=s.x-p.x,dz=s.z-p.z,dist=Math.hypot(dx,dz),v=Math.hypot(s.vx||0,s.vz||0),ux=dist>.035?dx/dist:v?(s.vx||0)/v:0,uz=dist>.035?dz/dist:v?(s.vz||0)/v:1;
+ if(dist<.035)return false;
+ const n=low?6:11,t=Number.isFinite(a.t)?a.t:0,h=Math.max(.30,height*.58),len=Math.min(dist,Math.max(1.3,scale*3.4)),R=scale;
  const at=(u,side=0,up=0)=>[s.x-ux*len*(1-u)-uz*side*R,Math.max(.04,h+up*R),s.z-uz*len*(1-u)+ux*side*R];
  const L=(a,b,c,r)=>{if(Math.hypot(...a.map((x,i)=>x-b[i]))>1e-5)line(a,b,c,r*R)};
  const E=(a,x,y,z,c,alpha)=>emit(a,[x*R,y*R,z*R],c,alpha);

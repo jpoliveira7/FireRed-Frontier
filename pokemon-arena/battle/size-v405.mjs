@@ -16,6 +16,6 @@ export function dimensions405(id,box,legacyHeight=1.4){
 export function radius405(width,height){return clamp(Math.min(width*.34,height*.64+.16),.055,2.4);}
 export function spacing405(a,b){
  const ra=radius405(a.width,a.height),rb=radius405(b.width,b.height),contact=ra+rb+.10;
- const idle=contact+clamp(.65+(a.height+b.height)*.22,.7,1.9);
+ const idle=Math.max(2.65,contact+clamp(1.10+(a.height+b.height)*.30,1.1,2.25));
  return {contact,idle,preferred:Math.min(7,idle+.65),playerRadius:ra,enemyRadius:rb};
 }

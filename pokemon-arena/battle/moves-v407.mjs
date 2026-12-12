@@ -1,4 +1,4 @@
-import {cinematicStrike4258} from './cinematic-strikes-v4258.mjs?v=425800';
+import {cinematicStrike4258} from './cinematic-strikes-v4258.mjs?v=425900';
 function clamp407(v,min=0,max=1){return Math.max(min,Math.min(max,Number.isFinite(v)?v:min))}
 function motif407(a={}){
  const n=String(a.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),k=a.kind;
