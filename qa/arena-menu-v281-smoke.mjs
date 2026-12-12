@@ -30,6 +30,21 @@ try{
   await p.locator('[data-rewardtab281="daily"]').click();
   await p.screenshot({path:out+'/rewards-'+width+'.png'});
   await p.locator('#rewardClose28').click();
+  // 47.4 passport: all five tabs, visible fixed controls, local customization, no overflow.
+  await p.locator('#profile').click();
+  await p.locator('#modal.trainer387 .tpBody[data-section="overview"]').waitFor();
+  assert.equal(await p.locator('.tpTabs button').count(),5);
+  for(const tab of ['goals','awards','history','custom','overview']){
+   await p.locator('.tpTabs [data-te-tab="'+tab+'"]').click();
+   await p.locator('.tpBody[data-section="'+tab+'"]').waitFor();
+   const fit=await p.evaluate(()=>{const m=document.querySelector('#modal.trainer387'),b=m.querySelector('.tpBody'),f=m.querySelector('.tpFooter'),n=m.querySelector('.tpTabs');const r=m.getBoundingClientRect();return b.scrollWidth<=b.clientWidth+1&&f.getBoundingClientRect().bottom<=r.bottom+1&&n.getBoundingClientRect().top>=r.top-1&&b.clientHeight>0});
+   assert.ok(fit,'Passport layout '+tab+' '+width);
+   await p.screenshot({path:out+'/passport-'+tab+'-'+width+'.png'});
+   if(tab==='history'){await p.locator('[data-te-filter="training"]').click();assert.equal(await p.locator('[data-te-filter="training"]').getAttribute('aria-pressed'),'true');}
+   if(tab==='custom'){await p.locator('#tpName').fill('QA Arena');await p.locator('#tpNameForm button[type=submit]').click();await p.locator('#tpNameError').waitFor();assert.equal(await p.locator('#tpName').inputValue(),'QA Arena');}
+  }
+  await p.locator('#teClose').click();
+
   // Wallet regression: both balances must remain visible and within the lobby header.
   await p.locator('#wallet381').waitFor();
   await p.waitForFunction(()=>/^\d+ Yenes$/.test(document.querySelector('#balance')?.textContent||'')&&/^\d+ EXP$/.test(document.querySelector('#expWallet381')?.textContent||''));
