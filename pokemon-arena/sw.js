@@ -1,6 +1,6 @@
 'use strict';
-const VERSION='48.1.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
-const RELEASE_BLOB='d573ca6671ebb15e030dc5feb2b1733d8e432f21';
+const VERSION='48.2.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
+const RELEASE_BLOB='5ef5ba1123623ce2e78e7f03289ce31d556ef0b8';
 const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','forest-223.jpg','intro-poster-4730.webp','battle/roster-v316.js?v=463000','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'];
 const urls=resources.map(p=>new URL(p,root).href);
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);

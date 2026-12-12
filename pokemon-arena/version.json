@@ -1,8 +1,8 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "48.1.0",
+  "version": "48.2.0",
   "game": "game.html",
-  "gameBlob": "d573ca6671ebb15e030dc5feb2b1733d8e432f21",
-  "gameVersion": "48.1.0"
+  "gameBlob": "5ef5ba1123623ce2e78e7f03289ce31d556ef0b8",
+  "gameVersion": "48.2.0"
 }
