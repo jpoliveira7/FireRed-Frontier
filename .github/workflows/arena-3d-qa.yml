@@ -43,6 +43,7 @@ jobs:
       - run: node qa/arena-iv-372.test.mjs
       - run: node qa/arena-exp-373.test.mjs
       - run: node --test pokemon-arena/battle/combat-revolution-v590.test.mjs
+      - run: node --test pokemon-arena/battle/combat-stability-v5901.test.mjs pokemon-arena/battle/contact-stability-v441.test.mjs pokemon-arena/battle/contact-budget-v394.test.mjs
       - run: node scripts/arena-release.mjs
       - run: node pokemon-arena/battle/regression-v261.test.mjs
       - run: node pokemon-arena/battle/model-audit-v260.mjs > model-audit.json
