@@ -3,11 +3,13 @@ const slot='league-device:'+id;
 let connecting;
 async function deviceSession(){
  await ready;
- if(session)return {token:session.token,party:readParty()};
+
  if(blocked)throw Error('Ativa o armazenamento do dispositivo para jogar online.');
  if(profiles.read().active!==id)throw Error('O treinador mudou. Reabre o jogo.');
+ const roster={party:readParty(),owned:readOwned()};
+ if(session)return {token:session.token,...roster};
  const trainer=local()?.trainerProfile?.name?.trim()||'Treinador';
- const result=token=>({token,trainer,party:readParty()});
+ const result=token=>({token,trainer,...roster});
  let device=await record(undefined,slot);
  if(device?.token)return result(device.token);
  const health=await fetch(base+'/health',{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(60000)});

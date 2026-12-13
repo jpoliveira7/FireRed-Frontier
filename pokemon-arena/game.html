@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="54.0.1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer ui54,mode481,fixed48,lobby420,aurora;
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="54.0.2"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer ui54,mode481,fixed48,lobby420,aurora;
 @layer mode481{
 #app #arenaModes240 #modes button[data-mode]{display:grid!important;grid-template-columns:60% 40%!important;grid-template-rows:auto auto!important;align-content:center!important;align-items:center!important;justify-items:start!important;gap:8px 0!important;padding:0 0 0 clamp(14px,4vw,25px)!important;text-align:left!important;border-radius:18px!important;box-shadow:inset 3px 0 var(--tileTint)!important;background:radial-gradient(ellipse at 86% 60%,var(--tileTint),transparent 61%),linear-gradient(112deg,#11273b,#0c192c)!important}
 #app #arenaModes240 #modes button[data-mode] .modecopy{grid-area:1/1!important;display:block!important;position:static!important;padding:0!important;margin:0!important;align-self:end!important;width:100%!important;max-width:none!important;transform:none!important;font-size:clamp(16px,5vw,25px)!important;line-height:1.13!important}
@@ -6278,7 +6278,7 @@ label.textContent=({online54:'Jogadores reais · Beta',story460:progress===360?'
 
  const accounts=document.createElement('dialog');accounts.id='arenaAccounts52';accounts.setAttribute('aria-labelledby','acTitle52');document.body.append(accounts);
  /* START54 */
-function installAccount54({id,key,profiles,readParty,ensureLocal,reload}){
+function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reload}){
  const base='https://pokemon-arena-league-beta.onrender.com',dbName='arena-session54';
  const db=new Promise((ok,fail)=>{
   const q=indexedDB.open(dbName,1);
@@ -6426,11 +6426,13 @@ const slot='league-device:'+id;
 let connecting;
 async function deviceSession(){
  await ready;
- if(session)return {token:session.token,party:readParty()};
+
  if(blocked)throw Error('Ativa o armazenamento do dispositivo para jogar online.');
  if(profiles.read().active!==id)throw Error('O treinador mudou. Reabre o jogo.');
+ const roster={party:readParty(),owned:readOwned()};
+ if(session)return {token:session.token,...roster};
  const trainer=local()?.trainerProfile?.name?.trim()||'Treinador';
- const result=token=>({token,trainer,party:readParty()});
+ const result=token=>({token,trainer,...roster});
  let device=await record(undefined,slot);
  if(device?.token)return result(device.token);
  const health=await fetch(base+'/health',{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(60000)});
@@ -6571,6 +6573,7 @@ nav button{display:flex;flex-direction:column;justify-content:center;gap:3px;fon
 }
 
  installAccount54({id:arenaProfileId52,profiles:ArenaLocalProfiles52,key:ArenaLocalProfiles52.key(arenaProfileId52),readParty:activeParty316,
+ readOwned:()=>activeOwned316().map(id=>({id,lv:level(id),type:byId(id).t})),
  ensureLocal(name){if(!existing()){save.trainerProfile={name,createdAt:new Date().toISOString()};if(!persist())throw Error('Falha ao guardar perfil.');update()}},
  reload:()=>reloadAccount()});
  installLobby54();

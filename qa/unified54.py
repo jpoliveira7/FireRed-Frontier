@@ -32,7 +32,7 @@ with ExitStack() as stack:
   c.route('**/*',lambda r:route(r) if r.request.url.startswith('https:') else r.continue_())
   c.route_web_socket('**/*',lambda ws:ws.on_message(lambda msg:None))
   t.goto('http://127.0.0.1:'+str(server.server_port))
-  t.evaluate("""credits=>localStorage.setItem('arena-legends-v1',JSON.stringify({trainerProfile:{name:credits===1790?'Jp':'Johnny'},owned:[25,4],party:[25,4],credits,xp:{25:100},firstSummonFlow53:1}))""",credits)
+  t.evaluate("""credits=>localStorage.setItem('arena-legends-v1',JSON.stringify({trainerProfile:{name:credits===1790?'Jp':'Johnny'},owned:[25,4,133],party:[25,4],credits,xp:{25:100},firstSummonFlow53:1}))""",credits)
   t.reload()
   return t,t.frame_locator('#game')
  def click(f,sel):f.locator(sel).first.click()
@@ -58,7 +58,24 @@ with ExitStack() as stack:
    assert league.locator('#trainer').inner_text()=='Jp'
    assert not league.locator('#register').count()
    t.wait_for_timeout(300)
-   t.screenshot(path='/tmp/auto54.png')
+   league.locator('#pokemon:enabled').wait_for()
+   active=league.locator('#pokemon');reserve=league.locator('#reserve')
+   assert active.locator('option').all_text_contents()==['Pikachu · Nv. 2','Charmander · Nv. 1','Eevee · Nv. 1'],active.inner_text()
+   assert reserve.input_value()=='4'
+   assert reserve.locator('option').evaluate_all('os=>os.map(o=>o.value)')==['0','4','133']
+   if t.viewport_size['width']==393:t.set_viewport_size(dict(width=393,height=740))
+   t.wait_for_timeout(200)
+   t.screenshot(path='/tmp/owned'+str(t.viewport_size['width'])+'.png')
+   assert reserve.evaluate('''r=>{const b=r.getBoundingClientRect();return b.height>=44&&b.bottom<=document.querySelector('.mode-grid').getBoundingClientRect().top&&[2,b.height/2,b.height-2].every(y=>document.elementFromPoint(b.x+b.width/2,b.y+y)===r)}''')
+   active.select_option('4')
+   assert reserve.input_value()=='0'
+   assert reserve.locator('option').evaluate_all('os=>os.map(o=>o.value)')==['0','25','133']
+   reserve.select_option('133')
+   assert reserve.input_value()=='133'
+   click(league,'#room')
+   league.locator('#cancel:visible').wait_for()
+   click(league,'#cancel')
+   league.locator('#cancel').wait_for(state='hidden')
    click(league,'#returnGame')
    t.locator('#arenaPvpPanel').wait_for(state='detached')
   enter('[data-go=arenaPvpOnline]')
@@ -75,11 +92,21 @@ with ExitStack() as stack:
    assert db.execute('select count(*) from users').fetchone()[0]==1
    db.execute('delete from sessions')
   enter('[data-go=arenaPvpOnline]')
+  t.evaluate('''()=>{const key="arena-legends-v1",s=JSON.parse(localStorage[key]);s.owned=[25];s.party=[25];localStorage[key]=JSON.stringify(s)}''')
+  t.reload();lobby(f)
+  click(f,'[data-go=arenaPvpOnline]')
+  single=t.frame_locator('#arenaPvpPanel iframe')
+  single.locator('#pokemon:enabled').wait_for()
+  assert single.locator('#pokemon option').all_text_contents()==['Pikachu · Nv. 2']
+  assert single.locator('#reserve').is_disabled()
+  assert single.locator('#reserve option').all_text_contents()==['Sem reserva']
+  assert single.locator('#casual').is_enabled()
+  click(single,'#returnGame')
   assert sum(u.endswith('/login') for u in requests)==1,requests
   assert sum(u.endswith('/register') for u in requests)==1,requests
   assert t.evaluate("JSON.parse(localStorage['arena-legends-v1']).credits")==1790
   assert not errors,errors
-  print('PASS Jp one-tap online from lobby and mode selector, retained identity and progress')
+  print('PASS Jp direct entry, ownership, levels, reserve switch, private room, single Pokémon, session expiry')
   browser.close()
   raise SystemExit(0)
  t,f=device(500);auth(f,'register')

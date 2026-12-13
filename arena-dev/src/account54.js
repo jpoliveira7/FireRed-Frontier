@@ -1,4 +1,4 @@
-function installAccount54({id,key,profiles,readParty,ensureLocal,reload}){
+function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reload}){
  const base='https://pokemon-arena-league-beta.onrender.com',dbName='arena-session54';
  const db=new Promise((ok,fail)=>{
   const q=indexedDB.open(dbName,1);

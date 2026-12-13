@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "54.0.1",
+  "version": "54.0.2",
   "game": "game.html",
-  "gameBlob": "a92bfd1e20b97eeaecdab9227df683b102d96c15",
-  "gameVersion": "54.0.1",
+  "gameBlob": "183d72bded71d57e91d4ca50812b5aa5e13a6a14",
+  "gameVersion": "54.0.2",
   "edition": "Unified Premium Edition"
 }
