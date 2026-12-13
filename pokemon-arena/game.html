@@ -6496,8 +6496,10 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
  }
  function schedule(){
   clearTimeout(timer);
-  timer=setTimeout(async()=>{await ready;if(!session?.revision||session.conflict)return;
+  timer=setTimeout(async()=>{await ready;if(session?.conflict)return;
    if(busy){pending=true;return}
+   if(cloud56&&!session&&local()?.trainerProfile&&!signedOut)return run(()=>connectLeague());
+   if(!session?.revision)return;
    await run(()=>upload(session.revision));
   },2400);
  }
@@ -6526,6 +6528,7 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
   el('choices').replaceChildren();
   if(!there){if(!here?.trainerProfile){status('Guarda o nome local antes de sincronizar.');return}
    status('Primeira ligação · '+here.trainerProfile.name);
+   if(cloud56){backup(here);return upload(0)}
    choose('Guardar esta aventura na nuvem',()=>{backup(local());return upload(0)});return}
   if(JSON.stringify(there)===JSON.stringify(here)){
    session={...session,revision:remote.revision,last:JSON.stringify(here),conflict:false};await record(session);draw();status('Sincronizado · revisão '+remote.revision);return
@@ -6587,7 +6590,7 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
   if(launch&&!r.recoveryCode&&!el('choices').children.length){const next=launch;launch=null;dialog.close();next()}
  })};
  el('sync').onclick=()=>run(compare);
- el('exit').onclick=()=>run(async()=>{try{await request('logout',{})}finally{await record(null);session=null;launch=null;draw();status('Sessão terminada neste dispositivo.')}});
+ el('exit').onclick=()=>run(async()=>{signedOut=true;try{await request('logout',{})}finally{await record(null);session=null;launch=null;draw();status('Sessão terminada neste dispositivo.')}});
  async function open(next){
   await ready;launch=next;draw();status(blocked?'Armazenamento indisponível.':'');
   if(!session){const nick=local()?.trainerProfile?.name||'';fields.name.value=/^[A-Za-z0-9_]{3,20}$/.test(nick)?nick:'';}
@@ -6596,13 +6599,46 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
  }
  // An existing linked account takes priority. A device identity is private to one local profile.
 const slot='league-device:'+id;
-let connecting;
+let connecting,signedOut=false;
+const cloudSlot='cloud-device:'+id;
+async function cloudDeviceSession(){
+ if(!local()?.trainerProfile)throw Error('Guarda primeiro o nome do treinador.');
+ const trainer=local().trainerProfile.name.trim();
+ const health=await fetch(base+'/health',{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(60000)});
+ const info=await health.json();if(!health.ok||!info.ok||!info.cloud||info.demo)throw Error('A Liga definitiva está indisponível. O progresso local está guardado.');
+ let device=await record(undefined,cloudSlot);
+ if(!device){const random=()=>crypto.randomUUID().replaceAll('-','');const prefix=trainer.normalize('NFD').replace(/[^a-zA-Z0-9]/g,'').slice(0,7)||'Arena';device={name:prefix+'_'+random().slice(0,12),password:random()+random(),pending:true};await record(device,cloudSlot)}
+ const identity={name:device.name,password:device.password};let reply;
+ try{reply=await request(device.pending?'register':'login',identity,null)}catch(e){if(device.pending&&e.status===409)reply=await request('login',identity,null);else throw e}
+ if(!/^[a-f0-9]{64}$/.test(reply.arenaToken)||reply.profile?.name!==device.name)throw Error('Sessão inválida.');
+ await record({...device,pending:false,recoveryCode:reply.recoveryCode||device.recoveryCode||null},cloudSlot);
+ session={name:device.name,token:reply.arenaToken,demo:false,automatic:true};await record(session);draw();
+}
+async function syncLegacyAuto(){
+ if(!session?.revision||session.conflict||session.imported57||session.migrationChecked58)return;
+ const linked=await record(undefined,id,true),guest=await record(undefined,slot,true),candidates=[linked,guest].filter(x=>x?.token||x?.password);
+ if(candidates.length!==1){if(candidates.length===0){session.migrationChecked58=true;await record(session)}return}
+ const old=candidates[0];let token=old.token;
+ try{if(old.password){try{if(!token)throw Object.assign(Error('Sessão antiga'),{status:401});await request('state',undefined,{token},beta)}catch(e){if(e.status!==401)throw e;token=(await request('login',{name:old.name,password:old.password},null,beta)).arenaToken}}
+ const preview=await request('legacy57',{legacyToken:token});if(preview.name!==old.name)throw Error('Identidade antiga incompatível.');
+ if(profiles.read().active!==id||(await record())?.token!==session.token)throw Error('Perfil alterado.');
+ await request('legacy57',{legacyToken:token,confirm:preview.name});session.imported57=true;await record(session);draw();
+ }catch(e){status('Aventura preservada. Liga anterior: '+e.message);}
+}
 async function deviceSession(){
  await ready;
 
  if(blocked)throw Error('Ativa o armazenamento do dispositivo para jogar online.');
  if(profiles.read().active!==id)throw Error('O treinador mudou. Reabre o jogo.');
  const roster={party:readParty(),owned:readOwned()};
+ if(cloud56){
+  signedOut=false;
+  if(!session)await cloudDeviceSession();
+  try{await compare()}catch(e){if(e.status!==401||!await record(undefined,cloudSlot))throw e;await cloudDeviceSession();await compare()}
+  if(!session?.revision||session.conflict)throw Error('A gravação precisa de resolução em Conta. O progresso local está guardado.');
+  await syncLegacyAuto();
+  return {token:session.token,cloud56:true,trainer:local()?.trainerProfile?.name,...roster};
+ }
  if(session)return {token:session.token,cloud56,...roster};
  const linked=cloud56?await record(undefined,id,true):null;
  if(linked?.token)return {token:linked.token,...roster};
@@ -6675,9 +6711,9 @@ async function expireLeague(token){
   choose('Abrir Liga anterior',()=>{parent.location.assign('/?legacy=1')});
   choose('Cancelar',compare);
  });
- if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 57'}
+ if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 58'}
  window.Arena54={open,changed:schedule,league:async next=>{await ready;next()},credentials:connectLeague,expired:expireLeague};
- ready.then(()=>{if(session?.revision)run(compare)});
+ ready.then(()=>{if(session?.revision)run(compare);else if(cloud56&&local()?.trainerProfile&&!blocked)schedule()});
 }
 function installLobby54(){
  const host=document.createElement('arena-lobby');
