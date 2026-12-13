@@ -7,3 +7,6 @@ test('anti-farm and action validation',()=>{const f=[fighter(4),fighter(25)];ass
 
 import {typeMultiplier,distance,roster} from './core.mjs';
 test('range, movement and typed attacks',()=>{let a=fighter(4),b=fighter(25);a.z=3;b.z=-3;a.pending='strike';let e=step([a,b]);assert.equal(e[0].miss,true);assert.equal(b.hp,96);a.cool=0;a.pending='forward';step([a,b]);assert.ok(distance(a,b)<6);a.cool=0;a.pending='skill';a.z=1;b.z=-1;const ev=step([a,b]);assert.equal(ev[0].name,roster[4].moves.skill.name);assert.ok(b.hp<96);assert.equal(typeMultiplier('water',['fire']),1.6);assert.equal(typeMultiplier('electric',['ground']),.5);a.x=3.5;a.cool=0;a.pending='back';step([a,b]);assert.ok(Math.abs(a.x)<=3.5)});
+
+import {seasonPrize,streakBonus,divisionLabel} from './core.mjs';
+test('championship rewards and streak milestones',()=>{assert.equal(seasonPrize(3000,4,1),null);assert.equal(seasonPrize(3000,5,1).coins,25000);assert.match(seasonPrize(3000,5,1).title,/Top 10/);assert.equal(seasonPrize(0,5,99).coins,500);assert.equal(streakBonus(2,2).coins,250);assert.equal(streakBonus(2,5).coins,0);assert.equal(streakBonus(4,4).coins,500);assert.equal(streakBonus(9,9).coins,1500);assert.equal(divisionLabel(500),'Prata III');assert.equal(divisionLabel(850),'Prata I')});

@@ -21,3 +21,8 @@ const RANGE={strike:2.6,skill:4.2,heavy:6};
 export function submitAction(f,action){if(!Object.hasOwn(ACTION_COST,action))return 'Ação inválida';if(f.pending||f.cool)return 'Aguarda a recuperação';if(f.energy<ACTION_COST[action])return 'Energia insuficiente';f.pending=action;return null}
 export function competitiveEligible(m,prior,elapsed){return m.mode==='ranked'&&prior<2&&elapsed>=15000&&m.fighters.every(f=>f.actions>=3&&f.damage>=10)}
 export function victoryBonus(previousWins,firstToday){const milestone={25:3000,50:7500,100:15000}[previousWins+1]||0;return {daily:firstToday?300:0,milestone,total:(firstToday?300:0)+milestone}}
+
+export const seasonPrizes=Object.freeze([500,1500,3000,5000,8000,15000,25000]);
+export function seasonPrize(points,wins,place){if(wins<5)return null;const tier=rank(points)[0],index=ranks.findIndex(r=>r[0]===tier);return {tier,coins:seasonPrizes[index],title:place<=10?'Top 10 · '+tier: index>=5?'Campeão · '+tier:null}}
+export function streakBonus(streak,best){const next=streak+1;return {streak:next,best:Math.max(best,next),coins:next>best?({3:250,5:500,10:1500}[next]||0):0}}
+export const divisionLabel=points=>{const r=rank(points);return r[0]==='Lenda'?r[0]:r[0]+' '+['III','II','I'][Math.min(2,Math.floor((points-r[1])/167))]};

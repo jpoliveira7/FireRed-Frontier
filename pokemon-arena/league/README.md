@@ -13,3 +13,6 @@ All curated roster IDs are available in the independent league, using bounded co
 
 ## Combat update 0.4
 Three species-specific attack names/types from the current roster, bounded type effectiveness (0.5–1.6 for arcade balance; not canonical immunity), server-validated range and directional movement, collision separation, energy costs, persistent short event history and interpolated positions in the original camera preview. Ranked normalized stats retained. No team switching, full original combo/physics, 3D device verification or production deployment yet.
+
+## Championship 0.5
+Division subdivisions III/II/I, streak milestones 3/5/10 awarded once per season, monthly prizes based on highest tier and at least five eligible wins, claim transactions and unique claims, historical match results and coin ledger. Top 10 title uses final points/wins and deterministic tiebreaker; titles recorded in claim history, not yet rendered as cosmetics in the main game. Rewards are league-only. Season prizes are claimable for the latest 24 qualifying seasons. No skins, summons, Pokémon grants or economy bridge yet.
