@@ -20,17 +20,17 @@ try{
   await p.addInitScript(()=>{localStorage.setItem('arena-legends-v1',JSON.stringify({owned:[4,25,68,133],party:[25,68],credits:5000,xp:{},balls:220,trainerProfile:{name:'QA',createdAt:'2026-01-01'},quality:'low'}))});
   await p.goto(origin+'/game.html?qa=1',{waitUntil:'domcontentloaded'});
   try{await p.locator('#tgSubmit').click({timeout:30000});}catch(e){console.error('Startup errors:',errors);await p.screenshot({path:out+'/startup-failure-'+width+'.png'}).catch(()=>{});throw e;}
-  await p.locator('.rewardMenu281').waitFor();
+  await p.locator('#modal.prizes541 .club541').waitFor();
   await p.locator('#rewardClose28').click();
   await p.locator('#partyBtn').click();
-  const party=p.locator('#modal.party371');await party.waitFor();assert.equal(await party.locator('.partyGrid371>article').count(),6);const g=await party.locator('.partyGrid371').boundingBox();for(const b of await party.locator('.partyGrid371>article').all()){const r=await b.boundingBox();assert.ok(r&&g&&r.y>=g.y-1&&r.y+r.height<=g.y+g.height+1,'team card clipped')}await party.locator('.partyTabs371 [data-party-tab="reserve"]').click();assert.equal(await party.locator('.partyGrid371>article').count(),6);await party.locator('[data-party-tab="synergy"]').click();await party.locator('#synergy336').waitFor();await party.locator('[data-party-tab="team"]').click();
-  await p.locator('[data-aca316="68"]').first().click();
+  const party=p.locator('#modal.party5803');await party.waitFor();const slots=party.locator('.p58grid > [data-slot]');assert.equal(await slots.count(),6);const g=await party.locator('.p58grid').boundingBox();for(const b of await slots.all()){const r=await b.boundingBox();assert.ok(r&&g&&r.x>=g.x-1&&r.y>=g.y-1&&r.x+r.width<=g.x+g.width+1&&r.y+r.height<=g.y+g.height+1,'team card clipped')}await party.locator('#partyResTab5803').click();await party.locator('#partyResPanel5803').waitFor();assert.equal(await slots.count(),6);await party.locator('#partySynTab5803').click();await party.locator('#synergy336').waitFor();await party.locator('#partyResTab5803').click();await party.locator('#partyResPanel5803').waitFor();
+  await p.locator('[data-profile="68"]').first().click();
   const modal=p.locator('#modal.studio370');
   await modal.waitFor();
   assert.equal(await modal.locator('.studioTabs370 > button').count(),3);const hero=await modal.locator('#studioVisual381').boundingBox();assert.ok(hero&&hero.height>0,'persistent model stage absent');
   const footer=await modal.locator('.studioFoot370').boundingBox();
   assert.ok(footer&&footer.y+footer.height<=height+1,'footer overflow');
-  async function tab(key){await modal.locator('[data-studio-tab="'+key+'"]').click();await modal.locator('#academy242-'+key).waitFor();assert.equal(await modal.locator('.studioPane370:visible').count(),1);const stage=await modal.locator('#studioVisual381').boundingBox();assert.ok(stage&&Math.abs(stage.y-hero.y)<=1&&Math.abs(stage.height-hero.height)<=1,'model stage moved');const foot=await modal.locator('.studioFoot370').boundingBox();assert.ok(Math.abs(foot.y-footer.y)<=1,'footer moved');assert.equal(await modal.locator('#academyTrain').isVisible(),true);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
+  async function tab(key){await modal.locator('[data-studio-tab="'+key+'"]:visible').click();await modal.locator('#academy242-'+key).waitFor();assert.equal(await modal.locator('.studioPane370:visible').count(),1);const stage=await modal.locator('#studioVisual381').boundingBox();assert.ok(stage&&Math.abs(stage.y-hero.y)<=1&&Math.abs(stage.height-hero.height)<=1,'model stage moved');const foot=await modal.locator('.studioFoot370').boundingBox();assert.ok(Math.abs(foot.y-footer.y)<=1,'footer moved');assert.equal(await modal.locator('#academyTrain').isVisible(),true);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
   await tab('profile');await p.screenshot({path:out+'/profile-'+width+'.png'});
   await tab('stats');assert.equal(await modal.locator('meter').count(),6);
   await p.screenshot({path:out+'/stats-'+width+'.png'});
@@ -45,7 +45,7 @@ try{
   await modal.locator('#studioNext370').click();assert.equal(await modal.locator('#studioNext370').isEnabled(),false);
   await modal.locator('#studioPrev370').click();assert.equal(await modal.locator('#studioPage370').innerText(),'2 / 3');
   await p.screenshot({path:out+'/moves-'+width+'.png'});
-  await modal.locator('#academyBack').click();await p.locator('[data-aca316="68"]').first().waitFor();
+  await modal.locator('#academyBack').click();await p.locator('[data-profile="68"]').first().waitFor();
   assert.equal(errors.length,0,errors.join('; '));console.log('Studio 38.1 '+width+'x'+height+' PASS');await c.close();
  }
 }finally{await browser.close()}
