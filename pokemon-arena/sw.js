@@ -1,7 +1,7 @@
 'use strict';
-const VERSION='53.0.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
-const RELEASE_BLOB='008d35bdd61dcf4148fc3eb4bbe1dd0955cd0799';
-const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','forest-223.jpg','intro-poster-4730.webp','battle/roster-v316.js?v=510000','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'];
+const VERSION='53.0.1',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
+const RELEASE_BLOB='515814b1c77f916b57cfb1b838a79e6074423ebe';
+const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','forest-223.jpg','intro-poster-4730.webp','battle/roster-v316.js?v=530100','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'];
 const urls=resources.map(p=>new URL(p,root).href);
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);
 function compareVersions(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]<y[i]?-1:1}return 0}
@@ -38,9 +38,9 @@ self.addEventListener('fetch',e=>{
   if(kind==='invalid')return unavailable();
   // The installed game's bytes are pinned to this worker's release, even while a newer release is being deployed.
   if(kind==='current'){try{const hit=await cachedGame(VERSION);if(hit?.ok)return hit;const response=await fetch(e.request,{cache:'no-store'});return await verifiedGame(response)?response:unavailable()}catch{return unavailable()}}
-  if(p==='battle/roster-v316.js'&&u.searchParams.get('v')==='510000'||p==='intro-poster-4730.webp'){try{const hit=await (await caches.open(CACHE)).match(u.href);if(hit?.ok)return hit}catch{}}
+  if(p==='battle/roster-v316.js'&&u.searchParams.get('v')==='530100'||p==='intro-poster-4730.webp'){try{const hit=await (await caches.open(CACHE)).match(u.href);if(hit?.ok)return hit}catch{}}
   try{const response=await fetch(e.request,{cache:'no-store'});if(response.ok||response.status<500)return response}catch{}
   if(kind==='newer'){try{return await cachedGame(v)||unavailable()}catch{return unavailable()}}
-  try{const c=await caches.open(CACHE),key=p==='game.html'?urls[1]:p===''||p==='index.html'?urls[0]:p==='battle/roster-v316.js'?new URL('battle/roster-v316.js?v=510000',root).href:new URL(p,root).href;return await c.match(key)||unavailable()}catch{return unavailable()}
+  try{const c=await caches.open(CACHE),key=p==='game.html'?urls[1]:p===''||p==='index.html'?urls[0]:p==='battle/roster-v316.js'?new URL('battle/roster-v316.js?v=530100',root).href:new URL(p,root).href;return await c.match(key)||unavailable()}catch{return unavailable()}
  })());
 });
