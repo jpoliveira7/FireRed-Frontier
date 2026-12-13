@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "59.1.1",
+  "version": "59.2.0",
   "game": "game.html",
-  "gameBlob": "108de454d428c3d4bea8289d7e88d8a32e0059e0",
-  "gameVersion": "59.1.1",
-  "edition": "Recuperação 3D"
+  "gameBlob": "7396c9c93a19211fae1b016b9d3e09c4cb8a63f7",
+  "gameVersion": "59.2.0",
+  "edition": "Complete 3D Edition"
 }

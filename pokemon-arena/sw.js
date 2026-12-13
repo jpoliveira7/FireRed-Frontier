@@ -1,6 +1,6 @@
 'use strict';
-const VERSION='59.1.1',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
-const RELEASE_BLOB='108de454d428c3d4bea8289d7e88d8a32e0059e0';
+const VERSION='59.2.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
+const RELEASE_BLOB='7396c9c93a19211fae1b016b9d3e09c4cb8a63f7';
 const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','arena-icon-mewtwo-pikachu-180.png','arena-icon-v2-192.png','arena-icon-v2-512.png','forest-223.jpg','intro-poster-4730.webp','battle/roster-v316.js?v=530100','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'];
 const urls=resources.map(p=>new URL(p,root).href);
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);

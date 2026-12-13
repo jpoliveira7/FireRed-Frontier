@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+import hashlib,json,pathlib,re,struct,subprocess,tempfile,zipfile,sys,shutil
+ROOT=pathlib.Path(__file__).resolve().parents[1]
+OUT=ROOT/'pokemon-arena'/'models'
+URL='https://github.com/jpoliveira7/FireRed-Frontier/releases/download/arena-models-59.2.0/'
+HASHES=['950dab9ddff2637688d6fb3d55c1559ecc9aadda33edaf8535c0089d9a8e56b5','d6fafa48af99e8301b6272e1a5152f498dc2c7acb2a4e826d39c5f9a4792699e','1230ea138278e15cf01dcb0b0cd2e834bd129fb809859c8a9970dc0c8f5941a7','70e78da89e058f8e752089d9a930eb80c2e972859f5edb9be6e43d57d26980cf','471e501298ed1d2c448ee45478dd1c688356b16470b0f48989bc129e499b04f4','3ebe57c300721e47dda21b3b77830b565408ae04ac46c383ea67ac2fea6d48cd']
+def digest(path):
+    with open(path,'rb') as f:
+        h=hashlib.sha256()
+        for b in iter(lambda:f.read(1024*1024),b''): h.update(b)
+        return h.hexdigest()
+with tempfile.TemporaryDirectory() as tmp:
+    stage=pathlib.Path(tmp)/'models'; stage.mkdir()
+    for i,sha in enumerate(HASHES,1):
+        name=f'Arena-59.2-Servidor-{i:02}.zip'; p=pathlib.Path(tmp)/name
+        if len(sys.argv)>1: shutil.copyfile(pathlib.Path(sys.argv[1])/name,p)
+        else: subprocess.run(['curl','-fLsS','--retry','3','--connect-timeout','20','--max-time','300','-o',str(p),URL+name],check=True)
+        if digest(p)!=sha: raise ValueError('ZIP hash mismatch: '+name)
+        with zipfile.ZipFile(p) as z:
+            for entry in z.infolist():
+                match=re.fullmatch(r'pokemon-arena/models/(\d+\.glb|asset-manifest\.json)',entry.filename)
+                if not match:
+                    if entry.filename=='LEIA-ME.txt': continue
+                    raise ValueError('Unexpected ZIP entry: '+entry.filename)
+                target=stage/match[1]
+                if target.exists() or entry.file_size>40*1024*1024: raise ValueError('Unexpected entry size or duplicate')
+                target.write_bytes(z.read(entry))
+        p.unlink()
+    manifest=json.loads((stage/'asset-manifest.json').read_text())
+    models=manifest['models']
+    if manifest['app']!='pokemon-arena' or len(models)!=63 or manifest['modelCount']!=63: raise ValueError('Incomplete manifest')
+    if {p.stem for p in stage.glob('*.glb')}!=set(models): raise ValueError('Missing or extra model')
+    for id,spec in models.items():
+        p=stage/(id+'.glb')
+        with p.open('rb') as f: magic,version,size=struct.unpack('<4sII',f.read(12))
+        if magic!=b'glTF' or version!=2 or size!=spec['bytes'] or size!=p.stat().st_size or digest(p)!=spec['sha256']: raise ValueError('Invalid GLB '+id)
+    OUT.mkdir(parents=True,exist_ok=True)
+    for p in stage.iterdir(): shutil.copyfile(p,OUT/p.name)
+    print('63 verified hosted GLBs + built-in Machamp; Ditto excluded.')

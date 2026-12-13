@@ -1,3 +1,4 @@
+import {hostedModel} from './hosted-models-v592.mjs';
 import {compactGLB,digestGLB,autoOptimizeEnabled} from './glb-optimize-v3119.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const EEVEE_FILE='eevee-female.glb';
@@ -21,7 +22,7 @@ const DB='arena-local-eevee-v318',STORE='models',KEY='eevee-133-female';
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
 export async function saveEevee(file){let bytes=await file.arrayBuffer(),info=await inspectEevee(bytes);if(autoOptimizeEnabled()&&bytes.byteLength!==COMPACT.size){try{const out=compactGLB(bytes,COMPACT.keep),report=await inspectEevee(out);bytes=out;info=report;}catch(e){console.warn('Original preservado:',e);}}await request('readwrite',s=>s.put(bytes,KEY));return info;}
-export async function loadEevee(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectEevee(bytes);return bytes;}catch(e){console.warn('Eevee local indisponível',e);return null;}}
+async function loadLocal592Eevee(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectEevee(bytes);return bytes;}catch(e){console.warn('Eevee local indisponível',e);return null;}}
 export async function optimizeEevee(){const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectEevee(bytes);if(bytes.byteLength===COMPACT.size)return {before:bytes.byteLength,after:bytes.byteLength};const out=compactGLB(bytes,COMPACT.keep);await inspectEevee(out);await request('readwrite',s=>s.put(out,KEY));return {before:bytes.byteLength,after:out.byteLength};}
 export async function clearEevee(){await request('readwrite',s=>s.delete(KEY));}
 
@@ -89,3 +90,5 @@ export function poseEevee(s,mode,dt,m={}){
  const hop=mode==='dodge'?Math.sin(clamp(m.dodgeProgress??s.age/.7)*Math.PI)*.14:mode==='jump'?Math.sin(clamp(s.age/1.1)*Math.PI)*.35:0;
  return {lean:0,roll:0,lift:hop,breath:0};
 }
+
+export async function loadEevee(){return await loadLocal592Eevee()||await hostedModel(133,inspectEevee);}

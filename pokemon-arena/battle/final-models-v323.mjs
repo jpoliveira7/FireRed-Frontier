@@ -1,3 +1,4 @@
+import {hostedModel} from './hosted-models-v592.mjs';
 import {strideRate391} from './pose-transition-v391.mjs?v=391000';
 const specs=Object.freeze({
 "382":{"name":"Kyogre","kind":"kyogre-local","shiny":false,"size":5211596,"sha":"27512a37752ed7d2d8f2bccef8894b0032d78f16d68e72f7dfcacbfd6a1f2fa2","count":43,"clips":["Idle","Battle Idle","Swim","Swim Fast","Dodge (Mid-Move)","Jump from Water (Rise)","Lunging Strike","Rolling Strike","Ranged Attack","Charged Ranged Attack (Hold)","Light Hit","Heavy Hit","Faint (Fall)","Faint (Down)","Celebrate","Roar"]},"383":{"name":"Groudon","kind":"groudon-local","shiny":false,"size":6866760,"sha":"5babcb0950024e2dd9b9277122aa14a2f823f447d0c6e7def5e13a51ce88091d","count":46,"clips":["Idle","Battle Idle","Walk","Run","Dash","Jump - Rising Loop","Physical Attack 1","Physical Attack 2","Ranged Attack 1","Ranged Attack 2 - Loop","Take Hit 1","Take Hit 2","Faint - Fall","Faint - Loop","Happy","Cry"]},
@@ -68,7 +69,7 @@ async function fetchBundledHoenn(id){
 export async function loadFinal(id){
  id=Number(id);
  try{const b=await tx('readonly',s=>s.get(id));if(b){await inspectFinal(id,b);return b}}catch{/* try the official bundled asset */}
- return fetchBundledHoenn(id);
+ return hostedModel(id,b=>inspectFinal(id,b));
 }
 export const loadGengar=()=>loadFinal(94),loadHaunter=()=>loadFinal(93),loadMagneton=()=>loadFinal(82),loadGrowlithe=()=>loadFinal(58);
 export const loadMeowth=()=>loadFinal(52),loadFroslass=()=>loadFinal(478);

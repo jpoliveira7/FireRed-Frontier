@@ -1,3 +1,4 @@
+import {hostedModel} from './hosted-models-v592.mjs';
 import {compactGLB,digestGLB} from './glb-optimize-v3119.mjs';
 export const MIMIKYU_FILE='mimikyu-disguised-form-optimized.glb',MIMIKYU_SHA='d33b32d350f842bd5a56ce0a840b0a0d189503aa726132fb5dc779633af3e2d3';
 const ORIGINAL_SHA='62954b65851ef71dc5f9735f6a19d253ae9d061db752289dbb2dd556fb3983ef';
@@ -12,7 +13,7 @@ const DB='arena-local-mimikyu-v3120',STORE='models',KEY='mimikyu-778';
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
 export async function saveMimikyu(file){let bytes=await file.arrayBuffer();await inspectMimikyu(bytes);if(bytes.byteLength===15609016){bytes=compactGLB(bytes,MIMIKYU_CLIPS);}const info=await inspectMimikyu(bytes);await request('readwrite',s=>s.put(bytes,KEY));return info;}
-export async function loadMimikyu(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectMimikyu(bytes);return bytes;}catch(e){console.warn('Mimikyu local indisponível',e);return null;}}
+async function loadLocal592Mimikyu(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectMimikyu(bytes);return bytes;}catch(e){console.warn('Mimikyu local indisponível',e);return null;}}
 export async function clearMimikyu(){await request('readwrite',s=>s.delete(KEY));}
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0)),shot=(name,phase)=>({name,phase:clamp(phase)}),loop=name=>({name,loop:true});
 export function mimikyuClip(mode,m={},age=0){
@@ -51,3 +52,5 @@ export function poseMimikyu(s,mode,dt,m={}){
  if(s.previous&&s.previous!==s.current){const old=s.actions.get(s.previous);if(mix<1){old.setEffectiveWeight(1-mix);old.time=s.previousTime;}else{old.stop();s.previous=null;}}
  s.mixer.update(0);return {lean:0,roll:0,lift:mode==='dodge'?Math.sin(clamp(m.dodgeProgress??s.age/.7)*Math.PI)*.14:mode==='jump'?Math.sin(clamp(s.age/1.1)*Math.PI)*.35:0,breath:0};
 }
+
+export async function loadMimikyu(){return await loadLocal592Mimikyu()||await hostedModel(778,inspectMimikyu);}

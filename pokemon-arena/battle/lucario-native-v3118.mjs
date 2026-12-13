@@ -1,3 +1,4 @@
+import {hostedModel} from './hosted-models-v592.mjs';
 import {compactGLB,digestGLB,autoOptimizeEnabled} from './glb-optimize-v3119.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const LUCARIO_FILE='lucario-shiny.glb';
@@ -21,7 +22,7 @@ const DB='arena-local-lucario-v3118',STORE='models',KEY='lucario-448-shiny';
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
 export async function saveLucario(file){let bytes=await file.arrayBuffer(),info=await inspectLucario(bytes);if(autoOptimizeEnabled()&&bytes.byteLength!==COMPACT.size){try{const out=compactGLB(bytes,COMPACT.keep),report=await inspectLucario(out);bytes=out;info=report;}catch(e){console.warn('Original preservado:',e);}}await request('readwrite',s=>s.put(bytes,KEY));return info;}
-export async function loadLucario(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectLucario(bytes);return bytes;}catch(e){console.warn('Lucario local indisponível',e);return null;}}
+async function loadLocal592Lucario(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectLucario(bytes);return bytes;}catch(e){console.warn('Lucario local indisponível',e);return null;}}
 export async function optimizeLucario(){const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectLucario(bytes);if(bytes.byteLength===COMPACT.size)return {before:bytes.byteLength,after:bytes.byteLength};const out=compactGLB(bytes,COMPACT.keep);await inspectLucario(out);await request('readwrite',s=>s.put(out,KEY));return {before:bytes.byteLength,after:out.byteLength};}
 export async function clearLucario(){await request('readwrite',s=>s.delete(KEY));}
 
@@ -89,3 +90,5 @@ export function poseLucario(s,mode,dt,m={}){
  const hop=mode==='dodge'?Math.sin(clamp(m.dodgeProgress??s.age/.7)*Math.PI)*.14:mode==='jump'?Math.sin(clamp(s.age/1.1)*Math.PI)*.35:0;
  return {lean:0,roll:0,lift:hop,breath:0};
 }
+
+export async function loadLucario(){return await loadLocal592Lucario()||await hostedModel(448,inspectLucario);}

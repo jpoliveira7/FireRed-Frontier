@@ -1,3 +1,4 @@
+import {hostedModel} from './hosted-models-v592.mjs';
 import {compactGLB,digestGLB,autoOptimizeEnabled} from './glb-optimize-v3119.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const CHARIZARD_FILE='Charizard 2.glb';
@@ -21,7 +22,7 @@ const DB='arena-local-charizard-v313',STORE='models',KEY='charizard-006';
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
 export async function saveCharizard(file){let bytes=await file.arrayBuffer(),info=await inspectCharizard(bytes);if(autoOptimizeEnabled()&&bytes.byteLength!==COMPACT.size){try{const out=compactGLB(bytes,COMPACT.keep),report=await inspectCharizard(out);bytes=out;info=report;}catch(e){console.warn('Original preservado:',e);}}await request('readwrite',s=>s.put(bytes,KEY));return info;}
-export async function loadCharizard(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectCharizard(bytes);return bytes;}catch(e){console.warn('Charizard local indisponível',e);return null;}}
+async function loadLocal592Charizard(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectCharizard(bytes);return bytes;}catch(e){console.warn('Charizard local indisponível',e);return null;}}
 export async function optimizeCharizard(){const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectCharizard(bytes);if(bytes.byteLength===COMPACT.size)return {before:bytes.byteLength,after:bytes.byteLength};const out=compactGLB(bytes,COMPACT.keep);await inspectCharizard(out);await request('readwrite',s=>s.put(out,KEY));return {before:bytes.byteLength,after:out.byteLength};}
 export async function clearCharizard(){await request('readwrite',s=>s.delete(KEY));}
 const clamp=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
@@ -67,3 +68,5 @@ export function poseCharizard(s,mode,dt,m={}){
  s.mixer.update(0);
  return {lean:mode==='run'?.12:0,roll:mode==='dodge'?.10*(m.side||1):0,lift:mode==='dodge'?Math.sin(clamp(m.dodgeProgress)*Math.PI)*.18:0,breath:0};
 }
+
+export async function loadCharizard(){return await loadLocal592Charizard()||await hostedModel(6,inspectCharizard);}

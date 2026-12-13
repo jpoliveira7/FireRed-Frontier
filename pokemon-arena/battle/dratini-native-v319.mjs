@@ -1,3 +1,4 @@
+import {hostedModel} from './hosted-models-v592.mjs';
 import {compactGLB,digestGLB,autoOptimizeEnabled} from './glb-optimize-v3119.mjs';
 // Exact user-supplied GLB, stored on device only. No copyrighted model bytes in repository.
 export const DRATINI_FILE='dratini.glb';
@@ -21,7 +22,7 @@ const DB='arena-local-dratini-v319',STORE='models',KEY='dratini-147-normal';
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Armazenamento ocupado.'));});}
 async function request(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{let value;const tx=db.transaction(STORE,mode),r=fn(tx.objectStore(STORE));r.onsuccess=()=>{value=r.result};r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Operação cancelada.'));});}finally{db.close();}}
 export async function saveDratini(file){let bytes=await file.arrayBuffer(),info=await inspectDratini(bytes);if(autoOptimizeEnabled()&&bytes.byteLength!==COMPACT.size){try{const out=compactGLB(bytes,COMPACT.keep),report=await inspectDratini(out);bytes=out;info=report;}catch(e){console.warn('Original preservado:',e);}}await request('readwrite',s=>s.put(bytes,KEY));return info;}
-export async function loadDratini(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectDratini(bytes);return bytes;}catch(e){console.warn('Dratini local indisponível',e);return null;}}
+async function loadLocal592Dratini(){try{const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectDratini(bytes);return bytes;}catch(e){console.warn('Dratini local indisponível',e);return null;}}
 export async function optimizeDratini(){const bytes=await request('readonly',s=>s.get(KEY));if(!bytes)return null;await inspectDratini(bytes);if(bytes.byteLength===COMPACT.size)return {before:bytes.byteLength,after:bytes.byteLength};const out=compactGLB(bytes,COMPACT.keep);await inspectDratini(out);await request('readwrite',s=>s.put(out,KEY));return {before:bytes.byteLength,after:out.byteLength};}
 export async function clearDratini(){await request('readwrite',s=>s.delete(KEY));}
 
@@ -89,3 +90,5 @@ export function poseDratini(s,mode,dt,m={}){
  const hop=mode==='dodge'?Math.sin(clamp(m.dodgeProgress??s.age/.7)*Math.PI)*.14:mode==='jump'?Math.sin(clamp(s.age/1.1)*Math.PI)*.35:0;
  return {lean:0,roll:0,lift:hop,breath:0};
 }
+
+export async function loadDratini(){return await loadLocal592Dratini()||await hostedModel(147,inspectDratini);}
