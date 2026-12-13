@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="58.0.2"><style id="partyDrag5802">#app #modal.party371 .partyDragging5802{opacity:.42!important;transform:scale(.97)!important}#app #modal.party371 .partyDrop5802{outline:2px solid #9ff0e2!important;outline-offset:-3px!important;box-shadow:0 0 16px #84ebd870!important}#app #modal.party371 .partyIdentity371{ -webkit-user-drag:none; -webkit-touch-callout:none } .partyGhost5802{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:flex!important;align-items:center!important;gap:8px;padding:8px 12px;border:1px solid #a2f5e5;border-radius:14px;background:#142b40ee;color:#f5fff9;box-shadow:0 12px 30px #0009;transform:translate(-50%,-55%) rotate(-3deg);font:700 14px system-ui;max-width:180px}.partyGhost5802 img{width:48px;height:48px;object-fit:contain;pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer ui54,mode481,fixed48,lobby420,aurora;
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="58.0.3"><style id="partyDrag5802">#app #modal.party371 .partyDragging5802{opacity:.42!important;transform:scale(.97)!important}#app #modal.party371 .partyDrop5802{outline:2px solid #9ff0e2!important;outline-offset:-3px!important;box-shadow:0 0 16px #84ebd870!important}#app #modal.party371 .partyIdentity371{ -webkit-user-drag:none; -webkit-touch-callout:none } .partyGhost5802{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:flex!important;align-items:center!important;gap:8px;padding:8px 12px;border:1px solid #a2f5e5;border-radius:14px;background:#142b40ee;color:#f5fff9;box-shadow:0 12px 30px #0009;transform:translate(-50%,-55%) rotate(-3deg);font:700 14px system-ui;max-width:180px}.partyGhost5802 img{width:48px;height:48px;object-fit:contain;pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer ui54,mode481,fixed48,lobby420,aurora;
 @layer mode481{
 #app #arenaModes240 #modes button[data-mode]{display:grid!important;grid-template-columns:60% 40%!important;grid-template-rows:auto auto!important;align-content:center!important;align-items:center!important;justify-items:start!important;gap:8px 0!important;padding:0 0 0 clamp(14px,4vw,25px)!important;text-align:left!important;border-radius:18px!important;box-shadow:inset 3px 0 var(--tileTint)!important;background:radial-gradient(ellipse at 86% 60%,var(--tileTint),transparent 61%),linear-gradient(112deg,#11273b,#0c192c)!important}
 #app #arenaModes240 #modes button[data-mode] .modecopy{grid-area:1/1!important;display:block!important;position:static!important;padding:0!important;margin:0!important;align-self:end!important;width:100%!important;max-width:none!important;transform:none!important;font-size:clamp(16px,5vw,25px)!important;line-height:1.13!important}
@@ -5785,28 +5785,122 @@ function bindPartyDrag5802(grid,refresh){
  function cancel(e){if(drag&&e.pointerId===drag.pointer){if(drag.active)suppress=performance.now()+450;clear()}}
  grid.addEventListener('pointercancel',cancel);grid.addEventListener('lostpointercapture',cancel);
 }
+
+let partyUndo5803=null;
+function partyTransfer5803(party,owned,isActive,id,slot,remove=false){
+ const active=party.filter(isActive),hidden=party.filter(n=>!isActive(n)),from=active.indexOf(id);
+ if(!owned.includes(id)||!isActive(id))return party;
+ if(remove){if(from<0||active.length<=1)return party;active.splice(from,1)}
+ else{
+  if(!Number.isInteger(slot)||slot<0||slot>=6)return party;
+  if(from>=0){if(from===slot)return party;if(slot>=active.length)active.push(active.splice(from,1)[0]);else [active[from],active[slot]]=[active[slot],active[from]]}
+  else if(slot<active.length)active[slot]=id;
+  else if(active.length<6)active.push(id);
+  else return party;
+ }
+ const next=[...active,...hidden].slice(0,6);
+ return next.length===party.length&&next.every((n,i)=>n===party[i])?party:next;
+}
 function showParty(tab='team',page=0){
- academySpecies242=null;if(!['team','reserve','synergy'].includes(tab))tab='team';
- const team=activeParty316(),reserve=activeOwned316().filter(id=>!team.includes(id)),pages=Math.max(1,Math.ceil(reserve.length/6));
- page=Math.max(0,Math.min(pages-1,Number.isInteger(page)?page:0));
- const returnHere=()=>showParty(tab,page),slots=tab==='team'?team:reserve.slice(page*6,page*6+6);
- const card=(id,i)=>{
-  if(id==null)return '<article class="partyEmpty371"><span>0'+(i+1)+'</span><b>'+(tab==='team'?'Lugar livre':'Sem Pokémon')+'</b>'+(tab==='team'?'<button type="button" data-party-tab="reserve">Adicionar</button>':'')+'</article>';
-  const d=byId(id),inTeam=team.includes(id);
-  return '<article class="partyCard371" style="--tone:'+colors[d.t]+'"><button type="button" class="partyIdentity371" data-aca316="'+id+'" aria-label="Ver ficha de '+esc(d.n)+'">'+cardImg(id)+'<span><b>'+esc(d.n)+(activeShiny316(id)?' ★':'')+'</b><small>'+rarity(d)+' · Nv. '+level(id)+'</small><small>'+ivRank372(activeIV(id))+' · '+ivQuality(activeIV(id))+'% IV · '+starCount360(save,id)+'/5 ★</small></span></button><div class="partyActions371"><button type="button" data-aca316="'+id+'">Ficha</button><button type="button" data-party316="'+id+'" '+(inTeam?team.length<=1?'disabled':'':team.length>=6?'disabled':'')+'>'+(inTeam?'Retirar':'Adicionar')+'</button></div></article>';
+ academySpecies242=null;
+ const team=activeParty316(),reserve=activeOwned316().filter(id=>!team.includes(id)),all=activeOwned316(),copies=all.reduce((n,id)=>n+reserveList(id).length,0);
+ const view={query:'',sort:'default',selected:null,synergy:tab==='synergy',scroll:0};
+ const remember=()=>{const el=$('partyReserve5803');if(el)view.scroll=el.scrollTop};
+ const score=id=>level(id)*100+ivQuality(activeIV(id));
+ const card=(id,slot)=>{
+  const active=slot!==null;
+  if(id==null)return '<button type="button" class="p58slot p58empty" data-slot="'+slot+'" aria-label="Lugar '+(slot+1)+' livre"><small>0'+(slot+1)+'</small><strong>+</strong><span>Lugar livre</span></button>';
+  const d=byId(id),tone=colors[d.t]||'#7c93ad';
+  return '<article class="p58slot '+(active?'p58active':'p58reserveCard')+'" style="--tone:'+tone+'" '+(active?'data-slot="'+slot+'"':'')+' data-pid="'+id+'"><button type="button" class="p58info" data-profile="'+id+'" aria-label="Ver ficha de '+esc(d.n)+'">'+cardImg(id)+'<b>'+esc(d.n)+(activeShiny316(id)?' ★':'')+'</b><small>'+rarity(d)+' · Nv. '+level(id)+'</small><small>'+ivRank372(activeIV(id))+' · '+ivQuality(activeIV(id))+'% IV</small></button><button type="button" class="p58handle" data-drag="'+id+'" aria-label="Mover '+esc(d.n)+'" title="Arrasta ou toca para mover">'+(active?'0'+(slot+1)+' · ':'')+'<span aria-hidden="true">⠿</span></button></article>'
  };
- const nav='<nav class="partyTabs371" aria-label="Gestão da equipa">'+[['team','Equipa '+team.length+'/6'],['reserve','Reservas '+reserve.length],['synergy','Sinergias']].map(([k,label])=>'<button type="button" data-party-tab="'+k+'" aria-pressed="'+(k===tab)+'">'+label+'</button>').join('')+'</nav>';
- const main=tab==='synergy'?'<div class="partyDetails371"><section id="synergy336" aria-live="polite">A calcular sinergia 3v3…</section>'+academyCoverage197()+'</div>':'<div class="partyCaption371"><span>'+(tab==='team'?'FORMAÇÃO ATIVA':'POKÉMON EM RESERVA')+'</span><small>'+(tab==='team'?'Arrasta para trocar':reserve.length+' disponíveis')+'</small></div><div class="partyGrid371">'+Array.from({length:6},(_,i)=>card(slots[i],i)).join('')+'</div>';
- const pager=tab==='reserve'?'<div class="partyPager371"><button type="button" id="partyPrev371" '+(page===0?'disabled':'')+'>‹ Anterior</button><b>'+(page+1)+' / '+pages+'</b><button type="button" id="partyNext371" '+(page>=pages-1?'disabled':'')+'>Seguinte ›</button></div>':'';
- showModal('<header class="consolehead partyHead371"><div><div class="tag">PLANTEL 3D · '+team.length+'/6</div><h1>Minha equipa</h1></div><button id="partyClose" type="button" aria-label="Fechar">×</button></header>'+nav+'<div class="partyBody371">'+main+'</div>'+pager+(tab==='reserve'?'<button type="button" id="partyCopies372">Exemplares repetidos · '+activeOwned316().reduce((n,id)=>n+reserveList(id).length,0)+'</button>':'')+'<footer class="consolefoot partyFoot371"><button id="partyDone" type="button" class="gold">Concluir</button></footer>','academy party371');
- const modal=$('modal');$('partyClose').onclick=$('partyDone').onclick=closeModal;
- modal.querySelectorAll('[data-party-tab]').forEach(b=>b.onclick=()=>showParty(b.dataset.partyTab,0));
- modal.querySelectorAll('[data-aca316]').forEach(b=>b.onclick=()=>showAcademy(+b.dataset.aca316,returnHere));
- modal.querySelectorAll('[data-party316]').forEach(b=>b.onclick=()=>{if(changeParty316(+b.dataset.party316))returnHere()});
- if($('partyCopies372'))$('partyCopies372').onclick=()=>showReserve372(returnHere);
- if($('partyPrev371'))$('partyPrev371').onclick=()=>showParty('reserve',page-1);
- if($('partyNext371'))$('partyNext371').onclick=()=>showParty('reserve',page+1);
- hydrateCards();if(tab==='team')bindPartyDrag5802(modal.querySelector('.partyGrid371'),returnHere);if(tab==='synergy')synergyPanel336(team);
+ function reopen(){showParty(view.synergy?'synergy':'team')}
+ function apply(next){
+  const before=save.party.slice();if(next===save.party||next.length===before.length&&next.every((id,i)=>id===before[i]))return false;
+  save.party=next.slice();if(!persist()){save.party=before;showSaveWarning('Não foi possível guardar a formação.');return false}
+  partyUndo5803={owner:save,before,after:save.party.slice()};try{navigator.vibrate?.(12)}catch{}reopen();return true
+ }
+ function move(id,slot,remove=false){return apply(partyTransfer5803(save.party,save.owned,R316.has,id,slot,remove))}
+ const currentUndo=partyUndo5803&&partyUndo5803.owner===save&&partyUndo5803.after.length===save.party.length&&partyUndo5803.after.every((n,i)=>n===save.party[i]);
+ const coverage=academyCoverage197().replace('<details class="academyCoverage197">','<details class="academyCoverage197" open>');
+ showModal('<div class="p58root"><header class="consolehead p58head"><div><div class="tag">CENTRO DE FORMAÇÃO · '+team.length+'/6</div><h1>Minha equipa</h1></div><button id="partyClose" type="button" aria-label="Fechar">×</button></header><div class="p58bar"><b>Formação ativa</b><button type="button" id="partyAuto5803">Auto</button><button type="button" id="partyUndo5803" '+(currentUndo?'':'disabled')+'>Desfazer</button></div><div class="p58grid">'+Array.from({length:6},(_,j)=>card(team[j],j)).join('')+'</div><div class="p58message" id="partyMsg5803" role="status">Arrasta pelo ícone de movimento ou toca para selecionar.</div><div class="p58tabs"><button type="button" id="partyResTab5803" aria-pressed="'+!view.synergy+'">Reservas · '+reserve.length+'</button><button type="button" id="partySynTab5803" aria-pressed="'+view.synergy+'">Sinergias 3v3</button></div><div class="p58lower"><section class="p58resPanel" id="partyResPanel5803" '+(view.synergy?'hidden':'')+'><div class="p58filters"><input id="partySearch5803" type="search" placeholder="Pesquisar Pokémon" aria-label="Pesquisar Pokémon"><select id="partySort5803" aria-label="Ordenar reservas"><option value="default">Ordem original</option><option value="level">Nível</option><option value="iv">IV</option><option value="name">Nome</option><option value="rarity">Raridade</option></select></div><div class="p58reserve" id="partyReserve5803" data-remove-zone="1"></div><div class="p58reserveFoot"><button type="button" id="partyRemove5803" data-remove-zone="1" disabled>Retirar selecionado</button><button type="button" id="partyCopies372">Repetidos · '+copies+'</button></div></section><section class="p58synPanel" id="partySynPanel5803" '+(view.synergy?'':'hidden')+'><section id="synergy336" aria-live="polite">A calcular sinergia 3v3…</section>'+coverage+'</section></div><footer class="consolefoot p58foot"><button id="partyDone" type="button" class="gold">Concluir</button></footer></div>','academy party371 party5803');
+ const root=$('modal').querySelector('.p58root'),list=$('partyReserve5803'),msg=$('partyMsg5803');
+ const setMsg=s=>{msg.textContent=s};
+ const ranks=['N','C','UC','R','SR','SSR','UR','LEGEND','MYTHIC'];
+ function renderReserve(){
+  let ids=reserve.filter(id=>byId(id).n.toLocaleLowerCase().includes(view.query.toLocaleLowerCase()));
+  if(view.sort==='level')ids.sort((a,b)=>level(b)-level(a)||score(b)-score(a));
+  if(view.sort==='iv')ids.sort((a,b)=>ivQuality(activeIV(b))-ivQuality(activeIV(a)));
+  if(view.sort==='name')ids.sort((a,b)=>byId(a).n.localeCompare(byId(b).n));
+  if(view.sort==='rarity')ids.sort((a,b)=>ranks.indexOf(rarity(byId(b)))-ranks.indexOf(rarity(byId(a)))||score(b)-score(a));
+  list.innerHTML=ids.map(id=>card(id,null)).join('')||'<p class="hint">Nenhum Pokémon encontrado.</p>';list.scrollTop=view.scroll;hydrateCards();mark()
+ }
+ function mark(){
+  root.querySelectorAll('[data-pid]').forEach(el=>el.classList.toggle('p58selected',Number(el.dataset.pid)===view.selected));
+  $('partyRemove5803').disabled=!team.includes(view.selected)||team.length<=1;
+ }
+ function choose(id){
+  view.selected=view.selected===id?null:id;mark();
+  setMsg(view.selected==null?'Arrasta pelo ícone de movimento ou toca para selecionar.':byId(id).n+' selecionado · toca num lugar ou retira.');
+ }
+ function switchPanel(synergy){
+  view.synergy=synergy;$('partyResPanel5803').hidden=synergy;$('partySynPanel5803').hidden=!synergy;$('partyResTab5803').setAttribute('aria-pressed',String(!synergy));$('partySynTab5803').setAttribute('aria-pressed',String(synergy));
+  if(synergy){const n=$('synergy336');n.textContent='A calcular sinergia 3v3…';synergyPanel336(team);setTimeout(()=>{if(n.isConnected&&n.textContent==='A calcular sinergia 3v3…')n.textContent='Sinergia indisponível neste momento. Consulta a cobertura defensiva abaixo.'},2500)}
+ }
+ function slotAction(slot){
+  if(view.selected==null){$('partySearch5803').focus();return}
+  const id=view.selected,other=team[slot];
+  if(other!=null&&other!==id&&!team.includes(id)){
+   const old=byId(other).n, next=byId(id).n;setMsg('Trocar '+old+' (Nv. '+level(other)+', '+ivQuality(activeIV(other))+'% IV) por '+next+' (Nv. '+level(id)+', '+ivQuality(activeIV(id))+'% IV)?');
+   msg.insertAdjacentHTML('beforeend',' <button type="button" data-confirm-slot="'+slot+'">Trocar</button>');return
+  }
+  move(id,slot)
+ }
+ let drag=null,suppress=0;
+ function clearDrag(){if(!drag)return;const d=drag;drag=null;d.ghost?.remove();root.querySelectorAll('.p58drop,.p58dragging').forEach(el=>el.classList.remove('p58drop','p58dragging'));try{if(d.handle.hasPointerCapture(d.pointer))d.handle.releasePointerCapture(d.pointer)}catch{}}
+ function target(x,y){
+  const el=document.elementFromPoint(x,y);if(!el||!root.contains(el))return {};
+  const slot=el.closest('[data-slot]');if(slot)return {el:slot,slot:Number(slot.dataset.slot)};
+  const zone=el.closest('[data-remove-zone]');return zone?{el:zone,remove:true}:{}
+ }
+ root.addEventListener('dragstart',e=>e.preventDefault());
+ root.addEventListener('pointerdown',e=>{
+  if(drag||!e.isPrimary||e.button!==0)return;
+  const handle=e.target.closest('[data-drag]');if(!handle)return;
+  suppress=0;drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,id:Number(handle.dataset.drag),handle,active:false};
+  try{handle.setPointerCapture(e.pointerId)}catch{}
+ });
+ root.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pointer)return;
+  if(!drag.active&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
+  if(!drag.active){drag.active=true;drag.handle.closest('[data-pid]').classList.add('p58dragging');const ghost=document.createElement('div');ghost.className='p58ghost';const img=drag.handle.closest('[data-pid]').querySelector('img');if(img)ghost.append(img.cloneNode());const name=document.createElement('b');name.textContent=byId(drag.id).n;ghost.append(name);document.body.append(ghost);drag.ghost=ghost}
+  e.preventDefault();drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
+  root.querySelectorAll('.p58drop').forEach(el=>el.classList.remove('p58drop'));const t=target(e.clientX,e.clientY);if(t.el&&(!t.remove||team.includes(drag.id)&&team.length>1))t.el.classList.add('p58drop');
+ });
+ root.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.pointer)return;
+  if(!drag.active){clearDrag();return}
+  e.preventDefault();suppress=performance.now()+450;const id=drag.id,t=target(e.clientX,e.clientY);clearDrag();if(t.remove||Number.isInteger(t.slot))move(id,t.slot,!!t.remove)
+ });
+ for(const type of ['pointercancel','lostpointercapture'])root.addEventListener(type,e=>{if(drag&&e.pointerId===drag.pointer){if(drag.active)suppress=performance.now()+450;clearDrag()}});
+ root.addEventListener('click',e=>{
+  if(performance.now()<suppress){e.preventDefault();e.stopImmediatePropagation();return}
+  const h=e.target.closest('[data-drag]'),profile=e.target.closest('[data-profile]'),slot=e.target.closest('[data-slot]'),confirm=e.target.closest('[data-confirm-slot]');
+  if(confirm&&view.selected!=null){move(view.selected,+confirm.dataset.confirmSlot);return}
+  if(h){choose(+h.dataset.drag);return}
+  if(slot&&view.selected!=null){slotAction(+slot.dataset.slot);return}
+  if(profile){showAcademy(+profile.dataset.profile,reopen);return}
+  if(slot)slotAction(+slot.dataset.slot)
+ });
+ root.addEventListener('dblclick',e=>{const el=e.target.closest('.p58reserveCard');if(el&&team.length<6&&e.target.closest('[data-drag]'))move(+el.dataset.pid,team.length)});
+ $('partySearch5803').oninput=e=>{view.query=e.target.value;view.scroll=0;renderReserve()};
+ $('partySort5803').onchange=e=>{view.sort=e.target.value;view.scroll=0;renderReserve()};
+ $('partyResTab5803').onclick=()=>switchPanel(false);$('partySynTab5803').onclick=()=>switchPanel(true);
+ $('partyRemove5803').onclick=()=>{if(view.selected!=null)move(view.selected,null,true)};
+ $('partyCopies372').onclick=()=>showReserve372(reopen);
+ $('partyUndo5803').onclick=()=>{if(currentUndo){const before=save.party.slice();save.party=partyUndo5803.before.slice();if(!persist()){save.party=before;showSaveWarning('Não foi possível desfazer.');return}partyUndo5803=null;reopen()}};
+ $('partyAuto5803').onclick=()=>{const next=all.slice().sort((a,b)=>score(b)-score(a)).slice(0,6);if(next.length){setMsg('Auto: prioridade ao nível e IV. '+next.map(id=>byId(id).n).join(', ')+'?');msg.insertAdjacentHTML('beforeend',' <button type="button" id="partyAutoConfirm5803">Aplicar</button>');$('partyAutoConfirm5803').onclick=()=>apply(next)}};
+ $('partyClose').onclick=$('partyDone').onclick=()=>{clearDrag();closeModal()};
+ renderReserve();if(view.synergy)switchPanel(true)
 }
 /* EXEMPLARES 372 */
 function showReserve372(back=showParty){const ids=activeOwned316().filter(id=>reserveList(id).length);ids.sort((a,b)=>Math.max(...reserveList(b).map(v=>ivQuality(v.iv)))-Math.max(...reserveList(a).map(v=>ivQuality(v.iv))));showModal('<header class="consolehead"><div><div class="tag">COLEÇÃO INDIVIDUAL</div><h1>Exemplares em reserva</h1></div><button id="reserveBack372">×</button></header><div class="consolebody ivBody372">'+(ids.map(id=>'<button class="ivSpecies372" data-reserve372="'+id+'">'+cardImg(id)+'<span><b>'+esc(byId(id).n)+'</b><small>'+reserveList(id).length+' em reserva · melhor '+Math.max(...reserveList(id).map(v=>ivQuality(v.iv)))+'% IV</small></span><i>›</i></button>').join('')||'<p class="hint">Ainda não tens exemplares repetidos. Todos os novos sorteios são guardados automaticamente.</p>')+'</div><footer class="consolefoot"><button id="reserveDone372" class="gold">Voltar</button></footer>','academy iv372');$('reserveBack372').onclick=$('reserveDone372').onclick=back;$('modal').querySelectorAll('[data-reserve372]').forEach(b=>b.onclick=()=>showSpecimens372(+b.dataset.reserve372,()=>showReserve372(back)));hydrateCards()}
@@ -6773,7 +6867,7 @@ async function expireLeague(token){
   choose('Abrir Liga anterior',()=>{parent.location.assign('/?legacy=1')});
   choose('Cancelar',compare);
  });
- if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 58.0.2'}
+ if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 58.0.3'}
  window.Arena54={open,changed:schedule,league:async next=>{await ready;next()},credentials:connectLeague,expired:expireLeague};
  ready.then(()=>{if(cloud56&&local()?.trainerProfile&&!blocked){void connectLeague().catch(e=>status(e.message||'Progresso local preservado.'))}else if(session)run(compare)});
 }
@@ -7957,4 +8051,51 @@ html,body,#app{height:100%!important;min-height:0!important}
 </style>
 
 
+<style id="partyCenter5803">
+#app #overlay #modal.party5803{display:flex!important;flex-direction:column!important;width:min(96%,540px)!important;height:calc(100% - 12px)!important;max-height:calc(100% - 12px)!important;min-height:0!important;overflow:hidden!important;padding:9px!important;gap:0!important;transform:none!important;animation:none!important;transition:none!important;background:radial-gradient(ellipse at 10% 0%,#284b59,#112536 43%,#0b1725 85%)!important}
+#app #overlay #modal.party5803 *,#app #overlay #modal.party5803 *::before,#app #overlay #modal.party5803 *::after{box-sizing:border-box;animation:none!important;transition:none!important;scroll-behavior:auto!important}
+#app #modal.party5803 .p58root{display:flex;flex-direction:column;flex:1;min-height:0;gap:5px;overflow:hidden}
+#app #modal.party5803 .p58head{flex:none!important;min-height:40px!important;padding:1px 2px 6px!important}
+#app #modal.party5803 .p58head h1{font-size:clamp(22px,6vw,29px)!important;margin:1px 0!important;line-height:1.04!important}
+#app #modal.party5803 .p58head button{width:42px!important;min-height:42px!important}
+#app #modal.party5803 .p58bar{display:flex;align-items:center;gap:5px;flex:none;color:#e5f1f5;font-size:12px}
+#app #modal.party5803 .p58bar b{margin-right:auto;white-space:nowrap}
+#app #modal.party5803 .p58bar button,#app #modal.party5803 .p58tabs button,#app #modal.party5803 .p58reserveFoot button{min-height:36px!important;border-radius:9px!important;background:#20384b!important;border:1px solid #7998ad50!important;padding:5px 9px!important;font-size:11px!important;box-shadow:none!important}
+#app #modal.party5803 .p58grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));height:clamp(155px,36dvh,310px);max-height:42%;min-height:0;gap:6px;flex:none;overflow:hidden}
+#app #modal.party5803 .p58slot{position:relative;min-width:0;min-height:0;border:1px solid #86a1b344;border-top:2px solid var(--tone,#55778e);border-radius:11px;background:radial-gradient(ellipse at 50% 20%,color-mix(in srgb,var(--tone,#52778d) 24%,#20384c),#132537 75%);overflow:hidden;padding:0!important}
+#app #modal.party5803 .p58info{height:100%;width:100%;display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:1px;min-height:0!important;padding:14px 2px 4px!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#f1f6fa!important;transform:none!important}
+#app #modal.party5803 .p58info img{width:100%!important;height:100%!important;max-height:76px!important;min-height:0!important;flex:1 1 0;object-fit:contain!important;pointer-events:none;filter:drop-shadow(0 3px 4px #0007)}
+#app #modal.party5803 .p58info b{font-size:clamp(9px,2.8vw,13px)!important;line-height:1.1;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app #modal.party5803 .p58info small{font-size:9px!important;line-height:1.1!important;color:#bed3e0!important;white-space:nowrap}
+#app #modal.party5803 .p58info small:last-child{color:#ead3a1!important}
+#app #modal.party5803 .p58handle{position:absolute!important;top:2px!important;right:2px!important;min-height:31px!important;min-width:34px!important;padding:1px 4px!important;line-height:1!important;z-index:2;border:1px solid #83a2b85c!important;border-radius:7px!important;background:#0b1c2be8!important;color:#d8f6f1!important;box-shadow:none!important;font-size:9px!important;touch-action:none!important;cursor:grab;transform:none!important;user-select:none;-webkit-user-select:none}
+#app #modal.party5803 .p58handle span{font-size:17px;vertical-align:middle}
+#app #modal.party5803 .p58empty{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px dashed #7f9cb977!important;background:#0d2132!important;min-height:0!important;color:#a6c1d3!important}
+#app #modal.party5803 .p58empty strong{font-size:28px;color:#a0efda;line-height:1}
+#app #modal.party5803 .p58empty small,#app #modal.party5803 .p58empty span{font-size:10px}
+#app #modal.party5803 .p58message{flex:none;height:36px;overflow:auto;overscroll-behavior:contain;color:#b9d1df;font-size:10px;line-height:1.25;padding:3px 5px;background:#0b1b2b;border-radius:7px;display:block}
+#app #modal.party5803 .p58message button{min-height:24px!important;padding:2px 6px!important;font-size:10px!important;background:#315c58!important;color:#e4ffef!important;box-shadow:none!important}
+#app #modal.party5803 .p58tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:none}
+#app #modal.party5803 .p58tabs button[aria-pressed=true]{background:#315c65!important;border-color:#95e3d2!important;color:#bff9e7!important}
+#app #modal.party5803 .p58lower{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+#app #modal.party5803 .p58resPanel{display:flex;flex-direction:column;flex:1;min-height:0;gap:4px;overflow:hidden}
+#app #modal.party5803 [hidden]{display:none!important}
+#app #modal.party5803 .p58filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.66fr);gap:4px;flex:none}
+#app #modal.party5803 .p58filters input,#app #modal.party5803 .p58filters select{min-width:0;width:100%;height:34px!important;min-height:34px!important;border:1px solid #7899b05e!important;border-radius:8px;background:#0c1e2f!important;color:#f0f7fa!important;padding:5px 7px!important;font-size:16px!important;user-select:text;-webkit-user-select:text}
+#app #modal.party5803 .p58reserve{flex:1 1 0;min-height:0;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:104px;align-content:start;gap:5px;padding:1px 1px 3px;scrollbar-width:thin}
+#app #modal.party5803 .p58reserve .p58info{padding-top:17px!important}
+#app #modal.party5803 .p58reserve .p58info img{max-height:59px!important}
+#app #modal.party5803 .p58reserve .p58info b{font-size:10px!important}
+#app #modal.party5803 .p58reserve .p58info small{font-size:8px!important}
+#app #modal.party5803 .p58reserveFoot{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:none}
+#app #modal.party5803 .p58reserveFoot button{min-height:32px!important;padding:3px!important}
+#app #modal.party5803 .p58synPanel{flex:1;min-height:0;overflow:auto!important;overscroll-behavior:contain;touch-action:pan-y;padding:1px}
+#app #modal.party5803 .p58foot{flex:none!important;margin:0!important;padding:0!important}
+#app #modal.party5803 .p58foot button{width:100%!important;min-height:43px!important}
+#app #modal.party5803 .p58selected,#app #modal.party5803 .p58drop{outline:2px solid #a6f4df!important;outline-offset:-2px;background-color:#2b5b59!important}
+#app #modal.party5803 .p58dragging{opacity:.42}
+.p58ghost{position:fixed;z-index:2147483647;pointer-events:none;transform:translate(-50%,-55%);display:flex;flex-direction:column;align-items:center;width:92px;padding:6px;background:#142b3de8;border:1px solid #a8edda;border-radius:12px;box-shadow:0 6px 22px #0009;color:white;font:700 12px system-ui}.p58ghost img{width:74px;height:70px;object-fit:contain}
+@media(max-height:680px){#app #modal.party5803 .p58grid{height:clamp(132px,34dvh,215px)}#app #modal.party5803 .p58root{gap:3px}#app #modal.party5803 .p58message{height:29px}#app #modal.party5803 .p58reserve{grid-auto-rows:92px}#app #modal.party5803 .p58bar button,#app #modal.party5803 .p58tabs button{min-height:32px!important}}
+@media(orientation:landscape) and (max-height:520px){#app #overlay #modal.party5803{width:min(96%,780px)!important}#app #modal.party5803 .p58root{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:4px}#app #modal.party5803 .p58head,#app #modal.party5803 .p58foot{grid-column:1/-1}#app #modal.party5803 .p58bar{grid-column:1;grid-row:2}#app #modal.party5803 .p58tabs{grid-column:2;grid-row:2}#app #modal.party5803 .p58grid{height:100%;max-height:none;grid-column:1;grid-row:3}#app #modal.party5803 .p58lower{grid-column:2;grid-row:3/5}#app #modal.party5803 .p58message{grid-column:1;grid-row:4}#app #modal.party5803 .p58foot{grid-row:5}#app #modal.party5803 .p58reserve{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
 </body></html>

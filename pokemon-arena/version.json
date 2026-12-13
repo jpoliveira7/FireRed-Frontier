@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "58.0.2",
+  "version": "58.0.3",
   "game": "game.html",
-  "gameBlob": "f4e7f7d29e734d10afe507cb133141a7fb7088e7",
-  "gameVersion": "58.0.2",
-  "edition": "Seamless Online"
+  "gameBlob": "04de6aeaaceb069d596efa79cb5b54e91580402a",
+  "gameVersion": "58.0.3",
+  "edition": "Team Command Center"
 }
