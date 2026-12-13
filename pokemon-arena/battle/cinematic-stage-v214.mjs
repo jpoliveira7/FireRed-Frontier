@@ -18,7 +18,10 @@ export const scenes=[
 ['Castelo assombrado','castle',0x26263f,0x49405b,0x82768d,0x484255,0xd8b4ef],
 ['Plataforma nas nuvens','sky',0x91bde6,0xc5dcee,0xc5c7c7,0x9cabc0,0xffedc4],
 ['Central elétrica','power',0x293848,0x4e6970,0x87938c,0x4c6169,0xffe07f],
-['Jardim imperial','garden',0x9bb7b5,0xb6c4ac,0xb6b79c,0x5c8063,0xffd0b6]];
+['Jardim imperial','garden',0x9bb7b5,0xb6c4ac,0xb6b79c,0x5c8063,0xffd0b6],
+['Santuário de Cristal','cave',0x252a4c,0x465678,0x8497b2,0x4d637e,0x92e8ff],
+['Coliseu do Eclipse','ruins',0x342940,0x59465a,0x918075,0x57475c,0xffbd76],
+['Observatório Astral','sky',0x343e75,0x657da5,0xa3a5bd,0x6a719d,0xc6baff]];
 export function sceneFor(n){return scenes[Number.isInteger(n)&&n>=0&&n<scenes.length?n:0]}
 export function createCinematicStage(scene,renderer,low,index){
 const [name,kind,sky,fog,floor,edge,accent]=sceneFor(index);if(kind==='beach')return createBeach395(scene,renderer,low);const root=new T.Group();scene.add(root);
