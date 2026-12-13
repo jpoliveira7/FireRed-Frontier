@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="57.0.0"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer ui54,mode481,fixed48,lobby420,aurora;
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="58.0.0"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer ui54,mode481,fixed48,lobby420,aurora;
 @layer mode481{
 #app #arenaModes240 #modes button[data-mode]{display:grid!important;grid-template-columns:60% 40%!important;grid-template-rows:auto auto!important;align-content:center!important;align-items:center!important;justify-items:start!important;gap:8px 0!important;padding:0 0 0 clamp(14px,4vw,25px)!important;text-align:left!important;border-radius:18px!important;box-shadow:inset 3px 0 var(--tileTint)!important;background:radial-gradient(ellipse at 86% 60%,var(--tileTint),transparent 61%),linear-gradient(112deg,#11273b,#0c192c)!important}
 #app #arenaModes240 #modes button[data-mode] .modecopy{grid-area:1/1!important;display:block!important;position:static!important;padding:0!important;margin:0!important;align-self:end!important;width:100%!important;max-width:none!important;transform:none!important;font-size:clamp(16px,5vw,25px)!important;line-height:1.13!important}
@@ -6497,7 +6497,7 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
  function schedule(){
   clearTimeout(timer);
   timer=setTimeout(async()=>{await ready;if(session?.conflict)return;
-   if(busy){pending=true;return}
+   if(busy||connecting){pending=true;if(connecting)connecting.finally(()=>{pending=false;schedule()}).catch(()=>{});return}
    if(cloud56&&!session&&local()?.trainerProfile&&!signedOut)return run(()=>connectLeague());
    if(!session?.revision)return;
    await run(()=>upload(session.revision));
@@ -6585,7 +6585,7 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
   if(r.recoveryCode)el('code').textContent='Guarda este código de recuperação em segurança. '+r.recoveryCode;
   if(reset){el('recover').click();status('Palavra-passe alterada. Volta a entrar.');return}
   if(!/^[a-f0-9]{64}$/.test(r.arenaToken)||!r.profile?.name)throw Error('Sessão inválida.');
-  const nextSession={name:r.profile.name,token:r.arenaToken,demo:!!info.demo};await record(nextSession);session=nextSession;
+  const nextSession={name:r.profile.name,token:r.arenaToken,demo:!!info.demo};if(cloud56)await record({name:r.profile.name},'cloud-manual:'+id);await record(nextSession);session=nextSession;
   ensureLocal(session.name);draw();await compare();
   if(launch&&!r.recoveryCode&&!el('choices').children.length){const next=launch;launch=null;dialog.close();next()}
  })};
@@ -6603,6 +6603,7 @@ let connecting,signedOut=false;
 const cloudSlot='cloud-device:'+id;
 async function cloudDeviceSession(){
  if(!local()?.trainerProfile)throw Error('Guarda primeiro o nome do treinador.');
+ if(await record(undefined,'cloud-manual:'+id))throw Error('A conta associada precisa de voltar a entrar em Conta.');
  const trainer=local().trainerProfile.name.trim();
  const health=await fetch(base+'/health',{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(60000)});
  const info=await health.json();if(!health.ok||!info.ok||!info.cloud||info.demo)throw Error('A Liga definitiva está indisponível. O progresso local está guardado.');
@@ -6633,8 +6634,10 @@ async function deviceSession(){
  const roster={party:readParty(),owned:readOwned()};
  if(cloud56){
   signedOut=false;
+  if(session&&!session.automatic)await record({name:session.name},'cloud-manual:'+id);
   if(!session)await cloudDeviceSession();
-  try{await compare()}catch(e){if(e.status!==401||!await record(undefined,cloudSlot))throw e;await cloudDeviceSession();await compare()}
+  const automatic=!!session.automatic;
+  try{await compare()}catch(e){if(e.status!==401||!automatic)throw e;await cloudDeviceSession();await compare()}
   if(!session?.revision||session.conflict)throw Error('A gravação precisa de resolução em Conta. O progresso local está guardado.');
   await syncLegacyAuto();
   return {token:session.token,cloud56:true,trainer:local()?.trainerProfile?.name,...roster};
@@ -6713,7 +6716,7 @@ async function expireLeague(token){
  });
  if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 58'}
  window.Arena54={open,changed:schedule,league:async next=>{await ready;next()},credentials:connectLeague,expired:expireLeague};
- ready.then(()=>{if(session?.revision)run(compare);else if(cloud56&&local()?.trainerProfile&&!blocked)schedule()});
+ ready.then(()=>{if(cloud56&&local()?.trainerProfile&&!blocked){void connectLeague().catch(e=>status(e.message||'Progresso local preservado.'))}else if(session)run(compare)});
 }
 function installLobby54(){
  const host=document.createElement('arena-lobby');
