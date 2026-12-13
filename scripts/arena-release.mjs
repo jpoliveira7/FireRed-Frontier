@@ -14,4 +14,5 @@ if(game.includes("gateVideo.src='intro-mobile.mp4")){const video=readFileSync(fi
 const dir=mkdtempSync(join(tmpdir(),'arena-release-'));try{for(const [name,html] of [['index',index],['game',game]]){let i=0;for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)){if(/\bsrc\s*=/.test(match[1])||!match[2].trim())continue;const p=join(dir,name+'-'+i+++(/type=["']module/.test(match[1])?'.mjs':'.js'));writeFileSync(p,match[2]);execFileSync(process.execPath,['--check',p],{stdio:'inherit'})}}execFileSync(process.execPath,['--check',file('sw.js').pathname],{stdio:'inherit'})}finally{rmSync(dir,{recursive:true,force:true})}
 for(const n of ['offline-v593.mjs','battle/hosted-models-v592.mjs'])execFileSync(process.execPath,['--check',file(n).pathname],{stdio:'inherit'});
 execFileSync(process.execPath,['--test',new URL('../qa/arena-offline-v593.test.mjs',import.meta.url).pathname],{stdio:'inherit'});
+execFileSync(process.execPath,['--test',new URL('../qa/arena-attack-v5931.test.mjs',import.meta.url).pathname],{stdio:'inherit'});
 console.log('Release validada:',m.version,m.gameBlob);

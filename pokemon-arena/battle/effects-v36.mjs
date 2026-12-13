@@ -1,3 +1,4 @@
+import {moveVisualProfile} from './moves-v407.mjs?v=593100';
 import {cinematic43} from './cinematic-v430.mjs?v=430000';
 import {contactFan,force429} from './impact-v429.mjs?v=429000';
 import {hasTrail} from './cinematic-strikes-v4258.mjs?v=428000';
@@ -51,6 +52,49 @@ export function sampleEffects({time=0,active=null,player,enemy,projectiles=[],fx
  const dx=enemy.x-player.x,dz=enemy.z-player.z,len=Math.hypot(dx,dz)||1,ux=dx/len,uz=dz/len,sx=-uz,sz=ux;
  function arc(a,b,seed,spread,c,alpha=1){let prev=a;const count=low?5:9;for(let i=1;i<=count;i++){const u=i/count,k=Math.sin(u*PI)*spread,h=seed+i*3.1+Math.floor(time*24)*.67,pt=[mix(a[0],b[0],u)+(hash(h)-.5)*k,mix(a[1],b[1],u)+(hash(h+1)-.5)*k,mix(a[2],b[2],u)+(hash(h+2)-.5)*k];line(prev,pt,c[0],alpha);line(prev,pt,c[1],alpha*.48);prev=pt;}}
  function circle(x,y,z,r,sx,sz,c,alpha,segments=16){for(let j=0;j<segments;j++){const a=j*TAU/segments,b=(j+1)*TAU/segments;const pt=q=>[x+sx*Math.cos(q)*r,y+Math.sin(q)*r,z+sz*Math.cos(q)*r];line(pt(a),pt(b),c,alpha);}}
+
+ // Render one named move across preparation, travel and confirmed contact.
+ function namedMove(a,phase,origin,target,height,targetHeight,progress,shot=null){
+  if(!a?.name||!origin||!target)return false;
+  const {family,variant,spin}=moveVisualProfile(a),c=pal(a.type||playerType),u=clamp(progress),amp=phase==='impact'?(1-u)**1.5:phase==='prepare'?Math.sin(u*PI*.5):1;
+  if(amp<.015)return true;
+  const H=Math.max(.15,Math.min(6,height||1.4)),TH=Math.max(.15,Math.min(6,targetHeight||1.4)),r=Math.max(.25,Math.min(1.25,H*.55))*(.82+.36*variant),big=a.kind==='super'?1.5:1,N=low||reduceMotion?5:10,theta=(reduceMotion?0:time)*spin*(4+variant*3);
+  const vx=target.x-origin.x,vz=target.z-origin.z,len=Math.hypot(vx,vz)||1,ux=vx/len,uz=vz/len,sx=-uz,sz=ux;
+  const o=phase==='impact'?target:shot||origin,cy=phase==='impact'?TH*.50:shot?flightHeight(origin,target,shot,H,TH)(0):H*.53;
+  const P=(d=0,w=0,h=0)=>[o.x+ux*d*r+sx*w*r,Math.max(.055,cy+h*r),o.z+uz*d*r+sz*w*r];
+  const S=(p,size=.14,col=c[0],alpha=.85)=>emit(...p,size*r*big,col,amp*alpha);
+  const L=(a,b,col=c[1],alpha=.8)=>line(a,b,col,amp*alpha);
+  const loop=(d,rad,y=0)=>{for(let j=0;j<N;j++){const q=j*TAU/N,qq=(j+1)*TAU/N;L(P(d,rad*Math.cos(q),y+rad*Math.sin(q)),P(d,rad*Math.cos(qq),y+rad*Math.sin(qq)),c[j%3]);}};
+  const radial=(rad,y=0)=>ring(o.x,Math.max(.06,cy+y*r),o.z,rad*r,c[0],amp*.72);
+  if(family==='shield'){radial(.9,-.35);loop(.25,.68);return true;}
+  if(phase==='prepare'){
+   if(['dash','firedash','strike','bite'].includes(family)){for(let j=0;j<N;j++){const w=(j/(N-1)-.5)*1.25;L(P(-.9,w,-.24),P(-.12,w*.55,-.05),c[j%3],.65);if(family==='firedash')S(P(-.45,w,.10),.18,c[j%3]);}}
+   else if(['pulse','wave','orbit'].includes(family)){loop(.35,.25+.42*u);loop(.55,.14+.32*u);}
+   else if(family==='slash'){for(let j=0;j<3;j++)L(P(.1,-.60,j*.23-.3),P(.55,.60,j*.23+.25),c[j%3]);}
+   else if(family==='lightning'){for(let j=0;j<N;j++){const q=j*TAU/N+theta;L(P(.05,Math.cos(q)*.8,Math.sin(q)*.8),P(.48,Math.cos(q+.7)*.15,Math.sin(q+.7)*.15),c[j%3]);}}
+   else{for(let j=0;j<N;j++){const q=j*TAU/N+theta,rad=(1-u)*.55+.10;S(P(.45,Math.cos(q)*rad,Math.sin(q)*rad),family==='ember'?.095:.15,c[j%3]);}S(P(.45),family==='beam'?.22:.16,c[1]);}
+   return true;
+  }
+  if(phase==='impact'){
+   const k=.2+u*(1.15+.35*variant);
+   if(['dash','strike','bite','firedash'].includes(family)){for(let j=0;j<N;j++){const q=(j/(N-1)-.5)*1.4;L(P(-.15,q*k,-.20),P(k*.6,q*k*1.35,family==='bite'?(j%2?.45:-.45):.18),c[j%3]);if(family==='firedash')S(P(.1,q*k,.3+u*.5),.20,c[j%3]);}radial(k,-cy/r+.06);}
+   else if(['pulse','wave','burst'].includes(family)){radial(k,-cy/r+.07);loop(0,k*.7);if(family==='burst')radial(k*.60,-.1);}
+   else if(family==='slash'){for(let j=0;j<3;j++)L(P(-.3,-k,j*.20-.3),P(.3,k,j*.20+.42),c[j%3]);}
+   else if(family==='lightning'){for(let j=0;j<N;j++){const q=j*TAU/N;L(P(),P(Math.cos(q)*k,Math.sin(q)*k,.35+u),c[j%3]);}}
+   else{for(let j=0;j<N;j++){const q=j*TAU/N+theta*.15;S(P(Math.cos(q)*k,Math.sin(q)*k,(family==='ember'||family==='stream')?.25+u*.7:Math.sin(q*2)*.5),family==='ember'?.11:family==='stream'?.22:.16,c[j%3]);}if(family==='beam')loop(0,k*.55);}
+   light(o.x,cy,o.z,c[0],amp*(a.kind==='super'?5:2.5));return true;
+  }
+  if(family==='ember'){for(let j=0;j<N;j++){const f=j/N,q=j*2.399+theta;S(P(-f*1.15,Math.sin(q)*f*.28,Math.cos(q)*f*.25),.17*(1-f*.65),c[j%3]);}S(P(),.23,c[1]);}
+  else if(family==='stream'||family==='beam'){const length=family==='stream'?1.85:2.4;for(let j=0;j<N;j++){const f=j/N,q=j*2.4+theta,w=(family==='stream'?.30:.12)*Math.sin(q),pt=P(-f*length,w,Math.cos(q)*Math.abs(w));L(pt,P(-Math.max(0,f-.15)*length,w*.55,.06),c[j%3]);S(pt,family==='stream'?.21*(1-f*.6):.09,c[j%3]);}L(P(-length),P(),c[1],.95);}
+  else if(['pulse','wave','burst'].includes(family)){for(let j=0;j<3;j++)loop(-j*.42,.23+j*.15);if(family==='burst')S(P(),.35,c[1]);}
+  else if(['dash','firedash','strike','bite'].includes(family)){for(let j=0;j<N;j++){const f=j/N,w=(f-.5)*1.2;L(P(-1.25,w,-.15),P(-.05,w*.45,.12),c[j%3]);if(family==='firedash')S(P(-f*1.5,w*.55,.2+f*.42),.22*(1-f*.4),c[j%3]);}if(family==='bite'){L(P(.2,-.4,.4),P(.65,0,.02));L(P(.2,.4,-.3),P(.65,0,.02));}}
+  else if(family==='slash'){for(let j=0;j<3;j++)L(P(-.35,-.65,j*.18-.25),P(.24,.65,j*.18+.30),c[j%3]);}
+  else if(family==='lightning'){let prev=P();for(let j=1;j<=N;j++){const f=j/N,pt=P(-f*1.55,Math.sin(j*7.9+theta)*.35,Math.cos(j*4.8+theta)*.27);L(prev,pt,c[j%3]);prev=pt;}S(P(),.20,c[1]);}
+  else if(family==='crystal'||family==='leaves'){for(let j=0;j<N;j++){const f=j/N,q=j*2.399+theta,pt=P(-f,Math.cos(q)*.28,Math.sin(q)*.28);L(pt,P(-f-.17,Math.cos(q+.8)*.35,Math.sin(q+.8)*.35),c[j%3]);S(pt,.095,c[j%3]);}}
+  else{loop(0,.27);for(let j=0;j<N;j++){const q=j*TAU/N+theta;S(P(-.25,Math.cos(q)*.30,Math.sin(q)*.30),.11,c[j%3]);}S(P(),.24,c[1]);}
+  return true;
+ }
+
  function prepare(f,dx,dz,type,style,u){const c=pal(type),p=clamp(u),a=Math.sin(p*PI*.5),x=f.x+dx*.38,z=f.z+dz*.38,y=.72;
   if(style==='electroball'||style==='pulse'||style==='darkpulse'){const r=.10+.40*a;emit(x,y,z,r*1.6,c[0],a*.85);emit(x,y,z,r*.72,c[1],a);circle(x,y,z,r,-dz,dx,c[2],a,low?10:20);for(let i=0;i<8;i++){const q=i*TAU/8+time*5,rad=r+.6*(1-p);emit(x-dz*Math.cos(q)*rad,y+Math.sin(q)*rad,z+dx*Math.cos(q)*rad,.09,c[1],a*.8);}}
   else if(style==='lightning'||style==='thunderstorm'){const big=style==='thunderstorm',r=(big?1.05:.65)*a;for(let i=0;i<(low?4:8);i++){const q=i*2.399+time*4,h=.18+hash(i+8)*1.25,xx=f.x+Math.cos(q)*r,zz=f.z+Math.sin(q)*r;arc([xx,h,zz],[x,y,z],i,.24*a,c,a*.8);emit(xx,h,zz,.11,c[i%2],a*.9);}ring(f.x,.04,f.z,r,c[0],a*.55);if(big){ring(f.x,.06,f.z,r*1.4,c[1],a*.4);for(let i=0;i<5;i++){const q=i*TAU/5+time*1.6;arc([f.x+Math.cos(q)*r,2.4,f.z+Math.sin(q)*r],[f.x,.30,f.z],i+50,.40,c,a*.55);}}}
@@ -92,17 +136,20 @@ export function sampleEffects({time=0,active=null,player,enemy,projectiles=[],fx
  }
  const ap=active?clamp(active.t/active.dur):0,kind=active?.kind,type=active?.type||playerType,style=attackStyle(type,kind,active?.id);
  if(charge)prepare(player,ux,uz,playerType,attackStyle(playerType,'bolt'),.75+.20*Math.sin(time*5));
- if(active&&['shot','bolt','super'].includes(kind)&&!active.launched&&!active.hit)prepare(player,ux,uz,type,style,ap/.42);
+ if(active&&!active.hit&&active.name&&kind!=='guard'){
+  if(!active.launched&&ap<.42)namedMove(active,'prepare',player,enemy,playerHeight,enemyHeight,ap/.42);
+  else if(['basic','rush'].includes(kind))namedMove(active,'travel',player,enemy,playerHeight,enemyHeight,ap);
+ }else if(active&&['shot','bolt','super'].includes(kind)&&!active.launched&&!active.hit)prepare(player,ux,uz,type,style,ap/.42);
  if(guard){const q=time*2.5;ring(player.x,.045,player.z,.84,0x68cfff,.65);for(let i=0;i<8;i++){const a=q+i*PI/4;emit(player.x+Math.cos(a)*.73,.42+.3*Math.sin(a*2),player.z+Math.sin(a)*.73,.13,0x87e6ff,.7);}}
  if(dodge>0){for(let i=0;i<6;i++)emit(player.x-ux*.16*i,.20+i*.1,player.z-uz*.16*i,.11,0xacebff,clamp(dodge/1.28)*.45);}
  if(enemyAttack?.phase==='wind'){const q=clamp(enemyAttack.t/(enemyAttack.wind||1.30));prepare(enemy,-ux,-uz,enemyType,attackStyle(enemyType,'bolt'),q);ring(enemy.x,.05,enemy.z,.68+q*.17,0xf98747,.28+q*.42);}
  if(enemyAttack?.projectile&&!enemyAttack.hit){const p={...enemyAttack.projectile,kind:'bolt',type:enemyType};if(hasTrail(enemyType))cinematicCue(p,enemyType,enemy,enemyHeight,player,playerHeight);else travel(p,enemyType,attackStyle(enemyType,'bolt'));}
- if(kind==='basic'||kind==='rush'){const k=clamp(1-Math.abs(ap-.40)/.20);for(let i=0;i<6;i++){const w=(i%2?1:-1)*(.13+i*.04);line([player.x-ux*.1+sx*w,.23+i*.07,player.z-uz*.1+sz*w],[player.x-ux*.65+sx*w,.20+i*.07,player.z-uz*.65+sz*w],0xfff6dd,k*.65);}}
- for(const p of projectiles){if(p.dead)continue;if(p.kind!=='super'&&hasTrail(p.type||type)){cinematicCue(p,p.type||type,player,playerHeight,enemy,enemyHeight);continue;}const out=projectileVFX({...p,type:p.type||type},time,low);sprites.unshift(...out.sprites);lines.unshift(...out.lines);rings.unshift(...out.rings);light(p.x,.76,p.z,pal(p.type||type)[0],p.kind==='super'?7:3);}
- const accents={sprites:[],lines:[],rings:[]};for(const f of fx)if(f.actual&&!f.blocked){impact(f);const out=cinematicImpact({...f,type:f.type||(f.kind==='enemy'?enemyType:playerType)},low);const extra=accentEffects({...f,type:f.type||(f.kind==='enemy'?enemyType:playerType)},low);for(const k of Object.keys(accents))accents[k].push(...extra[k],...out[k]);}sprites.unshift(...accents.sprites);lines.unshift(...accents.lines);rings.unshift(...accents.rings);
+ if(!active?.name&&(kind==='basic'||kind==='rush')){const k=clamp(1-Math.abs(ap-.40)/.20);for(let i=0;i<6;i++){const w=(i%2?1:-1)*(.13+i*.04);line([player.x-ux*.1+sx*w,.23+i*.07,player.z-uz*.1+sz*w],[player.x-ux*.65+sx*w,.20+i*.07,player.z-uz*.65+sz*w],0xfff6dd,k*.65);}}
+ for(const p of projectiles){if(p.dead)continue;if(p.name&&p.kind!=='super'&&namedMove(p,'travel',player,enemy,playerHeight,enemyHeight,0,p))continue;if(p.kind!=='super'&&hasTrail(p.type||type)){cinematicCue(p,p.type||type,player,playerHeight,enemy,enemyHeight);continue;}const out=projectileVFX({...p,type:p.type||type},time,low);sprites.unshift(...out.sprites);lines.unshift(...out.lines);rings.unshift(...out.rings);light(p.x,.76,p.z,pal(p.type||type)[0],p.kind==='super'?7:3);}
+ const accents={sprites:[],lines:[],rings:[]};for(const f of fx)if(f.actual&&!f.blocked){if(f.name&&f.kind!=='super'&&namedMove(f,'impact',f.kind==='enemy'?enemy:player,{x:f.x,z:f.z},f.kind==='enemy'?enemyHeight:playerHeight,f.kind==='enemy'?playerHeight:enemyHeight,clamp(f.t/Math.min(f.dur,.48))))continue;impact(f);const out=cinematicImpact({...f,type:f.type||(f.kind==='enemy'?enemyType:playerType)},low);const extra=accentEffects({...f,type:f.type||(f.kind==='enemy'?enemyType:playerType)},low);for(const k of Object.keys(accents))accents[k].push(...extra[k],...out[k]);}sprites.unshift(...accents.sprites);lines.unshift(...accents.lines);rings.unshift(...accents.rings);
  for(const [mon,on,typ] of [[player,awakeP,playerType],[enemy,awakeE,enemyType]])if(on){const c=pal(typ);ring(mon.x,.07,mon.z,.8+.12*Math.sin(time*5),c[0],.65);for(let j=0;j<(low?4:8);j++){const a=j*TAU/8+time*2.7,r=.55+.13*Math.sin(time*4+j),y=.2+((time*.6+j*.19)%1)*1.6;emit(mon.x+Math.cos(a)*r,y,mon.z+Math.sin(a)*r,.15,c[j%3],.65)}}
  const sig=active?.signature,af=fx.find(x=>x.signature&&x.actual&&!x.blocked);if(sig||af){const st=af?.signature||sig,p=af?clamp(af.t/af.dur):clamp(active.t/active.dur),amp=af?(1-p)**1.4:Math.sin(p*PI),origin=af?{x:af.x,z:af.z}:player,end=af?origin:enemy,col=pal(af?.type||active?.type),n=low?8:16,seed=(af?.species||active?.species||1)*.137;const ss=[],ll=[],rr=[];const S=(x,y,z,size,color,alpha)=>{if(alpha>0)ss.push({x,y,z,size,color,alpha:clamp(alpha)})},L=(a,b,color,alpha)=>{if(alpha>0)ll.push({a,b,color,alpha:clamp(alpha)})};for(let j=0;j<n;j++){const q=j*TAU/n+seed,progress=af?p:clamp((p-.27)/.65),x=mix(origin.x,end.x,progress),z=mix(origin.z,end.z,progress),r=(.35+progress*(af?2:1.1))*amp+.12,h=.8+Math.sin(q*2+time*5)*r*.35,ang=q+time*(st==='vortex'?9:4);if(st==='storm'){const xx=end.x+Math.cos(q)*r,zz=end.z+Math.sin(q)*r;L([xx,.15,zz],[xx+.25*Math.sin(q),2.6+Math.cos(q)*.6,zz],col[j%3],amp*.68);S(xx,.3+progress,zz,.12+amp*.11,col[j%3],amp*.75)}else if(st==='slashes'){const a=[x+Math.cos(q)*r,.35+j%3*.38,z+Math.sin(q)*r],b=[x+Math.cos(q+.95)*r,1.35-j%3*.15,z+Math.sin(q+.95)*r];L(a,b,col[j%3],amp*.9);S(...b,.16,col[1],amp*.75)}else if(st==='beam'){const u=j/(n-1),w=.20*Math.sin(q+time*7),a=[mix(origin.x,end.x,u)+sx*w,.8+Math.cos(q)*.18,mix(origin.z,end.z,u)+sz*w];S(...a,.25+amp*.13,col[j%3],amp*.6);if(j<n-1)L(a,[mix(origin.x,end.x,(j+1)/(n-1)),.8,mix(origin.z,end.z,(j+1)/(n-1))],col[1],amp*.65)}else{const rad=st==='comet'?r*.55:r,xx=x+Math.cos(ang)*rad,zz=z+Math.sin(ang)*rad,yy=st==='spiral'?.45+(j/n)*1.3:st==='vortex'?.22+(j/n)*1.65:h;S(xx,yy,zz,st==='comet'?.29:.14+amp*.12,col[j%3],amp*.75);L([xx,yy,zz],[x+Math.cos(ang+.5)*rad,yy+.15,z+Math.sin(ang+.5)*rad],col[1],amp*.60)}}if(af)rr.push({x:origin.x,y:.08,z:origin.z,r:.2+p*2.7,color:col[0],alpha:amp*.7});sprites.unshift(...ss);lines.unshift(...ll);rings.unshift(...rr);}
  const premium=cinematic43({time,active,player,enemy,projectiles,fx,charge,energy,sequence,result,playerHeight,enemyHeight,playerType,enemyType,reduceMotion},low,pal);sprites.unshift(...premium.sprites);lines.unshift(...premium.lines);rings.unshift(...premium.rings);lights.push(...premium.lights);
- if(!sequence)contact48(fx,low,reduceMotion,playerType,enemyType,playerHeight,enemyHeight,pal,sprites,lines,rings);
+ if(!sequence)contact48(fx.filter(f=>!f.name||f.kind==='super'||f.blocked),low,reduceMotion,playerType,enemyType,playerHeight,enemyHeight,pal,sprites,lines,rings);
  return {sprites:sprites.slice(0,low?70:150),lines:lines.slice(0,low?180:420),rings:rings.slice(0,8),lights:lights.sort((a,b)=>b.intensity-a.intensity).slice(0,2)};
 }

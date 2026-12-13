@@ -1,5 +1,26 @@
 import {cinematicStrike4258} from './cinematic-strikes-v4258.mjs?v=428000';
 function clamp407(v,min=0,max=1){return Math.max(min,Math.min(max,Number.isFinite(v)?v:min))}
+export function moveVisualProfile(a={}){
+ const n=String(a.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ let family;
+ if(a.kind==='guard'||/protecao|escudo|barreira/.test(n))family='shield';
+ else if(/investida.*fogo|flame charge|nitro.*carga|roda de fogo/.test(n))family='firedash';
+ else if(/brasa|ember/.test(n))family='ember';
+ else if(/lanca.chamas|flamethrower|fire blast|rajada de fogo/.test(n))family='stream';
+ else if(/pulso|onda|voz|wave|pulse/.test(n))family='pulse';
+ else if(/explosao|erupcao|tempestade|vendaval|storm|blast|vulcan|ciclone/.test(n))family='burst';
+ else if(/trovao|relampago|thunder|raio|choque|spark|descarga/.test(n))family='lightning';
+ else if(/corte|garra|lamina|shuriken|slash|navalha|espada|folha/.test(n))family='slash';
+ else if(/mordida|presa|bite|crunch/.test(n))family='bite';
+ else if(/soco|punho|chute|pontape|punch|kick|martelo|pancada|palma/.test(n))family='strike';
+ else if(/canhao|jato|beam|laser|lazer|solar|hidro/.test(n))family='beam';
+ else if(/bola|esfera|semente|fragmento|rocha|ball|osso/.test(n))family='orb';
+ else if(/rapido|investida|cabecada|bicada|tackle|rush|dash/.test(n)||['rush','basic'].includes(a.kind))family='dash';
+ else family=({fire:'stream',water:'wave',ice:'crystal',electric:'lightning',grass:'leaves',bug:'swarm',poison:'orb',rock:'crystal',ground:'crystal',steel:'slash',psychic:'orbit',ghost:'orbit',dark:'orbit',fairy:'orbit',flying:'wave',fighting:'strike',dragon:'stream'})[a.type]||'pulse';
+ let h=2166136261;for(const c of (n||String(a.id??a.type??'')))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
+ return {family,key:n||String(a.id??''),variant:(h%17)/16,spin:h%2?1:-1};
+}
+
 function motif407(a={}){
  const n=String(a.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),k=a.kind;
  if(k==='guard')return 'shield';
@@ -33,7 +54,14 @@ function cinematic411(m,progress,mode,reduce=false){
 function motion407(a,progress,mode,reduce=false){const step=clamp407(a?.chainStep,0,3),u=clamp407(progress);
  const linked=step>0&&['basic','rush'].includes(a?.kind)&&!reduce;
  const phase=linked?u+.025*step*Math.sin(Math.PI*u)**2:u;
- const pose=cinematic411(motif407(a),phase,mode,reduce);
+ const named=moveVisualProfile(a),mapping={firedash:'dash',ember:'orb',stream:'flame',burst:'super',bite:'strike',wave:'water',swarm:'leaves'};
+ const pose=cinematic411(a?.name?(mapping[named.family]||named.family):motif407(a),phase,mode,reduce);
+ if(a?.name&&!reduce&&['rush','attack','strike','wind','guard'].includes(mode)){
+  const beat=Math.sin(Math.PI*phase)**2,scale=.82+.38*named.variant;
+  pose.lean*=scale;pose.roll=pose.roll*scale+named.spin*.018*beat;pose.lift*=scale;
+  if(named.family==='firedash')pose.lean-=.035*beat;
+  if(named.family==='bite')pose.lean-=.025*beat;
+ }
  if(!reduce&&a?.chainStep>0&&['basic','rush'].includes(a.kind)&&['rush','attack','strike'].includes(mode)){
   const beat=Math.sin(Math.PI*phase)**2;
   pose.roll+=(a.chainStep%2?-.09:.09)*beat;
