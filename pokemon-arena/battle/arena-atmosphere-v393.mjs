@@ -24,9 +24,9 @@ export function atmosphere393(kind){
 const clamp=x=>Math.max(0,Math.min(1,x));
 export function lighting393(profile,t,effects){
  const a=effects?.active,phase=a?.kind==='super'&&!a.hit?clamp(a.t/a.dur):0;
- const dramatic=Math.sin(phase*Math.PI),time=Number.isFinite(t)?t:0;
- const hit=effects?.fx?.find(f=>f.actual&&f.t>=0&&f.t<.24),flash=hit?.kind==='super'?.10*(1-hit.t/.24):0;
- return {key:profile.key*(1-.13*dramatic)+.055*Math.sin(time*.21),fill:Math.max(.7,profile.fill-.22*dramatic),rim:.78+.34*dramatic+flash};
+ const quiet=!!effects?.reduceMotion,dramatic=quiet?0:Math.sin(phase*Math.PI),time=Number.isFinite(t)?t:0;
+ const hit=effects?.fx?.find(f=>f.actual&&f.t>=0&&f.t<.24),flash=!quiet&&hit?.kind==='super'&&!hit.blocked?.075*(1-hit.t/.24):0;
+ return {key:profile.key*(1-.13*dramatic)+(quiet?0:.045*Math.sin(time*.21)),fill:Math.max(.7,profile.fill-.22*dramatic),rim:.78+.34*dramatic+flash};
 }
 export function shadow393(lift,low){
  const h=clamp((Number.isFinite(lift)?lift:0)/1.4);

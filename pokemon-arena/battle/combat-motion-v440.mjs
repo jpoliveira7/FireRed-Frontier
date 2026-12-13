@@ -35,7 +35,8 @@ export function motion440(state,mode,dt,m={},reduced=false){
  roll=force*.105*Math.sin(hit*Math.PI*2)*(1-hit);lift=force*.08*wave(hit)}
  const off=reduced||['intro','win','faint','ko','lose'].includes(mode);
  if(off){state.lean=state.roll=state.lift=0;return {lean:0,roll:0,lift:0}}
- const k=1-Math.exp(-step*(mode==='hit'?25:18));
+ const rate=mode==='hit'?28:mode==='idle'?12:mode==='dodge'?24:mode==='rush'||mode==='attack'||mode==='strike'?22:18;
+ const k=1-Math.exp(-step*rate);
  state.lean+=(lean-state.lean)*k;state.roll+=(roll-state.roll)*k;state.lift+=(lift-state.lift)*k;
  return {lean:state.lean,roll:state.roll,lift:Math.max(0,state.lift)};
 }
