@@ -18,7 +18,7 @@ test('two authenticated players: matchmaking, actions, private room, ranking', {
   const room=await a('room',{pokemon:4});assert.ok(room.room);await b('join',{pokemon:25,code:room.room});let am=(await a('state')).match,bm=(await b('state')).match;assert.equal(am.id,bm.id);assert.equal(am.mode,'private');await a('action',{match:am.id,action:'invalid'},409);await a('action',{match:am.id,action:'heavy'});await delay(550);bm=(await b('state')).match;assert.ok(bm.fighters[bm.side].hp<96);
   await a('leave',{});assert.equal((await b('state')).match.result.winner,bm.side);await b('leave',{});
   await a('queue',{pokemon:4,mode:'ranked'});await b('queue',{pokemon:25,mode:'ranked'});await delay(550);am=(await a('state')).match;bm=(await b('state')).match;assert.equal(am.id,bm.id);assert.equal(am.mode,'ranked');
-  for(let i=0;i<13;i++){await a('state');await b('state');await a('action',{match:am.id,action:'guard'});await b('action',{match:bm.id,action:'guard'});await delay(1300)}
-  await b('leave',{});const result=(await a('state')).match.result;assert.equal(result.winner,am.side);assert.equal(result.reward.coins,150);assert.equal((await a('state')).profile.coins,150);assert.equal((await a('ranking')).players[0].name,'Trainer_A');await a('leave',{});assert.equal((await a('state')).profile.coins,150);
+  for(let i=0;i<13;i++){await a('state');await b('state');if(i<3){await a('action',{match:am.id,action:'strike'});await b('action',{match:bm.id,action:'strike'})}await delay(1300)}
+  await b('leave',{});const result=(await a('state')).match.result;assert.equal(result.winner,am.side);assert.equal(result.reward.coins,450);assert.equal((await a('state')).profile.coins,450);assert.equal((await a('ranking')).players[0].name,'Trainer_A');await a('leave',{});assert.equal((await a('state')).profile.coins,450);
  }finally{child.kill();await new Promise(r=>child.once('exit',r));rmSync(dir,{recursive:true,force:true})}
 });
