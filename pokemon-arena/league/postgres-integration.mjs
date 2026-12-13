@@ -11,7 +11,16 @@ assert.equal((await b('adventure')).revision,0);
 await a('adventure',{revision:1,snapshot:{...snapshot,credits:-1}},400);
 await a('adventure',{revision:1,snapshot:{...snapshot,party:[4]}},400);
 assert.equal((await b('adventure/previous')).snapshot,null);
-await stop();await boot();assert.deepEqual((await a('adventure')).snapshot,snapshot);const second=client();
+
+const replacement=spawn(process.execPath,[new URL('./server-pg.mjs',import.meta.url).pathname],{env:{...process.env,NODE_ENV:'test',PORT:'18882',DATABASE_URL:process.env.TEST_APP_URL},stdio:'inherit'});
+try{
+ await delay(700);
+ assert.equal((await fetch('http://127.0.0.1:18882/health')).status,503);
+ assert.equal((await fetch(url+'/health')).status,200);
+ await stop();await delay(1400);
+ assert.equal((await fetch('http://127.0.0.1:18882/health')).status,200);
+}finally{replacement.kill();if(replacement.exitCode===null)await new Promise(r=>replacement.once('exit',r))}
+await boot();assert.deepEqual((await a('adventure')).snapshot,snapshot);const second=client();
 await second('login',{name:'Postgres_A',password:'postgres-test-pass-1'});
 const attempts=await Promise.all([a,second].map((device,i)=>device('adventure',{revision:1,snapshot:{...snapshot,credits:600+i}},[200,409])));
 assert.equal(attempts.filter(x=>x.revision===2).length,1);

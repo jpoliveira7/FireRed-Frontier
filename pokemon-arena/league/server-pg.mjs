@@ -11,7 +11,15 @@ import {promisify} from 'node:util';
 import {connectDatabase} from './postgres.mjs';
 import {items,byId,seasonalExtras,milestoneTickets} from './economy.mjs';
 import {fighter,step,winner,reward,rank,ranks,roster,ACTION_COST,submitAction,validTeam,createTeams,swapFighter,teamStep,teamWinner,competitiveEligible,victoryBonus,seasonPrize,streakBonus,divisionLabel,seasonPrizes} from './core.mjs';
-const demo=process.env.LEAGUE_DEMO==='1';const db=await connectDatabase().catch(e=>{
+const demo=process.env.LEAGUE_DEMO==='1';const port=Number(process.env.PORT)||8080;
+function standby(req,res){
+ res.writeHead(503,{'Retry-After':'3','Cache-Control':'no-store','Content-Type':'application/json'});
+ res.end(JSON.stringify({ok:false,error:'Atualização em curso. Tenta novamente.'}))
+}
+const httpServer=http.createServer(standby);
+const db=await connectDatabase(()=>{
+ if(!httpServer.listening){console.log('Waiting for exclusive League ownership');httpServer.listen(port,'0.0.0.0')}
+}).catch(e=>{
  console.error('Cloud startup failed',e.code||'connection',['tenant','not found','authentication','password','timeout','circuit','capacity','connection','role','unsupported','parameter'].filter(w=>e.message.toLowerCase().includes(w)).join(' '));
  process.exit(1)
 });
@@ -84,8 +92,8 @@ async function migrate57(req,res){
   catch(e){return send(res,409,{error:/^(Esta conta|Já tens)/.test(e.message)?e.message:'Importação interrompida. Nenhum saldo foi substituído.'})}
  })
 }
-const httpServer=http.createServer(async(req,res)=>{try{const route=new URL(req.url,'http://localhost').pathname;if(arenaCors(req,res,route))return;if(req.method==='POST'&&route.startsWith('/api/'))requestBodies.set(req,await body(req));if(route==='/api/legacy57')return await migrate57(req,res);if(route.startsWith('/api/')||route==='/health')await serial(()=>handle(req,res));else await handle(req,res)}catch{if(!res.headersSent)send(res,503,{error:'Pedido indisponível'});else res.end()}});
-httpServer.maxHeadersCount=60;httpServer.keepAliveTimeout=5000;httpServer.requestTimeout=10000;httpServer.headersTimeout=8000;httpServer.listen(Number(process.env.PORT)||8080,'0.0.0.0');
+httpServer.removeListener('request',standby);httpServer.on('request',async(req,res)=>{try{const route=new URL(req.url,'http://localhost').pathname;if(arenaCors(req,res,route))return;if(req.method==='POST'&&route.startsWith('/api/'))requestBodies.set(req,await body(req));if(route==='/api/legacy57')return await migrate57(req,res);if(route.startsWith('/api/')||route==='/health')await serial(()=>handle(req,res));else await handle(req,res)}catch{if(!res.headersSent)send(res,503,{error:'Pedido indisponível'});else res.end()}});
+httpServer.maxHeadersCount=60;httpServer.keepAliveTimeout=5000;httpServer.requestTimeout=10000;httpServer.headersTimeout=8000;if(!httpServer.listening)httpServer.listen(port,'0.0.0.0');console.log('League database ready');
 
 const wsServer=new WebSocketServer({noServer:true,maxPayload:1024,perMessageDeflate:false,handleProtocols:arenaProtocol});
 httpServer.on('upgrade',(req,socket,head)=>serialEvent(async()=>{try{const origin=new URL(req.headers.origin||'');if(new URL(req.url,'http://localhost').pathname!=='/league-ws'||!['https:','http:'].includes(origin.protocol)||!sameOrigin(req)||(!integrated(req)&&origin.host!==req.headers.host)||!(await auth(req))){socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');return}wsServer.handleUpgrade(req,socket,head,ws=>wsServer.emit('connection',ws,req))}catch{socket.destroy()}},()=>socket.destroy()));
@@ -93,3 +101,9 @@ const sockets=new Map();const lastPush=new WeakMap();
 wsServer.on('connection',(ws,req)=>serialEvent(async()=>{const uid=(await auth(req));if(!uid){ws.close(1008);return}const old=sockets.get(uid);if(old&&old!==ws)old.close(1000,'Nova ligação');sockets.set(uid,ws);ws.alive=true;ws.req=req;ws.on('error',()=>ws.terminate());ws.on('pong',()=>{ws.alive=true;serialEvent(async()=>{if((await auth(req)))(await state(uid))},()=>ws.terminate())});ws.on('close',()=>{if(sockets.get(uid)===ws)sockets.delete(uid)});ws.on('message',raw=>serialEvent(async()=>{try{if((await auth(req))!==uid||sockets.get(uid)!==ws){ws.close(1008);return}if(!limit('ws:'+uid,300)){ws.close(1008,'Limite de pedidos');return}const b=JSON.parse(raw.toString());const m=matches.get(active.get(uid));if(!m||m.result||b.match!==m.id)throw Error('Combate indisponível');const i=m.users.indexOf(uid);m.seen[i]=now();const err=command(m,i,b.action);if(err)throw Error(err);ws.send(JSON.stringify({type:'ack',ok:true}))}catch(e){if(ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify({type:'ack',ok:false,error:String(e.message).slice(0,100)}))}},()=>ws.terminate()));ws.send(JSON.stringify({type:'state',...state(uid)}))},()=>ws.terminate()));
 loop(async()=>{for(const [uid,ws] of sockets){try{if(ws.readyState!==WebSocket.OPEN)continue;if((await auth(ws.req))!==uid){ws.close(1008);continue}if(ws.bufferedAmount>65536){ws.terminate();continue}const snapshot=(await state(uid,false)),previous=lastPush.get(ws),time=now();const fast=snapshot.match&&!snapshot.match.result;const signature=JSON.stringify(snapshot);if(fast||signature!==previous?.signature||time-(previous?.time||0)>=5000){ws.send(JSON.stringify({type:'state',...snapshot}));lastPush.set(ws,{signature,time})}}catch{ws.terminate()}}},250);
 setInterval(()=>{for(const ws of sockets.values()){if(ws.readyState!==WebSocket.OPEN)continue;if(!ws.alive){ws.terminate();continue}ws.alive=false;ws.ping()}},5000).unref();
+
+process.once('SIGTERM',()=>{
+ httpServer.close();for(const ws of sockets.values())ws.close(1012);
+ setTimeout(()=>process.exit(1),8000).unref();
+ tail.finally(()=>db.close()).finally(()=>process.exit(0))
+});
