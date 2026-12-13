@@ -16,3 +16,6 @@ Three species-specific attack names/types from the current roster, bounded type 
 
 ## Championship 0.5
 Division subdivisions III/II/I, streak milestones 3/5/10 awarded once per season, monthly prizes based on highest tier and at least five eligible wins, claim transactions and unique claims, historical match results and coin ledger. Top 10 title uses final points/wins and deterministic tiebreaker; titles recorded in claim history, not yet rendered as cosmetics in the main game. Rewards are league-only. Season prizes are claimable for the latest 24 qualifying seasons. No skins, summons, Pokémon grants or economy bridge yet.
+
+## Premium League 0.6
+Static responsive lobby with internal scrolling, tab navigation, rank progress, podium, artwork-based Pokémon picker, connection indicator, editable server-persisted avatars and earned titles, profile statistics, stable HUD nodes and compact landscape/portrait battle layout. Avatar artwork is loaded from the existing PokeAPI sprite source. Titles can only be equipped after they are earned and claimed. The main game's local profile and economy remain separate. Visual checks on actual devices and production hosting remain pending.
