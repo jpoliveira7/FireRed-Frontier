@@ -6613,18 +6613,19 @@ async function cloudDeviceSession(){
  try{reply=await request(device.pending?'register':'login',identity,null)}catch(e){if(device.pending&&e.status===409)reply=await request('login',identity,null);else throw e}
  if(!/^[a-f0-9]{64}$/.test(reply.arenaToken)||reply.profile?.name!==device.name)throw Error('Sessão inválida.');
  await record({...device,pending:false,recoveryCode:reply.recoveryCode||device.recoveryCode||null},cloudSlot);
- session={name:device.name,token:reply.arenaToken,demo:false,automatic:true};await record(session);draw();
+ session={name:device.name,token:reply.arenaToken,demo:false,automatic:true,imported57:!!device.imported57,migrationChecked58:!!device.migrationChecked58};await record(session);draw();
 }
 async function syncLegacyAuto(){
- if(!session?.revision||session.conflict||session.imported57||session.migrationChecked58)return;
+ if(!session?.automatic||!session.revision||session.conflict||session.imported57||session.migrationChecked58)return;
  const linked=await record(undefined,id,true),guest=await record(undefined,slot,true),candidates=[linked,guest].filter(x=>x?.token||x?.password);
- if(candidates.length!==1){if(candidates.length===0){session.migrationChecked58=true;await record(session)}return}
+ if(candidates.length===0){session.migrationChecked58=true;await record(session);return}
+ if(candidates.length!==1)throw Error('Existem duas contas antigas. Escolhe a conta correta em Conta antes de entrar na Liga.');
  const old=candidates[0];let token=old.token;
  try{if(old.password){try{if(!token)throw Object.assign(Error('Sessão antiga'),{status:401});await request('state',undefined,{token},beta)}catch(e){if(e.status!==401)throw e;token=(await request('login',{name:old.name,password:old.password},null,beta)).arenaToken}}
  const preview=await request('legacy57',{legacyToken:token});if(preview.name!==old.name)throw Error('Identidade antiga incompatível.');
  if(profiles.read().active!==id||(await record())?.token!==session.token)throw Error('Perfil alterado.');
- await request('legacy57',{legacyToken:token,confirm:preview.name});session.imported57=true;await record(session);draw();
- }catch(e){status('Aventura preservada. Liga anterior: '+e.message);}
+ await request('legacy57',{legacyToken:token,confirm:preview.name});session.imported57=true;await record(session);const device=await record(undefined,cloudSlot);if(device)await record({...device,imported57:true},cloudSlot);draw();
+ }catch(e){throw Error('Aventura preservada. Liga anterior: '+e.message);}
 }
 async function deviceSession(){
  await ready;
@@ -6704,7 +6705,7 @@ async function expireLeague(token){
    choose('Confirmar importação',async()=>{
     if(profiles.read().active!==id||(await record())?.token!==session.token)throw Error('O perfil mudou.');
     const r=await request('legacy57',{legacyToken:token,confirm:data.name});
-    session.imported57=true;await record(session);draw();status('Liga importada · '+r.points+' pts · '+r.coins+' moedas');
+    session.imported57=true;await record(session);if(session.automatic){const device=await record(undefined,cloudSlot);if(device)await record({...device,imported57:true},cloudSlot)}draw();status('Liga importada · '+r.points+' pts · '+r.coins+' moedas');
    });
    choose('Cancelar',compare);
   }
