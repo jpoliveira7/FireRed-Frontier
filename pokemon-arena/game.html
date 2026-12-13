@@ -6922,7 +6922,7 @@ svg{width:23px;height:23px;color:#ffda8f}
 header button{height:100%;padding:5px;gap:4px;justify-items:center;font-size:12px}
 header button:not(:first-child){grid-template-columns:1fr}
 header button:not(:first-child) span{display:none}header button[data-go=account] span{display:block;font-size:10px}header button[data-go=account]{gap:0;padding:2px}
-header b{font-size:13px;color:#ffda8f}
+header b{font-size:13px;color:#ffda8f} .wallet54{display:grid;gap:2px;white-space:nowrap;line-height:1.05}.wallet54 small{font-size:10px;color:#a6eaff;opacity:1}
 main{grid-template-rows:minmax(0,1fr) clamp(284px,39dvh,350px);gap:10px}
 .scene{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;padding:17px;border:1px solid #a9eaff63;background:linear-gradient(#04122f96,transparent 54%,#061329cc),url('forest-223.jpg') center/cover}
 .scene i{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff6ba 1px,transparent 2px) 5% 45%/89px 119px,radial-gradient(ellipse at center,#7df2ff70,transparent 64%);animation:glow 8s ease-in-out infinite alternate}
@@ -6963,7 +6963,7 @@ nav button{display:flex;flex-direction:column;justify-content:center;gap:3px;fon
 @media(prefers-reduced-motion:reduce){.scene i{animation:none}}
 :host([eco]) i{animation:none}
 </style>
- <header>${item('profile','Perfil','gym')}<b id="money"></b>${item('account','Conta','system')}${item('settingsBtn','Definições','gear')}${item('arenaZipUpdate','Atualizar','arrow')}</header>
+ <header>${item('profile','Perfil','gym')}<div class="wallet54" aria-label="Saldo de Yenes e EXP global"><b id="money"></b><small id="expMoney54"></small></div>${item('account','Conta','system')}${item('settingsBtn','Definições','gear')}${item('arenaZipUpdate','Atualizar','arrow')}</header>
  <main><div class="scene"><small>KANTO &nbsp; / &nbsp; 01</small><strong>Arena Legends</strong><i></i>
  <img alt=""><button data-go="arenaLead240"><span id="lead"></span></button>
  ${item('rewardEntry28','Prémios','liga')}</div>
@@ -6992,7 +6992,7 @@ nav button{display:flex;flex-direction:column;justify-content:center;gap:3px;fon
   if(src&&art.getAttribute('src')!==src){art.hidden=true;art.src=src}
   host.toggleAttribute('eco',save.quality!=='high');
   q('header span').textContent=(save.trainerProfile?.name||'Treinador').slice(0,10)+' · '+teXP(save).lv;
-  q('#money').textContent=save.credits.toLocaleString('pt-PT')+' ¥';
+  q('#money').textContent=save.credits.toLocaleString('pt-PT')+' ¥';q('#expMoney54').textContent=expBalance373(save).toLocaleString('pt-PT')+' EXP';
   q('#lead').textContent=[$('arenaLeadName240')?.textContent,$('arenaLeadMeta240')?.textContent].filter(Boolean).join('   /   ');
   q('#count').textContent=$('journeyStatus').textContent;
   q('progress').max=activeRoster316().length;q('progress').value=activeOwned316().length;
