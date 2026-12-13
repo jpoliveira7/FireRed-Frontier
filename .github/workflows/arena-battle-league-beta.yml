@@ -16,3 +16,8 @@ jobs:
         working-directory: pokemon-arena/league
       - run: node --check pokemon-arena/league/server.mjs && node --check pokemon-arena/league/league-view.mjs
       - run: node --test pokemon-arena/league/*.test.mjs
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
+        working-directory: pokemon-arena/league
+      - run: npx playwright install --with-deps chromium
+        working-directory: pokemon-arena/league
+      - run: node pokemon-arena/league/browser-smoke.mjs

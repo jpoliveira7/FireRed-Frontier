@@ -9,3 +9,6 @@ After a separate persistent Web Service is deployed and verified, set pokemon-ar
 
 ## Disposable free demo
 Use a separate free Web Service with NODE_ENV=production, LEAGUE_DEMO=1, Node 22.13+ and DB_PATH=/tmp/league-demo.sqlite. The database is explicitly disposable. Keep production league-launch.json disabled. Free hosting has shared quotas and may incur overage depending on the workspace billing settings; do not activate paid resources without approval. Use disposable accounts only. Health returns the version and demo flag.
+
+## Release gate
+CI must pass both Node integration tests and Chromium smoke tests. The smoke test intentionally blocks third-party assets and exercises the fallback, so actual Safari/WebGL model checks remain separate. Keep the existing game shortcut disabled until persistent production storage and real-device validation are complete.

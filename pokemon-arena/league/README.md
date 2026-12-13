@@ -34,3 +34,6 @@ Optional 2v2 reserve format in casual/private battles only; ranked remains 1v1. 
 
 ## Economy 0.11
 Server-owned cosmetic inventory, coin purchases, rank-gated frames and shiny profile avatars, guaranteed selectable cosmetic summons with earned tickets (no paid random packs), seasonal frames and tickets, milestones 25/50/100 award 1/2/3 tickets, atomic transactions and duplicate purchase prevention. All Pokémon remain available for fair combat. Cosmetic avatars are profile art, not 3D skins. No client-side main-game currency import; shared account and permanent production storage remain outstanding.
+
+## 1.0 release candidate
+Browser smoke test added for Chromium in portrait 393×852 and landscape 852×393, registration, shop, room join, combat action, internal scrolling and deliberate 3D network failure. This does not certify Safari or WebGL model quality. Failed 3D imports are not retried on every snapshot, and returning to the main game explicitly leaves a battle. The free deployment is a disposable beta; public release still requires durable storage, real-device and abuse testing, shared-account migration if desired, and rights review.
