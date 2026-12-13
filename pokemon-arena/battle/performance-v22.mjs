@@ -13,7 +13,7 @@ export function createPerformanceGovernor({low=false,auto=true,dpr=1}={}){
  function sample(dt){if(!Number.isFinite(dt)||dt<=0||dt>1)return false;dt=Math.min(1,dt);avg=avg?avg*.92+dt*.08:dt;elapsed+=dt;if(!auto||elapsed<1)return false;elapsed=0;
  const limit=levels[tier].fps===30?.049:.025;slow=avg>limit?slow+1:0;fast=avg<.018?fast+1:0;
  if(slow>=2&&tier<levels.length-1){tier++;slow=fast=0;return true}
- if(fast>=14&&tier>0){tier--;slow=fast=0;return true}return false;
+ if(fast>=10&&tier>0){tier--;slow=fast=0;return true}return false;
  }
  return {sample,reset(){avg=elapsed=slow=fast=0},get quality(){return levels[tier]},get tier(){return tier},get fps(){return avg?Math.round(1/avg):0}};
 }

@@ -1,8 +1,8 @@
-import {motion440} from './combat-motion-v440.mjs?v=590000';
+import {motion440} from './combat-motion-v440.mjs?v=590100';
 import {beginPose} from './entry-v428.mjs?v=428000';
 import {motion407} from './moves-v407.mjs?v=429000';
 import {dexDecimetres405,dimensions405} from './size-v405.mjs?v=463000';
-import {atmosphere393,lighting393,shadow393} from './arena-atmosphere-v393.mjs?v=590000';
+import {atmosphere393,lighting393,shadow393} from './arena-atmosphere-v393.mjs?v=590100';
 import {loadFinal,specs} from './final-models-v323.mjs?v=463002';
 import {loadMimikyu} from './mimikyu-native-v3120.mjs';
 import {loadLucario} from './lucario-native-v3118.mjs?v=31190';
@@ -22,18 +22,18 @@ import {loadPikachu} from './pikachu-stadium-v311.mjs?v=31190';
 import {loadPikachu351} from './pikachu-native-v351.mjs?v=391000';
 import {hasNativeActions} from './native-combat-v310.mjs';
 import {coreNativeActions} from './native-models-v310.mjs';
-import {sceneFor,createCinematicStage} from './cinematic-stage-v214.mjs?v=590000';
-import {createBattleEffects} from './vfx-renderer-v36.mjs?v=590000';
+import {sceneFor,createCinematicStage} from './cinematic-stage-v214.mjs?v=590100';
+import {createBattleEffects} from './vfx-renderer-v36.mjs?v=590100';
 import {createHDStage} from './stage-v37.mjs?v=395000';
 import * as T from 'three';
-import {createWorld500} from './world-effects-v500.mjs?v=590000';
+import {createWorld500} from './world-effects-v500.mjs?v=590100';
 import {createLivingWorld490} from './living-world-v490.mjs?v=501000';
 import {lightMood} from './forest-materials-v32.mjs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {modelCandidates} from './model-sources-v2611.mjs?v=3100';
 import {deadline,disposeModel,contextRecovery} from './stability-v261.mjs';
-import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=463000';
+import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=590100';
 import {tunePokemonMaterial} from './visual-fidelity-v274.mjs';
 
 export function createArenaRenderer(canvas,world,onStatus,onError,stageIndex=0,strict316=false){
@@ -198,6 +198,7 @@ let frameIndex=0;function draw({duelId=0,camera,target,aspect,viewportWidth,view
    ring.material.opacity=(1-u)*(qualityLow?.42:.68);
   }
  }
+ if((mode==='idle'||mode==='guard')&&sceneSequence?.kind==='start'&&![479,151,887,384,478,93,82,149,200,637,333].includes(id))body.lift=0;
  const groundShadow393=shadow393(body.lift,qualityLow);shadow.scale.set(groundShadow393.width*Math.max(.12,s.extent*.7),groundShadow393.depth*Math.max(.12,s.extent*.7),1);shadow.material.opacity=groundShadow393.opacity*(1-absorb);s.root.matrix.makeRotationFromEuler(bodyEuler340.set(body.lean,angle,body.roll,'YXZ'));if(absorb>0){const k=Math.max(.02,1-absorb);s.root.matrix.scale(bodyScale340.set(k,k,k));}s.root.matrix.setPosition(pos[0],0,pos[1]);s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);settle(s,dt,body.lift*(1-absorb),qualityLow,mode,reset);
 });forest.clearSight?.(camera,[[playerGround[0],(slots.get(keyFor(ids[0],0,shinies[0]))?.height||(dexDecimetres405[ids[0]]||14)/10)*.48,playerGround[1]],[playerGround[0],(slots.get(keyFor(ids[0],0,shinies[0]))?.height||(dexDecimetres405[ids[0]]||14)/10)*.93,playerGround[1]],[enemyGround[0],(slots.get(keyFor(ids[1],1,shinies[1]))?.height||(dexDecimetres405[ids[1]]||14)/10)*.48,enemyGround[1]],[enemyGround[0],(slots.get(keyFor(ids[1],1,shinies[1]))?.height||(dexDecimetres405[ids[1]]||14)/10)*.93,enemyGround[1]]]);forest.update(dt);const climate490=living490.step({dt,cam,qualityLow,quiet:!!reduced407?.matches,cut:!!(sceneSequence||captureAnim),duelId,effects});world500.step({dt,qualityLow,quiet:!!reduced407?.matches,cut:!!(sceneSequence||captureAnim),duelId,effects});const mood=lighting393(profile393,effects?.time||0,reduced407?.matches?{...effects,reduceMotion:true}:effects);ambient.intensity=mood.fill*climate490.fill;sun.intensity=mood.key*climate490.key;rim.intensity=mood.rim*climate490.rim;portraitFill581.position.copy(cam.position);portraitFill581.intensity=(['city','cave','castle','lab'].includes(stage[1])?.72:.36)*(qualityLow?.85:1);if(effects)battleEffects.draw(effects);if(renderer.shadowMap.enabled&&frameIndex%shadowEvery394===0)renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);}
 let disposed345=false;function dispose345(){if(disposed345)return;disposed345=true;disabled=true;recovery.dispose();living490.dispose();world500.dispose();draco.dispose();disposeModel(scene);slots.clear();fallback.clear();pending.clear();failed.clear();retryAfter.clear();for(const bucket of dynamic.values())for(const b of bucket.values())b.obj.dispose?.();dynamic.clear();geoCache.clear();renderer.renderLists.dispose();renderer.dispose();}window.addEventListener('pagehide',event=>{if(!event.persisted)dispose345()});onStatus(0,0);function setQuality(q){qualityLow=!q.shadows;shadowEvery394=Math.max(1,q.shadowEvery||1);const ratio=Math.max(.75,Math.min(1.5,q.ratio));if(ratio!==currentRatio){currentRatio=ratio;renderer.setPixelRatio(ratio);width=height=0;}const shadows=q.shadows&&!low;if(renderer.shadowMap.enabled!==shadows){renderer.shadowMap.enabled=shadows;sun.castShadow=shadows;sun.shadow.needsUpdate=true;renderer.shadowMap.needsUpdate=true;}}return {fighterHeight:(id,side=0,shiny=false)=>slots.get(keyFor(id,side,shiny))?.height||(dexDecimetres405[id]?dexDecimetres405[id]/10:catalog.get(id)?.height||1.4),fighterWidth:(id,side,shiny)=>slots.get(keyFor(id,side,shiny))?.extent||(dexDecimetres405[id]?dexDecimetres405[id]/10:catalog.get(id)?.height||1.4)*.7,ready,prepareTeams,missingModels,dispose:dispose345,modelKind:(id,side,shiny)=>slots.get(keyFor(id,side,shiny))?.kind,draw,setQuality,metrics:()=>({geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,models:slots.size,pending:pending.size,ratio:renderer.getPixelRatio()}),isSuspended:()=>disabled||recovery.lost(),setArenaPhoto:forest.setPhoto,resetArenaPhoto:forest.resetPhoto,arenaStats:forest.stats};

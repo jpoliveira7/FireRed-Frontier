@@ -1,4 +1,4 @@
-import {contactBlocks394,refreshContact394,initialContact394,stableContact441} from './contact-budget-v394.mjs?v=441000';
+import {contactBlocks394,refreshContact394,initialContact394,stableContact441} from './contact-budget-v394.mjs?v=590100';
 import {createPoseBlend391,blendPose391} from './pose-transition-v391.mjs?v=391000';
 import {attachFinal,poseFinal,specs} from './final-models-v323.mjs?v=463000';
 import {attachMimikyu,poseMimikyu} from './mimikyu-native-v3120.mjs';
@@ -162,14 +162,14 @@ const gv=new T.Vector3();
 function settle(s,dt,flight,low=false,mode='idle',reset=false){
  const r=s.rig;r.holder.position.y=0;s.root.updateMatrixWorld(true);let min=Infinity;
  // One bounded sweep per rig; the old implementation scanned every vertex at once.
- const entries=r.meshes;const total=r.vertices394??=entries.reduce((n,e)=>n+e.mesh.geometry.attributes.position.count,0);const budget=Math.min(low?620:1500,Math.max(96,Math.ceil(total*Math.max(dt,1/120)/(low?1.25:.85))));const share=Math.max(2,Math.floor(budget/Math.max(1,entries.length)));
+ const entries=r.meshes;const total=r.vertices394??=entries.reduce((n,e)=>n+e.mesh.geometry.attributes.position.count,0);const budget=Math.min(low?420:800,Math.max(64,Math.ceil(total*Math.max(dt,1/120)/(low?1.8:1.4))));const share=Math.max(2,Math.floor(budget/Math.max(1,entries.length)));
  const seenSkeletons=r.skeletons394??=new Set();seenSkeletons.clear();
  for(const entry of entries){
   const m=entry.mesh,n=m.geometry.attributes.position.count;if(!n)continue;
   if(m.isSkinnedMesh&&!seenSkeletons.has(m.skeleton)){m.skeleton.update();seenSkeletons.add(m.skeleton)}
   const read=i=>m.getVertexPosition(i,gv).applyMatrix4(m.matrixWorld).y;
   if(!entry.blocks394){entry.blocks394=contactBlocks394(n,low?32:48);initialContact394(entry.blocks394,read,low?5:8);entry.cursor394=0;}
-  if(dt>0){const refresh=refreshContact394(entry.blocks394,entry.cursor394,share,read);entry.cursor394=refresh.cursor;}
+  if(dt>0&&!reset){const refresh=refreshContact394(entry.blocks394,entry.cursor394,share,read);entry.cursor394=refresh.cursor;}
   for(const b of entry.blocks394)min=Math.min(min,read(b.index));
  }
  if(Number.isFinite(min)){const ground=stableContact441(s.contact441??={},.018-min,dt,mode,reset);const correction=ground+Math.max(0,flight);s.root.matrix.elements[13]+=correction;s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);}

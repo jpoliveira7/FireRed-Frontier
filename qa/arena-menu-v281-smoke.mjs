@@ -21,17 +21,17 @@ try{
   await p.addInitScript(()=>{localStorage.setItem('arena-legends-v1',JSON.stringify({owned:[1,4,7,25,133],xp:{},balls:220,trainerProfile:{name:'QA',createdAt:'2026-01-01'},quality:'low'}))});
   await p.goto(origin+'/game.html?qa=1',{waitUntil:'domcontentloaded'});
   try{await p.locator('#tgSubmit').click({timeout:30000});}catch(e){console.error('Startup errors:',errors);await p.screenshot({path:out+'/startup-failure-'+width+'.png'}).catch(()=>{});throw e;}
-  await p.locator('.rewardMenu281').waitFor();
-  assert.equal(await p.locator('.r422DailyWeek article').count(),7);
+  await p.locator('#modal.prizes541 .club541').waitFor();
+  assert.equal(await p.locator('.club541 .rWeek .rDay').count(),7);
   await p.locator('[data-rewardtab281="pass"]').click();
-  for(let page=0;page<5;page++){const levels=await p.locator('.r422PassRoad article > span:first-child').allTextContents();assert.deepEqual(levels.map(Number),Array.from({length:10},(_,i)=>page*10+i+1));if(page<4)await p.locator('#passNext386').click();}assert.equal(await p.locator('#passNext386').isDisabled(),true);
+  for(let page=0;page<10;page++){const levels=await p.locator('.club541 .rRoad .rTask > b:first-of-type').allTextContents();assert.deepEqual(levels.map(t=>Number(t.replace(/^Nv\. /,''))),Array.from({length:5},(_,i)=>page*5+i+1));if(page<9)await p.locator('#passNext386').click();}assert.equal(await p.locator('#passNext386').isDisabled(),true);
   await p.locator('[data-rewardtab281="missions"]').click();
-  assert.equal(await p.locator('.rewardTask281').count(),4);
+  assert.equal(await p.locator('.club541 .rBody .rTask').count(),4);
   await p.locator('[data-rewardtab281="daily"]').click();
   await p.screenshot({path:out+'/rewards-'+width+'.png'});
   await p.locator('#rewardClose28').click();
   // 47.4 passport: all five tabs, visible fixed controls, local customization, no overflow.
-  await p.locator('#profile').click();
+  await p.locator('arena-lobby [data-go="profile"]').click();
   await p.locator('#modal.trainer387 .tpBody[data-section="overview"]').waitFor();
   assert.equal(await p.locator('.tpTabs button').count(),5);
   for(const tab of ['goals','awards','history','custom','overview']){
@@ -39,8 +39,8 @@ try{
    await p.locator('.tpBody[data-section="'+tab+'"]').waitFor();
    const fit=await p.evaluate(()=>{const m=document.querySelector('#modal.trainer387'),b=m.querySelector('.tpBody'),f=m.querySelector('.tpFooter'),n=m.querySelector('.tpTabs');const r=m.getBoundingClientRect();return b.scrollWidth<=b.clientWidth+1&&f.getBoundingClientRect().bottom<=r.bottom+1&&n.getBoundingClientRect().top>=r.top-1&&b.clientHeight>0});
    assert.ok(fit,'Passport layout '+tab+' '+width);
-   const staticFrame=await p.evaluate(()=>{const m=document.querySelector('#modal.trainer387'),b=m.querySelector('.tpBody'),h=m.querySelector('.tpHead'),n=m.querySelector('.tpTabs'),f=m.querySelector('.tpFooter'),o=document.querySelector('#overlay');const pos=()=>[m,h,n,f].map(el=>{const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height]});const first=JSON.stringify(pos());b.scrollTop=b.scrollHeight;const fixed=first===JSON.stringify(pos());b.scrollTop=0;return fixed&&getComputedStyle(m).overflowY==='hidden'&&getComputedStyle(b).overflowY==='auto'&&m.clientHeight===o.clientHeight&&[m,...m.querySelectorAll('*')].every(el=>getComputedStyle(el).animationName==='none'&&getComputedStyle(el).transitionDuration.split(',').every(t=>parseFloat(t)===0));});
-   assert.ok(staticFrame,'Static passport frame '+tab+' '+width);
+   const staticFrame=await p.evaluate(()=>{const m=document.querySelector('#modal.trainer387'),b=m.querySelector('.tpBody'),h=m.querySelector('.tpHead'),n=m.querySelector('.tpTabs'),f=m.querySelector('.tpFooter'),o=document.querySelector('#overlay');const pos=()=>[m,h,n,f].map(el=>{const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height]});const first=JSON.stringify(pos());b.scrollTop=b.scrollHeight;const fixed=first===JSON.stringify(pos());b.scrollTop=0;return {fixed,modalOverflow:getComputedStyle(m).overflowY,bodyOverflow:getComputedStyle(b).overflowY,modalHeight:m.clientHeight,overlayHeight:o.clientHeight,moving:[m,...m.querySelectorAll('*')].filter(el=>getComputedStyle(el).animationName!=='none'||getComputedStyle(el).transitionDuration.split(',').some(t=>parseFloat(t)!==0)).map(el=>el.tagName+'.'+el.getAttribute('class'))};});
+   assert.ok(staticFrame.fixed&&staticFrame.modalOverflow==='hidden'&&staticFrame.bodyOverflow==='auto'&&staticFrame.modalHeight===staticFrame.overlayHeight&&staticFrame.moving.length===0,'Static passport frame '+tab+' '+width+' '+JSON.stringify(staticFrame));
 
    await p.screenshot({path:out+'/passport-'+tab+'-'+width+'.png'});
    if(tab==='history'){await p.locator('[data-te-filter="training"]').click();assert.equal(await p.locator('[data-te-filter="training"]').getAttribute('aria-pressed'),'true');}
@@ -49,16 +49,16 @@ try{
   await p.locator('#teClose').click();
 
   // Wallet regression: both balances must remain visible and within the lobby header.
-  await p.locator('#wallet381').waitFor();
-  await p.waitForFunction(()=>/^\d+ Yenes$/.test(document.querySelector('#balance')?.textContent||'')&&/^\d+ EXP$/.test(document.querySelector('#expWallet381')?.textContent||''));
-  const wallet=await p.evaluate(()=>{const h=document.querySelector('#menu .topright').getBoundingClientRect(),w=document.querySelector('#wallet381').getBoundingClientRect(),e=document.querySelector('#expWallet381').getBoundingClientRect(),b=document.querySelector('#balance').getBoundingClientRect();return {left:w.left>=h.left-1,right:w.right<=h.right+1,visible:e.width>0&&e.height>0&&b.width>0&&b.height>0,bottom:e.bottom<=w.bottom+1,top:b.top>=w.top-1};});
+  await p.locator('arena-lobby .wallet54').waitFor();
+  await p.waitForFunction(()=>{const s=document.querySelector('arena-lobby')?.shadowRoot;return /¥$/.test(s?.querySelector('#money')?.textContent||'')&&/EXP$/.test(s?.querySelector('#expMoney54')?.textContent||'')});
+  const wallet=await p.evaluate(()=>{const s=document.querySelector('arena-lobby').shadowRoot,h=s.querySelector('header').getBoundingClientRect(),w=s.querySelector('.wallet54').getBoundingClientRect(),e=s.querySelector('#expMoney54').getBoundingClientRect(),b=s.querySelector('#money').getBoundingClientRect();return {left:w.left>=h.left-1,right:w.right<=h.right+1,visible:e.width>0&&e.height>0&&b.width>0&&b.height>0,bottom:e.bottom<=w.bottom+1,top:b.top>=w.top-1};});
   assert.ok(Object.values(wallet).every(Boolean),JSON.stringify(wallet));
-  await p.locator('#settingsBtn').click();
+  await p.locator('arena-lobby [data-go="settingsBtn"]').click();
   for(const id of ['tyranitar','pachirisu','stadium','charizard','mewtwo'])assert.equal(await p.locator('[id^="'+id+'File"],[id^="'+id+'Choose"],[id^="'+id+'Restore"],[id^="'+id+'Status"]').count(),0);
   assert.equal(await p.locator('#saveSettings').isEnabled(),true);
   await p.locator('#cancelSettings').click();
 
-  await p.locator('#summonEntry22').click();
+  await p.locator('arena-lobby [data-go="summonEntry22"]').click();
   await p.locator('.summonMenu281').waitFor();
   for(let i=0;i<1;i++){
    const banner=p.locator('.portalHero422');
@@ -76,8 +76,8 @@ try{
    assert.equal(await p.locator('.portalHero422 h2').innerText(),name);
    assert.equal(await p.locator('[data-banner22]').count(),1);
   }
-  await p.locator('#summonClose22').click();await p.locator('#dexBtn').click();await p.locator('#roster button[data-id]').first().waitFor();assert.deepEqual((await p.locator('#roster button[data-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.id)))).sort((a,b)=>a-b),expectedRoster);await p.locator('#back').click();await p.locator('#arenaPlay240').click();assert.deepEqual((await p.locator('#modes button[data-mode]').evaluateAll(bs=>bs.map(b=>b.dataset.mode))).sort(),['ranked339','story460','survival','training']);await p.locator('#arenaModesClose240').click();await p.locator('#arenaQuickRank451').click();await p.locator('#rankClose339').waitFor();await p.locator('#rankClose339').click();
-  assert.equal(await p.locator('#arenaPlay240').isVisible(),true);
+  await p.locator('#summonClose22').click();await p.locator('arena-lobby [data-go="dexBtn"]').click();await p.locator('#roster button[data-id]').first().waitFor();assert.deepEqual((await p.locator('#roster button[data-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.id)))).sort((a,b)=>a-b),expectedRoster);await p.locator('#back').click();await p.locator('arena-lobby [data-go="arenaPlay240"]').click();assert.deepEqual((await p.locator('#modes button[data-mode]').evaluateAll(bs=>bs.map(b=>b.dataset.mode))).sort(),['online54','ranked339','story460','survival','training']);await p.locator('#arenaModesClose240').click();await p.locator('arena-lobby [data-go="arenaQuickRank451"]').click();await p.locator('#rankClose339').waitFor();assert.equal(await p.locator('.rpRanks > div').count(),7);await p.locator('#rpRules581').click();await p.locator('#rpRulesPanel581').waitFor();await p.locator('#rpRulesClose581').click();assert.equal(await p.locator('#rpRulesPanel581').isVisible(),false);await p.locator('#rankClose339').click();
+  assert.equal(await p.locator('arena-lobby [data-go="arenaPlay240"]').isVisible(),true);
   assert.equal(errors.length,0,errors.join('; '));
   console.log('V28.1 menu smoke '+width+'x'+height+' PASS');
   await c.close();

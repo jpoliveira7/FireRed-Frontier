@@ -27,10 +27,10 @@ export function stableContact441(state,target,dt,mode,reset=false){
  if(reset||!Number.isFinite(state.y)){state.y=target;return target}
  const step=Math.max(0,Math.min(.1,Number.isFinite(dt)?dt:0));
  if(!step)return state.y;
- const idle=mode==='idle'||mode==='guard',error=target-state.y;
- const band=idle?.006:.002;
+ const idle=mode==='idle'||mode==='guard'||mode==='intro',error=target-state.y;
+ const band=idle?.012:.002;
  if(Math.abs(error)<=band)return state.y;
- const rate=idle?.45:2.4,k=1-Math.exp(-step*(idle?9:22)),delta=(error-Math.sign(error)*band)*k;
+ const rate=idle?.16:1.8,k=1-Math.exp(-step*(idle?4:18)),delta=(error-Math.sign(error)*band)*k;
  state.y+=Math.max(-rate*step,Math.min(rate*step,delta));
  return state.y;
 }
