@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createServer} from 'node:net';
+import {setTimeout as delay} from 'node:timers/promises';
+test('two authenticated players: matchmaking, actions, private room, ranking', {timeout:30000}, async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'league-test-'));const listener=createServer();await new Promise(r=>listener.listen(0,'127.0.0.1',r));const port=listener.address().port;await new Promise(r=>listener.close(r));const url='http://127.0.0.1:'+port;
+ const child=spawn(process.execPath,[new URL('./server.mjs',import.meta.url).pathname],{env:{...process.env,PORT:String(port),DB_PATH:join(dir,'league.db'),NODE_ENV:'test'},stdio:'inherit'});
+ try{
+  let ready=false;for(let i=0;i<60;i++){try{ready=(await fetch(url+'/health')).ok;if(ready)break}catch{}await delay(100)}assert.ok(ready);
+  function client(){let cookie='';return async(path,b,expected=200)=>{const r=await fetch(url+'/api/'+path,{method:b===undefined?'GET':'POST',headers:{cookie,'Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)});const c=r.headers.get('set-cookie');if(c)cookie=c.split(';')[0];const j=await r.json();assert.equal(r.status,expected,JSON.stringify(j));return j}}
+  const a=client(),b=client(),guest=client();await guest('state',undefined,401);
+  await a('register',{name:'Trainer_A',password:'example-test-pass-1'});await b('register',{name:'Trainer_B',password:'example-test-pass-2'});
+  await a('queue',{pokemon:'constructor',mode:'ranked'},400);
+  const room=await a('room',{pokemon:4});assert.ok(room.room);await b('join',{pokemon:25,code:room.room});let am=(await a('state')).match,bm=(await b('state')).match;assert.equal(am.id,bm.id);assert.equal(am.mode,'private');await a('action',{match:am.id,action:'invalid'},409);await a('action',{match:am.id,action:'heavy'});await delay(550);bm=(await b('state')).match;assert.ok(bm.fighters[bm.side].hp<96);
+  await a('leave',{});assert.equal((await b('state')).match.result.winner,bm.side);await b('leave',{});
+  await a('queue',{pokemon:4,mode:'ranked'});await b('queue',{pokemon:25,mode:'ranked'});await delay(550);am=(await a('state')).match;bm=(await b('state')).match;assert.equal(am.id,bm.id);assert.equal(am.mode,'ranked');
+  for(let i=0;i<13;i++){await a('state');await b('state');await a('action',{match:am.id,action:'guard'});await b('action',{match:bm.id,action:'guard'});await delay(1300)}
+  await b('leave',{});const result=(await a('state')).match.result;assert.equal(result.winner,am.side);assert.equal(result.reward.coins,150);assert.equal((await a('state')).profile.coins,150);assert.equal((await a('ranking')).players[0].name,'Trainer_A');await a('leave',{});assert.equal((await a('state')).profile.coins,150);
+ }finally{child.kill();await new Promise(r=>child.once('exit',r));rmSync(dir,{recursive:true,force:true})}
+});

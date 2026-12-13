@@ -1,0 +1,16 @@
+name: Battle League beta CI
+on:
+  push:
+    branches: [arena-battle-league-pvp-beta]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check pokemon-arena/league/server.mjs
+      - run: node --test pokemon-arena/league/*.test.mjs
