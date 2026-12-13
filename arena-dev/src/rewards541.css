@@ -1,0 +1,75 @@
+@layer ui54{
+#app #overlay:has(.prizes541){padding:0!important;overflow:hidden!important}
+#app #modal.prizes541{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;border:none!important;border-radius:0!important;display:block!important;background:#0a1a34!important;transform:none!important;animation:none!important}
+#modal .club541{--mint:#78f3db;--deep:#07566f;height:100%;margin:auto;width:min(100%,660px);padding:max(12px,env(safe-area-inset-top)) max(13px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(13px,env(safe-area-inset-left));display:grid;grid-template-rows:56px 46px minmax(0,1fr) minmax(0,2.2fr) 54px 48px;gap:clamp(7px,1.3dvh,14px);font:600 14px/1.2 system-ui;color:#f5fbff;background:radial-gradient(ellipse at 2% 2%,var(--deep),transparent 51%),repeating-linear-gradient(130deg,#ffffff03 0 1px,transparent 1px 9px),linear-gradient(160deg,#102946,#0b172e 70%)}
+.club541.missions{--deep:#7d383e;--mint:#ffb699}.club541.pass{--deep:#543591;--mint:#d0bbff}.club541.extra{--deep:#24589a;--mint:#a7d6ff}
+.club541 *{box-sizing:border-box;min-width:0;min-height:0}
+#modal .club541 button{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:100%!important;min-width:0!important;min-height:0!important;height:100%!important;padding:0 6px!important;margin:0!important;border:1px solid #c0dcff33!important;color:#ecf6ff!important;background:linear-gradient(165deg,#314a6a,#192e4c)!important;box-shadow:inset 0 1px #ffffff18,0 3px 0 #071129!important;border-radius:14px!important;font:750 14px/1.14 system-ui!important;text-transform:none!important;letter-spacing:0!important;transform:none!important;transition:filter .14s!important}
+#modal .club541 button:active{filter:brightness(1.3)!important}
+#modal .club541 button:disabled{opacity:1!important;color:#bbccde!important;background:#1a2e47!important;box-shadow:inset 0 1px 4px #08163270!important}
+#modal .club541 button:is([aria-pressed=true],.rAction:enabled,.rTask button:enabled,#birthdaySave28:enabled){color:#10213d!important;background:linear-gradient(160deg,#ffedac,#ffbf43)!important;border-color:#fff1b2!important;box-shadow:inset 0 -3px #ef9925,0 3px 8px #0003!important}
+.club541 header,.club541 .rBottom,.club541 .rPager,.club541 .rDate{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.club541 header strong{display:block;font:italic 950 clamp(25px,7vw,34px)/1.07 system-ui;letter-spacing:-1px}
+.club541 small{font:800 11px/1.2 system-ui;letter-spacing:1.55px;color:var(--mint)}
+#modal .club541 #rewardClose28,#modal .club541 .rPager button{height:44px!important;width:44px!important;font-size:23px!important}
+.club541 nav{display:grid;grid-template-columns:1fr 1.1fr .8fr 1.22fr;gap:4px}
+#modal .club541 nav button{font-size:clamp(12px,3.35vw,15px)!important;padding:0 2px!important}
+#modal .club541 button[aria-pressed=true]{background:linear-gradient(155deg,#f3ffff,var(--mint))!important;border-color:#fff9!important;box-shadow:inset 0 -3px #153d6138,0 0 16px #89fdf429!important}
+.club541 .rHero{position:relative;isolation:isolate;border-radius:22px;border:1px solid #c4eeff57;display:flex;align-items:center;justify-content:space-between;overflow:hidden;background:linear-gradient(110deg,#081b38 1%,var(--deep) 46%,transparent 100%),url('forest-223.jpg') center 53%/cover}
+.rHero:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 25deg at 79% 50%,#fff2 0deg 7deg,transparent 7deg 22deg);mask-image:linear-gradient(90deg,transparent 30%,black)}
+.rHero>div{width:63%;padding-left:16px;display:grid;gap:5px}
+.rHero strong{font:italic 900 clamp(24px,7vw,38px)/1.06 system-ui;color:#fff4c8;letter-spacing:-1px}
+.rHero span{font-size:13px;color:#edffff}
+.rHero meter{display:block;width:88%;height:8px;appearance:none;background:#071e39;border-radius:9px}
+.rHero meter::-webkit-meter-bar{background:#071e39;border:0}
+.rHero meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,var(--mint),#fff);border-radius:8px}
+#modal .club541 .rMedal{width:39%!important;height:92%!important;margin-right:6px;filter:drop-shadow(0 6px 6px #03132e80)}
+.rBody,.rRoad{display:grid;gap:8px;grid-auto-rows:minmax(0,1fr)}
+.daily .rBody:has(.rWeek),.pass .rBody{grid-template-rows:minmax(0,1fr) 48px}
+.rWeek{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:7px}
+.rDay,.rTask{border:1px solid #b1dbff38;background:linear-gradient(140deg,#253f60,#14253e);box-shadow:inset 0 1px #ffffff12,0 3px 6px #00112f55;border-radius:16px}
+.rDay{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(3px,.75dvh,9px)}
+.rDay:last-child{grid-column:span 2;background:radial-gradient(ellipse at 55% 0,#bb793e77,transparent 75%),#392e44;border-color:#ffe29688}
+.rDay small{color:#d1e5ff;letter-spacing:1px}.rDay b{font:850 clamp(15px,4.2vw,20px)/1.05 system-ui}
+.rDay span,.rTask span,.rDate span{display:block;font-size:12px;color:#c2d7ee}
+.club541 .obtained{background:linear-gradient(145deg,#145657,#153746);border-color:#72e8be66}
+.obtained span{color:#8ce9cc}
+.club541 .available{border:2px solid #ffdc79;background:linear-gradient(155deg,#5b4835,#263047);box-shadow:0 0 15px #ffd36426,inset 0 0 16px #ffe49911}
+.available span{color:#ffe49e}
+.rOrb{position:relative;display:block;width:clamp(24px,4.3dvh,40px);aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at 28% 22%,#fff9,transparent 19%),linear-gradient(var(--top,#ff515b) 44%,#101930 44% 56%,#f7faff 56%);box-shadow:inset -3px -4px 3px #0f24483d,inset 2px 2px 1px #ffffff46,0 2px 0 2px #0b152d;transform:rotate(-13deg)}
+.rOrb:after{content:"";position:absolute;inset:31%;border-radius:50%;border:3px solid #101930;background:white}
+.rOrb.SR{--top:#408efa}.rOrb.SSR{--top:#f9ba43}.rOrb.LEGEND{--top:#bb8cff}
+.rTask{display:grid;grid-template-columns:42px minmax(0,1fr) 90px;align-items:center;gap:9px;padding:6px 10px}
+.rTask b{display:block;margin-bottom:3px}
+#modal .club541 .rTask button{height:44px!important;font-size:13px!important}
+.rRoad{gap:4px}.rRoad .rTask{grid-template-columns:28px 1fr 1.55fr auto;padding:2px 10px;gap:6px;font-size:13px}
+.rRoad .rOrb{width:22px}.rRoad .rTask b{margin:0}
+#modal .club541 .rAction{font-size:16px!important}
+#modal .club541 #rBonus{justify-content:space-between!important;padding-inline:12px!important}
+#rBonus svg{width:23px;height:23px;color:#ffda77}#rBonus b{color:var(--mint);margin-left:auto;font-size:12px}
+#modal .club541 #rewardExit28{width:90px!important;flex:none}
+.rBottom span{flex:1;color:#b9d1e6;font-size:12px}.rBottom .rNotice{font-size:14px;color:#fff1a8}
+.rDate{height:100%}#modal .club541 .rDate label{display:grid!important;gap:3px!important;justify-content:start!important;font-size:14px!important}#modal .club541 .rDate button{width:94px!important}
+#modal .club541 #birthday28{width:88px!important;height:44px!important;background:#071730!important;border:1px solid #87beda55!important;color:white!important;border-radius:11px!important;text-align:center;padding:4px!important;font-size:16px!important}
+@media(orientation:landscape){
+ #modal .club541{width:min(100%,1060px);grid-template-columns:39% 1fr;grid-template-rows:46px 44px 1fr 46px;gap:7px 12px;padding-block:6px max(6px,env(safe-area-inset-bottom))}
+ .club541 header{grid-area:1/1}.club541 header strong{font-size:23px}.club541 nav{grid-area:1/2}
+ .club541 .rHero{grid-area:2/1/4/2}.club541 .rHero>div{padding-left:10px}.rHero strong{font-size:24px}
+ .club541 .rBody{grid-area:2/2/4/3;gap:5px}.club541 footer{grid-area:4/2}.club541 .rBottom{grid-area:4/1}
+ .rDay{gap:3px}.rDay b{font-size:15px}.rOrb{width:24px}.rRoad .rOrb{width:18px}
+ .rTask{padding:1px 9px}.rRoad .rTask{padding:0 8px}.rBottom span{font-size:11px}
+}
+@media(orientation:portrait) and (max-height:680px){
+ #modal .club541{grid-template-rows:46px 44px 1fr 2.45fr 46px 46px;gap:6px;padding-block:7px}
+ .rDay{gap:3px}.rOrb{width:23px}.rTask{padding:2px 6px;gap:5px;grid-template-columns:30px 1fr 80px}
+ .rHero>div{gap:2px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .club541:not(.eco) :is(.rHero,.rBody,.rNotice){animation:appear541 .32s ease-out}
+ .club541:not(.eco) .rNotice{animation:reward541 .7s ease-out}
+ .club541:not(.eco) .spark{animation:glint541 3.8s ease-in-out infinite}
+}
+@keyframes glint541{0%,55%,100%{opacity:.35}75%{opacity:1}}
+@keyframes appear541{from{opacity:.5}to{opacity:1}}
+@keyframes reward541{from{filter:drop-shadow(0 0 10px #ffcd49)}to{filter:none}}
+}
