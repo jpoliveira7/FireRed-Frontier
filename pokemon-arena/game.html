@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="58.0.1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer ui54,mode481,fixed48,lobby420,aurora;
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="58.0.2"><style id="partyDrag5802">#app #modal.party371 .partyDragging5802{opacity:.42!important;transform:scale(.97)!important}#app #modal.party371 .partyDrop5802{outline:2px solid #9ff0e2!important;outline-offset:-3px!important;box-shadow:0 0 16px #84ebd870!important}#app #modal.party371 .partyIdentity371{ -webkit-user-drag:none; -webkit-touch-callout:none } .partyGhost5802{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:flex!important;align-items:center!important;gap:8px;padding:8px 12px;border:1px solid #a2f5e5;border-radius:14px;background:#142b40ee;color:#f5fff9;box-shadow:0 12px 30px #0009;transform:translate(-50%,-55%) rotate(-3deg);font:700 14px system-ui;max-width:180px}.partyGhost5802 img{width:48px;height:48px;object-fit:contain;pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer ui54,mode481,fixed48,lobby420,aurora;
 @layer mode481{
 #app #arenaModes240 #modes button[data-mode]{display:grid!important;grid-template-columns:60% 40%!important;grid-template-rows:auto auto!important;align-content:center!important;align-items:center!important;justify-items:start!important;gap:8px 0!important;padding:0 0 0 clamp(14px,4vw,25px)!important;text-align:left!important;border-radius:18px!important;box-shadow:inset 3px 0 var(--tileTint)!important;background:radial-gradient(ellipse at 86% 60%,var(--tileTint),transparent 61%),linear-gradient(112deg,#11273b,#0c192c)!important}
 #app #arenaModes240 #modes button[data-mode] .modecopy{grid-area:1/1!important;display:block!important;position:static!important;padding:0!important;margin:0!important;align-self:end!important;width:100%!important;max-width:none!important;transform:none!important;font-size:clamp(16px,5vw,25px)!important;line-height:1.13!important}
@@ -5734,7 +5734,58 @@ function academyCoverage197(){let a=Academy197.coverage(activeParty316().map(byI
 function academyMoves197(d,kit){return '<div class="sectionheading">Ataques equipados · ordem dos botões</div><div class="academyKit197">'+kit.map((k,i)=>{let m=academyMove(d,k);return '<div style="--accent:'+colors[m.type]+'"><small>'+ (i+1)+' · '+m.type+'</small><b>'+m.name+'</b><small>'+m.cost+' EN · '+m.cd+' s</small></div>'}).join('')+'</div>'}
 function academyCompare197(id,index){let v=reserveList(id)[index];if(!v)return '';let d=byId(id),a=activeMeta(id),dv=Academy197.delta(v.iv,a.iv),lv=xpState(d,v.xp).lv;return '<div class="academyCompare197">'+IV_LABELS.map((k,j)=>'<span>'+k+' <b class="'+(dv[j]>0?'up':dv[j]<0?'down':'')+'">'+v.iv[j]+'/31 ('+(dv[j]>0?'+':'')+dv[j]+')</b></span>').join('')+'</div><small>HP '+Math.round(v.condition*100)+'% · '+(v.evolved?'Já evoluiu':'Evolução disponível mediante requisitos')+' · Nv. '+lv+'</small>'}
 
-/* synergy-336 */function synergyPanel336(team){const node=document.getElementById('synergy336');if(!node)return;const candidates=team.filter(id=>readyModels316.has(id));import('./battle/synergy-v336.mjs?v=352000').then(m=>{if(!node.isConnected)return;node.replaceChildren();const title=document.createElement('div');title.className='pa360-tag';title.textContent='POWER ASCENSION · SINERGIAS 3V3';const label=document.createElement('label');label.textContent='Líder da simulação';const select=document.createElement('select');select.className='synergy364-select';select.setAttribute('aria-label','Líder da simulação');for(const id of candidates){const option=document.createElement('option');option.value=id;option.textContent=byId(id)?.n||String(id);select.append(option)}select.disabled=!candidates.length;const panel=document.createElement('div');panel.className='synergy364-result';const note=document.createElement('small');note.textContent='Prévia para combate 3v3 normal. Sem bónus em Ranked ou nível igual. Só modelos 3D prontos são elegíveis.';const render=()=>{const ids=candidates.length?FighterMatch.team(candidates,Number(select.value),id=>candidates.includes(id)):[],b=m.synergyForIds336(ids);panel.replaceChildren();const h=document.createElement('b');h.textContent=b.name;const info=document.createElement('p');info.className='hint';info.textContent=b.description;const members=document.createElement('div');members.className='gear364-values';for(const id of ids){const span=document.createElement('span');span.textContent=byId(id)?.n||String(id);members.append(span)}panel.append(h,info,members)};select.onchange=render;node.append(title,label,select,panel,note);render()}).catch(()=>{if(node.isConnected)node.textContent='Sinergia indisponível offline.'})}function showParty(tab='team',page=0){
+/* synergy-336 */function synergyPanel336(team){const node=document.getElementById('synergy336');if(!node)return;const candidates=team.filter(id=>readyModels316.has(id));import('./battle/synergy-v336.mjs?v=352000').then(m=>{if(!node.isConnected)return;node.replaceChildren();const title=document.createElement('div');title.className='pa360-tag';title.textContent='POWER ASCENSION · SINERGIAS 3V3';const label=document.createElement('label');label.textContent='Líder da simulação';const select=document.createElement('select');select.className='synergy364-select';select.setAttribute('aria-label','Líder da simulação');for(const id of candidates){const option=document.createElement('option');option.value=id;option.textContent=byId(id)?.n||String(id);select.append(option)}select.disabled=!candidates.length;const panel=document.createElement('div');panel.className='synergy364-result';const note=document.createElement('small');note.textContent='Prévia para combate 3v3 normal. Sem bónus em Ranked ou nível igual. Só modelos 3D prontos são elegíveis.';const render=()=>{const ids=candidates.length?FighterMatch.team(candidates,Number(select.value),id=>candidates.includes(id)):[],b=m.synergyForIds336(ids);panel.replaceChildren();const h=document.createElement('b');h.textContent=b.name;const info=document.createElement('p');info.className='hint';info.textContent=b.description;const members=document.createElement('div');members.className='gear364-values';for(const id of ids){const span=document.createElement('span');span.textContent=byId(id)?.n||String(id);members.append(span)}panel.append(h,info,members)};select.onchange=render;node.append(title,label,select,panel,note);render()}).catch(()=>{if(node.isConnected)node.textContent='Sinergia indisponível offline.'})}function reorderParty5802(party,isActive,from,to){
+ const slots=party.map((id,i)=>isActive(id)?i:-1).filter(i=>i>=0);
+ if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||from>=slots.length||to<0||to>=6)return party;
+ const target=Math.min(to,slots.length-1);if(target===from)return party;
+ const ids=slots.map(i=>party[i]);
+ if(to>=slots.length){ids.push(ids.splice(from,1)[0])}else{[ids[from],ids[target]]=[ids[target],ids[from]]}
+ const result=party.slice();slots.forEach((i,j)=>result[i]=ids[j]);return result
+}
+function bindPartyDrag5802(grid,refresh){
+ if(!grid)return;
+ const cards=[...grid.children];let drag=null,suppress=0;
+ cards.forEach((card,i)=>{card.dataset.partyPosition=String(i);const identity=card.querySelector('.partyIdentity371');if(identity){identity.style.touchAction='none';identity.style.cursor='grab';identity.title='Arrasta para trocar de posição';identity.querySelectorAll('img').forEach(img=>img.draggable=false)}});
+ function clear(){
+  if(!drag)return;
+  drag.card.classList.remove('partyDragging5802');cards.forEach(c=>c.classList.remove('partyDrop5802'));drag.ghost?.remove();
+  if(drag.handle.hasPointerCapture?.(drag.pointer))try{drag.handle.releasePointerCapture(drag.pointer)}catch{}
+  drag=null;
+ }
+ function targetAt(x,y){const el=document.elementFromPoint(x,y)?.closest('[data-party-position]');return el&&el.parentElement===grid?Number(el.dataset.partyPosition):-1}
+ grid.addEventListener('dragstart',e=>e.preventDefault());
+ grid.addEventListener('click',e=>{if(performance.now()<suppress){e.preventDefault();e.stopImmediatePropagation()}},true);
+ grid.addEventListener('pointerdown',e=>{
+  if(drag||!e.isPrimary||e.button!==0)return;
+  const handle=e.target.closest('.partyIdentity371'),card=handle?.closest('.partyCard371');if(!card||card.parentElement!==grid)return;
+  suppress=0;drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,from:Number(card.dataset.partyPosition),card,handle,active:false,ghost:null};
+  try{handle.setPointerCapture(e.pointerId)}catch{}
+ });
+ grid.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pointer)return;
+  if(!drag.active&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
+  if(!drag.active){
+   drag.active=true;drag.card.classList.add('partyDragging5802');
+   const ghost=document.createElement('div');ghost.className='partyGhost5802';const src=drag.handle.querySelector('img');if(src){const img=src.cloneNode(false);img.removeAttribute('id');img.draggable=false;ghost.append(img)}const name=document.createElement('b');name.textContent=drag.handle.querySelector('b')?.textContent||'Pokémon';ghost.append(name);document.body.append(ghost);drag.ghost=ghost;
+  }
+  e.preventDefault();drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
+  const to=targetAt(e.clientX,e.clientY);cards.forEach((c,i)=>c.classList.toggle('partyDrop5802',i===to&&i!==drag.from));
+ });
+ grid.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.pointer)return;
+  if(!drag.active){clear();return}
+  e.preventDefault();suppress=performance.now()+450;
+  const from=drag.from,to=targetAt(e.clientX,e.clientY);clear();
+  const previous=save.party.slice(),next=reorderParty5802(previous,R316.has,from,to);
+  if(next===previous)return;
+  save.party=next;
+  if(!persist()){save.party=previous;showSaveWarning('Não foi possível guardar a ordem da equipa.');return}
+  setTimeout(()=>{if(grid.isConnected)refresh()},0)
+ });
+ function cancel(e){if(drag&&e.pointerId===drag.pointer){if(drag.active)suppress=performance.now()+450;clear()}}
+ grid.addEventListener('pointercancel',cancel);grid.addEventListener('lostpointercapture',cancel);
+}
+function showParty(tab='team',page=0){
  academySpecies242=null;if(!['team','reserve','synergy'].includes(tab))tab='team';
  const team=activeParty316(),reserve=activeOwned316().filter(id=>!team.includes(id)),pages=Math.max(1,Math.ceil(reserve.length/6));
  page=Math.max(0,Math.min(pages-1,Number.isInteger(page)?page:0));
@@ -5745,7 +5796,7 @@ function academyCompare197(id,index){let v=reserveList(id)[index];if(!v)return '
   return '<article class="partyCard371" style="--tone:'+colors[d.t]+'"><button type="button" class="partyIdentity371" data-aca316="'+id+'" aria-label="Ver ficha de '+esc(d.n)+'">'+cardImg(id)+'<span><b>'+esc(d.n)+(activeShiny316(id)?' ★':'')+'</b><small>'+rarity(d)+' · Nv. '+level(id)+'</small><small>'+ivRank372(activeIV(id))+' · '+ivQuality(activeIV(id))+'% IV · '+starCount360(save,id)+'/5 ★</small></span></button><div class="partyActions371"><button type="button" data-aca316="'+id+'">Ficha</button><button type="button" data-party316="'+id+'" '+(inTeam?team.length<=1?'disabled':'':team.length>=6?'disabled':'')+'>'+(inTeam?'Retirar':'Adicionar')+'</button></div></article>';
  };
  const nav='<nav class="partyTabs371" aria-label="Gestão da equipa">'+[['team','Equipa '+team.length+'/6'],['reserve','Reservas '+reserve.length],['synergy','Sinergias']].map(([k,label])=>'<button type="button" data-party-tab="'+k+'" aria-pressed="'+(k===tab)+'">'+label+'</button>').join('')+'</nav>';
- const main=tab==='synergy'?'<div class="partyDetails371"><section id="synergy336" aria-live="polite">A calcular sinergia 3v3…</section>'+academyCoverage197()+'</div>':'<div class="partyCaption371"><span>'+(tab==='team'?'FORMAÇÃO ATIVA':'POKÉMON EM RESERVA')+'</span><small>'+(tab==='team'?'Toca para ver a ficha':reserve.length+' disponíveis')+'</small></div><div class="partyGrid371">'+Array.from({length:6},(_,i)=>card(slots[i],i)).join('')+'</div>';
+ const main=tab==='synergy'?'<div class="partyDetails371"><section id="synergy336" aria-live="polite">A calcular sinergia 3v3…</section>'+academyCoverage197()+'</div>':'<div class="partyCaption371"><span>'+(tab==='team'?'FORMAÇÃO ATIVA':'POKÉMON EM RESERVA')+'</span><small>'+(tab==='team'?'Arrasta para trocar':reserve.length+' disponíveis')+'</small></div><div class="partyGrid371">'+Array.from({length:6},(_,i)=>card(slots[i],i)).join('')+'</div>';
  const pager=tab==='reserve'?'<div class="partyPager371"><button type="button" id="partyPrev371" '+(page===0?'disabled':'')+'>‹ Anterior</button><b>'+(page+1)+' / '+pages+'</b><button type="button" id="partyNext371" '+(page>=pages-1?'disabled':'')+'>Seguinte ›</button></div>':'';
  showModal('<header class="consolehead partyHead371"><div><div class="tag">PLANTEL 3D · '+team.length+'/6</div><h1>Minha equipa</h1></div><button id="partyClose" type="button" aria-label="Fechar">×</button></header>'+nav+'<div class="partyBody371">'+main+'</div>'+pager+(tab==='reserve'?'<button type="button" id="partyCopies372">Exemplares repetidos · '+activeOwned316().reduce((n,id)=>n+reserveList(id).length,0)+'</button>':'')+'<footer class="consolefoot partyFoot371"><button id="partyDone" type="button" class="gold">Concluir</button></footer>','academy party371');
  const modal=$('modal');$('partyClose').onclick=$('partyDone').onclick=closeModal;
@@ -5755,7 +5806,7 @@ function academyCompare197(id,index){let v=reserveList(id)[index];if(!v)return '
  if($('partyCopies372'))$('partyCopies372').onclick=()=>showReserve372(returnHere);
  if($('partyPrev371'))$('partyPrev371').onclick=()=>showParty('reserve',page-1);
  if($('partyNext371'))$('partyNext371').onclick=()=>showParty('reserve',page+1);
- hydrateCards();if(tab==='synergy')synergyPanel336(team);
+ hydrateCards();if(tab==='team')bindPartyDrag5802(modal.querySelector('.partyGrid371'),returnHere);if(tab==='synergy')synergyPanel336(team);
 }
 /* EXEMPLARES 372 */
 function showReserve372(back=showParty){const ids=activeOwned316().filter(id=>reserveList(id).length);ids.sort((a,b)=>Math.max(...reserveList(b).map(v=>ivQuality(v.iv)))-Math.max(...reserveList(a).map(v=>ivQuality(v.iv))));showModal('<header class="consolehead"><div><div class="tag">COLEÇÃO INDIVIDUAL</div><h1>Exemplares em reserva</h1></div><button id="reserveBack372">×</button></header><div class="consolebody ivBody372">'+(ids.map(id=>'<button class="ivSpecies372" data-reserve372="'+id+'">'+cardImg(id)+'<span><b>'+esc(byId(id).n)+'</b><small>'+reserveList(id).length+' em reserva · melhor '+Math.max(...reserveList(id).map(v=>ivQuality(v.iv)))+'% IV</small></span><i>›</i></button>').join('')||'<p class="hint">Ainda não tens exemplares repetidos. Todos os novos sorteios são guardados automaticamente.</p>')+'</div><footer class="consolefoot"><button id="reserveDone372" class="gold">Voltar</button></footer>','academy iv372');$('reserveBack372').onclick=$('reserveDone372').onclick=back;$('modal').querySelectorAll('[data-reserve372]').forEach(b=>b.onclick=()=>showSpecimens372(+b.dataset.reserve372,()=>showReserve372(back)));hydrateCards()}
@@ -6722,7 +6773,7 @@ async function expireLeague(token){
   choose('Abrir Liga anterior',()=>{parent.location.assign('/?legacy=1')});
   choose('Cancelar',compare);
  });
- if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 58.0.1'}
+ if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 58.0.2'}
  window.Arena54={open,changed:schedule,league:async next=>{await ready;next()},credentials:connectLeague,expired:expireLeague};
  ready.then(()=>{if(cloud56&&local()?.trainerProfile&&!blocked){void connectLeague().catch(e=>status(e.message||'Progresso local preservado.'))}else if(session)run(compare)});
 }
