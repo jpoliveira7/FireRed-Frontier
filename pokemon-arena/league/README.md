@@ -25,3 +25,6 @@ One-use recovery codes (192-bit random, SHA-256 digest at rest), reauthenticated
 
 ## Final Integration 0.8 (staging)
 The main game shell can expose an online PvP shortcut via same-origin league-launch.json. It defaults to disabled and requires a verified HTTPS league URL. No credentials or local progression are sent through the shortcut. League balances remain independent; do not import editable localStorage balances into ranked currency. State pushes stay at 250 ms in active battles; idle identical snapshots are suppressed except for a five-second heartbeat. Health checks verify SQLite. Added a multi-client integration test. Production publication, browser/device checks and trusted ownership/economy synchronization remain outstanding.
+
+## Release candidate 0.9
+A natural KO with at least four seconds and genuine participation (two accepted actions and ten damage each) can qualify even before 15 seconds. Short forfeits do not qualify. Optional LEAGUE_DEMO=1 enables prominent disposable-data notice and 100-account cap for isolated staging. Demo is not production and should never be linked from the main game. Main game return link is configured. No permanent economy migration.

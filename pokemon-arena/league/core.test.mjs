@@ -10,3 +10,5 @@ test('range, movement and typed attacks',()=>{let a=fighter(4),b=fighter(25);a.z
 
 import {seasonPrize,streakBonus,divisionLabel} from './core.mjs';
 test('championship rewards and streak milestones',()=>{assert.equal(seasonPrize(3000,4,1),null);assert.equal(seasonPrize(3000,5,1).coins,25000);assert.match(seasonPrize(3000,5,1).title,/Top 10/);assert.equal(seasonPrize(0,5,99).coins,500);assert.equal(streakBonus(2,2).coins,250);assert.equal(streakBonus(2,5).coins,0);assert.equal(streakBonus(4,4).coins,500);assert.equal(streakBonus(9,9).coins,1500);assert.equal(divisionLabel(500),'Prata III');assert.equal(divisionLabel(850),'Prata I')});
+
+test('genuine rapid KO qualifies but short forfeits do not',()=>{const f=[fighter(4),fighter(25)];for(const x of f){x.actions=2;x.damage=20}f[1].hp=0;const m={mode:'ranked',fighters:f};assert.equal(competitiveEligible(m,0,5000,true),true);assert.equal(competitiveEligible(m,0,5000,false),false);assert.equal(competitiveEligible(m,2,5000,true),false)});

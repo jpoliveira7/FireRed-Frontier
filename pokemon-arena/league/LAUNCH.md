@@ -6,3 +6,6 @@
 
 ## Game menu integration
 After a separate persistent Web Service is deployed and verified, set pokemon-arena/league-launch.json enabled=true and url to its exact HTTPS URL, then publish the static shell. The default configuration does not expose a broken shortcut. To enable the return button, set mainGameUrl in league/index.html to the verified original game URL. Both accounts and currency remain separate: a shared wallet requires authoritative inventory/account migration rather than client-supplied values. No existing release manifest or game.html was changed.
+
+## Disposable free demo
+Use a separate free Web Service with NODE_ENV=production, LEAGUE_DEMO=1, Node 22.13+ and DB_PATH=/tmp/league-demo.sqlite. The database is explicitly disposable. Keep production league-launch.json disabled. Free hosting has shared quotas and may incur overage depending on the workspace billing settings; do not activate paid resources without approval. Use disposable accounts only. Health returns the version and demo flag.

@@ -19,7 +19,7 @@ export const ACTION_COST=Object.freeze({strike:14,skill:23,heavy:32,guard:16,dod
 const COOLDOWN={strike:4,skill:6,heavy:8,guard:8,dodge:5,forward:1,back:1,left:1,right:1};
 const RANGE={strike:2.6,skill:4.2,heavy:6};
 export function submitAction(f,action){if(!Object.hasOwn(ACTION_COST,action))return 'Ação inválida';if(f.pending||f.cool)return 'Aguarda a recuperação';if(f.energy<ACTION_COST[action])return 'Energia insuficiente';f.pending=action;return null}
-export function competitiveEligible(m,prior,elapsed){return m.mode==='ranked'&&prior<2&&elapsed>=15000&&m.fighters.every(f=>f.actions>=3&&f.damage>=10)}
+export function competitiveEligible(m,prior,elapsed,naturalEnd=false){if(m.mode!=='ranked'||prior>=2)return false;const normal=elapsed>=15000&&m.fighters.every(f=>f.actions>=3&&f.damage>=10);const rapidKO=naturalEnd&&elapsed>=4000&&m.fighters.some(f=>f.hp===0)&&m.fighters.every(f=>f.actions>=2&&f.damage>=10);return normal||rapidKO}
 export function victoryBonus(previousWins,firstToday){const milestone={25:3000,50:7500,100:15000}[previousWins+1]||0;return {daily:firstToday?300:0,milestone,total:(firstToday?300:0)+milestone}}
 
 export const seasonPrizes=Object.freeze([500,1500,3000,5000,8000,15000,25000]);
