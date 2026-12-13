@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "58.0.4",
+  "version": "58.0.5",
   "game": "game.html",
-  "gameBlob": "3a59160594c257e4eac25bf5c55fd015b31ec545",
-  "gameVersion": "58.0.4",
-  "edition": "Team Command Center"
+  "gameBlob": "c9ee5e3ad416667d984c9ea6c15e8985914cf5e0",
+  "gameVersion": "58.0.5",
+  "edition": "Ranked Arena Prestige"
 }
