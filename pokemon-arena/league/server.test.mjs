@@ -15,6 +15,14 @@ test('two authenticated players: matchmaking, actions, private room, ranking', {
   function client(){let cookie='';return async(path,b,expected=200)=>{const r=await fetch(url+'/api/'+path,{method:b===undefined?'GET':'POST',headers:{cookie,'Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)});const c=r.headers.get('set-cookie');if(c)cookie=c.split(';')[0];const j=await r.json();assert.equal(r.status,expected,JSON.stringify(j));return j}}
   const a=client(),b=client(),guest=client();await guest('state',undefined,401);
   const registered=await a('register',{name:'Trainer_A',password:'example-test-pass-1'});assert.match(registered.recoveryCode,/^[a-f0-9]{48}$/);await b('register',{name:'Trainer_B',password:'example-test-pass-2'});
+  const snapshot={trainerProfile:{name:'João'},owned:[25],party:[25],credits:220,xp:{25:300},inventory:{rare:8},badges:[1]};
+  await guest('adventure',undefined,401);await a('adventure',{snapshot,revision:0,coins:900},400);
+  await a('adventure',{snapshot:{...snapshot,credits:-1},revision:0},400);
+  assert.equal((await a('adventure',{snapshot,revision:0})).revision,1);
+  await a('adventure',{snapshot,revision:0},409);assert.equal((await b('adventure')).revision,0);
+  assert.deepEqual((await a('adventure')).snapshot,snapshot);
+  assert.equal((await a('adventure',{snapshot,revision:1})).revision,2);await a('adventure',{snapshot,revision:1},409);
+  assert.equal((await a('state')).profile.coins,0);
   await a('queue',{pokemon:'constructor',mode:'ranked'},400);
   const room=await a('room',{pokemon:4});assert.ok(room.room);await b('join',{pokemon:25,code:room.room});let am=(await a('state')).match,bm=(await b('state')).match;assert.equal(am.id,bm.id);assert.equal(am.mode,'private');await a('action',{match:am.id,action:'invalid'},409);await a('action',{match:am.id,action:'heavy'});await delay(550);bm=(await b('state')).match;assert.ok(bm.fighters[bm.side].hp<96);
   await a('leave',{});assert.equal((await b('state')).match.result.winner,bm.side);await b('leave',{});
