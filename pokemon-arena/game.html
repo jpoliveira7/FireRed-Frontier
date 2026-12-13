@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="58.0.0"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer ui54,mode481,fixed48,lobby420,aurora;
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="58.0.1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer ui54,mode481,fixed48,lobby420,aurora;
 @layer mode481{
 #app #arenaModes240 #modes button[data-mode]{display:grid!important;grid-template-columns:60% 40%!important;grid-template-rows:auto auto!important;align-content:center!important;align-items:center!important;justify-items:start!important;gap:8px 0!important;padding:0 0 0 clamp(14px,4vw,25px)!important;text-align:left!important;border-radius:18px!important;box-shadow:inset 3px 0 var(--tileTint)!important;background:radial-gradient(ellipse at 86% 60%,var(--tileTint),transparent 61%),linear-gradient(112deg,#11273b,#0c192c)!important}
 #app #arenaModes240 #modes button[data-mode] .modecopy{grid-area:1/1!important;display:block!important;position:static!important;padding:0!important;margin:0!important;align-self:end!important;width:100%!important;max-width:none!important;transform:none!important;font-size:clamp(16px,5vw,25px)!important;line-height:1.13!important}
@@ -6625,7 +6625,14 @@ async function syncLegacyAuto(){
  const preview=await request('legacy57',{legacyToken:token});if(preview.name!==old.name)throw Error('Identidade antiga incompatível.');
  if(profiles.read().active!==id||(await record())?.token!==session.token)throw Error('Perfil alterado.');
  await request('legacy57',{legacyToken:token,confirm:preview.name});session.imported57=true;await record(session);const device=await record(undefined,cloudSlot);if(device)await record({...device,imported57:true},cloudSlot);draw();
- }catch(e){throw Error('Aventura preservada. Liga anterior: '+e.message);}
+ }catch(e){
+  // Old credentials must not invalidate an authenticated cloud adventure.
+  if(session?.automatic&&session.revision&&!session.conflict&&((e.status===401&&e.message==='Credenciais inválidas')||(e.status===409&&e.message.startsWith('Sessão antiga expirada')))){
+   status('Liga antiga por recuperar. A aventura na nuvem está preservada.');
+   return 'A conta antiga não pôde ser validada. Podes recuperá-la em Conta > Importar Liga anterior antes de jogar. Se começares a competir na Liga nova, a importação posterior poderá ficar bloqueada.';
+  }
+  throw Error('Aventura preservada. Liga anterior: '+e.message);
+ }
 }
 async function deviceSession(){
  await ready;
@@ -6640,8 +6647,8 @@ async function deviceSession(){
   const automatic=!!session.automatic;
   try{await compare()}catch(e){if(e.status!==401||!automatic)throw e;await cloudDeviceSession();await compare()}
   if(!session?.revision||session.conflict)throw Error('A gravação precisa de resolução em Conta. O progresso local está guardado.');
-  await syncLegacyAuto();
-  return {token:session.token,cloud56:true,trainer:local()?.trainerProfile?.name,...roster};
+  const legacyWarning=await syncLegacyAuto();
+  return {token:session.token,cloud56:true,trainer:local()?.trainerProfile?.name,legacyWarning,...roster};
  }
  if(session)return {token:session.token,cloud56,...roster};
  const linked=cloud56?await record(undefined,id,true):null;
@@ -6715,7 +6722,7 @@ async function expireLeague(token){
   choose('Abrir Liga anterior',()=>{parent.location.assign('/?legacy=1')});
   choose('Cancelar',compare);
  });
- if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 58'}
+ if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 58.0.1'}
  window.Arena54={open,changed:schedule,league:async next=>{await ready;next()},credentials:connectLeague,expired:expireLeague};
  ready.then(()=>{if(cloud56&&local()?.trainerProfile&&!blocked){void connectLeague().catch(e=>status(e.message||'Progresso local preservado.'))}else if(session)run(compare)});
 }
