@@ -1,7 +1,7 @@
 'use strict';
-const VERSION='59.2.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
-const RELEASE_BLOB='7396c9c93a19211fae1b016b9d3e09c4cb8a63f7';
-const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','arena-icon-mewtwo-pikachu-180.png','arena-icon-v2-192.png','arena-icon-v2-512.png','forest-223.jpg','intro-poster-4730.webp','battle/roster-v316.js?v=530100','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'];
+const VERSION='59.3.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
+const RELEASE_BLOB='83dd5caaf25dcc44fbe3e186c0f4eb08af025163';
+const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','arena-icon-mewtwo-pikachu-180.png','arena-icon-v2-192.png','arena-icon-v2-512.png','forest-223.jpg','intro-poster-4730.webp','offline-v593.mjs','battle/roster-v316.js?v=530100','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'];
 const urls=resources.map(p=>new URL(p,root).href);
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);
 function compareVersions(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]<y[i]?-1:1}return 0}
@@ -11,15 +11,34 @@ const unavailable=()=>new Response('Versão não disponível offline. Liga-te à
 async function cachedGame(v){const name=PREFIX+v;if(!(await caches.keys()).includes(name))return undefined;return (await caches.open(name)).match(new URL('game.html?v='+v,root).href)}
 async function verifiedGame(response){if(!response?.ok)return false;const bytes=new Uint8Array(await response.clone().arrayBuffer()),prefix=new TextEncoder().encode('blob '+bytes.length+'\0'),all=new Uint8Array(prefix.length+bytes.length);all.set(prefix);all.set(bytes,prefix.length);const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',all)),b=>b.toString(16).padStart(2,'0')).join('');return hash===RELEASE_BLOB}
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);const responses=await Promise.all(urls.map(url=>fetch(new Request(url,{cache:'reload'}))));if(responses.some(r=>!r.ok))throw Error('Release incompleta');if(!await verifiedGame(responses[1]))throw Error('Release incompatível');await Promise.all(urls.map((url,i)=>c.put(url,responses[i])));await self.skipWaiting()})()));
-self.addEventListener('activate',e=>e.waitUntil((async()=>{await self.clients.claim();for(const k of staleCaches(await caches.keys()))await caches.delete(k)})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{await self.clients.claim();for(const k of staleCaches(await caches.keys()))await caches.delete(k);for(const k of await caches.keys())if(k.startsWith('arena-offline-local-')&&k!=='arena-offline-local-'+VERSION)await caches.delete(k)})()));
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url),base=new URL(root);
- if(e.request.method!=='GET'||u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return;
+ if(e.request.method!=='GET')return;
+ const localCache='arena-offline-local-'+VERSION,externalCache='arena-offline-external-v1';
+ const cacheHit=async(name,key)=>{try{return await (await caches.open(name)).match(key)}catch{return undefined}};
+ if(u.origin!==base.origin){
+  if(!['https://cdn.jsdelivr.net','https://raw.githubusercontent.com','https://play.pokemonshowdown.com'].includes(u.origin))return;
+  e.respondWith((async()=>{const hit=await cacheHit(externalCache,u.href)||await cacheHit('arena-sprites-v273',u.href);return hit||fetch(e.request)})());return;
+ }
+ if(!u.pathname.startsWith(base.pathname))return;
  const p=u.pathname.slice(base.pathname.length);
+ // Version-specific static modules and media; never substitute cached API or profile data.
+ if(/^(?:battle\/|story\/|studio\/|[^/]+\.(?:mjs|js|css|mp4|webp|jpg|png|svg|webmanifest)$)/.test(p)&&p!=='sw.js'&&p!=='battle/roster-v316.js'&&p!=='intro-poster-4730.webp'&&p!=='intro-mobile.mp4'){
+  e.respondWith((async()=>{
+   const key=new URL(p,root).href,hit=await cacheHit(localCache,key)||await cacheHit(CACHE,key);
+   if(!hit)return fetch(e.request);
+   const range=e.request.headers.get('Range');if(!range)return hit;
+   const bytes=await hit.arrayBuffer(),m=/^bytes=(\d+)-(\d*)$/.exec(range);if(!m)return fetch(e.request);
+   const start=Number(m[1]),end=m[2]?Math.min(Number(m[2]),bytes.byteLength-1):bytes.byteLength-1;
+   if(start>=bytes.byteLength||end<start)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+bytes.byteLength}});
+   return new Response(bytes.slice(start,end+1),{status:206,headers:{'Content-Type':hit.headers.get('Content-Type')||'application/octet-stream','Accept-Ranges':'bytes','Content-Length':String(end-start+1),'Content-Range':'bytes '+start+'-'+end+'/'+bytes.byteLength}});
+  })());return;
+ }
  if(p==='intro-mobile.mp4'&&u.searchParams.get('v')==='475000'){
   e.respondWith((async()=>{
    try{
-    const cache=await caches.open(CACHE),key=new URL('intro-mobile.mp4?v=475000',root).href;let hit=await cache.match(key);
+    const cache=await caches.open(CACHE),key=new URL('intro-mobile.mp4?v=475000',root).href;let hit=await cacheHit(localCache,new URL(p,root).href)||await cache.match(key);
     if(!hit){for(const name of (await caches.keys()).filter(k=>k.startsWith(PREFIX)&&k!==CACHE)){hit=await (await caches.open(name)).match(key);if(hit){await cache.put(key,hit.clone());break}}}
     if(!hit){if(!e.request.headers.get('Range')){const response=await fetch(e.request);if(response.ok&&response.status===200)await cache.put(key,response.clone());return response}return fetch(e.request)}
     const range=e.request.headers.get('Range');if(!range)return hit;
