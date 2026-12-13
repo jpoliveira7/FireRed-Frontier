@@ -36,17 +36,17 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
  <label hidden id="reset54">Código de recuperação<input name="code" autocomplete="off"></label>
  <div><button value="login">Entrar</button><button value="register">Criar conta</button></div>
  <button type="button" id="recover54">Recuperar acesso</button></form>
- <div id="connected54" hidden><button id="sync54">Sincronizar agora</button><button id="previous54" hidden>Versão anterior</button><button id="legacy54" hidden>Importar Liga anterior</button><button id="exit54">Terminar sessão</button></div>
+ <div id="connected54" hidden><button id="sync54">Sincronizar agora</button><button id="previous54" hidden>Versão anterior</button><button id="legacy54" hidden>Importar Liga anterior</button><button id="access54" hidden>Código de recuperação</button><button id="exit54">Terminar sessão</button></div>
  <p id="status54" role="status"></p><output id="code54"></output><div id="choices54"></div></section>`;
  document.body.append(dialog);
  const el=k=>dialog.querySelector('#'+k+'54'),form=el('credentials'),fields=form.elements;
- let session,timer,busy=false,pending=false,launch,reset=false,blocked=false;
+ let idle=Promise.resolve(),session,timer,busy=false,pending=false,launch,reset=false,blocked=false;
  const local=()=>JSON.parse(localStorage.getItem(key)||'null');
  const ready=record().then(v=>{session=v}).catch(()=>{blocked=true});
  function status(s){el('status').textContent=s;window.dispatchEvent(new CustomEvent('cloud54',{detail:session?.conflict?'Conflito':s.startsWith('Sincronizado')?'Ligado':s.includes('…')?'A ligar':session?'Ver conta':'Conta'}))}
  function draw(){
-  el('legacy').hidden=!cloud56||!session?.revision||!!session.conflict||!!session.imported57;el('sync').hidden=!!session?.demo;el('previous').hidden=!cloud56||!(session?.revision>1);form.hidden=!!session;el('connected').hidden=!session;
-  el('identity').textContent=session?'Ligado · '+session.name:cloud56?'Uma conta para a aventura e a Liga. Se já jogaste na versão 56 com nuvem, entra com essa conta. Para trazer a Liga antiga, usa Importar antes do primeiro combate.':'Battle League · Beta. As contas e classificações da beta podem desaparecer. Usa uma palavra-passe exclusiva. A aventura fica neste dispositivo.';
+  el('access').hidden=!session?.automatic;el('legacy').hidden=!cloud56||!session?.revision||!!session.conflict||!!session.imported57;el('sync').hidden=!!session?.demo;el('previous').hidden=!cloud56||!(session?.revision>1);form.hidden=!!session;el('connected').hidden=!session;
+  el('identity').textContent=session?'Ligado · '+session.name:cloud56?'Uma conta para a aventura e a Liga. Se já jogaste na versão 56 com nuvem, entra com essa conta. Para jogar sem registo, basta tocar em Online.':'Battle League · Beta. As contas e classificações da beta podem desaparecer. Usa uma palavra-passe exclusiva. A aventura fica neste dispositivo.';
   el('choices').replaceChildren();
  }
  async function request(path,data,auth=session,origin=base){
@@ -55,16 +55,16 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
    body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(cloud56?60000:30000)});
   const j=await r.json();
   if(!r.ok){
-   if(r.status===401&&auth===session&&session){session=null;await record(null);draw()}
+   if(r.status===401&&auth===session&&session)await expireLeague(auth.token);
    throw Object.assign(Error(j.error||'Serviço indisponível'),{status:r.status});
   }
   return j;
  }
  async function run(fn){
   if(busy)return;
-  busy=true;status('A ligar…');dialog.setAttribute('aria-busy','true');
+  let release;idle=new Promise(resolve=>{release=resolve});busy=true;status('A ligar…');dialog.setAttribute('aria-busy','true');
   try{await fn()}catch(e){status(e.message||'Sem ligação. Progresso local preservado.')}
-  finally{busy=false;dialog.removeAttribute('aria-busy');if(pending){pending=false;schedule()}}
+  finally{busy=false;release();dialog.removeAttribute('aria-busy');if(pending){pending=false;schedule()}}
  }
  function schedule(){
   clearTimeout(timer);
@@ -97,8 +97,8 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
   const remote=await request('adventure'),here=local(),there=remote.snapshot;
   el('choices').replaceChildren();
   if(!there){if(!here?.trainerProfile){status('Guarda o nome local antes de sincronizar.');return}
-   status('Primeira ligação · '+here.trainerProfile.name);
-   choose('Guardar esta aventura na nuvem',()=>{backup(local());return upload(0)});return}
+   if(!session.automatic)backup(here);
+   return upload(0)}
   if(JSON.stringify(there)===JSON.stringify(here)){
    session={...session,revision:remote.revision,last:JSON.stringify(here),conflict:false};await record(session);draw();status('Sincronizado · revisão '+remote.revision);return
   }
@@ -159,7 +159,23 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
   if(launch&&!r.recoveryCode&&!el('choices').children.length){const next=launch;launch=null;dialog.close();next()}
  })};
  el('sync').onclick=()=>run(compare);
- el('exit').onclick=()=>run(async()=>{try{await request('logout',{})}finally{await record(null);session=null;launch=null;draw();status('Sessão terminada neste dispositivo.')}});
+ el('access').onclick=()=>run(async()=>{
+  const d=await record(undefined,deviceKey);
+  if(!session?.automatic||d?.name!==session.name)throw Error('Conta alterada.');
+  if(!d.recovery){
+   d.recovery=(await request('recovery-code',{password:d.password},{token:session.token})).recoveryCode;
+   await record(d,deviceKey);
+  }
+  status('Guarda o identificador e o código em privado para recuperar a conta noutro dispositivo.');
+  el('code').textContent=d.name+' · '+d.recovery;
+ });
+ el('exit').onclick=()=>run(async()=>{
+  if(session?.automatic&&!el('code').textContent){
+   status('Guarda primeiro o código de recuperação para manteres o acesso.');return
+  }
+  el('code').textContent='';
+  if(cloud56)await record({signedOut:true},deviceKey);
+  try{await request('logout',{})}finally{await record(null);session=null;launch=null;draw();status('Sessão terminada neste dispositivo.')}});
  async function open(next){
   await ready;launch=next;draw();status(blocked?'Armazenamento indisponível.':'');
   if(!session){const nick=local()?.trainerProfile?.name||'';fields.name.value=/^[A-Za-z0-9_]{3,20}$/.test(nick)?nick:'';}
@@ -186,17 +202,22 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
    choose('Confirmar importação',async()=>{
     if(profiles.read().active!==id||(await record())?.token!==session.token)throw Error('O perfil mudou.');
     const r=await request('legacy57',{legacyToken:token,confirm:data.name});
-    session.imported57=true;await record(session);draw();status('Liga importada · '+r.points+' pts · '+r.coins+' moedas');
+    await finishTransfer(true);status('Liga importada · '+r.points+' pts · '+r.coins+' moedas');
    });
    choose('Cancelar',compare);
   }
   if(legacy?.token)choose('Ver conta · '+legacy.name,()=>preview(legacy,false));
   if(guest?.token||guest?.password)choose('Ver treinador deste dispositivo',()=>preview(guest,true));
   if(!legacy?.token&&!guest?.token&&!guest?.password)status('Não encontrámos uma sessão antiga. Entra na Liga anterior e volta a este menu.');
+  if(session.transfer)choose('Manter as Ligas separadas',async()=>{
+   el('choices').replaceChildren();status('Depois de competires, não poderás importar resultados anteriores para esta conta.');
+   choose('Continuar sem importar',async()=>{await finishTransfer(false);status('Liga anterior preservada em separado.')});
+   choose('Cancelar',compare);
+  });
   choose('Abrir Liga anterior',()=>{parent.location.assign('/?legacy=1')});
   choose('Cancelar',compare);
  });
- if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 57'}
+
  window.Arena54={open,changed:schedule,league:async next=>{await ready;next()},credentials:connectLeague,expired:expireLeague};
- ready.then(()=>{if(session?.revision)run(compare)});
+ ready.then(()=>{if(session?.revision)run(async()=>{try{await compare()}catch(e){if(e.status!==401||!cloud56||!(await record(undefined,deviceKey))?.password)throw e;await cloudIdentity();await compare()}})});
 }

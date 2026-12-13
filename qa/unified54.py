@@ -32,7 +32,7 @@ with ExitStack() as stack:
   t.on('pageerror',lambda e:errors.append((str(e),e.stack)))
   c.route('**/*',lambda r:route(r) if r.request.url.startswith('https:') else r.continue_())
   c.route_web_socket('**/*',lambda ws:ws.on_message(lambda msg:None))
-  t.goto('http://127.0.0.1:'+str(server.server_port)+('/?legacy=1' if demo and not os.getenv('TEST_DIRECT') else ''))
+  t.goto('http://127.0.0.1:'+str(server.server_port)+('/?legacy=1' if demo else ''))
   t.frame_locator('#game').locator('#tgSubmit').wait_for()
   t.evaluate("""credits=>localStorage.setItem('arena-legends-v1',JSON.stringify({trainerProfile:{name:credits===1790?'Jp':'Johnny'},owned:[25,4,133],party:[25,4],credits,xp:{25:100},firstSummonFlow53:1}))""",credits)
   t.reload()
@@ -41,7 +41,7 @@ with ExitStack() as stack:
  def auth(f,action):
   click(f,'#acNew52');f.locator('#credentials54 input[name=password]').fill('local-only-pass54')
   click(f,'button[value='+action+']')
-  f.locator('#exit54' if demo else '#choices54 button').first.wait_for()
+  f.locator('#exit54' if demo or action=='register' else '#choices54 button').first.wait_for()
  def lobby(f):
   click(f,'#tgSubmit')
   click(f,'#modal header button')
@@ -117,7 +117,6 @@ with ExitStack() as stack:
   assert not f.locator('#sync54').is_visible()
   f.get_by_text('Beta temporária',exact=False).wait_for()
  else:
-  click(f,'#choices54 button')
   f.get_by_text('Sincronizado · revisão 1').wait_for()
  click(f,'#dismiss54')
  t.reload()
