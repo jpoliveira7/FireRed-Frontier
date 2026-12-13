@@ -26,8 +26,8 @@ import {sceneFor,createCinematicStage} from './cinematic-stage-v214.mjs?v=500000
 import {createBattleEffects} from './vfx-renderer-v36.mjs?v=480002';
 import {createHDStage} from './stage-v37.mjs?v=395000';
 import * as T from 'three';
-import {createWorld500} from './world-effects-v500.mjs?v=500000';
-import {createLivingWorld490} from './living-world-v490.mjs?v=500000';
+import {createWorld500} from './world-effects-v500.mjs?v=501000';
+import {createLivingWorld490} from './living-world-v490.mjs?v=501000';
 import {lightMood} from './forest-materials-v32.mjs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
