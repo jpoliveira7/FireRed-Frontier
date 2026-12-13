@@ -52,8 +52,9 @@ export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,
  if(!sequence||sequence.kind==='start'&&sceneShot?.u>=.74){
   const ph=actualHeight405(playerHeight),eh=actualHeight405(enemyHeight),wide=aspect>.9;
   const back=Math.max(1.0,ph*(wide?1.88:1.42),playerWidth*(wide?.85:1.12))+.12*close;
-  const shoulder=Math.min(back*(wide?.60:.43),Math.max(.36,playerWidth*.58+d*.085));
-  const lift=Math.max(ph*1.15,eh*.68,.8)+Math.min(d,6)*.15;
+  const occlusion=wide?0:clamp((ph-eh)/Math.max(ph,.1),0,1)*clamp(playerWidth/Math.max(.1,enemyWidth)-1,0,1);
+  const shoulder=Math.min(back*(wide?.60:.43+.30*occlusion),Math.max(.36,playerWidth*(.58+.30*occlusion)+d*.085));
+  const lift=Math.max(ph*(1.15+.18*occlusion),eh*.68,.8)+Math.min(d,6)*.15;
   const aim=Math.min(.60,Math.max(.37,.48+.2*(focus-.5)));
   // Preserve cinematic intent after applying the portrait shoulder composition.
   const scale=Math.min(1.35,Math.max(.42,ph*.64+eh*.18)),portrait=!wide,far=smooth((d-2)/6);
