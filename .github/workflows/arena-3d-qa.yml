@@ -63,7 +63,23 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
-      - run: .arena-qa/node_modules/.bin/playwright install --with-deps webkit
+      - name: Install WebKit with Ubuntu repositories
+        timeout-minutes: 8
+        run: |
+          # WebKit's dependencies are Ubuntu packages. The unrelated Microsoft
+          # package feed can return HTTP 403 and break apt-get update.
+          for file in /etc/apt/sources.list.d/*; do
+            [ -f "$file" ] || continue
+            case "$file" in *.list|*.sources) ;; *) continue ;; esac
+            if grep -q 'packages.microsoft.com/ubuntu/' "$file" && ! grep -Eq 'archive.ubuntu.com|security.ubuntu.com' "$file"; then
+              sudo mv "$file" "$file.disabled"
+            fi
+          done
+          for attempt in 1 2; do
+            if timeout 210s .arena-qa/node_modules/.bin/playwright install --with-deps webkit; then exit 0; fi
+            echo "WebKit installation attempt $attempt failed"
+          done
+          exit 1
       - run: node qa/arena-3d-webkit.mjs
       - uses: actions/upload-artifact@v4
         if: always()
@@ -84,7 +100,23 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
-      - run: .arena-qa/node_modules/.bin/playwright install --with-deps webkit
+      - name: Install WebKit with Ubuntu repositories
+        timeout-minutes: 8
+        run: |
+          # WebKit's dependencies are Ubuntu packages. The unrelated Microsoft
+          # package feed can return HTTP 403 and break apt-get update.
+          for file in /etc/apt/sources.list.d/*; do
+            [ -f "$file" ] || continue
+            case "$file" in *.list|*.sources) ;; *) continue ;; esac
+            if grep -q 'packages.microsoft.com/ubuntu/' "$file" && ! grep -Eq 'archive.ubuntu.com|security.ubuntu.com' "$file"; then
+              sudo mv "$file" "$file.disabled"
+            fi
+          done
+          for attempt in 1 2; do
+            if timeout 210s .arena-qa/node_modules/.bin/playwright install --with-deps webkit; then exit 0; fi
+            echo "WebKit installation attempt $attempt failed"
+          done
+          exit 1
       - run: node qa/arena-mobile-smoke.mjs
       - uses: actions/upload-artifact@v4
         if: always()
@@ -103,9 +135,18 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
-      - name: Install WebKit with bounded retry
+      - name: Install WebKit with Ubuntu repositories
         timeout-minutes: 8
         run: |
+          # WebKit's dependencies are Ubuntu packages. The unrelated Microsoft
+          # package feed can return HTTP 403 and break apt-get update.
+          for file in /etc/apt/sources.list.d/*; do
+            [ -f "$file" ] || continue
+            case "$file" in *.list|*.sources) ;; *) continue ;; esac
+            if grep -q 'packages.microsoft.com/ubuntu/' "$file" && ! grep -Eq 'archive.ubuntu.com|security.ubuntu.com' "$file"; then
+              sudo mv "$file" "$file.disabled"
+            fi
+          done
           for attempt in 1 2; do
             if timeout 210s .arena-qa/node_modules/.bin/playwright install --with-deps webkit; then exit 0; fi
             echo "WebKit installation attempt $attempt failed"
@@ -129,7 +170,23 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
-      - run: .arena-qa/node_modules/.bin/playwright install --with-deps webkit
+      - name: Install WebKit with Ubuntu repositories
+        timeout-minutes: 8
+        run: |
+          # WebKit's dependencies are Ubuntu packages. The unrelated Microsoft
+          # package feed can return HTTP 403 and break apt-get update.
+          for file in /etc/apt/sources.list.d/*; do
+            [ -f "$file" ] || continue
+            case "$file" in *.list|*.sources) ;; *) continue ;; esac
+            if grep -q 'packages.microsoft.com/ubuntu/' "$file" && ! grep -Eq 'archive.ubuntu.com|security.ubuntu.com' "$file"; then
+              sudo mv "$file" "$file.disabled"
+            fi
+          done
+          for attempt in 1 2; do
+            if timeout 210s .arena-qa/node_modules/.bin/playwright install --with-deps webkit; then exit 0; fi
+            echo "WebKit installation attempt $attempt failed"
+          done
+          exit 1
       - run: node qa/arena-studio-370-smoke.mjs
       - uses: actions/upload-artifact@v4
         if: always()
