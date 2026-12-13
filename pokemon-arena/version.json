@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "58.0.0",
+  "version": "58.0.1",
   "game": "game.html",
-  "gameBlob": "2d2d641c0d7624e97ce788ae285c538a3bbb5c69",
-  "gameVersion": "58.0.0",
+  "gameBlob": "493fc2f929130bdd03c62a3a6f58e72cc0002b96",
+  "gameVersion": "58.0.1",
   "edition": "Seamless Online"
 }
