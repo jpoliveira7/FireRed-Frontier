@@ -4,3 +4,6 @@ Before release: integration with current 3D engine and local profile migration, 
 
 ## Hardening update
 Ranked rewards require at least 10 damage dealt and three actions from each player, plus 15 seconds of play. A forfeit counts as a loss even before eligibility; forfeiting players earn no coins. First eligible victory per UTC day adds 300 coins; 25/50/100 season wins add 3000/7500/15000. New seasons partially retain prior rating and points. Guard costs 16 energy and lasts 3 ticks with 8-tick cooldown. Invalid/cooling-down actions receive an explicit rejection. These changes do not eliminate collusion or provide production account recovery.
+
+## WebSocket transport
+Run `npm install` in this directory before starting the server or running tests. State is pushed every 250ms via authenticated same-origin WebSocket; HTTP fallback polls once per second. The 3D game engine is still not integrated. WebSocket is a transport improvement, not a measured latency guarantee.
