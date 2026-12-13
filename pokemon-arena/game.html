@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="54.0.0"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer ui54,mode481,fixed48,lobby420,aurora;
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="54.0.1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer ui54,mode481,fixed48,lobby420,aurora;
 @layer mode481{
 #app #arenaModes240 #modes button[data-mode]{display:grid!important;grid-template-columns:60% 40%!important;grid-template-rows:auto auto!important;align-content:center!important;align-items:center!important;justify-items:start!important;gap:8px 0!important;padding:0 0 0 clamp(14px,4vw,25px)!important;text-align:left!important;border-radius:18px!important;box-shadow:inset 3px 0 var(--tileTint)!important;background:radial-gradient(ellipse at 86% 60%,var(--tileTint),transparent 61%),linear-gradient(112deg,#11273b,#0c192c)!important}
 #app #arenaModes240 #modes button[data-mode] .modecopy{grid-area:1/1!important;display:block!important;position:static!important;padding:0!important;margin:0!important;align-self:end!important;width:100%!important;max-width:none!important;transform:none!important;font-size:clamp(16px,5vw,25px)!important;line-height:1.13!important}
@@ -16,7 +16,7 @@
 #app #menu.lobby420 #arenaModes240:not([hidden]){display:grid!important;grid-template-rows:auto minmax(0,1fr)!important;gap:12px!important;background:radial-gradient(ellipse at 85% 0%,#194255,transparent 58%),#08182b!important;overflow:hidden!important;opacity:1!important;transform:none!important}
 #app #arenaModes240 :is(.arena240ModeFeature,.arena240ModeNote,.sectionheading,.modeicon,.battleState241){display:none!important}
 #app #arenaModes240 .arena240ModeHeader{position:relative!important;inset:auto!important;margin:0!important;grid-row:1!important}
-#app #arenaModes240 #modes{display:grid!important;grid-area:2/1!important;grid-template:repeat(4,minmax(0,1fr))/minmax(0,1fr)!important;gap:10px!important;overflow:hidden!important;min-height:0!important;height:100%!important;width:100%!important;max-height:none!important;margin:0!important;padding:0!important}
+#app #arenaModes240 #modes{display:grid!important;grid-area:2/1!important;grid-template:repeat(5,minmax(0,1fr))/minmax(0,1fr)!important;gap:10px!important;overflow:hidden!important;min-height:0!important;height:100%!important;width:100%!important;max-height:none!important;margin:0!important;padding:0!important}
 #app #modes button[data-mode]{position:relative!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;isolation:isolate;grid-area:auto!important;min-height:0!important;min-width:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0 12px 0 clamp(14px,4vw,36px)!important;overflow:hidden!important;border-radius:20px!important;border:1px solid #ffffff28!important;opacity:1!important;transform:none!important;background:radial-gradient(ellipse at 87% 68%,var(--tileTint),transparent 58%),linear-gradient(115deg,#102337,#19334b)!important;box-shadow:inset 4px 0 var(--tileTint)!important}
 #app #modes button[data-mode] .modecopy{display:block!important;position:relative!important;inset:auto!important;z-index:2!important;max-width:62%!important;color:#fff!important;font:800 clamp(16px,4.7vw,28px)/1.1 system-ui!important;text-align:left!important;white-space:normal!important;text-shadow:0 1px 5px #071525!important}
 #app #modes .modecopy small{display:block!important;margin-top:6px!important;font:550 clamp(11px,2.9vw,14px)/1.3 system-ui!important;color:#d4e4f6!important;white-space:normal!important}
@@ -25,7 +25,8 @@
 #app #menu.lobby420 button:focus-visible{outline:2px solid #ffdc8a!important;outline-offset:-3px!important}
 #app #menu.lobby420 button:active:not(:disabled){filter:brightness(1.17)!important;transform:none!important}
 @media (orientation:landscape),(min-width:700px){
-#app #arenaModes240 #modes{grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr))!important}
+#app #arenaModes240 #modes{grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr))!important}
+#app #arenaModes240 #modes button[data-mode="story460"]{grid-column:span 2!important}
 }
 @media (max-height:480px){
 #app #arenaModes240 #modes{gap:6px!important}
@@ -6212,18 +6213,18 @@ function openStory460(){
 function arena21Init(){
  $('app').style.setProperty('--worldAtlas','url("'+arenaArtData+'")');
  const menu=$('menu'),tabs=menu.querySelector('.sectionheading'),modesEl=$('modes'),panel=$('arenaModes240'),stage=menu.querySelector('.lobbyhero'),dock=menu.querySelector('.lobbycontent');
- const categories={combat:[['story460','História Principal','Crónicas da Eternidade',150,'#967044'],['ranked339','Ranked Arena','Divisões · competição IA',448,'#8e7340'],['survival','Sobrevivência','Cinco vagas',248,'#625078'],['training','Treino','Domina os ataques',25,'#4e8376']]};
+ const categories={combat:[['story460','História Principal','Crónicas da Eternidade',150,'#967044'],['online54','Online','Battle League',6,'#147b82'],['ranked339','Ranked Arena','Divisões · competição IA',448,'#8e7340'],['survival','Sobrevivência','Cinco vagas',248,'#625078'],['training','Treino','Domina os ataques',25,'#4e8376']]};
  const choices=[['combat','Combate 3D',6,'Domina a arena']];
  let currentCategory='combat';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Categorias de jogo');
  function select(key){currentCategory=key;panel.dataset.category=key;const chosen=choices.find(x=>x[0]===key);for(const t of tabs.children)t.setAttribute('aria-selected',String(t.dataset.category===key));$('arenaModeKicker240').textContent=chosen[1].toUpperCase();$('arenaModeHeadline240').textContent=chosen[3];$('arenaModeFeatureArt240').innerHTML=cardImg(chosen[2]);modesEl.innerHTML=categories[key].map(([id,title,sub,art,tint])=>{let locked=id==='liga'?save.gym!==8:!!ArenaUniverse.modes[id]&&!ArenaUniverse.ready(save,id);return '<button type="button" data-mode="'+id+'" style="--tileTint:'+tint+';--mode-pos:'+worldModePos230(id)+'"><span class="modeicon">'+icon(id==='universe'||id==='tournament'?'liga':id==='bossrush'?'survival':id==='story460'?'story':id==='story'?'map':id==='masterstory'?'liga':id==='wild'?'dex':id)+'</span>'+cardImg(art).replace('<img ','<img class="worldModeMon230" ')+'<span class="modecopy">'+title+'<small>'+sub+'</small></span>'+(locked?'<span class="tileLock">FECHADO</span>':'')+'<span class="modearrow">'+icon('arrow')+'</span></button>'}).join('');for(const [i,b] of [...modesEl.querySelectorAll('button[data-mode]')].entries()){const id=b.dataset.mode,locked=id==='liga'?save.gym!==8:!!ArenaUniverse.modes[id]&&!ArenaUniverse.ready(save,id);b.dataset.locked=String(locked);b.style.setProperty('--battleOrder',String(i));const label=document.createElement('span');label.className='battleState241';if(!locked){const rank=normalizeRank339(save.ranked339),progress=Math.min(360,save.story460?.next||0);
-label.textContent=({story460:progress===360?'Campanha concluída':'Capítulo '+(progress+1)+' / 360',ranked339:division339(rank.points)[0]+' · '+rank.points+' PR',survival:'Recorde · '+(save.universe?.records?.survival||0)+' / 5',training:'Treino guiado ou livre'})[id]||'Disponível'}else label.textContent=locked?(id==='liga'?'REQUER 8 INSÍGNIAS':'REQUISITOS DE ACESSO'):'DISPONÍVEL';b.append(label)}const note=panel.querySelector('.arena240ModeNote');if(note)note.textContent=categories[key].length+' modos nesta categoria · '+modesEl.querySelectorAll('[data-locked="false"]').length+' disponíveis';modesEl.scrollTop=0;hydrateCards()}
+label.textContent=({online54:'Jogadores reais · Beta',story460:progress===360?'Campanha concluída':'Capítulo '+(progress+1)+' / 360',ranked339:division339(rank.points)[0]+' · '+rank.points+' PR',survival:'Recorde · '+(save.universe?.records?.survival||0)+' / 5',training:'Treino guiado ou livre'})[id]||'Disponível'}else label.textContent=locked?(id==='liga'?'REQUER 8 INSÍGNIAS':'REQUISITOS DE ACESSO'):'DISPONÍVEL';b.append(label)}const note=panel.querySelector('.arena240ModeNote');if(note)note.textContent=categories[key].length+' modos nesta categoria · '+modesEl.querySelectorAll('[data-locked="false"]').length+' disponíveis';modesEl.scrollTop=0;hydrateCards()}
  tabs.hidden=true;
  function closeModes(focus=false){panel.hidden=true;stage.inert=false;dock.inert=false;menu.querySelector('.topright').inert=false;if(focus)$('arenaPlay240').focus()}
  function openModes(){if(firstSummonRequired53()){showFirstSummon53();return}if(!document.getElementById('warm481')){const link=document.createElement('link');link.id='warm481';link.rel='prefetch';link.href='./story/index.html?v=484000';document.head.append(link)}panel.hidden=false;stage.inert=true;dock.inert=true;menu.querySelector('.topright').inert=true;select(currentCategory);$('arenaModesClose240').focus()}
  $('arenaPlay240').onclick=openModes;$('arenaModesClose240').onclick=()=>closeModes(true);
  for(const [id,mode,ico] of [['arenaQuickRank451','ranked339','ranked339'],['arenaQuickTrain259','training','training'],['arenaQuickSurvival451','survival','survival']]){const btn=$(id);btn.querySelector('.q259Icon').innerHTML=icon(ico);btn.onclick=()=>{closeModes();openMode(mode)}}
  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeModes(true)}});
- modesEl.onclick=e=>{const btn=e.target.closest('button[data-mode]');if(!btn)return;const id=btn.dataset.mode;closeModes();if(ArenaUniverse.modes[id]&&!ArenaUniverse.ready(save,id)){showUniverse();return}openMode(id)};
+ modesEl.onclick=e=>{const btn=e.target.closest('button[data-mode]');if(!btn)return;const id=btn.dataset.mode;closeModes();if(id==="online54")return $("arenaPvpOnline")?.click();if(ArenaUniverse.modes[id]&&!ArenaUniverse.ready(save,id)){showUniverse();return}openMode(id)};
  $('summonEntry22').onclick=()=>{summonAmount=1;showSummons()};$('arenaTeam240').onclick=showParty;
  const leadId=()=>activeParty316()[0]||activeOwned316()[0]||25;
  $('arenaLead240').onclick=()=>{const id=leadId();if(save.owned.includes(id))showAcademy(id,closeModal);else showParty()};
@@ -6284,23 +6285,23 @@ function installAccount54({id,key,profiles,readParty,ensureLocal,reload}){
   q.onupgradeneeded=()=>q.result.createObjectStore('accounts');
   q.onsuccess=()=>ok(q.result);q.onerror=()=>fail(q.error);
  });
- async function storage(value){
+ async function storage(value,slot=id){
   const tx=(await db).transaction('accounts',value===undefined?'readonly':'readwrite'),st=tx.objectStore('accounts');
-  const q=value===undefined?st.get(id):value===null?st.delete(id):st.put(value,id);
+  const q=value===undefined?st.get(slot):value===null?st.delete(slot):st.put(value,slot);
   return new Promise((ok,fail)=>{tx.oncomplete=()=>ok(q.result);tx.onabort=()=>fail(tx.error)});
  }
- async function record(value){
-  if(value===null)return storage(null);
+ async function record(value,slot=id){
+  if(value===null)return storage(null,slot);
   if(value===undefined){
-   const data=await storage();
+   const data=await storage(undefined,slot);
    if(!data)return null;
-   const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.iv,additionalData:new TextEncoder().encode(id)},data.key,data.cipher);
+   const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.iv,additionalData:new TextEncoder().encode(slot)},data.key,data.cipher);
    return JSON.parse(new TextDecoder().decode(raw));
   }
   const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
   const iv=crypto.getRandomValues(new Uint8Array(12));
-  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(id)},key,new TextEncoder().encode(JSON.stringify(value)));
-  return storage({iv,key,cipher});
+  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(slot)},key,new TextEncoder().encode(JSON.stringify(value)));
+  return storage({iv,key,cipher},slot);
  }
  const dialog=document.createElement('dialog');dialog.id='account54';
  dialog.innerHTML=`<header><div><small>ARENA LEGENDS / 54</small><h2>Conta de treinador</h2></div><button aria-label="Fechar" id="dismiss54">×</button></header>
@@ -6420,12 +6421,54 @@ function installAccount54({id,key,profiles,readParty,ensureLocal,reload}){
   if(!dialog.open)dialog.showModal();
   if(session)await run(async()=>{if(session.demo)await request('state');await compare()});
  }
- window.Arena54={
-  open,changed:schedule,
-  async league(next){await ready;if(!session)return open(next);next()},
-  credentials(){return session?{token:session.token,party:readParty()}:null},
-  async expired(token){if(session?.token===token){session=null;await record(null);draw()}}
- };
+ // An existing linked account takes priority. A device identity is private to one local profile.
+const slot='league-device:'+id;
+let connecting;
+async function deviceSession(){
+ await ready;
+ if(session)return {token:session.token,party:readParty()};
+ if(blocked)throw Error('Ativa o armazenamento do dispositivo para jogar online.');
+ if(profiles.read().active!==id)throw Error('O treinador mudou. Reabre o jogo.');
+ const trainer=local()?.trainerProfile?.name?.trim()||'Treinador';
+ const result=token=>({token,trainer,party:readParty()});
+ let device=await record(undefined,slot);
+ if(device?.token)return result(device.token);
+ const health=await fetch(base+'/health',{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(60000)});
+ const info=await health.json();
+ if(!health.ok||!info.ok||!info.demo)throw Error('O acesso direto da beta está indisponível.');
+ if(!device){
+  const prefix=trainer.normalize('NFD').replace(/[^a-zA-Z0-9]/g,'').slice(0,7)||'Arena';
+  const random=()=>crypto.randomUUID().replaceAll('-','');
+  device={name:prefix+'_'+random().slice(0,12),password:random(),pending:true};
+  await record(device,slot);
+ }
+ const identity={name:device.name,password:device.password};
+ let reply;
+ try{
+  reply=await request(device.pending?'register':'login',identity,null);
+ }catch(e){
+  // A lost registration response or a reset of the temporary server.
+  if(device.pending&&e.status===409)reply=await request('login',identity,null);
+  else if(!device.pending&&e.status===401)reply=await request('register',identity,null);
+  else throw e;
+ }
+ if(!/^[a-f0-9]{64}$/.test(reply.arenaToken)||reply.profile?.name!==device.name)throw Error('Sessão online inválida.');
+ await record({...identity,token:reply.arenaToken},slot);
+ return result(reply.arenaToken);
+}
+function connectLeague(){
+ if(connecting)return connecting;
+ const start=()=>navigator.locks?navigator.locks.request(slot,deviceSession):deviceSession();
+ connecting=start().finally(()=>{connecting=null});
+ return connecting;
+}
+async function expireLeague(token){
+ if(session?.token===token){session=null;await record(null);draw();return}
+ const device=await record(undefined,slot);
+ if(device?.token===token){delete device.token;await record(device,slot)}
+}
+
+ window.Arena54={open,changed:schedule,league:next=>next(),credentials:connectLeague,expired:expireLeague};
  ready.then(()=>{if(session?.revision)run(compare)});
 }
 function installLobby54(){
@@ -6492,7 +6535,7 @@ nav button{display:flex;flex-direction:column;justify-content:center;gap:3px;fon
  ${item('rewardEntry28','Prémios','liga')}</div>
  <section>
  <div class="primary">${item('arenaPlay240','Batalhar','combat','Escolher modo')}${item('summonEntry22','Invocar','gym','Portal')}</div>
- <div class="modes">${item('arenaPvpOnline','Battle League','liga','Online · Beta')}${item('arenaQuickRank451','Classificação','gym','Contra IA')}${item('arenaQuickTrain259','Treino','training','Técnicas')}${item('arenaQuickSurvival451','Sobrevivência','survival','Cinco vagas')}</div>
+ <div class="modes">${item('arenaPvpOnline','Online','liga','Battle League · Beta')}${item('arenaQuickRank451','Classificação','gym','Contra IA')}${item('arenaQuickTrain259','Treino','training','Técnicas')}${item('arenaQuickSurvival451','Sobrevivência','survival','Cinco vagas')}</div>
  <button data-go="continueJourney">${icon('dex')}<span>Pokédex <small id="count"></small></span><progress></progress></button>
  <button data-go="featuredMission">${icon('mission')}<span id="goal"></span>${icon('arrow')}</button>
  </section></main>
@@ -6505,7 +6548,7 @@ nav button{display:flex;flex-direction:column;justify-content:center;gap:3px;fon
   if(id==='story54')return openStory460();if(id==='shop54')return showBag();
   if(id==='account')return window.Arena54.open();
   const btn=$(id);
-  if(!btn&&id==='arenaPvpOnline')return window.Arena54.open();
+  if(!btn&&id==='arenaPvpOnline'){e.target.closest('button').querySelector('small').textContent='Abre o jogo no site';return}
   if(!btn&&id==='featuredMission')return $('missionsBtn').click();
   btn?.click();
  });
@@ -6532,7 +6575,7 @@ nav button{display:flex;flex-direction:column;justify-content:center;gap:3px;fon
  reload:()=>reloadAccount()});
  installLobby54();
 /* END54 */
- const accountActions=document.createElement('div');accountActions.className='acGate52';accountActions.innerHTML='<button type="button" id="acNew52">Conta online</button><button type="button" id="acManage52">Gerir contas</button>';el('tgForm').after(accountActions);
+ const accountActions=document.createElement('div');accountActions.className='acGate52';accountActions.innerHTML='<button type="button" id="acNew52">Ligar conta</button><button type="button" id="acManage52">Gerir contas</button>';el('tgForm').after(accountActions);
  const reloadAccount=()=>{if(window.parent!==window)window.parent.location.reload();else location.reload()};
  const make=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e};
  function showAccounts52(mode='list'){
@@ -7385,7 +7428,7 @@ html,body,#app{height:100%!important;min-height:0!important}
 
 
 
-<style id="arena451Modes">#app #menu.arena240 .arena240Modes .sectionheading{display:none!important}#app #menu.arena240 .arena240Modes #modes{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(3,minmax(78px,1fr))!important;grid-auto-rows:auto!important;gap:10px!important;align-content:stretch!important}#app #menu.arena240 .arena240Modes #modes button[data-mode]{min-height:78px!important;border-radius:20px!important;padding-left:48px!important}#app #menu.arena240 .arena240Modes #modes .modecopy{max-width:65%!important}#app #menu.arena240 .arena240Modes #modes .worldModeMon230{width:35%!important;right:8%!important;max-height:100%!important}#app #menu.arena240 .arena240Modes #modes button[data-mode]:focus-visible{outline:2px solid #f4d28f;outline-offset:-3px}@media(orientation:landscape){#app #menu.arena240 .arena240Modes #modes{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:minmax(78px,1fr)!important;gap:8px!important}#app #menu.arena240 .arena240Modes #modes .worldModeMon230{width:42%!important;right:5%!important;opacity:.72!important}#app #menu.arena240 .arena240Modes #modes button[data-mode]{padding-left:34px!important}#app #menu.arena240 .arena240Modes #modes .modecopy{max-width:90%!important}}@media(prefers-reduced-motion:reduce){#app #menu.arena240 .arena240Modes #modes button{animation:none!important;transition:none!important}}</style><style id="story460Modes">#app #menu.arena240.arena259.lobby420 .arena240Modes #modes{grid-template-columns:1fr!important;grid-template-rows:repeat(4,minmax(60px,1fr))!important;gap:7px!important;overflow:auto!important}#app #menu.arena240.arena259.lobby420 .arena240Modes #modes button[data-mode="story460"]{background:linear-gradient(115deg,#514367,#263953 65%,#a2844d)!important;border-color:#efcf85!important;box-shadow:0 6px 24px #0005}#app #menu.arena240.arena259.lobby420 .arena240Modes #modes button[data-mode]{min-height:60px!important}@media(orientation:landscape){#app #menu.arena240.arena259.lobby420 .arena240Modes #modes{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(65px,1fr))!important}#app #menu.arena240.arena259.lobby420 .arena240Modes #modes button[data-mode="story460"]{grid-column:1/-1!important}#app #menu.arena240.arena259.lobby420 .arena240Modes #modes button[data-mode="story460"] .worldModeMon230{width:24%!important}}</style><style>#app #trainerGate #tgVideo425{opacity:0!important;pointer-events:none!important}#app #trainerGate[data-video-playing="true"] #tgVideo425{opacity:1!important}#app #trainerGate #tgVideo425::-webkit-media-controls,#app #trainerGate #tgVideo425::-webkit-media-controls-start-playback-button,#app #trainerGate #tgVideo425::-webkit-media-controls-overlay-play-button{display:none!important;opacity:0!important;-webkit-appearance:none!important}#app #trainerGate .tgPanel,#app #trainerGate .tgQuick425,#app #trainerGate .tgQuick425 button,#app #trainerGate #tgSubmit{animation:none!important;transition:none!important}</style><style id="trainerPassport474">
+<style id="arena451Modes">#app #menu.arena240 .arena240Modes .sectionheading{display:none!important}#app #menu.arena240 .arena240Modes #modes{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(3,minmax(78px,1fr))!important;grid-auto-rows:auto!important;gap:10px!important;align-content:stretch!important}#app #menu.arena240 .arena240Modes #modes button[data-mode]{min-height:78px!important;border-radius:20px!important;padding-left:48px!important}#app #menu.arena240 .arena240Modes #modes .modecopy{max-width:65%!important}#app #menu.arena240 .arena240Modes #modes .worldModeMon230{width:35%!important;right:8%!important;max-height:100%!important}#app #menu.arena240 .arena240Modes #modes button[data-mode]:focus-visible{outline:2px solid #f4d28f;outline-offset:-3px}@media(orientation:landscape){#app #menu.arena240 .arena240Modes #modes{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:minmax(78px,1fr)!important;gap:8px!important}#app #menu.arena240 .arena240Modes #modes .worldModeMon230{width:42%!important;right:5%!important;opacity:.72!important}#app #menu.arena240 .arena240Modes #modes button[data-mode]{padding-left:34px!important}#app #menu.arena240 .arena240Modes #modes .modecopy{max-width:90%!important}}@media(prefers-reduced-motion:reduce){#app #menu.arena240 .arena240Modes #modes button{animation:none!important;transition:none!important}}</style><style id="story460Modes">#app #menu.arena240.arena259.lobby420 .arena240Modes #modes{grid-template-columns:1fr!important;grid-template-rows:repeat(5,minmax(60px,1fr))!important;gap:7px!important;overflow:auto!important}#app #menu.arena240.arena259.lobby420 .arena240Modes #modes button[data-mode="story460"]{background:linear-gradient(115deg,#514367,#263953 65%,#a2844d)!important;border-color:#efcf85!important;box-shadow:0 6px 24px #0005}#app #menu.arena240.arena259.lobby420 .arena240Modes #modes button[data-mode]{min-height:60px!important}@media(orientation:landscape){#app #menu.arena240.arena259.lobby420 .arena240Modes #modes{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(65px,1fr))!important}#app #menu.arena240.arena259.lobby420 .arena240Modes #modes button[data-mode="story460"]{grid-column:span 2!important}#app #menu.arena240.arena259.lobby420 .arena240Modes #modes button[data-mode="story460"] .worldModeMon230{width:24%!important}}</style><style>#app #trainerGate #tgVideo425{opacity:0!important;pointer-events:none!important}#app #trainerGate[data-video-playing="true"] #tgVideo425{opacity:1!important}#app #trainerGate #tgVideo425::-webkit-media-controls,#app #trainerGate #tgVideo425::-webkit-media-controls-start-playback-button,#app #trainerGate #tgVideo425::-webkit-media-controls-overlay-play-button{display:none!important;opacity:0!important;-webkit-appearance:none!important}#app #trainerGate .tgPanel,#app #trainerGate .tgQuick425,#app #trainerGate .tgQuick425 button,#app #trainerGate #tgSubmit{animation:none!important;transition:none!important}</style><style id="trainerPassport474">
 #app #modal.trainer387{--ink:#f2f5fc;--muted:#a3b5cf;--gold:#ffdc95;--line:#b3caed25;--surface:#172538;box-sizing:border-box!important;width:min(97%,820px)!important;height:min(96%,900px)!important;max-height:96%!important;display:grid!important;grid-template-rows:auto auto minmax(0,1fr) auto!important;gap:0!important;padding:0!important;overflow:hidden!important;text-align:left!important;border:1px solid #89a9cf50!important;border-radius:22px!important;background:linear-gradient(155deg,#172c45 0%,#101b2c 34%,#0b1421 100%)!important;box-shadow:0 24px 70px #0009,inset 0 1px #fff2!important;color:var(--ink)!important;font-size:13px!important}
 #app #modal.trainer387 *{box-sizing:border-box}
 #app #modal.trainer387 :is(h1,h2,h3,p){margin:0!important;text-shadow:none!important;letter-spacing:normal}

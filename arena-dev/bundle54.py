@@ -14,8 +14,8 @@ if '/* START54 */' not in s:
  s=s.replace('id="acNew52">Criar nova conta','id="acNew52">Conta online')
  s=s.replace("el('acNew52').onclick=()=>showAccounts52('new')","el('acNew52').onclick=()=>window.Arena54.open()")
  s=s.replace("body.append(make('p','Escolhe uma conta.", "body.append(btn('Criar perfil local',()=>showAccounts52('new')));body.append(make('p','Escolhe uma conta.")
- s=s.replace('53.0.3','54.0.0')
-code=(src/'account54.js').read_text()+(src/'lobby54.js').read_text().replace('/* LOBBY54 */',(src/'lobby54.css').read_text())+"""
+ s=s.replace('54.0.0','54.0.1')
+code=(src/'account54.js').read_text().replace('/* DIRECT54 */',(src/'direct54.js').read_text())+(src/'lobby54.js').read_text().replace('/* LOBBY54 */',(src/'lobby54.css').read_text())+"""
  installAccount54({id:arenaProfileId52,profiles:ArenaLocalProfiles52,key:ArenaLocalProfiles52.key(arenaProfileId52),readParty:activeParty316,
  ensureLocal(name){if(!existing()){save.trainerProfile={name,createdAt:new Date().toISOString()};if(!persist())throw Error('Falha ao guardar perfil.');update()}},
  reload:()=>reloadAccount()});
@@ -29,6 +29,6 @@ meta=json.loads(v.read_text())
 blob=subprocess.check_output(['git','hash-object',str(game)],text=True).strip()
 for f in ['index.html','sw.js']:
  p=site/f
- p.write_text(p.read_text().replace(meta['gameBlob'],blob).replace('53.0.3','54.0.0'))
-meta.update(version='54.0.0',gameVersion='54.0.0',gameBlob=blob,edition='Unified Premium Edition')
+ p.write_text(p.read_text().replace(meta['gameBlob'],blob).replace('54.0.0','54.0.1'))
+meta.update(version='54.0.1',gameVersion='54.0.1',gameBlob=blob,edition='Unified Premium Edition')
 v.write_text(json.dumps(meta,indent=2)+'\n')

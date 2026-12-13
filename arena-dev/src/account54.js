@@ -5,23 +5,23 @@ function installAccount54({id,key,profiles,readParty,ensureLocal,reload}){
   q.onupgradeneeded=()=>q.result.createObjectStore('accounts');
   q.onsuccess=()=>ok(q.result);q.onerror=()=>fail(q.error);
  });
- async function storage(value){
+ async function storage(value,slot=id){
   const tx=(await db).transaction('accounts',value===undefined?'readonly':'readwrite'),st=tx.objectStore('accounts');
-  const q=value===undefined?st.get(id):value===null?st.delete(id):st.put(value,id);
+  const q=value===undefined?st.get(slot):value===null?st.delete(slot):st.put(value,slot);
   return new Promise((ok,fail)=>{tx.oncomplete=()=>ok(q.result);tx.onabort=()=>fail(tx.error)});
  }
- async function record(value){
-  if(value===null)return storage(null);
+ async function record(value,slot=id){
+  if(value===null)return storage(null,slot);
   if(value===undefined){
-   const data=await storage();
+   const data=await storage(undefined,slot);
    if(!data)return null;
-   const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.iv,additionalData:new TextEncoder().encode(id)},data.key,data.cipher);
+   const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.iv,additionalData:new TextEncoder().encode(slot)},data.key,data.cipher);
    return JSON.parse(new TextDecoder().decode(raw));
   }
   const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
   const iv=crypto.getRandomValues(new Uint8Array(12));
-  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(id)},key,new TextEncoder().encode(JSON.stringify(value)));
-  return storage({iv,key,cipher});
+  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(slot)},key,new TextEncoder().encode(JSON.stringify(value)));
+  return storage({iv,key,cipher},slot);
  }
  const dialog=document.createElement('dialog');dialog.id='account54';
  dialog.innerHTML=`<header><div><small>ARENA LEGENDS / 54</small><h2>Conta de treinador</h2></div><button aria-label="Fechar" id="dismiss54">×</button></header>
@@ -141,11 +141,7 @@ function installAccount54({id,key,profiles,readParty,ensureLocal,reload}){
   if(!dialog.open)dialog.showModal();
   if(session)await run(async()=>{if(session.demo)await request('state');await compare()});
  }
- window.Arena54={
-  open,changed:schedule,
-  async league(next){await ready;if(!session)return open(next);next()},
-  credentials(){return session?{token:session.token,party:readParty()}:null},
-  async expired(token){if(session?.token===token){session=null;await record(null);draw()}}
- };
+ /* DIRECT54 */
+ window.Arena54={open,changed:schedule,league:next=>next(),credentials:connectLeague,expired:expireLeague};
  ready.then(()=>{if(session?.revision)run(compare)});
 }

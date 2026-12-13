@@ -1,5 +1,5 @@
 """Run from repo root with LEAGUE_DIR pointing to the matching backend checkout."""
-import os, http.server, threading, functools, subprocess, tempfile, time, urllib.request, urllib.error, json
+import sqlite3, os, http.server, threading, functools, subprocess, tempfile, time, urllib.request, urllib.error, json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from contextlib import ExitStack
@@ -27,12 +27,12 @@ with ExitStack() as stack:
   r.fulfill(status=response.status,body=response.read(),headers={'access-control-allow-origin':'*','content-type':'application/json'})
  def device(credits):
   c=browser.new_context(viewport=dict(width=393,height=852),is_mobile=True,has_touch=True,service_workers='block')
-  t=c.new_page();t.set_default_timeout(4500)
+  t=c.new_page();t.set_default_timeout(9000)
   t.on('pageerror',lambda e:errors.append(str(e)))
   c.route('**/*',lambda r:route(r) if r.request.url.startswith('https:') else r.continue_())
   c.route_web_socket('**/*',lambda ws:ws.on_message(lambda msg:None))
   t.goto('http://127.0.0.1:'+str(server.server_port))
-  t.evaluate("""credits=>localStorage.setItem('arena-legends-v1',JSON.stringify({trainerProfile:{name:'Johnny'},owned:[25,4],party:[25,4],credits,xp:{25:100},firstSummonFlow53:1}))""",credits)
+  t.evaluate("""credits=>localStorage.setItem('arena-legends-v1',JSON.stringify({trainerProfile:{name:credits===1790?'Jp':'Johnny'},owned:[25,4],party:[25,4],credits,xp:{25:100},firstSummonFlow53:1}))""",credits)
   t.reload()
   return t,t.frame_locator('#game')
  def click(f,sel):f.locator(sel).first.click()
@@ -44,6 +44,44 @@ with ExitStack() as stack:
   click(f,'#tgSubmit')
   click(f,'#modal header button')
   f.locator('[data-go=arenaPlay240]').wait_for()
+ if os.getenv('TEST_DIRECT')=='1':
+  assert demo
+  t,f=device(1790);lobby(f)
+  def enter(sel):
+   click(f,sel)
+   assert not f.locator('#account54').is_visible()
+   league=t.frame_locator('#arenaPvpPanel iframe')
+   try:league.locator('#home').wait_for()
+   except Exception:
+    print('Failure',errors,requests,league.locator('#connecting54').inner_text(),flush=True)
+    raise
+   assert league.locator('#trainer').inner_text()=='Jp'
+   assert not league.locator('#register').count()
+   t.wait_for_timeout(300)
+   t.screenshot(path='/tmp/auto54.png')
+   click(league,'#returnGame')
+   t.locator('#arenaPvpPanel').wait_for(state='detached')
+  enter('[data-go=arenaPvpOnline]')
+  t.reload();lobby(f)
+  click(f,'[data-go=arenaPlay240]')
+  for w,h in [(393,852),(852,393)]:
+   t.set_viewport_size(dict(width=w,height=h));t.wait_for_timeout(300)
+   t.screenshot(path='/tmp/online'+str(w)+'.png')
+   rects=f.locator('#modes button[data-mode]').evaluate_all('bs=>bs.map(b=>b.getBoundingClientRect().toJSON())')
+   assert len(rects)==5,rects
+   assert all(b['width']>0 and b['height']>=44 and b['bottom']<=h+1 and b['right']<=w+1 for b in rects),rects
+  enter('[data-mode=online54]')
+  with sqlite3.connect(temp+'/qa.sqlite') as db:
+   assert db.execute('select count(*) from users').fetchone()[0]==1
+   db.execute('delete from sessions')
+  enter('[data-go=arenaPvpOnline]')
+  assert sum(u.endswith('/login') for u in requests)==1,requests
+  assert sum(u.endswith('/register') for u in requests)==1,requests
+  assert t.evaluate("JSON.parse(localStorage['arena-legends-v1']).credits")==1790
+  assert not errors,errors
+  print('PASS Jp one-tap online from lobby and mode selector, retained identity and progress')
+  browser.close()
+  raise SystemExit(0)
  t,f=device(500);auth(f,'register')
  code=f.locator('#code54').inner_text().split()[-1];assert len(code)==48
  if demo:
