@@ -48,7 +48,7 @@ if(['lake','swamp','garden'].includes(kind)){
  canopy393=new T.MeshStandardMaterial({color:edge,roughness:.95});
  canopy393.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 leaf393;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nleaf393=position;');sh.fragmentShader='varying vec3 leaf393;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat fleck393=sin(leaf393.x*44.0+sin(leaf393.y*29.0))*sin(leaf393.z*51.0);diffuseColor.rgb*=0.9+0.14*fleck393+0.13*leaf393.y;');};
 }
-const waterClock={value:0},batches=new Map(),d=new T.Object3D();function put(geo,material,x,y,z,sx,sy,sz,a=0){const key=geo.uuid+material.uuid;if(!batches.has(key))batches.set(key,{geo,material,items:[]});d.position.set(x,y,z);d.rotation.set(0,a,0);d.scale.set(sx,sy,sz);d.updateMatrix();batches.get(key).items.push(d.matrix.clone())}
+const waterClock={value:0},animatedLights=[],movingClouds=[],batches=new Map(),d=new T.Object3D();function put(geo,material,x,y,z,sx,sy,sz,a=0){const key=geo.uuid+material.uuid;if(!batches.has(key))batches.set(key,{geo,material,items:[]});d.position.set(x,y,z);d.rotation.set(0,a,0);d.scale.set(sx,sy,sz);d.updateMatrix();batches.get(key).items.push(d.matrix.clone())}
 const built=['city','dojo','lab','power','ruins','castle','sky'].includes(kind),water=['lake','beach','swamp'].includes(kind);
 for(let j=0;j<(low?12:20);j++){const a=j*Math.PI*2/(low?12:20),x=Math.cos(a)*25,z=Math.sin(a)*25,h=3+noise(j*2.7,index)*8;if(built){continue}else{put(rock,mat,x,h*.25,z,5,h,4,a);if(kind==='snow')put(rock,bright,x,h*.95,z,3,1.3,2.4,a)}}
 for(let j=0;j<(low?22:42);j++){let side=j%2?1:-1,x=side*(5.2+noise(j*1.9,4)*7),z=-18+noise(j*3.1,7)*29,h=.5+noise(j,8)*2,a=j*2.399;
@@ -85,7 +85,7 @@ for(const sign of [-1,1])for(let j=0;j<(low?4:7);j++){
 
 // 48.4.1: unique architecture with a clear combat lane and instanced props.
 const solid=(hex,roughness=.85,metalness=0)=>new T.MeshStandardMaterial({color:hex,roughness,metalness});
-const emit=(hex,power=.65)=>new T.MeshStandardMaterial({color:hex,emissive:hex,emissiveIntensity:power,roughness:.5});
+const emit=(hex,power=.65)=>{const m=new T.MeshStandardMaterial({color:hex,emissive:hex,emissiveIntensity:power,roughness:.5});animatedLights.push({m,power,phase:animatedLights.length*1.9});return m;};
 const slab=(m,x,y,z,w,h,d,a=0)=>put(box,m,x,y,z,w,h,d,a);
 const round=(m,x,y,z,w,h,d,a=0)=>put(cyl,m,x,y,z,w,h,d,a);
 const band=(m,r,w)=>{const g=new T.RingGeometry(r-w,r,low?48:80);g.rotateX(-Math.PI/2);put(g,m,0,.026,0,1,1,1);};
@@ -96,7 +96,7 @@ if(built){
  for(const sign of [-1,1]){for(let j=0;j<5;j++)slab(trim,sign*5.7,.022,-10+j*5,.065,.016,2.7);slab(dark,sign*7.2,.025,0,.42,.035,34);}
 }
 if(kind==='sky'){
- const cloud=solid(0xe9f3ff),glass=solid(0x87b8d2,.34,.25);
+ const cloud=solid(0xe9f3ff),glass=solid(0x87b8d2,.34,.25);cloud.userData.livingCloud490=true;
  for(const sign of [-1,1]){
   slab(steel,sign*10,.17,0,.65,.34,36);slab(ivory,sign*10,.4,0,.9,.13,36);
   for(let j=0;j<(low?7:11);j++){let z=-16+j*32/(low?6:10);slab(steel,sign*10,.92,z,.20,1.05,.2);slab(brass,sign*10,1.47,z,.36,.14,.36);}
@@ -144,7 +144,7 @@ if(['cave','volcano','desert','lake','swamp','garden','snow'].includes(kind)){
 }
 
 const hide395=new T.Matrix4().makeScale(0,0,0);
-for(const v of batches.values()){const mesh=new T.InstancedMesh(v.geo,v.material,v.items.length);v.geo.computeBoundingSphere();v.geo.computeBoundingBox();const halfY=(v.geo.boundingBox.max.y-v.geo.boundingBox.min.y)/2;v.bounds=v.items.map(m=>{const b=v.geo.boundingSphere.clone().applyMatrix4(m);return {center:b.center.toArray(),radius:b.radius,flat:halfY*Math.abs(m.elements[5])<.08}});v.hidden=new Set();v.mesh=mesh;v.items.forEach((m,j)=>mesh.setMatrixAt(j,m));mesh.instanceMatrix.needsUpdate=true;mesh.receiveShadow=true;mesh.castShadow=false;mesh.computeBoundingSphere();root.add(mesh)}
+for(const v of batches.values()){const mesh=new T.InstancedMesh(v.geo,v.material,v.items.length);v.geo.computeBoundingSphere();v.geo.computeBoundingBox();const halfY=(v.geo.boundingBox.max.y-v.geo.boundingBox.min.y)/2;v.bounds=v.items.map(m=>{const b=v.geo.boundingSphere.clone().applyMatrix4(m);return {center:b.center.toArray(),radius:b.radius,flat:halfY*Math.abs(m.elements[5])<.08}});v.hidden=new Set();v.mesh=mesh;v.items.forEach((m,j)=>mesh.setMatrixAt(j,m));mesh.instanceMatrix.needsUpdate=true;mesh.receiveShadow=true;mesh.castShadow=false;mesh.computeBoundingSphere();root.add(mesh);if(v.material.userData.livingCloud490)movingClouds.push(mesh)}
 function clearSight(camera,subjects){for(const b of batches.values()){let dirty=false;for(let i=0;i<b.bounds.length;i++){const v=b.bounds[i],hide=!v.flat&&subjects.some(p=>blocksSight395(camera,p,v.center,v.radius+.12));if(hide===b.hidden.has(i))continue;b.mesh.setMatrixAt(i,hide?hide395:b.items[i]);if(hide)b.hidden.add(i);else b.hidden.delete(i);dirty=true;}if(dirty)b.mesh.instanceMatrix.needsUpdate=true;}}
-return {clearSight,update(dt){waterClock.value+=Math.max(0,Math.min(.1,dt||0));},setPhoto:async()=>{throw Error('Imagem personalizada disponível na Floresta de Viridian')},resetPhoto(){},stats:{name,kind,batches:batches.size,textureSize:n},hasPhoto:()=>false};
+return {clearSight,update(dt){const d=Math.max(0,Math.min(.1,dt||0));const quiet=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(quiet)return;waterClock.value+=d;const t=waterClock.value;for(const {m,power,phase} of animatedLights)m.emissiveIntensity=power*(.92+.08*Math.sin(t*.8+phase));for(const m of movingClouds)m.position.x=2.2*Math.sin(t*.075);},setPhoto:async()=>{throw Error('Imagem personalizada disponível na Floresta de Viridian')},resetPhoto(){},stats:{name,kind,batches:batches.size,textureSize:n},hasPhoto:()=>false};
 }
