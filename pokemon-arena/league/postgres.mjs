@@ -6,7 +6,7 @@ export function translate(sql){let text=sql.trim();if(text==='BEGIN IMMEDIATE')r
 export async function connectDatabase(){if(!process.env.DATABASE_URL)throw Error('DATABASE_URL is required');const url=new URL(process.env.DATABASE_URL);if(!['postgres:','postgresql:'].includes(url.protocol))throw Error('Invalid database URL');const local=process.env.NODE_ENV==='test'&&['127.0.0.1','localhost'].includes(url.hostname);for(const k of ['sslmode','sslcert','sslkey','sslrootcert'])url.searchParams.delete(k);const open=()=>new Client({connectionString:url.href,ssl:local?false:{rejectUnauthorized:true,...(url.hostname.endsWith('.pooler.supabase.com')?{ca:readFileSync(new URL('./supabase-ca.pem',import.meta.url),'utf8')}:{})},connectionTimeoutMillis:10000,query_timeout:10000,statement_timeout:8000,application_name:'arena-league'});let client=open();
 try{await client.connect()}catch(error){
  await client.end().catch(()=>{});
- if(!/^aws-1-eu-central-1\.pooler\.supabase\.com$/.test(url.hostname)||!/tenant or user not found/i.test(error.message))throw error;
+ if(!/^aws-1-eu-central-1\.pooler\.supabase\.com$/.test(url.hostname)||!(/tenant.*not found|ENOTFOUND/i.test(error.message)||error.code==='XX000'))throw error;
  url.hostname='aws-0-eu-central-1.pooler.supabase.com';
  client=open();await client.connect()
 }

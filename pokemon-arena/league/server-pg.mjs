@@ -11,7 +11,7 @@ import {connectDatabase} from './postgres.mjs';
 import {items,byId,seasonalExtras,milestoneTickets} from './economy.mjs';
 import {fighter,step,winner,reward,rank,ranks,roster,ACTION_COST,submitAction,validTeam,createTeams,swapFighter,teamStep,teamWinner,competitiveEligible,victoryBonus,seasonPrize,streakBonus,divisionLabel,seasonPrizes} from './core.mjs';
 const demo=process.env.LEAGUE_DEMO==='1';const db=await connectDatabase().catch(e=>{
- console.error('Cloud startup failed',e.code||'connection',/tenant or user not found/i.test(e.message)?'pooler routing':'');
+ console.error('Cloud startup failed',e.code||'connection',['tenant','not found','authentication','password','timeout','circuit','capacity','connection','role','unsupported','parameter'].filter(w=>e.message.toLowerCase().includes(w)).join(' '));
  process.exit(1)
 });
 let tail=Promise.resolve(),pending=0;function serial(fn){if(pending>=256)return Promise.reject(Error('Servidor ocupado'));pending++;const job=tail.then(fn);tail=job.catch(()=>{});return job.finally(()=>pending--)}function serialEvent(fn,onError=()=>{}){void serial(fn).catch(onError)}function loop(fn,ms){let queued=false;const timer=setInterval(()=>{if(queued)return;queued=true;void serial(fn).catch(e=>console.error('League loop',e.code||'unknown')).finally(()=>queued=false)},ms);timer.unref();return timer}
