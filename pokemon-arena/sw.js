@@ -1,7 +1,7 @@
 'use strict';
 const VERSION='53.0.1',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
 const RELEASE_BLOB='515814b1c77f916b57cfb1b838a79e6074423ebe';
-const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','forest-223.jpg','intro-poster-4730.webp','battle/roster-v316.js?v=530100','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'];
+const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','arena-icon-v2-180.png','arena-icon-v2-192.png','arena-icon-v2-512.png','forest-223.jpg','intro-poster-4730.webp','battle/roster-v316.js?v=530100','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'];
 const urls=resources.map(p=>new URL(p,root).href);
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);
 function compareVersions(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]<y[i]?-1:1}return 0}
@@ -30,7 +30,7 @@ self.addEventListener('fetch',e=>{
    }catch{return fetch(e.request)}
   })());return;
  }
- if(!['','index.html','game.html','manifest.webmanifest','icon.svg','forest-223.jpg','intro-poster-4730.webp','battle/roster-v316.js','battle/index.html','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'].includes(p))return;
+ if(!['','index.html','game.html','manifest.webmanifest','icon.svg','arena-icon-v2-180.png','arena-icon-v2-192.png','arena-icon-v2-512.png','forest-223.jpg','intro-poster-4730.webp','battle/roster-v316.js','battle/index.html','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'].includes(p))return;
  e.respondWith((async()=>{
   const v=p==='game.html'?u.searchParams.get('v'):null,kind=p==='game.html'?gameRequestKind(v):null;
   // Never substitute current HTML for an explicitly requested older build.
