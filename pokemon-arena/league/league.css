@@ -111,3 +111,68 @@ main:has(#auth:not(.hidden)) #msg{display:none}
  #auth:not(.hidden){grid-template-rows:1fr;grid-template-columns:1fr 1fr;padding:0 8px;gap:10px}
  .net541{gap:7px}.net541 h2{font-size:clamp(29px,5.2vw,45px)}
 }
+
+.cards55{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;grid-column:1/-1}
+.cards55 button,#choices55 button{position:relative;text-align:left;background:radial-gradient(ellipse at 86% 20%,#326796,transparent 71%),linear-gradient(145deg,#173550,#091528);border:1px solid #6cadd4aa;border-radius:18px;padding:10px;display:grid;gap:3px;box-shadow:inset 0 1px #ffffff30,0 3px #05152a;isolation:isolate}
+.cards55 button:first-child{border-color:#f0c974;background:radial-gradient(ellipse at 85% 20%,#996735,transparent 74%),#14233a}
+.cards55 img{height:66px;width:62px;object-fit:contain;justify-self:end;position:absolute;right:5px;top:3px;z-index:-1}
+.cards55 small,.cards55 span{font-size:12px;color:#ffe4a3;letter-spacing:0;text-shadow:0 1px 3px black}
+.cards55 strong{grid-row:3;overflow-wrap:anywhere;font-size:15px;margin-top:15px;text-shadow:0 1px 4px #000}
+#picker55{margin:auto;width:min(94vw,420px);background:linear-gradient(150deg,#174368,#091628 65%);color:white;border:1px solid #71b3e2;border-radius:24px;padding:14px}
+#picker55::backdrop{background:#010916cc}
+#picker55 footer,#picker55 header{display:flex;align-items:center;justify-content:space-between;margin:0}
+#choices55{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+#choices55 button{font-size:13px;text-align:center;align-content:center;justify-items:center;min-height:64px}
+#choices55 img{height:62px;width:64px;object-fit:contain}
+#choices55 [aria-pressed=true]{border-color:#ffd483;color:#ffe6a3}
+#lobby #queue:not(:empty){border-radius:14px;padding:12px 6px;text-align:center;color:#ffdfa0;font-size:15px;background:linear-gradient(105deg,#132739,#225377,#132739);background-size:200% 100%;animation:search55 4s ease-in-out infinite alternate}
+@keyframes search55{to{background-position:100% 0}}
+#map55{position:absolute;inset:0;z-index:1;background:repeating-radial-gradient(ellipse closest-side,#27567b66 0 48%,#a7dafa70 49% 50%),linear-gradient(165deg,#234965,#072438);pointer-events:none}
+#map55 b{position:absolute;transform:translate(-50%,-50%);background:#075564;border:1px solid #6dffe9;border-radius:16px;padding:3px 6px;font-size:12px;transition:top .22s,left .22s;white-space:nowrap}
+#map55 b+b{background:#7c3040;border-color:#ffc891}
+#map55:not([hidden])~#viewStatus{visibility:hidden}
+#battle #distance{display:block;color:#9be5ff!important;margin:0!important;font-weight:700}
+#battle #actions .far55{border-color:#e69361;color:#ffbc99}
+#actions button{position:relative}
+#actions button[data-wait]:not([data-wait=""])::after{content:attr(data-wait);position:absolute;inset:0;display:grid;place-items:center;background:#05203cee;border-radius:inherit;color:#ffe497;font-size:15px}
+#battle #actions button:disabled{opacity:.72}
+#battle #teamStatus{font-size:11px;line-height:1.2}
+#battle #events{line-height:1.2;margin:0}
+@media (orientation:landscape) and (max-height:550px){
+ #picker55{width:min(95vw,650px);padding:8px}
+ #choices55{grid-template-columns:repeat(3,1fr);margin:7px 0}
+ #choices55 img{height:34px}
+ #choices55 button{padding:3px}
+ .cards55 button{padding:5px 10px}
+ .cards55 strong{margin:0;grid-row:2}
+ .cards55 img{height:55px}
+ .in-battle main{gap:3px;padding-block:4px}
+ .in-battle header{margin:0;min-height:0}
+ .in-battle .headright{display:flex;align-items:center}
+ .in-battle #battle:not(.hidden){display:grid;grid-template-columns:43% 1fr;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:4px;padding:5px}
+ #battle>.stats{grid-area:1/1;align-self:center}
+ #battle .fighters{grid-area:2/1}
+ #battle #arena3d{grid-area:3/1;min-height:48px}
+ #battle #teamStatus{grid-area:4/1}
+ #battle #events{grid-area:5/1;display:block}
+ #battle #distance{grid-area:1/2;align-self:center}
+ #battle #actions{grid-area:2/2/6/3;align-content:center;gap:4px}
+ #battle #actions button{min-height:44px;font-size:12px}
+ #battle #result{grid-area:2/2/6/3;align-self:center}
+ #battle #leave{grid-area:1/2;justify-self:end;width:auto;z-index:1;padding-inline:9px}
+}
+@media(prefers-reduced-motion:reduce){#lobby #queue:not(:empty){animation:none}#map55 b{transition:none}}
+
+#map55::before{content:'T · Tu     /     R · Rival';position:absolute;left:8px;top:5px;font:700 11px system-ui;color:#dcf4ff}
+@media (orientation:portrait) and (min-height:710px){
+ #lobby:not(.hidden){gap:clamp(8px,1.8dvh,18px)}
+ .cards55 button{padding:12px}
+ .cards55 strong{margin-top:clamp(16px,4dvh,48px);font-size:17px}
+ .cards55 img{height:80px;width:78px}
+ #lobby .mode{min-height:clamp(76px,11dvh,104px)}
+}
+@media (orientation:landscape) and (max-height:550px){
+ #battle>.stats{padding-right:10px}
+ #battle #distance{font-size:11px!important}
+ #battle #events{font-size:11px}
+}

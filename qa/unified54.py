@@ -58,7 +58,7 @@ with ExitStack() as stack:
    assert league.locator('#trainer').inner_text()=='Jp'
    assert not league.locator('#register').count()
    t.wait_for_timeout(300)
-   league.locator('#pokemon:enabled').wait_for()
+   league.locator('#pokemonCard:enabled').wait_for()
    active=league.locator('#pokemon');reserve=league.locator('#reserve')
    assert active.locator('option').all_text_contents()==['Pikachu · Nv. 2','Charmander · Nv. 1','Eevee · Nv. 1'],active.inner_text()
    assert reserve.input_value()=='4'
@@ -66,11 +66,11 @@ with ExitStack() as stack:
    if t.viewport_size['width']==393:t.set_viewport_size(dict(width=393,height=740))
    t.wait_for_timeout(200)
    t.screenshot(path='/tmp/owned'+str(t.viewport_size['width'])+'.png')
-   assert reserve.evaluate('''r=>{const b=r.getBoundingClientRect();return b.height>=44&&b.bottom<=document.querySelector('.mode-grid').getBoundingClientRect().top&&[2,b.height/2,b.height-2].every(y=>document.elementFromPoint(b.x+b.width/2,b.y+y)===r)}''')
-   active.select_option('4')
+   assert league.locator("#reserveCard").evaluate('''r=>{const b=r.getBoundingClientRect();return b.height>=44&&b.bottom<=document.querySelector('.mode-grid').getBoundingClientRect().top&&[2,b.height/2,b.height-2].every(y=>document.elementFromPoint(b.x+b.width/2,b.y+y).closest("button")===r)}''')
+   click(league,'#pokemonCard');click(league,'#choices55 button:has-text("Charmander")')
    assert reserve.input_value()=='0'
    assert reserve.locator('option').evaluate_all('os=>os.map(o=>o.value)')==['0','25','133']
-   reserve.select_option('133')
+   click(league,'#reserveCard');click(league,'#choices55 button:has-text("Eevee")')
    assert reserve.input_value()=='133'
    click(league,'#room')
    league.locator('#cancel:visible').wait_for()
@@ -96,7 +96,7 @@ with ExitStack() as stack:
   t.reload();lobby(f)
   click(f,'[data-go=arenaPvpOnline]')
   single=t.frame_locator('#arenaPvpPanel iframe')
-  single.locator('#pokemon:enabled').wait_for()
+  single.locator('#pokemonCard:enabled').wait_for()
   assert single.locator('#pokemon option').all_text_contents()==['Pikachu · Nv. 2']
   assert single.locator('#reserve').is_disabled()
   assert single.locator('#reserve option').all_text_contents()==['Sem reserva']
