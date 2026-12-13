@@ -8,6 +8,13 @@ origin='https://pokemon-arena-legends.onrender.com'
 errors=[]
 demo=os.getenv('TEST_DEMO')=='1'
 requests=[]
+verified=os.getenv('VERIFIED')=='1'
+if verified:
+ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+ from base64 import urlsafe_b64encode
+ signer=Ed25519PrivateKey.generate()
+ os.environ['ADVENTURE_PUBLIC_KEY']=signer.public_key().public_bytes(Encoding.PEM,PublicFormat.SubjectPublicKeyInfo).decode()
 with ExitStack() as stack:
  temp=stack.enter_context(tempfile.TemporaryDirectory())
  api=subprocess.Popen(['node','server.mjs'],cwd=os.environ['LEAGUE_DIR'],env={**os.environ,'DB_PATH':temp+'/qa.sqlite','NODE_ENV':'test','PORT':'8199','LEAGUE_DEMO':'1' if demo else '0'})
@@ -15,7 +22,7 @@ with ExitStack() as stack:
  server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(site)))
  threading.Thread(target=server.serve_forever,daemon=True).start()
  pw=stack.enter_context(sync_playwright())
- browser=pw.chromium.launch(executable_path=os.getenv('CHROME'),args=['--disable-gpu','--no-proxy-server'])
+ browser=pw.webkit.launch() if os.getenv('WEBKIT') else pw.chromium.launch(executable_path=os.getenv('CHROME'),args=['--disable-gpu','--no-proxy-server'])
  def route(r):
   req=r.request
   if not req.url.startswith('https://pokemon-arena-league-beta.onrender.com/'):return r.abort()
@@ -24,7 +31,16 @@ with ExitStack() as stack:
   q=urllib.request.Request('http://127.0.0.1:8199/'+req.url.split('.com/')[1],data=req.post_data_buffer,headers=headers)
   try:response=urllib.request.urlopen(q,timeout=4)
   except urllib.error.HTTPError as ex:response=ex
-  r.fulfill(status=response.status,body=response.read(),headers={'access-control-allow-origin':'*','content-type':'application/json'})
+  raw=response.read()
+  if verified and req.url.endswith('/roster') and response.status==200:
+   data=json.loads(raw)
+   if not data['revision']:
+    payload=json.dumps(dict(aud='arena-league-55',subject=data['subject'],revision=1,collection=[dict(id=25,xp=1000),dict(id=4,xp=100)]))
+    signed=json.dumps(dict(payload=payload,signature=urlsafe_b64encode(signer.sign(payload.encode())).decode())).encode()
+    url='http://127.0.0.1:8199/api/adventure-receipt'
+    urllib.request.urlopen(urllib.request.Request(url,data=signed,headers=headers),timeout=4).read()
+    raw=urllib.request.urlopen(q,timeout=4).read()
+  r.fulfill(status=response.status,body=raw,headers={'access-control-allow-origin':'*','content-type':'application/json'})
  def device(credits):
   c=browser.new_context(viewport=dict(width=393,height=852),is_mobile=True,has_touch=True,service_workers='block')
   t=c.new_page();t.set_default_timeout(9000)
@@ -52,6 +68,10 @@ with ExitStack() as stack:
   print(name,x.locator('body').evaluate("""s=>[s.scrollHeight-innerHeight,...[...s.querySelectorAll('button,select,input')].filter(e=>{let b=e.getBoundingClientRect();return b.height&&(!e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))||b.bottom>innerHeight||b.right>innerWidth)}).map(e=>e.id||e.textContent)]"""))
   a.screenshot(path='/tmp/'+name+'.png')
  a.set_viewport_size(dict(width=393,height=740));info('team');click(x,'#pokemonCard');info('picker');click(x,'#close55')
+ if verified:
+  assert 'CONFIRMADOS' in x.locator('#rules55').inner_text()
+  assert 'Nv. 9' in x.locator('#pokemonCard').inner_text()
+  assert x.locator('#pokemon option').count()==2
  click(x,'#casual');x.locator('#cancel:visible').wait_for();info('queue')
  assert x.locator('#pokemonCard').is_disabled() and x.locator('#reserveCard').is_disabled()
  x.locator('#queue').evaluate("e=>{waiting.start-=31000;clock55()}")
@@ -65,7 +85,9 @@ with ExitStack() as stack:
  assert x.locator('#map55').is_visible()
  assert x.locator('#battle').evaluate('e=>e.scrollHeight<=e.clientHeight+1')
  click(x,'[data-action=strike]');a.wait_for_timeout(650);info('hit')
- assert 'HP 96/96' not in y.locator('.fighter').first.inner_text()
+ hp=y.locator('.fighter small').first.inner_text().split()[-1].split('/')
+ assert int(hp[0])<int(hp[1])
+ if verified:assert int(hp[1])>96 and 'Nv. 9' in x.locator('#fighters').inner_text()
  a.wait_for_timeout(850)
  click(x,'[data-action=swap]');a.wait_for_timeout(850)
  assert 'Charmander' in x.locator('.fighter').first.inner_text()
