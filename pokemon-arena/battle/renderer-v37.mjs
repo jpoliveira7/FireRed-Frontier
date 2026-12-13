@@ -26,6 +26,7 @@ import {sceneFor,createCinematicStage} from './cinematic-stage-v214.mjs?v=484100
 import {createBattleEffects} from './vfx-renderer-v36.mjs?v=480002';
 import {createHDStage} from './stage-v37.mjs?v=395000';
 import * as T from 'three';
+import {createLivingWorld490} from './living-world-v490.mjs?v=490000';
 import {lightMood} from './forest-materials-v32.mjs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
@@ -167,28 +168,7 @@ function drawCapture(q){captureGroup.visible=!!q;if(!q)return;const u=q.flight,x
 
 const reduced407=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
 
-const biome483=stage[1],fall483=['forest','garden','snow'].includes(biome483),rise483=['volcano','power','city','swamp','castle'].includes(biome483);
-const air483=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:({forest:0xd9e590,garden:0xffc7cf,snow:0xffffff,volcano:0xff8e43,swamp:0xc2ff94})[biome483]??stage[6],side:T.DoubleSide,transparent:true,opacity:fall483?.73:rise483?.68:.42,depthWrite:false}),48);
-air483.frustumCulled=false;air483.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(air483);
-const leaf483=new T.Object3D();let wind483=0;
-function airStep483(dt,cut){
- air483.visible=!cut&&!reduced407?.matches;
- if(!air483.visible)return;
- wind483+=Math.min(.08,Math.max(0,dt||0));
- const t=wind483,drift=biome483==='desert'?1.7:fall483?.58:.27;
- air483.count=qualityLow?14:fall483?48:32;
- for(let j=0;j<air483.count;j++){
-  const seed=j*2.39996,u=(j*.618034+t*(.066+.009*(j%5)))%1;
-  const x=((j*7.219+t*drift+16)%16)-8,z=((j*11.791+2)%19)-8;
-  const y=fall483?6*(1-u):rise483?4*u:.16+2.6*(j%9)/9+.13*Math.sin(t+seed);
-  const a=(fall483?.069:.037)*(1+.17*(j%4))*Math.min(1,u*7,(1-u)*7);
-  leaf483.position.set(x+.38*Math.sin(t*1.6+seed),y,z+.29*Math.cos(seed+t));
-  leaf483.rotation.set(seed+t*.85,t*1.34+seed,seed+t*.6);
-  leaf483.scale.set(a,biome483==='snow'?a:a*.48,1);
-  leaf483.updateMatrix();air483.setMatrixAt(j,leaf483.matrix)
- }
- air483.instanceMatrix.needsUpdate=true
-}
+const living490=createLivingWorld490(scene,stage[1],{low});
 const tip481=new T.Shape();
 tip481.moveTo(-.5,.18);tip481.lineTo(0,-.22);tip481.lineTo(.5,.18);tip481.lineTo(0,0);tip481.closePath();
 const marker481=new T.Mesh(new T.ShapeGeometry(tip481),new T.MeshBasicMaterial({color:0xffe6a3,transparent:true,opacity:.94,depthWrite:false,side:T.DoubleSide}));
@@ -218,6 +198,6 @@ let frameIndex=0;function draw({duelId=0,camera,target,aspect,viewportWidth,view
   }
  }
  const groundShadow393=shadow393(body.lift,qualityLow);shadow.scale.set(groundShadow393.width*Math.max(.12,s.extent*.7),groundShadow393.depth*Math.max(.12,s.extent*.7),1);shadow.material.opacity=groundShadow393.opacity*(1-absorb);s.root.matrix.makeRotationFromEuler(bodyEuler340.set(body.lean,angle,body.roll,'YXZ'));if(absorb>0){const k=Math.max(.02,1-absorb);s.root.matrix.scale(bodyScale340.set(k,k,k));}s.root.matrix.setPosition(pos[0],0,pos[1]);s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);settle(s,dt,body.lift*(1-absorb),qualityLow,mode,reset);
-});forest.clearSight?.(camera,[[playerGround[0],(slots.get(keyFor(ids[0],0,shinies[0]))?.height||(dexDecimetres405[ids[0]]||14)/10)*.48,playerGround[1]],[playerGround[0],(slots.get(keyFor(ids[0],0,shinies[0]))?.height||(dexDecimetres405[ids[0]]||14)/10)*.93,playerGround[1]],[enemyGround[0],(slots.get(keyFor(ids[1],1,shinies[1]))?.height||(dexDecimetres405[ids[1]]||14)/10)*.48,enemyGround[1]],[enemyGround[0],(slots.get(keyFor(ids[1],1,shinies[1]))?.height||(dexDecimetres405[ids[1]]||14)/10)*.93,enemyGround[1]]]);forest.update(dt);airStep483(dt,sceneSequence||captureAnim);const mood=lighting393(profile393,effects?.time||0,effects);ambient.intensity=mood.fill;sun.intensity=mood.key;rim.intensity=mood.rim;if(effects)battleEffects.draw(effects);if(renderer.shadowMap.enabled&&frameIndex%shadowEvery394===0)renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);}
-let disposed345=false;function dispose345(){if(disposed345)return;disposed345=true;disabled=true;recovery.dispose();air483.dispose();draco.dispose();disposeModel(scene);slots.clear();fallback.clear();pending.clear();failed.clear();retryAfter.clear();for(const bucket of dynamic.values())for(const b of bucket.values())b.obj.dispose?.();dynamic.clear();geoCache.clear();renderer.renderLists.dispose();renderer.dispose();}window.addEventListener('pagehide',event=>{if(!event.persisted)dispose345()});onStatus(0,0);function setQuality(q){qualityLow=!q.shadows;shadowEvery394=Math.max(1,q.shadowEvery||1);const ratio=Math.max(.75,Math.min(1.5,q.ratio));if(ratio!==currentRatio){currentRatio=ratio;renderer.setPixelRatio(ratio);width=height=0;}const shadows=q.shadows&&!low;if(renderer.shadowMap.enabled!==shadows){renderer.shadowMap.enabled=shadows;sun.castShadow=shadows;sun.shadow.needsUpdate=true;renderer.shadowMap.needsUpdate=true;}}return {fighterHeight:(id,side=0,shiny=false)=>slots.get(keyFor(id,side,shiny))?.height||(dexDecimetres405[id]?dexDecimetres405[id]/10:catalog.get(id)?.height||1.4),fighterWidth:(id,side,shiny)=>slots.get(keyFor(id,side,shiny))?.extent||(dexDecimetres405[id]?dexDecimetres405[id]/10:catalog.get(id)?.height||1.4)*.7,ready,prepareTeams,missingModels,dispose:dispose345,modelKind:(id,side,shiny)=>slots.get(keyFor(id,side,shiny))?.kind,draw,setQuality,metrics:()=>({geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,models:slots.size,pending:pending.size,ratio:renderer.getPixelRatio()}),isSuspended:()=>disabled||recovery.lost(),setArenaPhoto:forest.setPhoto,resetArenaPhoto:forest.resetPhoto,arenaStats:forest.stats};
+});forest.clearSight?.(camera,[[playerGround[0],(slots.get(keyFor(ids[0],0,shinies[0]))?.height||(dexDecimetres405[ids[0]]||14)/10)*.48,playerGround[1]],[playerGround[0],(slots.get(keyFor(ids[0],0,shinies[0]))?.height||(dexDecimetres405[ids[0]]||14)/10)*.93,playerGround[1]],[enemyGround[0],(slots.get(keyFor(ids[1],1,shinies[1]))?.height||(dexDecimetres405[ids[1]]||14)/10)*.48,enemyGround[1]],[enemyGround[0],(slots.get(keyFor(ids[1],1,shinies[1]))?.height||(dexDecimetres405[ids[1]]||14)/10)*.93,enemyGround[1]]]);forest.update(dt);const climate490=living490.step({dt,cam,qualityLow,quiet:!!reduced407?.matches,cut:!!(sceneSequence||captureAnim),duelId,effects});const mood=lighting393(profile393,effects?.time||0,effects);ambient.intensity=mood.fill*climate490.fill;sun.intensity=mood.key*climate490.key;rim.intensity=mood.rim*climate490.rim;if(effects)battleEffects.draw(effects);if(renderer.shadowMap.enabled&&frameIndex%shadowEvery394===0)renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);}
+let disposed345=false;function dispose345(){if(disposed345)return;disposed345=true;disabled=true;recovery.dispose();living490.dispose();draco.dispose();disposeModel(scene);slots.clear();fallback.clear();pending.clear();failed.clear();retryAfter.clear();for(const bucket of dynamic.values())for(const b of bucket.values())b.obj.dispose?.();dynamic.clear();geoCache.clear();renderer.renderLists.dispose();renderer.dispose();}window.addEventListener('pagehide',event=>{if(!event.persisted)dispose345()});onStatus(0,0);function setQuality(q){qualityLow=!q.shadows;shadowEvery394=Math.max(1,q.shadowEvery||1);const ratio=Math.max(.75,Math.min(1.5,q.ratio));if(ratio!==currentRatio){currentRatio=ratio;renderer.setPixelRatio(ratio);width=height=0;}const shadows=q.shadows&&!low;if(renderer.shadowMap.enabled!==shadows){renderer.shadowMap.enabled=shadows;sun.castShadow=shadows;sun.shadow.needsUpdate=true;renderer.shadowMap.needsUpdate=true;}}return {fighterHeight:(id,side=0,shiny=false)=>slots.get(keyFor(id,side,shiny))?.height||(dexDecimetres405[id]?dexDecimetres405[id]/10:catalog.get(id)?.height||1.4),fighterWidth:(id,side,shiny)=>slots.get(keyFor(id,side,shiny))?.extent||(dexDecimetres405[id]?dexDecimetres405[id]/10:catalog.get(id)?.height||1.4)*.7,ready,prepareTeams,missingModels,dispose:dispose345,modelKind:(id,side,shiny)=>slots.get(keyFor(id,side,shiny))?.kind,draw,setQuality,metrics:()=>({geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,models:slots.size,pending:pending.size,ratio:renderer.getPixelRatio()}),isSuspended:()=>disabled||recovery.lost(),setArenaPhoto:forest.setPhoto,resetArenaPhoto:forest.resetPhoto,arenaStats:forest.stats};
 }
