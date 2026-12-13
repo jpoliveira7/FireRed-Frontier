@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="58.0.3"><style id="partyDrag5802">#app #modal.party371 .partyDragging5802{opacity:.42!important;transform:scale(.97)!important}#app #modal.party371 .partyDrop5802{outline:2px solid #9ff0e2!important;outline-offset:-3px!important;box-shadow:0 0 16px #84ebd870!important}#app #modal.party371 .partyIdentity371{ -webkit-user-drag:none; -webkit-touch-callout:none } .partyGhost5802{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:flex!important;align-items:center!important;gap:8px;padding:8px 12px;border:1px solid #a2f5e5;border-radius:14px;background:#142b40ee;color:#f5fff9;box-shadow:0 12px 30px #0009;transform:translate(-50%,-55%) rotate(-3deg);font:700 14px system-ui;max-width:180px}.partyGhost5802 img{width:48px;height:48px;object-fit:contain;pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer ui54,mode481,fixed48,lobby420,aurora;
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="58.0.4"><style id="partyDrag5802">#app #modal.party371 .partyDragging5802{opacity:.42!important;transform:scale(.97)!important}#app #modal.party371 .partyDrop5802{outline:2px solid #9ff0e2!important;outline-offset:-3px!important;box-shadow:0 0 16px #84ebd870!important}#app #modal.party371 .partyIdentity371{ -webkit-user-drag:none; -webkit-touch-callout:none } .partyGhost5802{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:flex!important;align-items:center!important;gap:8px;padding:8px 12px;border:1px solid #a2f5e5;border-radius:14px;background:#142b40ee;color:#f5fff9;box-shadow:0 12px 30px #0009;transform:translate(-50%,-55%) rotate(-3deg);font:700 14px system-ui;max-width:180px}.partyGhost5802 img{width:48px;height:48px;object-fit:contain;pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer ui54,mode481,fixed48,lobby420,aurora;
 @layer mode481{
 #app #arenaModes240 #modes button[data-mode]{display:grid!important;grid-template-columns:60% 40%!important;grid-template-rows:auto auto!important;align-content:center!important;align-items:center!important;justify-items:start!important;gap:8px 0!important;padding:0 0 0 clamp(14px,4vw,25px)!important;text-align:left!important;border-radius:18px!important;box-shadow:inset 3px 0 var(--tileTint)!important;background:radial-gradient(ellipse at 86% 60%,var(--tileTint),transparent 61%),linear-gradient(112deg,#11273b,#0c192c)!important}
 #app #arenaModes240 #modes button[data-mode] .modecopy{grid-area:1/1!important;display:block!important;position:static!important;padding:0!important;margin:0!important;align-self:end!important;width:100%!important;max-width:none!important;transform:none!important;font-size:clamp(16px,5vw,25px)!important;line-height:1.13!important}
@@ -5822,7 +5822,7 @@ function showParty(tab='team',page=0){
  function move(id,slot,remove=false){return apply(partyTransfer5803(save.party,save.owned,R316.has,id,slot,remove))}
  const currentUndo=partyUndo5803&&partyUndo5803.owner===save&&partyUndo5803.after.length===save.party.length&&partyUndo5803.after.every((n,i)=>n===save.party[i]);
  const coverage=academyCoverage197().replace('<details class="academyCoverage197">','<details class="academyCoverage197" open>');
- showModal('<div class="p58root"><header class="consolehead p58head"><div><div class="tag">CENTRO DE FORMAÇÃO · '+team.length+'/6</div><h1>Minha equipa</h1></div><button id="partyClose" type="button" aria-label="Fechar">×</button></header><div class="p58bar"><b>Formação ativa</b><button type="button" id="partyAuto5803">Auto</button><button type="button" id="partyUndo5803" '+(currentUndo?'':'disabled')+'>Desfazer</button></div><div class="p58grid">'+Array.from({length:6},(_,j)=>card(team[j],j)).join('')+'</div><div class="p58message" id="partyMsg5803" role="status">Arrasta pelo ícone de movimento ou toca para selecionar.</div><div class="p58tabs"><button type="button" id="partyResTab5803" aria-pressed="'+!view.synergy+'">Reservas · '+reserve.length+'</button><button type="button" id="partySynTab5803" aria-pressed="'+view.synergy+'">Sinergias 3v3</button></div><div class="p58lower"><section class="p58resPanel" id="partyResPanel5803" '+(view.synergy?'hidden':'')+'><div class="p58filters"><input id="partySearch5803" type="search" placeholder="Pesquisar Pokémon" aria-label="Pesquisar Pokémon"><select id="partySort5803" aria-label="Ordenar reservas"><option value="default">Ordem original</option><option value="level">Nível</option><option value="iv">IV</option><option value="name">Nome</option><option value="rarity">Raridade</option></select></div><div class="p58reserve" id="partyReserve5803" data-remove-zone="1"></div><div class="p58reserveFoot"><button type="button" id="partyRemove5803" data-remove-zone="1" disabled>Retirar selecionado</button><button type="button" id="partyCopies372">Repetidos · '+copies+'</button></div></section><section class="p58synPanel" id="partySynPanel5803" '+(view.synergy?'':'hidden')+'><section id="synergy336" aria-live="polite">A calcular sinergia 3v3…</section>'+coverage+'</section></div><footer class="consolefoot p58foot"><button id="partyDone" type="button" class="gold">Concluir</button></footer></div>','academy party371 party5803');
+ showModal('<div class="p58root"><header class="consolehead p58head"><div><div class="tag">CENTRO DE FORMAÇÃO · '+team.length+'/6</div><h1>Minha equipa</h1></div><button id="partyClose" type="button" aria-label="Fechar">×</button></header><div class="p58bar"><b>Formação ativa</b><button type="button" id="partyAuto5803">Auto</button><button type="button" id="partyUndo5803" '+(currentUndo?'':'disabled')+'>Desfazer</button></div><div class="p58grid">'+Array.from({length:6},(_,j)=>card(team[j],j)).join('')+'</div><div class="p58message" id="partyMsg5803" role="status">Pressiona e arrasta um Pokémon para trocar de posição.</div><div class="p58tabs"><button type="button" id="partyResTab5803" aria-pressed="'+!view.synergy+'">Reservas · '+reserve.length+'</button><button type="button" id="partySynTab5803" aria-pressed="'+view.synergy+'">Sinergias 3v3</button></div><div class="p58lower"><section class="p58resPanel" id="partyResPanel5803" '+(view.synergy?'hidden':'')+'><div class="p58filters"><input id="partySearch5803" type="search" placeholder="Pesquisar Pokémon" aria-label="Pesquisar Pokémon"><select id="partySort5803" aria-label="Ordenar reservas"><option value="default">Ordem original</option><option value="level">Nível</option><option value="iv">IV</option><option value="name">Nome</option><option value="rarity">Raridade</option></select></div><div class="p58reserve" id="partyReserve5803" data-remove-zone="1"></div><div class="p58reserveFoot"><button type="button" id="partyRemove5803" data-remove-zone="1" disabled>Retirar selecionado</button><button type="button" id="partyCopies372">Repetidos · '+copies+'</button></div></section><section class="p58synPanel" id="partySynPanel5803" '+(view.synergy?'':'hidden')+'><section id="synergy336" aria-live="polite">A calcular sinergia 3v3…</section>'+coverage+'</section></div><footer class="consolefoot p58foot"><button id="partyDone" type="button" class="gold">Concluir</button></footer></div>','academy party371 party5803');
  const root=$('modal').querySelector('.p58root'),list=$('partyReserve5803'),msg=$('partyMsg5803');
  const setMsg=s=>{msg.textContent=s};
  const ranks=['N','C','UC','R','SR','SSR','UR','LEGEND','MYTHIC'];
@@ -5840,7 +5840,7 @@ function showParty(tab='team',page=0){
  }
  function choose(id){
   view.selected=view.selected===id?null:id;mark();
-  setMsg(view.selected==null?'Arrasta pelo ícone de movimento ou toca para selecionar.':byId(id).n+' selecionado · toca num lugar ou retira.');
+  setMsg(view.selected==null?'Pressiona e arrasta um Pokémon para trocar de posição.':byId(id).n+' selecionado · toca num lugar ou retira.');
  }
  function switchPanel(synergy){
   view.synergy=synergy;$('partyResPanel5803').hidden=synergy;$('partySynPanel5803').hidden=!synergy;$('partyResTab5803').setAttribute('aria-pressed',String(!synergy));$('partySynTab5803').setAttribute('aria-pressed',String(synergy));
@@ -5856,32 +5856,62 @@ function showParty(tab='team',page=0){
   move(id,slot)
  }
  let drag=null,suppress=0;
- function clearDrag(){if(!drag)return;const d=drag;drag=null;d.ghost?.remove();root.querySelectorAll('.p58drop,.p58dragging').forEach(el=>el.classList.remove('p58drop','p58dragging'));try{if(d.handle.hasPointerCapture(d.pointer))d.handle.releasePointerCapture(d.pointer)}catch{}}
+ function clearDrag(){if(!drag)return;const d=drag;drag=null;clearTimeout(d.timer);d.ghost?.remove();root.querySelectorAll('.p58drop,.p58dragging').forEach(el=>el.classList.remove('p58drop','p58dragging'));try{if(d.capture?.hasPointerCapture(d.pointer))d.capture.releasePointerCapture(d.pointer)}catch{}}
  function target(x,y){
   const el=document.elementFromPoint(x,y);if(!el||!root.contains(el))return {};
   const slot=el.closest('[data-slot]');if(slot)return {el:slot,slot:Number(slot.dataset.slot)};
+  const reserveCard=el.closest('.p58reserveCard');if(reserveCard)return {el:reserveCard,reserveId:Number(reserveCard.dataset.pid)};
   const zone=el.closest('[data-remove-zone]');return zone?{el:zone,remove:true}:{}
  }
- root.addEventListener('dragstart',e=>e.preventDefault());
- root.addEventListener('pointerdown',e=>{
-  if(drag||!e.isPrimary||e.button!==0)return;
-  const handle=e.target.closest('[data-drag]');if(!handle)return;
-  suppress=0;drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,id:Number(handle.dataset.drag),handle,active:false};
-  try{handle.setPointerCapture(e.pointerId)}catch{}
- });
- root.addEventListener('pointermove',e=>{
-  if(!drag||e.pointerId!==drag.pointer)return;
-  if(!drag.active&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
-  if(!drag.active){drag.active=true;drag.handle.closest('[data-pid]').classList.add('p58dragging');const ghost=document.createElement('div');ghost.className='p58ghost';const img=drag.handle.closest('[data-pid]').querySelector('img');if(img)ghost.append(img.cloneNode());const name=document.createElement('b');name.textContent=byId(drag.id).n;ghost.append(name);document.body.append(ghost);drag.ghost=ghost}
-  e.preventDefault();drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
-  root.querySelectorAll('.p58drop').forEach(el=>el.classList.remove('p58drop'));const t=target(e.clientX,e.clientY);if(t.el&&(!t.remove||team.includes(drag.id)&&team.length>1))t.el.classList.add('p58drop');
- });
- root.addEventListener('pointerup',e=>{
-  if(!drag||e.pointerId!==drag.pointer)return;
+ function validTarget(t){return Number.isInteger(t.slot)||team.includes(drag.id)&&(Number.isInteger(t.reserveId)||t.remove&&team.length>1)}
+ function position(x,y){
+  if(!drag||!drag.active)return;
+  drag.ghost.style.left=x+'px';drag.ghost.style.top=y+'px';
+  const t=target(x,y);root.querySelectorAll('.p58drop').forEach(el=>el.classList.remove('p58drop'));
+  if(t.el&&t.el!==drag.card&&validTarget(t))t.el.classList.add('p58drop')
+ }
+ function activate(){
+  if(!drag||drag.active||!drag.card.isConnected)return;
+  drag.active=true;drag.card.classList.add('p58dragging');const ghost=document.createElement('div');ghost.className='p58ghost';const img=drag.card.querySelector('img');if(img)ghost.append(img.cloneNode(true));const name=document.createElement('b');name.textContent=byId(drag.id).n;ghost.append(name);document.body.append(ghost);drag.ghost=ghost;position(drag.x,drag.y);try{navigator.vibrate?.(8)}catch{}
+ }
+ function begin(el,x,y,pointer,touch){
+  const card=el.closest('[data-pid]');if(drag||!card||!root.contains(card))return false;
+  suppress=0;drag={card,id:Number(card.dataset.pid),x,y,pointer,touch,active:false,scrollable:touch&&card.classList.contains('p58reserveCard')&&!el.closest('[data-drag]')};
+  drag.timer=setTimeout(activate,180);return true
+ }
+ function moveGesture(x,y,e){
+  if(!drag)return;
+  if(!drag.active&&Math.hypot(x-drag.x,y-drag.y)>=7){
+   if(drag.scrollable){clearDrag();return}
+   clearTimeout(drag.timer);activate()
+  }
+  if(drag?.active){if(e.cancelable)e.preventDefault();position(x,y)}
+ }
+ function finish(x,y,e){
+  if(!drag)return;
   if(!drag.active){clearDrag();return}
-  e.preventDefault();suppress=performance.now()+450;const id=drag.id,t=target(e.clientX,e.clientY);clearDrag();if(t.remove||Number.isInteger(t.slot))move(id,t.slot,!!t.remove)
+  if(e.cancelable)e.preventDefault();suppress=performance.now()+450;const id=drag.id,t=target(x,y),valid=validTarget(t);clearDrag();
+  if(!valid)return;
+  if(Number.isInteger(t.reserveId)){const from=team.indexOf(id);if(from>=0)move(t.reserveId,from)}
+  else if(t.remove||Number.isInteger(t.slot))move(id,t.slot,!!t.remove)
+ }
+ function cancel(){if(drag?.active)suppress=performance.now()+450;clearDrag()}
+ root.addEventListener('dragstart',e=>{if(e.target.closest('[data-pid]'))e.preventDefault()});
+ root.addEventListener('contextmenu',e=>{if(e.target.closest('[data-pid]'))e.preventDefault()});
+ root.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1){cancel();return}
+  const t=e.changedTouches[0];begin(e.target,t.clientX,t.clientY,t.identifier,true)
+ },{passive:true});
+ root.addEventListener('touchmove',e=>{if(!drag?.touch)return;const t=Array.from(e.changedTouches).find(t=>t.identifier===drag.pointer);if(t)moveGesture(t.clientX,t.clientY,e)},{passive:false});
+ root.addEventListener('touchend',e=>{if(!drag?.touch)return;const t=Array.from(e.changedTouches).find(t=>t.identifier===drag.pointer);if(t)finish(t.clientX,t.clientY,e)},{passive:false});
+ root.addEventListener('touchcancel',e=>{if(drag?.touch)cancel()});
+ root.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'||!e.isPrimary||e.button!==0)return;
+  if(begin(e.target,e.clientX,e.clientY,e.pointerId,false)){try{drag.capture=e.target.closest('button')||drag.card;drag.capture.setPointerCapture(e.pointerId)}catch{}}
  });
- for(const type of ['pointercancel','lostpointercapture'])root.addEventListener(type,e=>{if(drag&&e.pointerId===drag.pointer){if(drag.active)suppress=performance.now()+450;clearDrag()}});
+ root.addEventListener('pointermove',e=>{if(drag&&!drag.touch&&e.pointerId===drag.pointer)moveGesture(e.clientX,e.clientY,e)});
+ root.addEventListener('pointerup',e=>{if(drag&&!drag.touch&&e.pointerId===drag.pointer)finish(e.clientX,e.clientY,e)});
+ for(const type of ['pointercancel','lostpointercapture'])root.addEventListener(type,e=>{if(drag&&!drag.touch&&e.pointerId===drag.pointer)cancel()});
  root.addEventListener('click',e=>{
   if(performance.now()<suppress){e.preventDefault();e.stopImmediatePropagation();return}
   const h=e.target.closest('[data-drag]'),profile=e.target.closest('[data-profile]'),slot=e.target.closest('[data-slot]'),confirm=e.target.closest('[data-confirm-slot]');
@@ -6867,7 +6897,7 @@ async function expireLeague(token){
   choose('Abrir Liga anterior',()=>{parent.location.assign('/?legacy=1')});
   choose('Cancelar',compare);
  });
- if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 58.0.3'}
+ if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 58.0.4'}
  window.Arena54={open,changed:schedule,league:async next=>{await ready;next()},credentials:connectLeague,expired:expireLeague};
  ready.then(()=>{if(cloud56&&local()?.trainerProfile&&!blocked){void connectLeague().catch(e=>status(e.message||'Progresso local preservado.'))}else if(session)run(compare)});
 }
@@ -8093,7 +8123,9 @@ html,body,#app{height:100%!important;min-height:0!important}
 #app #modal.party5803 .p58foot{flex:none!important;margin:0!important;padding:0!important}
 #app #modal.party5803 .p58foot button{width:100%!important;min-height:43px!important}
 #app #modal.party5803 .p58selected,#app #modal.party5803 .p58drop{outline:2px solid #a6f4df!important;outline-offset:-2px;background-color:#2b5b59!important}
-#app #modal.party5803 .p58dragging{opacity:.42}
+#app #modal.party5803 .p58dragging{opacity:.42!important;filter:saturate(.55)!important}
+#app #modal.party5803 .p58active,#app #modal.party5803 .p58active .p58info{touch-action:none!important}
+#app #modal.party5803 [data-pid],#app #modal.party5803 [data-pid] *{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none}
 .p58ghost{position:fixed;z-index:2147483647;pointer-events:none;transform:translate(-50%,-55%);display:flex;flex-direction:column;align-items:center;width:92px;padding:6px;background:#142b3de8;border:1px solid #a8edda;border-radius:12px;box-shadow:0 6px 22px #0009;color:white;font:700 12px system-ui}.p58ghost img{width:74px;height:70px;object-fit:contain}
 @media(max-height:680px){#app #modal.party5803 .p58grid{height:clamp(132px,34dvh,215px)}#app #modal.party5803 .p58root{gap:3px}#app #modal.party5803 .p58message{height:29px}#app #modal.party5803 .p58reserve{grid-auto-rows:92px}#app #modal.party5803 .p58bar button,#app #modal.party5803 .p58tabs button{min-height:32px!important}}
 @media(orientation:landscape) and (max-height:520px){#app #overlay #modal.party5803{width:min(96%,780px)!important}#app #modal.party5803 .p58root{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:4px}#app #modal.party5803 .p58head,#app #modal.party5803 .p58foot{grid-column:1/-1}#app #modal.party5803 .p58bar{grid-column:1;grid-row:2}#app #modal.party5803 .p58tabs{grid-column:2;grid-row:2}#app #modal.party5803 .p58grid{height:100%;max-height:none;grid-column:1;grid-row:3}#app #modal.party5803 .p58lower{grid-column:2;grid-row:3/5}#app #modal.party5803 .p58message{grid-column:1;grid-row:4}#app #modal.party5803 .p58foot{grid-row:5}#app #modal.party5803 .p58reserve{grid-template-columns:repeat(3,minmax(0,1fr))}}
