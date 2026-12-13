@@ -11,7 +11,11 @@ function pick41(p,dist,charge,random=Math.random){const a=p.ai41,contact=p.conta
  if(a.lastOutcome==="miss"&&a.outcomeKind==="melee"&&!near)weights.ranged*=1.24;
  if(hard&&charge&&dist>contact+2.25)weights.quick*=1.24;
  if(a.lastOutcome==='miss'&&weights[a.outcomeKind]>0)weights[a.outcomeKind]*=hard?.48:.72;
+ // Reward range-appropriate pressure without shortening telegraphed attack windows.
  if(near&&charge)weights.power*=.55;
+ if(dist<contact+.5&&!charge){weights.melee*=1.22;weights.power*=.82;}
+ if(a.lastOutcome==='immune'&&a.outcomeKind==='ranged')weights.quick*=1.15;
+ if(a.lastOutcome==='block'&&a.outcomeKind==='power')weights.quick*=1.20;
  if(dist>contact+3.5&&!charge)weights.ranged*=1.22;
 
  if(a.phase482&&a.open482&&a.last!=='power'){
