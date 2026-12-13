@@ -4,3 +4,6 @@ test('guard, cooldown, dodge and simultaneous KO',()=>{let f=[fighter(25),fighte
 
 import {submitAction,competitiveEligible,victoryBonus} from './core.mjs';
 test('anti-farm and action validation',()=>{const f=[fighter(4),fighter(25)];assert.equal(submitAction(f[0],'guard'),null);assert.ok(submitAction(f[0],'strike'));step(f);assert.equal(f[0].cool,8);assert.equal(f[0].guard,3);assert.ok(submitAction(f[0],'guard'));assert.equal(competitiveEligible({mode:'ranked',fighters:f},0,20000),false);for(const x of f){x.actions=3;x.damage=10}assert.equal(competitiveEligible({mode:'ranked',fighters:f},0,15000),true);assert.equal(competitiveEligible({mode:'ranked',fighters:f},2,15000),false);assert.equal(victoryBonus(24,true).total,3300)});
+
+import {typeMultiplier,distance,roster} from './core.mjs';
+test('range, movement and typed attacks',()=>{let a=fighter(4),b=fighter(25);a.z=3;b.z=-3;a.pending='strike';let e=step([a,b]);assert.equal(e[0].miss,true);assert.equal(b.hp,96);a.cool=0;a.pending='forward';step([a,b]);assert.ok(distance(a,b)<6);a.cool=0;a.pending='skill';a.z=1;b.z=-1;const ev=step([a,b]);assert.equal(ev[0].name,roster[4].moves.skill.name);assert.ok(b.hp<96);assert.equal(typeMultiplier('water',['fire']),1.6);assert.equal(typeMultiplier('electric',['ground']),.5);a.x=3.5;a.cool=0;a.pending='back';step([a,b]);assert.ok(Math.abs(a.x)<=3.5)});

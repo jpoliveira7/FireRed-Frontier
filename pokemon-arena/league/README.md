@@ -10,3 +10,6 @@ Run `npm install` in this directory before starting the server or running tests.
 
 ## Roster and 3D preview
 All curated roster IDs are available in the independent league, using bounded competitive stats generated from the existing game's species attributes. No local inventory ownership check yet. A separate read-only 3D presentation adapter reuses the original arena renderer, animated models and behind-player camera director. It renders server snapshots only; the original local AI/simulation is not used. If a model or WebGL is unavailable, the HP/action interface remains playable. Movement, range, individual moves, type matchups, team switching and full engine authority are not yet integrated. Some models require assets outside this repository; the preview has not been validated on iPhone.
+
+## Combat update 0.4
+Three species-specific attack names/types from the current roster, bounded type effectiveness (0.5–1.6 for arcade balance; not canonical immunity), server-validated range and directional movement, collision separation, energy costs, persistent short event history and interpolated positions in the original camera preview. Ranked normalized stats retained. No team switching, full original combo/physics, 3D device verification or production deployment yet.
