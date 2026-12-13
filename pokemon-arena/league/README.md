@@ -19,3 +19,6 @@ Division subdivisions III/II/I, streak milestones 3/5/10 awarded once per season
 
 ## Premium League 0.6
 Static responsive lobby with internal scrolling, tab navigation, rank progress, podium, artwork-based Pokémon picker, connection indicator, editable server-persisted avatars and earned titles, profile statistics, stable HUD nodes and compact landscape/portrait battle layout. Avatar artwork is loaded from the existing PokeAPI sprite source. Titles can only be equipped after they are earned and claimed. The main game's local profile and economy remain separate. Visual checks on actual devices and production hosting remain pending.
+
+## Security and launch 0.7
+One-use recovery codes (192-bit random, SHA-256 digest at rest), reauthenticated rotation, password reset revokes sessions, async bounded scrypt, account and IP throttling, cross-site rejection, transactional match journal and no-penalty cancellation notice after restart. No email recovery; save the code. Production requires persistent DB_PATH, HTTPS, and one service instance; interrupted matches are cancelled, not resumed. See LAUNCH.md. No paid infrastructure has been provisioned.
