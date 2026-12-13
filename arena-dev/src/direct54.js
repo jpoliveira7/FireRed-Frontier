@@ -7,7 +7,8 @@ async function deviceSession(){
  if(blocked)throw Error('Ativa o armazenamento do dispositivo para jogar online.');
  if(profiles.read().active!==id)throw Error('O treinador mudou. Reabre o jogo.');
  const roster={party:readParty(),owned:readOwned()};
- if(session)return {token:session.token,...roster};
+ if(session)return {token:session.token,cloud56,...roster};
+ if(cloud56)throw Error('Liga a conta na nuvem em Conta ou abre o jogo normal para a beta.');
  const trainer=local()?.trainerProfile?.name?.trim()||'Treinador';
  const result=token=>({token,trainer,...roster});
  let device=await record(undefined,slot);

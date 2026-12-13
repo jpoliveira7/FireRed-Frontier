@@ -7,6 +7,7 @@ site=Path(__file__).resolve().parents[1]/'pokemon-arena'
 origin='https://pokemon-arena-legends.onrender.com'
 errors=[]
 demo=os.getenv('TEST_DEMO')=='1'
+cloud=os.getenv('CLOUD56')=='1'
 requests=[]
 with ExitStack() as stack:
  temp=stack.enter_context(tempfile.TemporaryDirectory())
@@ -15,10 +16,10 @@ with ExitStack() as stack:
  server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(site)))
  threading.Thread(target=server.serve_forever,daemon=True).start()
  pw=stack.enter_context(sync_playwright())
- browser=pw.chromium.launch(executable_path=os.getenv('CHROME'),args=['--disable-gpu','--no-proxy-server'])
+ browser=pw.webkit.launch() if os.getenv("WEBKIT") else pw.chromium.launch(executable_path=os.getenv('CHROME'),args=['--disable-gpu','--no-proxy-server'])
  def route(r):
   req=r.request
-  if not req.url.startswith('https://pokemon-arena-league-beta.onrender.com/'):return r.abort()
+  if not req.url.startswith('https://pokemon-arena-cloud56.onrender.com/' if cloud else 'https://pokemon-arena-league-beta.onrender.com/'):return r.abort()
   requests.append(req.url)
   headers={'origin':origin,'content-type':'application/json','Authorization':req.headers.get('authorization','')}
   q=urllib.request.Request('http://127.0.0.1:8198/'+req.url.split('.com/')[1],data=req.post_data_buffer,headers=headers)
@@ -28,10 +29,11 @@ with ExitStack() as stack:
  def device(credits):
   c=browser.new_context(viewport=dict(width=393,height=852),is_mobile=True,has_touch=True,service_workers='block')
   t=c.new_page();t.set_default_timeout(9000)
-  t.on('pageerror',lambda e:errors.append(str(e)))
+  t.on('pageerror',lambda e:errors.append((str(e),e.stack)))
   c.route('**/*',lambda r:route(r) if r.request.url.startswith('https:') else r.continue_())
   c.route_web_socket('**/*',lambda ws:ws.on_message(lambda msg:None))
-  t.goto('http://127.0.0.1:'+str(server.server_port))
+  t.goto('http://127.0.0.1:'+str(server.server_port)+('/?cloud=56' if cloud else ''))
+  t.frame_locator('#game').locator('#tgSubmit').wait_for()
   t.evaluate("""credits=>localStorage.setItem('arena-legends-v1',JSON.stringify({trainerProfile:{name:credits===1790?'Jp':'Johnny'},owned:[25,4,133],party:[25,4],credits,xp:{25:100},firstSummonFlow53:1}))""",credits)
   t.reload()
   return t,t.frame_locator('#game')
@@ -159,6 +161,13 @@ with ExitStack() as stack:
  f.locator('#choices54 button').first.wait_for()
  assert '521' in f.locator('#status54').inner_text()
  assert t.evaluate("JSON.parse(localStorage['arena-legends-v1']).credits")==500
+ if cloud:
+  click(f2,'#previous54')
+  f2.locator('#choices54 button').first.wait_for()
+  assert '500' in f2.locator('#status54').inner_text()
+  click(f2,'#choices54 button');t2.wait_for_timeout(1200)
+  assert t2.evaluate("JSON.parse(localStorage['arena-legends-v1']).credits")==500
+  assert t2.evaluate("Object.keys(localStorage).some(k=>k.includes('archive54')&&JSON.parse(localStorage[k]).credits===521)")
  click(f,'#exit54')
  f.locator('#credentials54').wait_for()
  click(f,'#recover54')

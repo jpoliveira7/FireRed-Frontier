@@ -1,5 +1,7 @@
 function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reload}){
- const base='https://pokemon-arena-league-beta.onrender.com',dbName='arena-session54';
+ const cloud56=new URLSearchParams(parent.location.search).get('cloud')==='56';
+ const beta='https://pokemon-arena-league-beta.onrender.com';
+ const base=cloud56?'https://pokemon-arena-cloud56.onrender.com':beta,dbName=cloud56?'arena-cloud56':'arena-session54';
  const db=new Promise((ok,fail)=>{
   const q=indexedDB.open(dbName,1);
   q.onupgradeneeded=()=>q.result.createObjectStore('accounts');
@@ -24,14 +26,14 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
   return storage({iv,key,cipher},slot);
  }
  const dialog=document.createElement('dialog');dialog.id='account54';
- dialog.innerHTML=`<header><div><small>ARENA LEGENDS / 54</small><h2>Conta de treinador</h2></div><button aria-label="Fechar" id="dismiss54">×</button></header>
+ dialog.innerHTML=`<header><div><small>ARENA LEGENDS / 56</small><h2>Conta de treinador</h2></div><button aria-label="Fechar" id="dismiss54">×</button></header>
  <section><p id="identity54"></p>
  <form id="credentials54"><label>Identificador da conta<input name="name" autocomplete="username" required pattern="[A-Za-z0-9_]{3,20}" placeholder="3 a 20 letras, números ou _"></label>
  <label>Palavra-passe<input name="password" type="password" minlength="10" required autocomplete="current-password" placeholder="Mínimo de 10 caracteres"></label>
  <label hidden id="reset54">Código de recuperação<input name="code" autocomplete="off"></label>
  <div><button value="login">Entrar</button><button value="register">Criar conta</button></div>
  <button type="button" id="recover54">Recuperar acesso</button></form>
- <div id="connected54" hidden><button id="sync54">Sincronizar agora</button><button id="exit54">Terminar sessão</button></div>
+ <div id="connected54" hidden><button id="sync54">Sincronizar agora</button><button id="previous54" hidden>Versão anterior</button><button id="exit54">Terminar sessão</button></div>
  <p id="status54" role="status"></p><output id="code54"></output><div id="choices54"></div></section>`;
  document.body.append(dialog);
  const el=k=>dialog.querySelector('#'+k+'54'),form=el('credentials'),fields=form.elements;
@@ -40,14 +42,14 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
  const ready=record().then(v=>{session=v}).catch(()=>{blocked=true});
  function status(s){el('status').textContent=s;window.dispatchEvent(new CustomEvent('cloud54',{detail:session?.conflict?'Conflito':s.startsWith('Sincronizado')?'Ligado':s.includes('…')?'A ligar':session?'Ver conta':'Conta'}))}
  function draw(){
-  el('sync').hidden=!!session?.demo;form.hidden=!!session;el('connected').hidden=!session;
-  el('identity').textContent=session?'Ligado · '+session.name:'Battle League · Beta. As contas e classificações da beta podem desaparecer. Usa uma palavra-passe exclusiva. A aventura fica neste dispositivo.';
+  el('sync').hidden=!!session?.demo;el('previous').hidden=!cloud56||!(session?.revision>1);form.hidden=!!session;el('connected').hidden=!session;
+  el('identity').textContent=session?'Ligado · '+session.name:cloud56?'Nuvem · Teste separado da beta. Cria uma conta com uma palavra-passe exclusiva. Manténs a aventura local até escolheres uma gravação.':'Battle League · Beta. As contas e classificações da beta podem desaparecer. Usa uma palavra-passe exclusiva. A aventura fica neste dispositivo.';
   el('choices').replaceChildren();
  }
- async function request(path,data,auth=session){
-  const r=await fetch(base+'/api/'+path,{method:data?'POST':'GET',credentials:'omit',cache:'no-store',redirect:'error',
+ async function request(path,data,auth=session,origin=base){
+  const r=await fetch(origin+'/api/'+path,{method:data?'POST':'GET',credentials:'omit',cache:'no-store',redirect:'error',
    headers:{...(auth?{Authorization:'Bearer '+auth.token}:{}),...(data?{'Content-Type':'application/json'}:{})},
-   body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(30000)});
+   body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(cloud56?60000:30000)});
   const j=await r.json();
   if(!r.ok){
    if(r.status===401&&auth===session&&session){session=null;await record(null);draw()}
@@ -68,6 +70,7 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
    await run(()=>upload(session.revision));
   },2400);
  }
+ window.addEventListener('online',()=>{if(session?.revision&&!session.conflict)schedule()});
  function backup(raw){localStorage.setItem(key+'-archive54-'+crypto.randomUUID(),JSON.stringify(raw))}
  async function upload(revision){
   if(profiles.read().active!==id)throw Error('Mudaste de treinador. Reabre o jogo.');
@@ -94,20 +97,39 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
    status('Primeira ligação · '+here.trainerProfile.name);
    choose('Guardar esta aventura na nuvem',()=>{backup(local());return upload(0)});return}
   if(JSON.stringify(there)===JSON.stringify(here)){
-   session={...session,revision:remote.revision,last:JSON.stringify(here),conflict:false};await record(session);status('Sincronizado · revisão '+remote.revision);return
+   session={...session,revision:remote.revision,last:JSON.stringify(here),conflict:false};await record(session);draw();status('Sincronizado · revisão '+remote.revision);return
   }
-  if(session.revision===remote.revision&&!session.conflict)return upload(remote.revision);
+  if(session.revision===remote.revision&&!session.conflict&&session.last===JSON.stringify(there))return upload(remote.revision);
   session.conflict=true;await record(session);
   const describe=s=>s?.trainerProfile?s.trainerProfile.name+' · '+s.owned.length+' Pokémon · '+s.credits+' ¥':'Sem perfil';
   status('Dispositivo · '+describe(here)+'\nNuvem · '+describe(there)+'\n'+new Date(remote.updated).toLocaleString('pt-PT'));
   choose('Usar nuvem e arquivar progresso local',async()=>{
-   if(JSON.stringify(here)!==JSON.stringify(local()))throw Error('A gravação local mudou. Compara de novo.');
+   await guard(here,remote.revision);
    if(here)backup(here);
    const raw=JSON.stringify(there);
    localStorage.setItem(key,raw);await record({...session,revision:remote.revision,last:raw,conflict:false});reload();
   });
-  if(here?.trainerProfile)choose('Usar dispositivo e arquivar nuvem',()=>{backup(there);return upload(remote.revision)});
+  if(here?.trainerProfile)choose('Usar dispositivo e arquivar nuvem',async()=>{await guard(here,remote.revision);backup(there);return upload(remote.revision)});
  }
+ async function guard(here,revision){
+  const fresh=await request('adventure');
+  if(fresh.revision!==revision||profiles.read().active!==id||(await record())?.token!==session?.token||JSON.stringify(here)!==JSON.stringify(local()))throw Error('A gravação mudou. Compara de novo.');
+ }
+ el('previous').onclick=()=>run(async()=>{
+  const here=local(),latest=await request('adventure'),prior=await request('adventure/previous');
+  if(!prior.snapshot||prior.revision+1!==latest.revision)throw Error('Versão anterior indisponível. Volta a sincronizar.');
+  el('choices').replaceChildren();
+  status('Revisão '+prior.revision+' · '+prior.snapshot.trainerProfile.name+' · '+prior.snapshot.owned.length+' Pokémon · '+prior.snapshot.credits+' ¥');
+  choose('Restaurar e arquivar as gravações atuais',async()=>{
+   await guard(here,latest.revision);
+   if(here)backup(here);backup(latest.snapshot);
+   const raw=JSON.stringify(prior.snapshot);
+   const r=await request('adventure',{snapshot:prior.snapshot,revision:latest.revision});
+   if(JSON.stringify(local())!==JSON.stringify(here)||profiles.read().active!==id||(await record())?.token!==session.token)throw Error('Nuvem restaurada. A gravação local mudou e foi mantida.');
+   localStorage.setItem(key,raw);await record({...session,revision:r.revision,last:raw,conflict:false});reload();
+  });
+  choose('Cancelar',compare);
+ });
  dialog.oncancel=e=>{if(busy)e.preventDefault()};el('dismiss').onclick=()=>{if(!busy)dialog.close()};
  dialog.onclose=()=>{fields.password.value=fields.code.value='';el('code').textContent='';if(session&&launch&&!busy){const fn=launch;launch=null;fn()}};
  el('recover').onclick=()=>{
@@ -122,9 +144,9 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
   const name=fields.name.value.trim(),password=fields.password.value,code=fields.code.value;
   fields.password.value=fields.code.value='';
   if(blocked)throw Error('Ativa o armazenamento do dispositivo antes de continuar.');
-  const health=await fetch(base+'/health',{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000)});
+  const health=await fetch(base+'/health',{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(cloud56?60000:30000)});
   const info=await health.json();
-  if(!health.ok||!info.ok||(!info.demo&&!info.cloud))throw Error('A League está indisponível. Podes jogar localmente.');
+  if(!health.ok||!info.ok||(cloud56?(!info.cloud||info.demo):(!info.demo&&!info.cloud)))throw Error('A League está indisponível. Podes jogar localmente.');
   const r=await request(action,{name,password,...(reset?{code}:{})},null);
   if(r.recoveryCode)el('code').textContent='Guarda este código de recuperação em segurança. '+r.recoveryCode;
   if(reset){el('recover').click();status('Palavra-passe alterada. Volta a entrar.');return}
@@ -142,6 +164,7 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
   if(session)await run(async()=>{if(session.demo)await request('state');await compare()});
  }
  /* DIRECT54 */
- window.Arena54={open,changed:schedule,league:next=>next(),credentials:connectLeague,expired:expireLeague};
+ if(cloud56){dialog.querySelector('header small').textContent='NUVEM / TESTE 56'}
+ window.Arena54={open,changed:schedule,league:async next=>{await ready;if(cloud56&&!session)return open(next);next()},credentials:connectLeague,expired:expireLeague};
  ready.then(()=>{if(session?.revision)run(compare)});
 }

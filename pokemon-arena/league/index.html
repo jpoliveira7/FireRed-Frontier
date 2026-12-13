@@ -53,7 +53,7 @@ function selectedPokemon(preferred=0){
  if(mon)img($('selectedImage'),id);
  text('selectedTypes',mon?mon.type+' · '+players.size+' na coleção':'Sem Pokémon elegíveis');
 }
-const apiBase='https://pokemon-arena-league-beta.onrender.com';let arenaToken=null;function connect(){if(!logged||!arenaToken||socket&&socket.readyState<2)return;const s=new WebSocket(apiBase.replace(/^https:/,'wss:')+'/league-ws',['arena-v1','bearer.'+arenaToken]);socket=s;if(!offlineAt)text('connection','A ligar…');s.onopen=()=>{lastSync=Date.now();offlineAt=0;text('connection','Online')};s.onmessage=e=>{if(socket!==s||!logged)return;try{const m=JSON.parse(e.data);if(m.type==='state'){lastSync=Date.now();if(!busy)render(m)}if(m.type==='ack'&&!m.ok)message(m.error)}catch{}};s.onclose=()=>{if(socket===s){socket=null;offlineAt||=Date.now();clock55()}};s.onerror=()=>s.close()}
+let apiBase='https://pokemon-arena-league-beta.onrender.com';let arenaToken=null;function connect(){if(!logged||!arenaToken||socket&&socket.readyState<2)return;const s=new WebSocket(apiBase.replace(/^https:/,'wss:')+'/league-ws',['arena-v1','bearer.'+arenaToken]);socket=s;if(!offlineAt)text('connection','A ligar…');s.onopen=()=>{lastSync=Date.now();offlineAt=0;text('connection','Online')};s.onmessage=e=>{if(socket!==s||!logged)return;try{const m=JSON.parse(e.data);if(m.type==='state'){lastSync=Date.now();if(!busy)render(m)}if(m.type==='ack'&&!m.ok)message(m.error)}catch{}};s.onclose=()=>{if(socket===s){socket=null;offlineAt||=Date.now();clock55()}};s.onerror=()=>s.close()}
 async function api(path,data){const headers={};if(arenaToken)headers.Authorization='Bearer '+arenaToken;if(data!==undefined)headers['Content-Type']='application/json';const r=await fetch(apiBase+'/api/'+path,{method:data===undefined?'GET':'POST',headers,credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(30000),...(data===undefined?{}:{body:JSON.stringify(data)})});let j;try{j=await r.json()}catch{throw Error('Servidor online indisponível. Tenta novamente.')}if(!r.ok){if(r.status===401){await parent.endLeague54?.(window,arenaToken);arenaToken=null;text('connecting54','A sessão terminou. Toca em Voltar a ligar.')}const e=Error(j.error||'Erro');e.status=r.status;throw e}if(path==='logout'){await parent.endLeague54?.(window,arenaToken);arenaToken=null}return j}
 let verifiedRevision=0,catalog={},rosterLoaded=false,rosterLoading=false,view=null,viewLoading=false,viewFailedFor=null;async function loadRoster(){
  if(rosterLoaded||rosterLoading)return;
@@ -111,7 +111,7 @@ async function enter54(){
   for(let attempt=0;attempt<2;attempt++){
    const auth=await waitFor(parent.leagueSession54?.(window));
    if(!auth)throw Error('Abre o modo Online no jogo.');
-   arenaToken=auth.token;party54=auth.party||[];owned54=auth.owned||[];trainer54=auth.trainer||'';
+   apiBase=auth.cloud56?'https://pokemon-arena-cloud56.onrender.com':'https://pokemon-arena-league-beta.onrender.com';arenaToken=auth.token;party54=auth.party||[];owned54=auth.owned||[];trainer54=auth.trainer||'';
    text('connecting54','A confirmar o treinador…');
    try{const state=await waitFor(api('state'));render(state);connect();return}
    catch(e){if(e.status!==401||attempt)throw e}

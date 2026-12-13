@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "55.0.1",
+  "version": "56.0.0",
   "game": "game.html",
-  "gameBlob": "66af5d778e2cb09de522c45793f88aabda28d4fb",
-  "gameVersion": "55.0.1",
-  "edition": "Battle League Revolution"
+  "gameBlob": "969830443bcefe962c8508f4af6e56ed55c8b7d2",
+  "gameVersion": "56.0.0",
+  "edition": "Cloud Revolution"
 }
