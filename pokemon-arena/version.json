@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "59.0.0",
+  "version": "59.0.1",
   "game": "game.html",
-  "gameBlob": "09ece149f97f23c680207decbee0b919aafb8bf1",
-  "gameVersion": "59.0.0",
-  "edition": "Combat Revolution"
+  "gameBlob": "675e4b7f87f6dcd57dc3969bb8126a66c54763aa",
+  "gameVersion": "59.0.1",
+  "edition": "Combat Stability"
 }
