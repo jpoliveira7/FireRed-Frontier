@@ -21,12 +21,12 @@ try{
   await p.addInitScript(()=>{localStorage.setItem('arena-legends-v1',JSON.stringify({owned:[1,4,7,25,133],xp:{},balls:220,trainerProfile:{name:'QA',createdAt:'2026-01-01'},quality:'low'}))});
   await p.goto(origin+'/game.html?qa=1',{waitUntil:'domcontentloaded'});
   try{await p.locator('#tgSubmit').click({timeout:30000});}catch(e){console.error('Startup errors:',errors);await p.screenshot({path:out+'/startup-failure-'+width+'.png'}).catch(()=>{});throw e;}
-  await p.locator('.rewardMenu281').waitFor();
-  assert.equal(await p.locator('.r422DailyWeek article').count(),7);
+  await p.locator('#modal.prizes541 .club541').waitFor();
+  assert.equal(await p.locator('.club541 .rWeek .rDay').count(),7);
   await p.locator('[data-rewardtab281="pass"]').click();
-  for(let page=0;page<5;page++){const levels=await p.locator('.r422PassRoad article > span:first-child').allTextContents();assert.deepEqual(levels.map(Number),Array.from({length:10},(_,i)=>page*10+i+1));if(page<4)await p.locator('#passNext386').click();}assert.equal(await p.locator('#passNext386').isDisabled(),true);
+  for(let page=0;page<10;page++){const levels=await p.locator('.club541 .rRoad .rTask > b:first-of-type').allTextContents();assert.deepEqual(levels.map(t=>Number(t.replace(/^Nv\. /,''))),Array.from({length:5},(_,i)=>page*5+i+1));if(page<9)await p.locator('#passNext386').click();}assert.equal(await p.locator('#passNext386').isDisabled(),true);
   await p.locator('[data-rewardtab281="missions"]').click();
-  assert.equal(await p.locator('.rewardTask281').count(),4);
+  assert.equal(await p.locator('.club541 .rBody .rTask').count(),4);
   await p.locator('[data-rewardtab281="daily"]').click();
   await p.screenshot({path:out+'/rewards-'+width+'.png'});
   await p.locator('#rewardClose28').click();
@@ -76,7 +76,7 @@ try{
    assert.equal(await p.locator('.portalHero422 h2').innerText(),name);
    assert.equal(await p.locator('[data-banner22]').count(),1);
   }
-  await p.locator('#summonClose22').click();await p.locator('#dexBtn').click();await p.locator('#roster button[data-id]').first().waitFor();assert.deepEqual((await p.locator('#roster button[data-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.id)))).sort((a,b)=>a-b),expectedRoster);await p.locator('#back').click();await p.locator('#arenaPlay240').click();assert.deepEqual((await p.locator('#modes button[data-mode]').evaluateAll(bs=>bs.map(b=>b.dataset.mode))).sort(),['ranked339','story460','survival','training']);await p.locator('#arenaModesClose240').click();await p.locator('#arenaQuickRank451').click();await p.locator('#rankClose339').waitFor();await p.locator('#rankClose339').click();
+  await p.locator('#summonClose22').click();await p.locator('#dexBtn').click();await p.locator('#roster button[data-id]').first().waitFor();assert.deepEqual((await p.locator('#roster button[data-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.id)))).sort((a,b)=>a-b),expectedRoster);await p.locator('#back').click();await p.locator('#arenaPlay240').click();assert.deepEqual((await p.locator('#modes button[data-mode]').evaluateAll(bs=>bs.map(b=>b.dataset.mode))).sort(),['online54','ranked339','story460','survival','training']);await p.locator('#arenaModesClose240').click();await p.locator('#arenaQuickRank451').click();await p.locator('#rankClose339').waitFor();assert.equal(await p.locator('.rpRanks > div').count(),7);await p.locator('#rpRules581').click();await p.locator('#rpRulesPanel581').waitFor();await p.locator('#rpRulesClose581').click();assert.equal(await p.locator('#rpRulesPanel581').isVisible(),false);await p.locator('#rankClose339').click();
   assert.equal(await p.locator('#arenaPlay240').isVisible(),true);
   assert.equal(errors.length,0,errors.join('; '));
   console.log('V28.1 menu smoke '+width+'x'+height+' PASS');
