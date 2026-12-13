@@ -6,9 +6,11 @@ from contextlib import ExitStack
 site=Path(__file__).resolve().parents[1]/'pokemon-arena'
 origin='https://pokemon-arena-legends.onrender.com'
 errors=[]
+demo=os.getenv('TEST_DEMO')=='1'
+requests=[]
 with ExitStack() as stack:
  temp=stack.enter_context(tempfile.TemporaryDirectory())
- api=subprocess.Popen(['node','server.mjs'],cwd=os.environ['LEAGUE_DIR'],env={**os.environ,'DB_PATH':temp+'/qa.sqlite','NODE_ENV':'test','PORT':'8198','LEAGUE_DEMO':'0'})
+ api=subprocess.Popen(['node','server.mjs'],cwd=os.environ['LEAGUE_DIR'],env={**os.environ,'DB_PATH':temp+'/qa.sqlite','NODE_ENV':'test','PORT':'8198','LEAGUE_DEMO':'1' if demo else '0'})
  stack.callback(api.wait);stack.callback(api.terminate)
  server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(site)))
  threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -17,6 +19,7 @@ with ExitStack() as stack:
  def route(r):
   req=r.request
   if not req.url.startswith('https://pokemon-arena-league-beta.onrender.com/'):return r.abort()
+  requests.append(req.url)
   headers={'origin':origin,'content-type':'application/json','Authorization':req.headers.get('authorization','')}
   q=urllib.request.Request('http://127.0.0.1:8198/'+req.url.split('.com/')[1],data=req.post_data_buffer,headers=headers)
   try:response=urllib.request.urlopen(q)
@@ -36,15 +39,19 @@ with ExitStack() as stack:
  def auth(f,action):
   click(f,'#acNew52');f.locator('#credentials54 input[name=password]').fill('local-only-pass54')
   click(f,'button[value='+action+']')
-  f.locator('#choices54 button').first.wait_for()
+  f.locator('#exit54' if demo else '#choices54 button').first.wait_for()
  def lobby(f):
   click(f,'#tgSubmit')
   click(f,'#modal header button')
   f.locator('[data-go=arenaPlay240]').wait_for()
  t,f=device(500);auth(f,'register')
  code=f.locator('#code54').inner_text().split()[-1];assert len(code)==48
- click(f,'#choices54 button')
- f.get_by_text('Sincronizado · revisão 1').wait_for()
+ if demo:
+  assert not f.locator('#sync54').is_visible()
+  f.get_by_text('Beta temporária',exact=False).wait_for()
+ else:
+  click(f,'#choices54 button')
+  f.get_by_text('Sincronizado · revisão 1').wait_for()
  click(f,'#dismiss54')
  t.reload()
  lobby(f)
@@ -67,6 +74,13 @@ with ExitStack() as stack:
  t.wait_for_timeout(300);t.screenshot(path='/tmp/league54.png')
  t.set_viewport_size(dict(width=852,height=393));t.wait_for_timeout(300);t.screenshot(path='/tmp/leagueLand.png')
  click(league,'#returnGame')
+ if demo:
+  assert not errors,errors
+  assert not any('/api/adventure' in url for url in requests)
+  assert t.evaluate("JSON.parse(localStorage['arena-legends-v1']).credits")==500
+  print('PASS beta login, local progress, reload, layout, League SSO without cloud requests')
+  browser.close()
+  raise SystemExit(0)
  t2,f2=device(77);auth(f2,'login')
  click(f2,'#choices54 button');t2.wait_for_timeout(1100)
  assert t2.evaluate("JSON.parse(localStorage['arena-legends-v1']).credits")==500

@@ -6319,8 +6319,8 @@ function installAccount54({id,key,profiles,readParty,ensureLocal,reload}){
  const ready=record().then(v=>{session=v}).catch(()=>{blocked=true});
  function status(s){el('status').textContent=s;window.dispatchEvent(new CustomEvent('cloud54',{detail:session?.conflict?'Conflito':s.startsWith('Sincronizado')?'Ligado':s.includes('…')?'A ligar':session?'Ver conta':'Conta'}))}
  function draw(){
-  form.hidden=!!session;el('connected').hidden=!session;
-  el('identity').textContent=session?'Ligado · '+session.name:'Usa a tua conta da League ou cria uma para este treinador. A aventura local é preservada.';
+  el('sync').hidden=!!session?.demo;form.hidden=!!session;el('connected').hidden=!session;
+  el('identity').textContent=session?'Ligado · '+session.name:'Battle League · Beta. As contas e classificações da beta podem desaparecer. Usa uma palavra-passe exclusiva. A aventura fica neste dispositivo.';
   el('choices').replaceChildren();
  }
  async function request(path,data,auth=session){
@@ -6362,6 +6362,10 @@ function installAccount54({id,key,profiles,readParty,ensureLocal,reload}){
  }
  function choose(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=()=>run(fn);el('choices').append(b)}
  async function compare(){
+  if(session?.demo){
+   status('Beta temporária · A aventura está guardada apenas neste dispositivo.');
+   return;
+  }
   if((await record())?.token!==session.token)throw Error('Sessão alterada. Volta a entrar.');
   const remote=await request('adventure'),here=local(),there=remote.snapshot;
   el('choices').replaceChildren();
@@ -6393,28 +6397,28 @@ function installAccount54({id,key,profiles,readParty,ensureLocal,reload}){
   fields.password.autocomplete=reset?'new-password':'current-password';
  };
  form.onsubmit=e=>{e.preventDefault();run(async()=>{
-  const action=reset?'reset-password':e.submitter.value;
+  const action=reset?'reset-password':(e.submitter?.value||'login');
   const name=fields.name.value.trim(),password=fields.password.value,code=fields.code.value;
   fields.password.value=fields.code.value='';
   if(blocked)throw Error('Ativa o armazenamento do dispositivo antes de continuar.');
   const health=await fetch(base+'/health',{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000)});
   const info=await health.json();
-  if(!health.ok||info.demo||!info.cloud)throw Error('A League está em demonstração. A sincronização aguarda um servidor permanente. Podes jogar localmente.');
+  if(!health.ok||!info.ok||(!info.demo&&!info.cloud))throw Error('A League está indisponível. Podes jogar localmente.');
   const r=await request(action,{name,password,...(reset?{code}:{})},null);
   if(r.recoveryCode)el('code').textContent='Guarda este código de recuperação em segurança. '+r.recoveryCode;
   if(reset){el('recover').click();status('Palavra-passe alterada. Volta a entrar.');return}
   if(!/^[a-f0-9]{64}$/.test(r.arenaToken)||!r.profile?.name)throw Error('Sessão inválida.');
-  const nextSession={name:r.profile.name,token:r.arenaToken};await record(nextSession);session=nextSession;
+  const nextSession={name:r.profile.name,token:r.arenaToken,demo:!!info.demo};await record(nextSession);session=nextSession;
   ensureLocal(session.name);draw();await compare();
   if(launch&&!r.recoveryCode&&!el('choices').children.length){const next=launch;launch=null;dialog.close();next()}
  })};
  el('sync').onclick=()=>run(compare);
- el('exit').onclick=()=>run(async()=>{await request('logout',{});await record(null);session=null;launch=null;draw();status('Sessão terminada.')});
+ el('exit').onclick=()=>run(async()=>{try{await request('logout',{})}finally{await record(null);session=null;launch=null;draw();status('Sessão terminada neste dispositivo.')}});
  async function open(next){
   await ready;launch=next;draw();status(blocked?'Armazenamento indisponível.':'');
   if(!session)fields.name.value=local()?.trainerProfile?.name||'';
   if(!dialog.open)dialog.showModal();
-  if(session)await run(compare);
+  if(session)await run(async()=>{if(session.demo)await request('state');await compare()});
  }
  window.Arena54={
   open,changed:schedule,
