@@ -11,7 +11,7 @@ export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,
  if(dodge>0){notice('ESQUIVA','good',.45);}
  else if(miss)notice('ATAQUE FALHADO','good',1.1);
  else if(guard>0){const perfect=perfectGuard(guard,profile.label==='Treino');notice(perfect?'DEFESA PERFEITA':'DEFESA','good',1.2);cue('BLOQUEADO');superCharge=clamp(superCharge+(perfect?28:12),0,100);if(perfect)counterReady=1.8;}
- else if(enemyDamage===0){cue('IMUNE');notice('SEM EFEITO','good',1.1);}else{actual=true;const n=Math.max(1,Math.round(enemyDamage*profile.damage*(a.power||1)));pHP=Math.max(0,pHP-n);playerStun=.42;hitStop=Math.max(hitStop,a.kind==='power'?.085:a.kind==='quick'?.04:.06);damage(before-pHP,'player');notice('GOLPE RECEBIDO','warn',1);beep(95,.16,'triangle',.08);}
+ else if(enemyDamage===0){cue('IMUNE');notice('SEM EFEITO','good',1.1);}else{actual=true;const n=Math.max(1,Math.round(enemyDamage*profile.damage*(a.power||1)));pHP=Math.max(0,pHP-n);playerStun=.42;hitStop=Math.max(hitStop,a.kind==='power'?.040:a.kind==='quick'?.018:.028);damage(before-pHP,'player');notice('GOLPE RECEBIDO','warn',1);beep(95,.16,'triangle',.08);}
  fx.push({loss:before-pHP,maxHP:playerMaxHP,blocked:guard>0&&dodge<=0&&!miss,defender:'player',melee:a.kind==='melee',fromX:ox,fromZ:oz,kind:actual?'enemy':'miss',type:a.moveType,x:player.x,z:player.z,t:0,dur:.68,actual});
  }
  if(enemyStun>0){enemyAttack=null;enemy.speed=0;enemy.mode='idle';nextEnemy=Math.max(nextEnemy,elapsed+profile.recovery+.45);return {enemyAttack,nextEnemy,pHP,superCharge,hitStop,playerStun,counterReady};}
