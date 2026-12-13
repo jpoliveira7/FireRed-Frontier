@@ -40,3 +40,6 @@ Browser smoke test added for Chromium in portrait 393×852 and landscape 852×39
 
 ## PostgreSQL integration (staging)
 A separate asynchronous PostgreSQL server entry point preserves the SQLite beta while the new backend is validated. It uses a dedicated session, private schema, verified TLS (except loopback test), and an advisory lock to prevent concurrent writers. Render must not switch to this entry point until PostgreSQL and browser tests pass and the dedicated role is securely configured. Existing disposable beta accounts are not automatically imported. No production cutover has occurred.
+
+## Legends in-app transport
+The static Legends client runs its own same-origin UI and connects to the league API using short-lived-in-client-memory bearer authentication (server session expiration unchanged), explicit CORS origin allowlist and authenticated WebSocket subprotocol. Standalone cookie authentication is preserved. No editable local save data is accepted as competitive ownership or rewards. Account and economy migration are not yet implemented. Run `node --test arena-transport.test.mjs` plus the existing tests before production.
