@@ -1,0 +1,52 @@
+:host{position:absolute;inset:0;display:grid;grid-template-rows:46px minmax(0,1fr) 58px;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:radial-gradient(ellipse at 5% 10%,#193956,transparent 58%),#081523;color:#fff;font:650 14px/1.18 system-ui;isolation:isolate}
+*{box-sizing:border-box;min-width:0;min-height:0}
+header,nav,button,section,main,.primary,.modes{display:grid;gap:8px}
+header{grid-template-columns:1fr auto repeat(3,44px);align-items:center}
+button{border:1px solid #97c5eb40;border-radius:16px;background:linear-gradient(155deg,#25415a,#122338);box-shadow:inset 0 1px #ffffff18,0 3px 4px #0002;color:inherit;font:inherit;grid-template-columns:auto 1fr;align-items:center;text-align:left;padding:5px 10px;transition:filter .14s;touch-action:manipulation;cursor:pointer}
+button:active{filter:brightness(1.35)}
+button:focus-visible{outline:2px solid #ffd47c}
+[hidden]{display:none}
+svg{width:23px;height:23px;color:#ffda8f}
+header button{height:100%;padding:5px;gap:4px;justify-items:center;font-size:12px}
+header button:not(:first-child){grid-template-columns:1fr}
+header button:not(:first-child) span{display:none}header button[data-go=account] span{display:block;font-size:10px}header button[data-go=account]{gap:0;padding:2px}
+header b{font-size:13px;color:#ffda8f}
+main{grid-template-rows:minmax(0,1fr) clamp(284px,39dvh,350px);gap:10px}
+.scene{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;padding:17px;border:1px solid #a9eaff63;background:linear-gradient(#04122f96,transparent 54%,#061329cc),url('forest-223.jpg') center/cover}
+.scene i{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff6ba 1px,transparent 2px) 5% 45%/89px 119px,radial-gradient(ellipse at center,#7df2ff70,transparent 64%);animation:glow 8s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.33}to{opacity:.86}}
+.scene strong{display:block;font:italic 900 23px/1.3 system-ui;letter-spacing:-.7px}
+.scene small{letter-spacing:3px;color:#abfff2}
+.scene button:first-of-type{position:absolute;bottom:8px;left:10px;min-height:44px;background:#071c30eb}
+.scene button:last-child{position:absolute;right:10px;top:10px;font-size:12px;min-height:44px}
+img{position:absolute;inset:15% 5% 11%;width:90%;height:74%;object-fit:contain;filter:drop-shadow(0 10px 12px #04132890)}
+#lead{font-weight:750}
+section{grid-template-rows:1.15fr 2fr 1fr .85fr}
+.primary,.modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.primary button{font-size:19px;font-weight:850;background:linear-gradient(115deg,#72579d,#392966)}
+.primary button:first-child{background:linear-gradient(120deg,#ffdf88,#ffad44);color:#182537;box-shadow:inset 0 -3px #a66323}
+.primary button:first-child svg{color:inherit}
+small{display:block;font-size:12px;font-weight:550;opacity:.85}
+.modes button:first-child{background:linear-gradient(135deg,#137775,#124258)}
+.modes button:last-child{background:linear-gradient(135deg,#593849,#302943)}
+section>button{grid-template-columns:auto 1fr auto}
+progress{width:26vw;accent-color:#66f3c8}
+nav{grid-template-columns:repeat(5,1fr);gap:3px;border:1px solid #98d7ff32;background:#132a40;border-radius:18px}
+nav button{display:flex;flex-direction:column;justify-content:center;gap:3px;font-size:12px;background:none;border:0;box-shadow:none;padding:2px}
+@media(orientation:landscape){
+ :host{grid-template-rows:44px 1fr 48px;gap:6px;padding-block:5px max(5px,env(safe-area-inset-bottom))}
+ main{grid-template-columns:4fr 6fr;grid-template-rows:1fr}
+ section,.primary,.modes{gap:4px}
+ nav button{flex-direction:row;gap:7px}
+ .scene strong{font-size:18px}
+ .scene button:last-child{top:auto;bottom:55px}
+ .scene{padding:10px}
+ progress{width:12vw}
+}
+@media(max-height:680px) and (orientation:portrait){
+ :host{gap:5px;grid-template-rows:44px 1fr 49px}
+ .scene strong{font-size:18px}
+ .scene{padding:9px}
+}
+@media(prefers-reduced-motion:reduce){.scene i{animation:none}}
+:host([eco]) i{animation:none}

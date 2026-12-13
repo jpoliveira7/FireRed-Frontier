@@ -15,7 +15,7 @@ function ready(id,s){let a=byId(id);return !!a&&(s.storyProgress?.chapter??0)>=a
 function visit(s,id){if(!ready(id,s))return false;let p=normalize(s);if(!p.visited.includes(id))p.visited.push(id);return true}
 function clue(s,id,i){if(!ready(id,s)||![0,1].includes(i))return false;let p=normalize(s);if(!p.visited.includes(id)||p.clues[id].includes(i))return false;p.clues[id].push(i);return true}
 function clueCount(s,id){return s.adventure?.clues?.[id]?.length||0}
-function supply(s,id){if(!ready(id,s)||clueCount(s,id)!==2)return false;let p=normalize(s);if(p.supplies.includes(id))return false;p.supplies.push(id);s.credits+=byId(id).reward;s.balls=Math.min(999,(s.balls||0)+2);return true}
+function supply(s,id){if(!ready(id,s)||clueCount(s,id)!==2)return false;let p=normalize(s);if(p.supplies.includes(id))return false;p.supplies.push(id);s.credits+=byId(id).reward;s.balls=Math.min(999999999,(s.balls||0)+2);return true}
 function canFight(s,id){let a=byId(id);return !!a&&s.storyProgress?.chapter===a.chapter&&s.storyProgress.seen.includes(a.chapter)&&!s.storyProgress.wins.includes(a.chapter)&&clueCount(s,id)===2}
 function layout(id){let a=byId(id);if(!a)return null;return {special:id,theme:a.theme,route:false,solids:a.solids.map(b=>({...b})),grass:id==='a4'?[{x:32,y:245,w:110,h:80},{x:338,y:245,w:110,h:80}]:[],points:[...a.cluePoints.map(([x,y],i)=>({id:'clue'+i,x,y,label:a.clues[i]})),{id:'event',x:a.boss[0],y:a.boss[1],label:'Encontro da história'},{id:'supply',x:240,y:305,label:'Provisões'},{id:'exit0',x:240,y:393,label:'Regressar',target:a.parent},...(id==='a4'?[{id:'safari',x:390,y:330,label:'Encontro Safari'}]:[])]}}
 return {sites,byId,forChapter,normalize,ready,visit,clue,clueCount,supply,canFight,layout}

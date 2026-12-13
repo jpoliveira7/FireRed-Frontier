@@ -1,6 +1,6 @@
 'use strict';
-const VERSION='53.0.3',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
-const RELEASE_BLOB='44f9cf78834fd5bd6d247e387c2b6447228842af';
+const VERSION='54.0.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
+const RELEASE_BLOB='f40a175438544ac329913903c59bdf21e8a4b3bb';
 const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','arena-icon-v2-180.png','arena-icon-v2-192.png','arena-icon-v2-512.png','forest-223.jpg','intro-poster-4730.webp','battle/roster-v316.js?v=530100','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'];
 const urls=resources.map(p=>new URL(p,root).href);
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);

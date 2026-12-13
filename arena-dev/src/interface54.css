@@ -1,0 +1,49 @@
+@layer ui54{
+html,body{height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}
+#app #menu.on:has(arena-lobby){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;padding:0!important;overflow:hidden!important;display:block!important}
+#app #menu:has(arena-lobby)>:not(arena-lobby,#arenaModes240),#app #menu:has(#arenaModes240:not([hidden])) arena-lobby{display:none!important}
+#app #trainerGate:not([hidden]){position:absolute!important;inset:0!important;display:grid!important;grid-template-rows:auto minmax(0,1fr) auto auto!important;gap:8px!important;align-items:end!important;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))!important;background:#092039!important;overflow:hidden!important;z-index:500!important;isolation:isolate}
+#trainerGate .tgVideo425,#trainerGate .tgShade425{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;z-index:-2!important}
+#trainerGate .tgShade425{background:linear-gradient(#07173073,transparent 35%,#051428bf);z-index:-1!important}
+#trainerGate :is(.tgScene212,.tgIdentity212,.tgStats,.tgProgress425,.tgBrand,.tgHeader425 p,[hidden]){display:none!important}
+#trainerGate .tgHeader425{text-align:center;grid-row:1}
+#trainerGate h1{font:italic 950 32px/1 system-ui;letter-spacing:-1px;margin:0;color:#ffefcf}
+#trainerGate h1 span{display:block;font:800 13px/2 system-ui;letter-spacing:4px}
+#trainerGate .tgPanel{grid-row:3;display:grid;gap:9px;padding:14px;background:linear-gradient(130deg,#19374cf5,#09172af7);border:1px solid #8cc9df66;border-radius:22px}
+#trainerGate .tgWelcome425{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#trainerGate h2,#trainerGate p,#account54 h2{margin:0;overflow-wrap:anywhere}
+#trainerGate p{font-size:13px;color:#bed3e3}
+#trainerGate #tgForm,#trainerGate #tgField{display:grid;gap:5px;margin:0}
+#trainerGate #tgError:empty{display:none}
+#trainerGate :is(.acGate52,.tgQuick425){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#trainerGate .tgQuick425{grid-row:4;grid-template-columns:repeat(4,1fr)}
+#trainerGate svg{width:21px;height:21px;color:#ffda8f}
+#trainerGate button,#account54 button,#account54 input,#trainerGate input{display:grid;place-items:center;min-height:44px;background:linear-gradient(145deg,#25445f,#12243a);border:1px solid #aad7f539;border-radius:13px;padding:6px;color:#fff;font:650 14px/1.2 system-ui;box-shadow:none}
+#trainerGate .tgQuick425 button{font-size:12px!important;background:#102840!important;color:white!important}#trainerGate #tgEdit{width:72px!important;flex:none}
+#trainerGate #tgSubmit,#account54 button[value=login],#account54 #sync54{background:linear-gradient(120deg,#ffe999,#ffa947);color:#132133;font-size:16px;font-weight:800}
+#trainerGate input,#account54 input{background:#071425;width:100%;font-size:16px;user-select:text}
+#account54{width:min(94vw,420px);max-height:92dvh;background:linear-gradient(155deg,#1d4058,#091728 60%);color:white;border:1px solid #7db8d862;border-radius:24px;padding:18px;font:500 15px/1.4 system-ui}
+#account54[open]{display:flex;flex-direction:column}
+#account54::backdrop{background:#031226bb}
+#account54 header{display:flex;justify-content:space-between;align-items:center}
+#account54 small{color:#8ff4db;letter-spacing:2px}
+#account54 section{overflow:auto;overscroll-behavior:contain}
+#account54 :is(form,form div,#choices54,#connected54):not([hidden]){display:grid;gap:9px}
+#account54 form div,#account54 #connected54{grid-template-columns:1fr 1fr}
+#account54 button{min-width:44px}
+#account54 output{user-select:text;overflow-wrap:anywhere;color:#ffdb8d}
+#account54 #status54{white-space:pre-line}
+#account54 [hidden],#trainerGate [hidden]{display:none!important}
+#account54[aria-busy] button{pointer-events:none}
+#app #modal.consolemodal:has(>.consolebody){--tone:#193852;max-height:100%!important;overscroll-behavior:contain;background:radial-gradient(ellipse at 90% 0,var(--tone),transparent 62%),#071627!important}
+#app #modal:is(.missions,.story,.rewards28){--tone:#145852!important}
+#app #modal:is(.academy,.summon22,.shop230){--tone:#4a356e!important}
+#app #modal>.consolebody{min-height:0!important;overscroll-behavior:contain}
+#app #modal>.consolehead{position:sticky!important;top:0;z-index:5}
+@media(orientation:landscape){
+ #app #trainerGate:not([hidden]){grid-template-columns:1fr 1.25fr!important;grid-template-rows:1fr auto!important;align-items:center!important}
+ #trainerGate .tgPanel{grid-area:1/2/3/3;gap:6px;padding:10px}
+ #trainerGate .tgQuick425{grid-area:2/1}
+ #trainerGate .tgWelcome425 p{display:none}
+}
+}
