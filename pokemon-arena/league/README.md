@@ -7,3 +7,6 @@ Ranked rewards require at least 10 damage dealt and three actions from each play
 
 ## WebSocket transport
 Run `npm install` in this directory before starting the server or running tests. State is pushed every 250ms via authenticated same-origin WebSocket; HTTP fallback polls once per second. The 3D game engine is still not integrated. WebSocket is a transport improvement, not a measured latency guarantee.
+
+## Roster and 3D preview
+All curated roster IDs are available in the independent league, using bounded competitive stats generated from the existing game's species attributes. No local inventory ownership check yet. A separate read-only 3D presentation adapter reuses the original arena renderer, animated models and behind-player camera director. It renders server snapshots only; the original local AI/simulation is not used. If a model or WebGL is unavailable, the HP/action interface remains playable. Movement, range, individual moves, type matchups, team switching and full engine authority are not yet integrated. Some models require assets outside this repository; the preview has not been validated on iPhone.
