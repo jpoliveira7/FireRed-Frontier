@@ -14,7 +14,7 @@ if '/* START54 */' not in s:
  s=s.replace('id="acNew52">Criar nova conta','id="acNew52">Conta online')
  s=s.replace("el('acNew52').onclick=()=>showAccounts52('new')","el('acNew52').onclick=()=>window.Arena54.open()")
  s=s.replace("body.append(make('p','Escolhe uma conta.", "body.append(btn('Criar perfil local',()=>showAccounts52('new')));body.append(make('p','Escolhe uma conta.")
- s=s.replace('54.1.0','54.1.1')
+ s=s.replace('54.1.1','54.1.2')
 code=(src/'account54.js').read_text().replace('/* DIRECT54 */',(src/'direct54.js').read_text())+(src/'lobby54.js').read_text().replace('/* LOBBY54 */',(src/'lobby54.css').read_text())+"""
  installAccount54({id:arenaProfileId52,profiles:ArenaLocalProfiles52,key:ArenaLocalProfiles52.key(arenaProfileId52),readParty:activeParty316,
  readOwned:()=>activeOwned316().map(id=>({id,lv:level(id),type:byId(id).t})),
@@ -27,12 +27,12 @@ s=re.sub('<style id="ui54">.*?</style>',lambda m:'<style id="ui54">'+(src/'inter
 a=s.index("let rewardTab281=")
 b=s.index("function resetConfirm28()",a)
 s=s[:a]+(src/'rewards541.js').read_text().strip()+'\n'+s[b:]
-game.write_text(s.replace('54.1.0','54.1.1'))
+game.write_text(s.replace('54.1.1','54.1.2'))
 v=site/'version.json'
 meta=json.loads(v.read_text())
 blob=subprocess.check_output(['git','hash-object',str(game)],text=True).strip()
 for f in ['index.html','sw.js']:
  p=site/f
- p.write_text(p.read_text().replace(meta['gameBlob'],blob).replace('54.1.0','54.1.1'))
-meta.update(version='54.1.1',gameVersion='54.1.1',gameBlob=blob,edition='Unified Premium Edition')
+ p.write_text(p.read_text().replace(meta['gameBlob'],blob).replace('54.1.1','54.1.2'))
+meta.update(version='54.1.2',gameVersion='54.1.2',gameBlob=blob,edition='Unified Premium Edition')
 v.write_text(json.dumps(meta,indent=2)+'\n')
