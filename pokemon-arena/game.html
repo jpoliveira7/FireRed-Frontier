@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="53.0.2"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer mode481,fixed48,lobby420,aurora;
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="53.0.3"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer fixedLobby5303,mode481,fixed48,lobby420,aurora;
 @layer mode481{
 #app #arenaModes240 #modes button[data-mode]{display:grid!important;grid-template-columns:60% 40%!important;grid-template-rows:auto auto!important;align-content:center!important;align-items:center!important;justify-items:start!important;gap:8px 0!important;padding:0 0 0 clamp(14px,4vw,25px)!important;text-align:left!important;border-radius:18px!important;box-shadow:inset 3px 0 var(--tileTint)!important;background:radial-gradient(ellipse at 86% 60%,var(--tileTint),transparent 61%),linear-gradient(112deg,#11273b,#0c192c)!important}
 #app #arenaModes240 #modes button[data-mode] .modecopy{grid-area:1/1!important;display:block!important;position:static!important;padding:0!important;margin:0!important;align-self:end!important;width:100%!important;max-width:none!important;transform:none!important;font-size:clamp(16px,5vw,25px)!important;line-height:1.13!important}
@@ -7400,4 +7400,36 @@ html,body,#app{height:100%!important;min-height:0!important}
 #app #menu.arena240.arena259.lobby420.on button:active{transform:none!important}
 #app #menu.arena240.arena259.lobby420.on #lobbyArt .showcase img{animation:none!important;transform:none!important}
 </style>
+<style id="fixedLobby5303">@layer fixedLobby5303{
+#app #menu.arena240.arena259.lobby420.on,#app #menu.arena240.arena259.lobby420.on *,#app #menu.arena240.arena259.lobby420.on::before,#app #menu.arena240.arena259.lobby420.on::after,#app #menu.arena240.arena259.lobby420.on *::before,#app #menu.arena240.arena259.lobby420.on *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+#app #menu.arena240.arena259.lobby420.on button:active{transform:none!important;filter:none!important}
+@media (orientation:portrait){
+#app #menu.arena240.arena259.lobby420.on{--head53:48px;--nav53:56px;--play53:clamp(44px,7.3dvh,60px);--quick53:clamp(44px,6.8dvh,54px);--dex53:clamp(44px,7dvh,54px);--mission53:44px;--gap53:6px;--content53:calc(var(--play53) + 13px + var(--quick53) + var(--quick53) + var(--gap53) + var(--dex53) + var(--mission53) + 4 * var(--gap53) + 4px);position:absolute!important;inset:0!important;height:100%!important;width:100%!important;max-height:100%!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:var(--head53) minmax(0,1fr) calc(var(--content53) + var(--nav53) + var(--gap53))!important;align-content:stretch!important;align-items:stretch!important;justify-content:stretch!important;gap:8px!important;overflow:hidden!important;overflow:clip!important;overscroll-behavior:none!important;padding:8px 12px!important}
+#app #menu.arena240.arena259.lobby420.on .topright{grid-area:1/1!important;height:var(--head53)!important}
+#app #menu.arena240.arena259.lobby420.on .lobbyhero.arena240Stage{grid-area:2/1!important;height:100%!important;min-height:0!important;max-height:100%!important;align-self:stretch!important}
+#app #menu.arena240.arena259.lobby420.on .lobbycontent.arena240Dock{grid-area:3/1!important;display:grid!important;grid-template-rows:var(--content53) var(--nav53)!important;height:100%!important;min-height:0!important;max-height:none!important;gap:var(--gap53)!important;overflow:hidden!important;overflow:clip!important;overscroll-behavior:none!important}
+#app #menu.arena240.arena259.lobby420.on .arena259Scroll{grid-row:1!important;display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important;grid-template-areas:"battle summon" "title title" "modes modes" "dex dex" "mission mission"!important;grid-template-rows:var(--play53) 13px calc(2 * var(--quick53) + var(--gap53)) var(--dex53) var(--mission53)!important;align-content:start!important;align-items:stretch!important;justify-content:stretch!important;height:100%!important;min-height:0!important;max-height:100%!important;gap:var(--gap53)!important;padding:2px 1px!important;margin:0!important;overflow:hidden!important;overflow:clip!important;overscroll-behavior:none!important;touch-action:none!important;-webkit-overflow-scrolling:auto!important}
+#app #menu.arena240.arena259.lobby420.on #arenaPlay240{grid-area:battle!important}
+#app #menu.arena240.arena259.lobby420.on #summonEntry22.arena240Summon{grid-area:summon!important}
+#app #menu.arena240.arena259.lobby420.on :is(#arenaPlay240,#summonEntry22.arena240Summon){height:100%!important;min-height:0!important;max-height:100%!important;padding:5px 10px!important}
+#app #menu.arena240.arena259.lobby420.on .l420ModeTitle{grid-area:title!important;padding:0 3px!important;min-height:0!important}
+#app #menu.arena240.arena259.lobby420.on .arena259Modes{grid-area:modes!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:var(--gap53)!important;height:100%!important;min-height:0!important;align-content:stretch!important}
+#app #menu.arena240.arena259.lobby420.on .arena259Modes button{display:grid!important;grid-template-columns:26px minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-content:center!important;justify-items:start!important;align-items:center!important;gap:2px 5px!important;height:100%!important;min-height:0!important;max-height:100%!important;padding:4px 7px!important;text-align:left!important}
+#app #menu.arena240.arena259.lobby420.on .arena259Modes .q259Icon{grid-area:1/1/3/2!important;width:26px!important;height:24px!important}
+#app #menu.arena240.arena259.lobby420.on .arena259Modes b{grid-area:1/2!important;font-size:11px!important;line-height:1.1!important;text-align:left!important}
+#app #menu.arena240.arena259.lobby420.on .arena259Modes small{grid-area:2/2!important;font-size:9px!important;line-height:1.1!important;white-space:normal!important;text-align:left!important}
+#app #menu.arena240.arena259.lobby420.on #continueJourney{grid-area:dex!important;height:100%!important;min-height:0!important;max-height:100%!important;padding:5px 10px!important}
+#app #menu.arena240.arena259.lobby420.on #lobbyMission{grid-area:mission!important;height:100%!important;min-height:0!important}
+#app #menu.arena240.arena259.lobby420.on #featuredMission{height:100%!important;min-height:0!important;max-height:100%!important;padding:4px 9px!important}
+#app #menu.arena240.arena259.lobby420.on .lobbyshortcuts{grid-row:2!important;height:var(--nav53)!important;min-height:0!important;max-height:100%!important;padding:3px!important}
+#app #menu.arena240.arena259.lobby420.on .lobbyshortcuts button{height:100%!important;min-height:0!important}
+}
+@media(orientation:portrait) and (max-height:620px){
+#app #menu.arena240.arena259.lobby420.on{--head53:44px;--nav53:48px;--gap53:4px;gap:5px!important;padding:5px 9px!important}
+#app #menu.arena240.arena259.lobby420.on .herocopy{inset:9px auto auto 10px!important}
+#app #menu.arena240.arena259.lobby420.on .arena240Lead{bottom:5px!important;padding:5px 9px!important}
+#app #menu.arena240.arena259.lobby420.on .arena240Lead strong{font-size:20px!important}
+#app #menu.arena240.arena259.lobby420.on #rewardEntry28{top:7px!important;right:7px!important;padding:4px!important}
+}
+}</style>
 </body></html>
