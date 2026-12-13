@@ -51,10 +51,10 @@ export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,
  let camera=[player.x-ux*radius+rx*side,height,player.z-uz*radius+rz*side],target=[mix(player.x,enemy.x,focus),aspect<.85&&!sequence?Math.max(.34,(height395(playerHeight)+height395(enemyHeight))*.18-.16*smooth((d-2)/6)):.94,mix(player.z,enemy.z,focus)],subjects=[player,enemy];
  if(!sequence||sequence.kind==='start'&&sceneShot?.u>=.74){
   const ph=actualHeight405(playerHeight),eh=actualHeight405(enemyHeight),wide=aspect>.9;
-  const back=Math.max(1.05,ph*(wide?1.98:1.52),playerWidth*(wide?.85:1.16))+.12*close;
-  const shoulder=Math.min(back*(wide?.58:.29),Math.max(.32,playerWidth*.54+d*.065));
-  const lift=Math.max(ph*1.12,eh*.62,.8)+Math.min(d,6)*.17;
-  const aim=Math.min(.56,Math.max(.32,.43+.2*(focus-.5)));
+  const back=Math.max(1.0,ph*(wide?1.88:1.42),playerWidth*(wide?.85:1.12))+.12*close;
+  const shoulder=Math.min(back*(wide?.60:.43),Math.max(.36,playerWidth*.58+d*.085));
+  const lift=Math.max(ph*1.15,eh*.68,.8)+Math.min(d,6)*.15;
+  const aim=Math.min(.60,Math.max(.37,.48+.2*(focus-.5)));
   const sway=reduceMotion?0:clamp(side-2.65-.65*close,-.35,.35)*.19;
   camera=[player.x-ux*back+rx*(shoulder+sway),lift,player.z-uz*back+rz*(shoulder+sway)];
   target=[mix(player.x,enemy.x,aim),Math.max(.18,ph*.41+eh*.12),mix(player.z,enemy.z,aim)];
@@ -64,13 +64,13 @@ export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,
  else if(sequence.kind==='result')subjects=[sceneShot.modeE==='win'?enemy:sceneShot.modeP==='win'?player:side];
  else if(sequence.kind==='start'&&sceneShot.u<.74)subjects=[sceneShot.u<.37?player:enemy];
  }
- if(sequence&&subjects.length===1){const f=subjects[0],h=actualHeight405(f===player?playerHeight:enemyHeight),w=f===player?playerWidth:enemyWidth,span=Math.max(h,w*.8,.14),dir=norm(sub(camera,target));target=[f.x,h*.48,f.z];camera=target.map((v,i)=>v+dir[i]*Math.max(.4,span*1.65));}
+ if(sequence&&subjects.length===1){const f=subjects[0],h=actualHeight405(f===player?playerHeight:enemyHeight),w=f===player?playerWidth:enemyWidth,span=Math.max(h,w*.8,.14),dir=norm(sub(camera,target));target=[f.x,h*.48,f.z];camera=target.map((v,i)=>v+dir[i]*Math.max(.4,span*(sequence.kind==='result'?1.43:sequence.kind==='ko'?1.55:1.65)));}
  return {camera,target,shot,phase,subjects:subjects.map(f=>({...f,height:actualHeight405(f===player?playerHeight:enemyHeight),width:Math.max(.05,f===player?playerWidth:enemyWidth)})),hit};
 }
 // Fit the actual model envelope, including depth, wings and motion padding.
 export function frameSubjects(camera,target,subjects,aspect,sequence=false){
  const back=norm(sub(camera,target)),right=norm(cross([0,1,0],back)),up=cross(back,right);
- const tv=Math.tan(Math.PI/6.3),th=tv*Math.max(.2,aspect),safeX=th*.88,safeY=tv*(sequence?.72:.57);
+ const tv=Math.tan(Math.PI/6.3),th=tv*Math.max(.2,aspect),safeX=th*.88,safeY=tv*(sequence?.78:.64);
  let extra=0;
  for(const f of subjects){
   const h=actualHeight405(f.height),w=Math.max(.05,Number.isFinite(f.width)?f.width:1.3);

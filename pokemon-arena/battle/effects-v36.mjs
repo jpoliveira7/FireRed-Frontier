@@ -66,6 +66,7 @@ export function sampleEffects({time=0,active=null,player,enemy,projectiles=[],fx
  }
  function impact(f){const q=clamp(f.t/f.dur),a=(1-q)**1.5,type=f.type||(f.kind==='enemy'?enemyType:playerType),c=pal(type),style=attackStyle(type,f.kind,f.id),big=f.kind==='super',r=(big?2.45:1.12)*Math.sqrt(force429(f)),x=f.x,z=f.z,y=Math.max(.16,(f.kind==='enemy'?playerHeight:enemyHeight)*.52);
   contactFan(f,y,c,low,line);
+  if(!reduceMotion&&!f.blocked&&q<.68){const fade=(1-q/.68)**2,size=(big?.42:.23),radius=(big?1.22:.72)*Math.sqrt(force429(f));for(let k=0;k<(low?4:8);k++){const ang=k*2.399+hash(k+24)*.25,rr=.12+q*radius*1.8,h=Math.max(.08,y+(hash(k+35)-.35)*rr);emit(x+Math.cos(ang)*rr,h,z+Math.sin(ang)*rr,size*(.7+q),c[k%3],fade*.42);}if(big)ring(x,.12,z,.2+q*r*1.18,c[2],fade*.42);}
   if(f.chainStep>0&&!big&&q<.5){
    const stage=Math.min(3,f.chainStep),side=stage%2?1:-1;
    for(let j=0;j<stage;j++){

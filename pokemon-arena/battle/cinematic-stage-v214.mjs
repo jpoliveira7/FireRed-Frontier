@@ -116,9 +116,12 @@ if(kind==='sky'){
  }
  for(const z of [-19,19]){slab(wood,0,4.6,z,18,.5,.5);for(const x of [-5,5]){slab(wood,x,2.3,z,.5,4.6,.5);slab(red,x,3.5,z+.25,2.1,1.8,.12);}}
 }else if(kind==='city'){
- const navy=solid(0x25334d,.65,.25),violet=emit(0xb875ff,.8),win=emit(0xffc28a,.38);
+ const navy=solid(0x25334d,.65,.25),violet=emit(0xb875ff,.8),win=emit(0xffc28a,.38),glass581=solid(0x36536c,.42,.3),amber581=emit(0xffbc78,.5);
  for(let j=0;j<(low?10:18);j++){const a=j*2.399,r=19+noise(j,18)*10,x=Math.cos(a)*r,z=Math.sin(a)*r,h=5+noise(j,19)*10,w=2.1+noise(j,20)*2;slab(navy,x,h/2,z,w,h,w,a);slab(steel,x,h+.13,z,w*1.08,.26,w*1.08,a);for(let k=0;k<Math.floor(h/1.35);k++){slab(k%3===0?violet:win,x,.85+k*1.35,z,w*.82,.13,w*1.015,a);slab(cyan,x,.85+k*1.35,z,w*1.015,.13,w*.8,a);}}
  for(const sign of [-1,1])for(let j=0;j<5;j++){const z=-15+j*7.5;slab(steel,sign*8,1.5,z,.17,3,.17);slab(cyan,sign*7.5,3,z,1.1,.12,.18);slab(navy,sign*9,.25,z,1.8,.5,2.8);}
+ // Layered city silhouettes and illuminated street frontage outside the fight lane.
+ for(const sign of [-1,1])for(let j=0;j<(low?3:6);j++){const z=-17+j*(low?15:6.8),x=sign*(13.4+noise(j+12,sign+5)*2),h=3.8+noise(j+7,sign+3)*5.5,w=2.7+noise(j,11)*1.6;slab(glass581,x,h*.5,z,w,h,4.0);slab(steel,x,h+.12,z,w+.2,.24,4.2);for(let k=0;k<(low?2:4);k++){const y=.85+k*(h-.9)/(low?2:4);slab(k%2?cyan:violet,x-sign*(w*.5+.025),y,z,.055,.12,3.3);}slab(amber581,x-sign*(w*.5+.04),h*.65,z,.08,.56,1.5);}
+ for(const sign of [-1,1]){slab(steel,sign*9.8,.08,0,.7,.15,36);slab(cyan,sign*9.45,.17,0,.055,.045,35);}
 }else if(kind==='lab'||kind==='power'){
  const shell=kind==='lab'?solid(0x9aafb9,.55,.3):solid(0x53626a,.64,.45),signal=kind==='lab'?cyan:emit(0xffbe47,.7);
  for(const sign of [-1,1]){
