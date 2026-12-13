@@ -14,8 +14,13 @@ export function contact48(fx,low,quiet,playerType,enemyType,playerHeight,enemyHe
  if(quiet)return;
  for(let k=fx.length-1;k>=0;k--){
   const f=fx[k];
-  if(!f.actual||f.blocked||!(f.t>=0&&f.t<.34)||!Number.isFinite(f.x)||!Number.isFinite(f.z))continue;
+  if(!f.actual||!(f.t>=0&&f.t<.34)||!Number.isFinite(f.x)||!Number.isFinite(f.z))continue;
   const type=f.type||(f.kind==='enemy'?enemyType:playerType),c=pal(type),u=f.t/.34,a=(1-u)**2,n=low?3:7,h=Math.max(.15,(f.kind==='enemy'?playerHeight:enemyHeight)*.48),r=Math.min(1.4,Math.max(.38,h))*(f.kind==='super'?1.25:1);
+  if(f.blocked){
+   if(u<.75)rings.unshift({x:f.x,y:.055,z:f.z,r:r*(.35+.68*u),alpha:.46*(1-u/.75)**2,color:0x74cfff});
+   for(let i=0;i<(low?3:6);i++){const q=i*TAU/(low?3:6),dx=Math.cos(q)*r,dz=Math.sin(q)*r;lines.unshift({a:[f.x+dx*.38,h,f.z+dz*.38],b:[f.x+dx*(.4+u*.48),h+.12*u,f.z+dz*(.4+u*.48)],color:0x93dfff,alpha:a*.65});}
+   break;
+  }
   if(u<.8)rings.unshift({x:f.x,y:.045,z:f.z,r:r*(.16+1.18*Math.sqrt(u)),alpha:.42*(1-u/.8)**2,color:c[2]});
   for(let i=0;i<n;i++){
    const theta=i*2.39996,dx=Math.cos(theta)*r,dz=Math.sin(theta)*r,b=.12+u*(.65+i%3*.15),x=f.x+dx*b,z=f.z+dz*b;
@@ -23,7 +28,11 @@ export function contact48(fx,low,quiet,playerType,enemyType,playerHeight,enemyHe
    if(type==='electric'){
     const mid=[(x+f.x)/2-dz*.11,y+r*.13,(z+f.z)/2+dx*.11];
     lines.unshift({a:[f.x,h,f.z],b:mid,color:c[2],alpha:a*.7},{a:mid,b:[x,y,z],color:c[1],alpha:a*.85});
-   }else if(type==='psychic'||type==='dark'){
+    }else if(['ice','rock','ground','steel'].includes(type)){
+    const fall=Math.max(.06,h+r*(u*.72-u*u*1.1));
+    lines.unshift({a:[x,fall,z],b:[x-dx*.16,fall+.16*r*(1-u),z-dz*.16],color:c[i%3],alpha:a*.82});
+    sprites.unshift({x,y:fall,z,size:.085*r*(1-u*.5),color:c[i%3],alpha:a*.68});
+   }else if(type==='psychic'||type==='dark'||type==='ghost'||type==='dragon'){
     const t=theta+u*3.6;
     lines.unshift({a:[f.x+Math.cos(t)*r*b,y,f.z+Math.sin(t)*r*b],b:[f.x+Math.cos(t+.48)*r*b,y+.07,f.z+Math.sin(t+.48)*r*b],color:c[i%3],alpha:a*.75});
    }else sprites.unshift({x,y,z,size:(type==='fire'?.21:.12)*r*(1-u*.6),color:c[i%3],alpha:a*.7});
@@ -79,7 +88,7 @@ export function sampleEffects({time=0,active=null,player,enemy,projectiles=[],fx
   if(style==='thunderstorm'&&q<.65){for(let j=0;j<(low?3:6);j++){const ang=j*TAU/6+time*2;arc([x+Math.cos(ang)*.6,3.8,z+Math.sin(ang)*.6],[x+Math.cos(ang)*.28,.25,z+Math.sin(ang)*.28],j+55,.62,c,a);}}
   else if(type==='electric'&&q<.60){for(let j=0;j<3;j++){const ang=j*TAU/3+time*4;arc([x,y,z],[x+Math.cos(ang)*r*.60,.2+hash(j+2)*1.2,z+Math.sin(ang)*r*.60],j+78,.35,c,a);}}
   for(let i=0;i<(low?10:23);i++){const angle=i*2.399,rr=.10+q*r*(.45+hash(i+7)*.7),h=Math.max(.08,y+(hash(i+8)-.4)*rr-q*q*.3),xx=x+Math.cos(angle)*rr,zz=z+Math.sin(angle)*rr;emit(xx,h,zz,(big?.13:.075)*a+.025,c[i%3],a);line([xx,h,zz],[xx+Math.cos(angle)*.23*a,h+.05,zz+Math.sin(angle)*.23*a],c[1],a*.72);}
-  light(x,y,z,c[0],a*(big?10:5));
+  light(x,y,z,c[0],a*(reduceMotion?1.5:big?6.5:3.5));
  }
  const ap=active?clamp(active.t/active.dur):0,kind=active?.kind,type=active?.type||playerType,style=attackStyle(type,kind,active?.id);
  if(charge)prepare(player,ux,uz,playerType,attackStyle(playerType,'bolt'),.75+.20*Math.sin(time*5));
