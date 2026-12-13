@@ -28,3 +28,6 @@ The main game shell can expose an online PvP shortcut via same-origin league-lau
 
 ## Release candidate 0.9
 A natural KO with at least four seconds and genuine participation (two accepted actions and ten damage each) can qualify even before 15 seconds. Short forfeits do not qualify. Optional LEAGUE_DEMO=1 enables prominent disposable-data notice and 100-account cap for isolated staging. Demo is not production and should never be linked from the main game. Main game return link is configured. No permanent economy migration.
+
+## Combat Evolution 0.10
+Optional 2v2 reserve format in casual/private battles only; ranked remains 1v1. Swap uses 15 energy, six ticks recovery and a 24-tick swap cooldown; KO auto-switches a living reserve. Team result uses total remaining HP fraction. Alternating confirmed unblocked hits build up to a 15% combo bonus; successful guard/dodge opens a short 10% counter window. Added elemental projectile/impact visual commands and reserve model preloading in the original renderer. Server remains authoritative. Effects are experimental, not the full original cinematic VFX. Device validation remains outstanding.
