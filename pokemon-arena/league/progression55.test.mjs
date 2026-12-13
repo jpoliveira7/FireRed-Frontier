@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {progression,compatible} from './progression55.mjs';
+import {roster,createTeams,step} from './core.mjs';
+test('Verified collection, level scaling and matching windows',()=>{
+ const db=new DatabaseSync(':memory:');
+ db.exec('CREATE TABLE users(id INTEGER PRIMARY KEY);INSERT INTO users VALUES(1)');
+ const read=progression(db);
+ assert.equal(read(1,[25]),null);
+ db.exec('INSERT INTO verified_party55 VALUES(1,25,60)');
+ assert.equal(read(1,[25,4]),false);
+ const a={uid:1,pokemon:25,levels:read(1,[25]),rating:1000,created:0};
+ const b={...a,uid:2,levels:{25:1}};
+ assert(!compatible(a,b,0,roster));
+ assert(!compatible(a,{...b,levels:null},0,roster));
+ assert(compatible(a,{...b,levels:{25:59}},0,roster));
+ const fs=createTeams(a,b).map(t=>t[0]);
+ assert(fs[0].hp>fs[1].hp);
+ for(const f of fs)f.pending='strike';
+ step(fs);assert(fs[0].damage>fs[1].damage);
+ db.close();
+});
