@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "57.0.0",
+  "version": "58.0.0",
   "game": "game.html",
-  "gameBlob": "dd21ce3b81432fef043e7d4ed054b299613a1790",
-  "gameVersion": "57.0.0",
-  "edition": "Unified League"
+  "gameBlob": "2d2d641c0d7624e97ce788ae285c538a3bbb5c69",
+  "gameVersion": "58.0.0",
+  "edition": "Seamless Online"
 }
