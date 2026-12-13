@@ -22,3 +22,6 @@ Static responsive lobby with internal scrolling, tab navigation, rank progress, 
 
 ## Security and launch 0.7
 One-use recovery codes (192-bit random, SHA-256 digest at rest), reauthenticated rotation, password reset revokes sessions, async bounded scrypt, account and IP throttling, cross-site rejection, transactional match journal and no-penalty cancellation notice after restart. No email recovery; save the code. Production requires persistent DB_PATH, HTTPS, and one service instance; interrupted matches are cancelled, not resumed. See LAUNCH.md. No paid infrastructure has been provisioned.
+
+## Final Integration 0.8 (staging)
+The main game shell can expose an online PvP shortcut via same-origin league-launch.json. It defaults to disabled and requires a verified HTTPS league URL. No credentials or local progression are sent through the shortcut. League balances remain independent; do not import editable localStorage balances into ranked currency. State pushes stay at 250 ms in active battles; idle identical snapshots are suppressed except for a five-second heartbeat. Health checks verify SQLite. Added a multi-client integration test. Production publication, browser/device checks and trusted ownership/economy synchronization remain outstanding.
