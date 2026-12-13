@@ -37,3 +37,6 @@ Server-owned cosmetic inventory, coin purchases, rank-gated frames and shiny pro
 
 ## 1.0 release candidate
 Browser smoke test added for Chromium in portrait 393×852 and landscape 852×393, registration, shop, room join, combat action, internal scrolling and deliberate 3D network failure. This does not certify Safari or WebGL model quality. Failed 3D imports are not retried on every snapshot, and returning to the main game explicitly leaves a battle. The free deployment is a disposable beta; public release still requires durable storage, real-device and abuse testing, shared-account migration if desired, and rights review.
+
+## PostgreSQL integration (staging)
+A separate asynchronous PostgreSQL server entry point preserves the SQLite beta while the new backend is validated. It uses a dedicated session, private schema, verified TLS (except loopback test), and an advisory lock to prevent concurrent writers. Render must not switch to this entry point until PostgreSQL and browser tests pass and the dedicated role is securely configured. Existing disposable beta accounts are not automatically imported. No production cutover has occurred.

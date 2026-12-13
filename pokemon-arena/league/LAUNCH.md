@@ -12,3 +12,6 @@ Use a separate free Web Service with NODE_ENV=production, LEAGUE_DEMO=1, Node 22
 
 ## Release gate
 CI must pass both Node integration tests and Chromium smoke tests. The smoke test intentionally blocks third-party assets and exercises the fallback, so actual Safari/WebGL model checks remain separate. Keep the existing game shortcut disabled until persistent production storage and real-device validation are complete.
+
+## PostgreSQL cutover gate
+Use the exact Session pooler URL from Supabase Connect, dedicated role arena_league_app with login enabled only at cutover, and DATABASE_URL as a Render secret. Never commit credentials. New entry point: npm run start:postgres. Keep one instance; stop old PostgreSQL process before deploying a replacement if needed to release the advisory lock. Validate new registration, restart persistence, session recovery, economy, 3D and iPhone before enabling PvP in the original game. Existing beta SQLite data can only be migrated from a verified export; no export has been obtained.

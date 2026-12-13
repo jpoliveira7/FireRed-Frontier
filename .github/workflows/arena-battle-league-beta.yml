@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -14,7 +14,7 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts --no-audit --no-fund
         working-directory: pokemon-arena/league
-      - run: node --check pokemon-arena/league/server.mjs && node --check pokemon-arena/league/league-view.mjs
+      - run: node --check pokemon-arena/league/server.mjs && node --check pokemon-arena/league/league-view.mjs && node --check pokemon-arena/league/server-pg.mjs && node --check pokemon-arena/league/postgres.mjs
       - run: node --test pokemon-arena/league/*.test.mjs
       - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
         working-directory: pokemon-arena/league
