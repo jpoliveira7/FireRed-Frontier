@@ -18,11 +18,16 @@ function valid(s){
  &&typeof s.trainerProfile?.name==='string'&&s.trainerProfile.name.trim().length>=2&&s.trainerProfile.name.length<=24&&safe(s);
 }
 export async function adventure(db,uid,method,body,send){
+ if(method==='PREVIOUS'){
+  const row=await db.prepare('SELECT revision,previous FROM adventure WHERE uid=?').get(uid);
+  return send(200,row?.previous?{revision:row.revision-1,snapshot:JSON.parse(row.previous)}:{revision:0,snapshot:null});
+ }
  if(method==='GET'){
   const row=await db.prepare('SELECT revision,snapshot,updated FROM adventure WHERE uid=?').get(uid);
   return send(200,row?{...row,snapshot:JSON.parse(row.snapshot)}:{revision:0,snapshot:null});
  }
  if(method!=='POST')return send(405,{error:'Método inválido'});
+ if(!body||typeof body!=='object')return send(400,{error:'Gravação incompleta'});
  const {revision,snapshot}=body;
  if(Object.keys(body).length!==2||!Number.isSafeInteger(revision)||revision<0||!valid(snapshot))return send(400,{error:'Gravação incompatível. Os dados locais foram mantidos.'});
  const raw=JSON.stringify(snapshot),updated=Date.now();
