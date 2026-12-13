@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "56.0.0",
+  "version": "57.0.0",
   "game": "game.html",
-  "gameBlob": "969830443bcefe962c8508f4af6e56ed55c8b7d2",
-  "gameVersion": "56.0.0",
-  "edition": "Cloud Revolution"
+  "gameBlob": "dd21ce3b81432fef043e7d4ed054b299613a1790",
+  "gameVersion": "57.0.0",
+  "edition": "Unified League"
 }

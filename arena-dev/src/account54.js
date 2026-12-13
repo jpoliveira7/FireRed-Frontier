@@ -1,21 +1,24 @@
 function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reload}){
- const cloud56=new URLSearchParams(parent.location.search).get('cloud')==='56';
+ const cloud56=new URLSearchParams(parent.location.search).get('legacy')!=='1';
  const beta='https://pokemon-arena-league-beta.onrender.com';
  const base=cloud56?'https://pokemon-arena-cloud56.onrender.com':beta,dbName=cloud56?'arena-cloud56':'arena-session54';
- const db=new Promise((ok,fail)=>{
-  const q=indexedDB.open(dbName,1);
+ const connectStore=name=>new Promise((ok,fail)=>{
+  const q=indexedDB.open(name,1);
   q.onupgradeneeded=()=>q.result.createObjectStore('accounts');
   q.onsuccess=()=>ok(q.result);q.onerror=()=>fail(q.error);
  });
- async function storage(value,slot=id){
-  const tx=(await db).transaction('accounts',value===undefined?'readonly':'readwrite'),st=tx.objectStore('accounts');
+ const db=connectStore(dbName);
+ let legacyStore;
+ async function storage(value,slot=id,old=false){
+  const target=old&&cloud56?(legacyStore??=connectStore('arena-session54')):db;
+  const tx=(await target).transaction('accounts',value===undefined?'readonly':'readwrite'),st=tx.objectStore('accounts');
   const q=value===undefined?st.get(slot):value===null?st.delete(slot):st.put(value,slot);
   return new Promise((ok,fail)=>{tx.oncomplete=()=>ok(q.result);tx.onabort=()=>fail(tx.error)});
  }
- async function record(value,slot=id){
-  if(value===null)return storage(null,slot);
+ async function record(value,slot=id,old=false){
+  if(value===null)return storage(null,slot,old);
   if(value===undefined){
-   const data=await storage(undefined,slot);
+   const data=await storage(undefined,slot,old);
    if(!data)return null;
    const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.iv,additionalData:new TextEncoder().encode(slot)},data.key,data.cipher);
    return JSON.parse(new TextDecoder().decode(raw));
@@ -23,17 +26,17 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
   const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
   const iv=crypto.getRandomValues(new Uint8Array(12));
   const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(slot)},key,new TextEncoder().encode(JSON.stringify(value)));
-  return storage({iv,key,cipher},slot);
+  return storage({iv,key,cipher},slot,old);
  }
  const dialog=document.createElement('dialog');dialog.id='account54';
- dialog.innerHTML=`<header><div><small>ARENA LEGENDS / 56</small><h2>Conta de treinador</h2></div><button aria-label="Fechar" id="dismiss54">×</button></header>
+ dialog.innerHTML=`<header><div><small>ARENA LEGENDS / 57</small><h2>Conta de treinador</h2></div><button aria-label="Fechar" id="dismiss54">×</button></header>
  <section><p id="identity54"></p>
- <form id="credentials54"><label>Identificador da conta<input name="name" autocomplete="username" required pattern="[A-Za-z0-9_]{3,20}" placeholder="3 a 20 letras, números ou _"></label>
+ <form id="credentials54"><label>Identificador da conta<input name="name" autocomplete="username" required title="Usa 3 a 20 letras sem acentos, números ou _" pattern="[A-Za-z0-9_]{3,20}" placeholder="3 a 20 letras, números ou _"></label>
  <label>Palavra-passe<input name="password" type="password" minlength="10" required autocomplete="current-password" placeholder="Mínimo de 10 caracteres"></label>
  <label hidden id="reset54">Código de recuperação<input name="code" autocomplete="off"></label>
  <div><button value="login">Entrar</button><button value="register">Criar conta</button></div>
  <button type="button" id="recover54">Recuperar acesso</button></form>
- <div id="connected54" hidden><button id="sync54">Sincronizar agora</button><button id="previous54" hidden>Versão anterior</button><button id="exit54">Terminar sessão</button></div>
+ <div id="connected54" hidden><button id="sync54">Sincronizar agora</button><button id="previous54" hidden>Versão anterior</button><button id="legacy54" hidden>Importar Liga anterior</button><button id="exit54">Terminar sessão</button></div>
  <p id="status54" role="status"></p><output id="code54"></output><div id="choices54"></div></section>`;
  document.body.append(dialog);
  const el=k=>dialog.querySelector('#'+k+'54'),form=el('credentials'),fields=form.elements;
@@ -42,8 +45,8 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
  const ready=record().then(v=>{session=v}).catch(()=>{blocked=true});
  function status(s){el('status').textContent=s;window.dispatchEvent(new CustomEvent('cloud54',{detail:session?.conflict?'Conflito':s.startsWith('Sincronizado')?'Ligado':s.includes('…')?'A ligar':session?'Ver conta':'Conta'}))}
  function draw(){
-  el('sync').hidden=!!session?.demo;el('previous').hidden=!cloud56||!(session?.revision>1);form.hidden=!!session;el('connected').hidden=!session;
-  el('identity').textContent=session?'Ligado · '+session.name:cloud56?'Nuvem · Teste separado da beta. Cria uma conta com uma palavra-passe exclusiva. Manténs a aventura local até escolheres uma gravação.':'Battle League · Beta. As contas e classificações da beta podem desaparecer. Usa uma palavra-passe exclusiva. A aventura fica neste dispositivo.';
+  el('legacy').hidden=!cloud56||!session?.revision||!!session.conflict||!!session.imported57;el('sync').hidden=!!session?.demo;el('previous').hidden=!cloud56||!(session?.revision>1);form.hidden=!!session;el('connected').hidden=!session;
+  el('identity').textContent=session?'Ligado · '+session.name:cloud56?'Uma conta para a aventura e a Liga. Se já jogaste na versão 56 com nuvem, entra com essa conta. Para trazer a Liga antiga, usa Importar antes do primeiro combate.':'Battle League · Beta. As contas e classificações da beta podem desaparecer. Usa uma palavra-passe exclusiva. A aventura fica neste dispositivo.';
   el('choices').replaceChildren();
  }
  async function request(path,data,auth=session,origin=base){
@@ -82,7 +85,7 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
    const r=await request('adventure',{snapshot,revision});
    session={...session,revision:r.revision,last:JSON.stringify(snapshot),conflict:false};
    await record(session);draw();status('Sincronizado · revisão '+r.revision);
-  }catch(e){if(e.status===409){session.conflict=true;await record(session);status('Conflito entre dispositivos. Abre Conta para comparar.');return}throw e}
+  }catch(e){if(e.status===409){session.conflict=true;await record(session);draw();status('Conflito entre dispositivos. Abre Conta para comparar.');return}throw e}
  }
  function choose(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=()=>run(fn);el('choices').append(b)}
  async function compare(){
@@ -100,7 +103,7 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
    session={...session,revision:remote.revision,last:JSON.stringify(here),conflict:false};await record(session);draw();status('Sincronizado · revisão '+remote.revision);return
   }
   if(session.revision===remote.revision&&!session.conflict&&session.last===JSON.stringify(there))return upload(remote.revision);
-  session.conflict=true;await record(session);
+  session.conflict=true;await record(session);draw();
   const describe=s=>s?.trainerProfile?s.trainerProfile.name+' · '+s.owned.length+' Pokémon · '+s.credits+' ¥':'Sem perfil';
   status('Dispositivo · '+describe(here)+'\nNuvem · '+describe(there)+'\n'+new Date(remote.updated).toLocaleString('pt-PT'));
   choose('Usar nuvem e arquivar progresso local',async()=>{
@@ -159,12 +162,41 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
  el('exit').onclick=()=>run(async()=>{try{await request('logout',{})}finally{await record(null);session=null;launch=null;draw();status('Sessão terminada neste dispositivo.')}});
  async function open(next){
   await ready;launch=next;draw();status(blocked?'Armazenamento indisponível.':'');
-  if(!session)fields.name.value=local()?.trainerProfile?.name||'';
+  if(!session){const nick=local()?.trainerProfile?.name||'';fields.name.value=/^[A-Za-z0-9_]{3,20}$/.test(nick)?nick:'';}
   if(!dialog.open)dialog.showModal();
   if(session)await run(async()=>{if(session.demo)await request('state');await compare()});
  }
  /* DIRECT54 */
- if(cloud56){dialog.querySelector('header small').textContent='NUVEM / TESTE 56'}
- window.Arena54={open,changed:schedule,league:async next=>{await ready;if(cloud56&&!session)return open(next);next()},credentials:connectLeague,expired:expireLeague};
+ el('legacy').onclick=()=>run(async()=>{
+  if(!session?.revision||session.conflict)return;
+  const account=session.name,legacy=await record(undefined,id,true),guest=await record(undefined,slot,true);
+  el('choices').replaceChildren();
+  status('Escolhe a sessão antiga a confirmar no servidor. A importação é única e não apaga a conta de origem.');
+  async function preview(user,automatic){
+   if(profiles.read().active!==id||(await record())?.token!==session.token)throw Error('O perfil mudou. Abre a conta de novo.');
+   let token=user.token;
+   if(automatic&&user.password){
+    try{await request('state',undefined,{token},beta)}
+    catch(e){if(e.status!==401)throw e;token=(await request('login',{name:user.name,password:user.password},null,beta)).arenaToken}
+   }
+   const data=await request('legacy57',{legacyToken:token});
+   if(data.name!==user.name)throw Error('A conta antiga mudou. Volta a entrar.');
+   status('De '+data.name+' para '+account+' · '+data.points+' pts · '+data.coins+' moedas · '+data.matches+' partidas. Só podes importar uma vez.');
+   el('choices').replaceChildren();
+   choose('Confirmar importação',async()=>{
+    if(profiles.read().active!==id||(await record())?.token!==session.token)throw Error('O perfil mudou.');
+    const r=await request('legacy57',{legacyToken:token,confirm:data.name});
+    session.imported57=true;await record(session);draw();status('Liga importada · '+r.points+' pts · '+r.coins+' moedas');
+   });
+   choose('Cancelar',compare);
+  }
+  if(legacy?.token)choose('Ver conta · '+legacy.name,()=>preview(legacy,false));
+  if(guest?.token||guest?.password)choose('Ver treinador deste dispositivo',()=>preview(guest,true));
+  if(!legacy?.token&&!guest?.token&&!guest?.password)status('Não encontrámos uma sessão antiga. Entra na Liga anterior e volta a este menu.');
+  choose('Abrir Liga anterior',()=>{parent.location.assign('/?legacy=1')});
+  choose('Cancelar',compare);
+ });
+ if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 57'}
+ window.Arena54={open,changed:schedule,league:async next=>{await ready;next()},credentials:connectLeague,expired:expireLeague};
  ready.then(()=>{if(session?.revision)run(compare)});
 }

@@ -10,7 +10,7 @@ function installLobby54(){
  ${item('rewardEntry28','Prémios','liga')}</div>
  <section>
  <div class="primary">${item('arenaPlay240','Batalhar','combat','Escolher modo')}${item('summonEntry22','Invocar','gym','Portal')}</div>
- <div class="modes">${item('arenaPvpOnline','Online','liga','Battle League · Beta')}${item('arenaQuickRank451','Classificação','gym','Contra IA')}${item('arenaQuickTrain259','Treino','training','Técnicas')}${item('arenaQuickSurvival451','Sobrevivência','survival','Cinco vagas')}</div>
+ <div class="modes">${item('arenaPvpOnline','Online','liga','Battle League')}${item('arenaQuickRank451','Classificação','gym','Contra IA')}${item('arenaQuickTrain259','Treino','training','Técnicas')}${item('arenaQuickSurvival451','Sobrevivência','survival','Cinco vagas')}</div>
  <button data-go="continueJourney">${icon('dex')}<span>Pokédex <small id="count"></small></span><progress></progress></button>
  <button data-go="featuredMission">${icon('mission')}<span id="goal"></span>${icon('arrow')}</button>
  </section></main>
