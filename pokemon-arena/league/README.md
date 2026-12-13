@@ -31,3 +31,6 @@ A natural KO with at least four seconds and genuine participation (two accepted 
 
 ## Combat Evolution 0.10
 Optional 2v2 reserve format in casual/private battles only; ranked remains 1v1. Swap uses 15 energy, six ticks recovery and a 24-tick swap cooldown; KO auto-switches a living reserve. Team result uses total remaining HP fraction. Alternating confirmed unblocked hits build up to a 15% combo bonus; successful guard/dodge opens a short 10% counter window. Added elemental projectile/impact visual commands and reserve model preloading in the original renderer. Server remains authoritative. Effects are experimental, not the full original cinematic VFX. Device validation remains outstanding.
+
+## Economy 0.11
+Server-owned cosmetic inventory, coin purchases, rank-gated frames and shiny profile avatars, guaranteed selectable cosmetic summons with earned tickets (no paid random packs), seasonal frames and tickets, milestones 25/50/100 award 1/2/3 tickets, atomic transactions and duplicate purchase prevention. All Pokémon remain available for fair combat. Cosmetic avatars are profile art, not 3D skins. No client-side main-game currency import; shared account and permanent production storage remain outstanding.
