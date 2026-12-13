@@ -55,9 +55,19 @@ export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,
   const shoulder=Math.min(back*(wide?.60:.43),Math.max(.36,playerWidth*.58+d*.085));
   const lift=Math.max(ph*1.15,eh*.68,.8)+Math.min(d,6)*.15;
   const aim=Math.min(.60,Math.max(.37,.48+.2*(focus-.5)));
-  const sway=reduceMotion?0:clamp(side-2.65-.65*close,-.35,.35)*.19;
-  camera=[player.x-ux*back+rx*(shoulder+sway),lift,player.z-uz*back+rz*(shoulder+sway)];
-  target=[mix(player.x,enemy.x,aim),Math.max(.18,ph*.41+eh*.12),mix(player.z,enemy.z,aim)];
+  // Preserve cinematic intent after applying the portrait shoulder composition.
+  const scale=Math.min(1.35,Math.max(.42,ph*.64+eh*.18)),portrait=!wide,far=smooth((d-2)/6);
+  const neutralRadius=3.7+.55*close+(portrait?.25-.35*far:0);
+  const neutralSide=(2.65+.65*close)*(portrait?.83-.05*far:1);
+  const neutralHeight=2.65+.35*close+(portrait?.59*far+.10*close:0);
+  const dynamic=!reduceMotion&&shot!=='battle';
+  const dolly=dynamic?clamp(radius-neutralRadius,-.55,.65)*scale:0;
+  const sway=dynamic?clamp(side-neutralSide,-.65,1.15)*scale*.50:0;
+  const crane=dynamic?clamp(height-neutralHeight,-.35,.75)*scale*.55:0;
+  const aimOffset=dynamic?clamp(focus-(portrait?.40-.035*far+.025*close:.50),-.24,.24)*.40:0;
+  const aim59=clamp(aim+aimOffset,.32,.65),back59=Math.max(.65,back+dolly);
+  camera=[player.x-ux*back59+rx*(shoulder+sway),Math.max(.55,lift+crane),player.z-uz*back59+rz*(shoulder+sway)];
+  target=[mix(player.x,enemy.x,aim59),Math.max(.18,ph*.41+eh*.12+crane*.15),mix(player.z,enemy.z,aim59)];
  }
  if(sceneShot&&sequence){shot='sequence-'+sequence.kind+(sequence.kind==='start'?(sceneShot.u<.37?'-player':sceneShot.u<.74?'-rival':'-wide'):'');phase='';if(shot!=='sequence-start-wide'){camera=sceneShot.camera.slice();target=sceneShot.target.slice();if(sequence.kind==='ko'){const v=sub(camera,target),r=Math.hypot(...v);if(r>5.2)camera=target.map((x,i)=>x+v[i]*5.2/r);}}const side=sequence.side?enemy:player;
  if(sequence.kind==='ko'||sequence.kind==='switch')subjects=[side];
