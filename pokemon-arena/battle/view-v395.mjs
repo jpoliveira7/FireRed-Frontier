@@ -8,7 +8,7 @@ export function blocksSight395(camera,subject,center,radius){
 }
 export function reaction395(t,kind){
  if(!Number.isFinite(t)||t<0||t>.34)return 0;
- const peak=t<.055?t/.055:Math.max(0,1-(t-.055)/.285);
+ const u=t<.055?t/.055:Math.max(0,1-(t-.055)/.285),peak=u*u*(3-2*u);
  return (kind==='super'?.63:kind==='rush'||kind==='basic'?.43:.34)*peak*peak;
 }
 export function height395(h){return Math.max(.55,Math.min(2.65,Number.isFinite(h)?h:1.45))}

@@ -1,4 +1,4 @@
-import {reaction395} from './view-v395.mjs?v=395000';
+import {reaction395} from './view-v395.mjs?v=603000';
 
 export function latestContact(fx,side=null,limit=Infinity){
  for(let i=fx.length-1;i>=0;i--){
@@ -31,4 +31,10 @@ export function contactFan(f,y,c,low,line){
   const r=(.06+.64*u)*k;
   line(point(r),point(r+(.24+.09*(j%2))*(1-u)*k),c[j%3],.94*(1-u)**2);
  }
+}
+
+// Overlapping contact reactions must not snap back to zero at a new strike.
+export function combinedRecoil603(fx,side,reduce){
+ let value=0;for(let i=fx.length-1;i>=0;i--){const f=fx[i];if(f.actual&&f.t>=0&&f.t<.5&&(f.kind==='enemy')===side)value=Math.max(value,recoil429(f,reduce));}
+ return value;
 }

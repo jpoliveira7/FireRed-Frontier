@@ -14,7 +14,7 @@ export function rivalStep(enemy,player,active,dt,elapsed,profile,{stun=0,attack=
  if(Math.hypot(goal.x-enemy.x,goal.z-enemy.z)>.65){enemy.evade={...goal,left:.58};enemy.evadeAfter=elapsed+(profile.evadeCD??p.cd);enemy.evadeSide=goal.side;return true}
  }}
  if(enemy.evade){const q=enemy.evade,dx=q.x-enemy.x,dz=q.z-enemy.z,len=Math.hypot(dx,dz),step=Math.min(len,p.speed*dt*(slow?.65:1));q.left-=dt;if(len>.001){enemy.x+=dx/len*step;enemy.z+=dz/len*step}enemy.tx=enemy.x;enemy.tz=enemy.z;enemy.speed=Math.hypot(enemy.x-ox,enemy.z-oz)/Math.max(dt,.001);enemy.mode='dodge';if(q.left<=0||len<.04)enemy.evade=null;return false}
- if(!attack&&!active){const dx=player.x-enemy.x,dz=player.z-enemy.z,len=Math.hypot(dx,dz)||1,side=Math.sin(elapsed*.65)>0?1:-1;const radial=clamp((len-profile.range)*.65,-1,1),vx=dx/len*radial-dz/len*side*.48,vz=dz/len*radial+dx/len*side*.48;enemy.x=clamp(enemy.x+vx*profile.move*dt,-3.3,3.3);enemy.z=clamp(enemy.z+vz*profile.move*dt,-6.5,6.1);enemy.tx=enemy.x;enemy.tz=enemy.z;enemy.speed=Math.hypot(enemy.x-ox,enemy.z-oz)/Math.max(dt,.001);enemy.mode=enemy.speed>.1?'run':'idle'}
+ if(!attack&&!active){const dx=player.x-enemy.x,dz=player.z-enemy.z,len=Math.hypot(dx,dz)||1,side=Math.tanh(3*Math.sin(elapsed*.65));const radial=clamp((len-profile.range)*.65,-1,1),vx=dx/len*radial-dz/len*side*.48,vz=dz/len*radial+dx/len*side*.48;enemy.x=clamp(enemy.x+vx*profile.move*dt,-3.3,3.3);enemy.z=clamp(enemy.z+vz*profile.move*dt,-6.5,6.1);enemy.tx=enemy.x;enemy.tz=enemy.z;enemy.speed=Math.hypot(enemy.x-ox,enemy.z-oz)/Math.max(dt,.001);enemy.mode=enemy.speed>.1?'run':'idle'}
  else if(!enemy.evade){enemy.speed=0;enemy.mode='idle'}
  return false;
 }

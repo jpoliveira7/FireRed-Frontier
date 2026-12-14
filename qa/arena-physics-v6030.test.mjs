@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {meleePath603} from '../pokemon-arena/battle/dynamic-battle-v253.mjs';
+import {reaction395} from '../pokemon-arena/battle/view-v395.mjs';
+import {combinedRecoil603,recoil429} from '../pokemon-arena/battle/impact-v429.mjs';
+import {rivalStep} from '../pokemon-arena/battle/tactics-v2182.mjs';
+const spacing={contact:1.75,idle:3.5},a={from:[0,3.8],aim:[0,-2],kind:'rush',hit:false,strikes:[{at:.42},{at:.65},{at:.82}]};
+const near=(a,b,t=1e-6)=>assert.ok(Math.abs(a-b)<=t);
+const at=(f,action=a)=>meleePath603(action,f,spacing);
+test('smooth windup and phase continuity',()=>{near(at(0)[1],3.8);near(at(.001)[1],3.8,.0001);near(at(.2-1e-5)[1],at(.2+1e-5)[1],.001)});
+test('multi-hit hold, including crossed final strike',()=>{near(at(.42)[1],-.22);near(at(.78)[1],at(.42)[1]);near(at(.825)[1],at(.42)[1])});
+test('retreat preserves original idle distance',()=>{near(at(.82,{...a,hit:true})[1],at(.82)[1]);near(at(1,{...a,hit:true})[1]-a.aim[1],spacing.idle+.03)});
+test('impact envelope retains peak and smooth endpoints',()=>{near(reaction395(0,'super'),0);near(reaction395(.055,'super'),.63);near(reaction395(.34,'super'),0)});
+test('overlap, side isolation and reduced motion',()=>{const f={actual:true,t:.08,loss:20,maxHP:100,kind:'basic',melee:true};near(combinedRecoil603([f,{...f,t:0}],false,false),recoil429(f,false));near(combinedRecoil603([f],true,false),0);near(combinedRecoil603([f],false,true),recoil429(f,false)*.35)});
+test('rival steering is continuous',()=>{const rival=t=>{const e={x:0,z:0};rivalStep(e,{x:0,z:4},null,1/60,t,{label:'Normal',range:4,move:2});return e.x};near(rival(Math.PI/.65-.001),rival(Math.PI/.65+.001),.001);assert.ok(Math.abs(rival(Math.PI/(2*.65)))<=.48*2/60)});
