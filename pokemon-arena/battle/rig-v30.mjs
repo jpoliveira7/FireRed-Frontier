@@ -1,4 +1,5 @@
-import {contactBlocks394,refreshContact394,initialContact394,stableContact441} from './contact-budget-v394.mjs?v=599000';
+import {contactBlocks394,refreshContact394,initialContact394} from './contact-budget-v394.mjs?v=599000';
+import {ground607} from './animation-engine-v607.mjs?v=607000';
 import {createPoseBlend391,blendPose391} from './pose-transition-v391.mjs?v=391000';
 import {attachFinal,poseFinal,specs} from './final-models-v323.mjs?v=463000';
 import {attachMimikyu,poseMimikyu} from './mimikyu-native-v3120.mjs';
@@ -200,7 +201,7 @@ function settle(s,dt,flight,low=false,mode='idle',reset=false){
   if(!reset&&Math.abs(flight-(s.lastRest595??flight))<band)flight=s.lastRest595??flight;
   s.lastRest595=flight;
  }else s.lastRest595=undefined;
- const ground=stableContact441(s.contact441??={},.018-min,dt,mode,reset);const correction=ground+Math.max(0,flight);s.root.matrix.elements[13]+=correction;s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);}
+ const ground=ground607(s.contact441??={},.018-min,dt,mode,reset,s.height);const correction=ground+Math.max(0,flight);s.root.matrix.elements[13]+=correction;s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);}
 }
 
 // Reject rigs whose named bones cannot actually receive the procedural animation.

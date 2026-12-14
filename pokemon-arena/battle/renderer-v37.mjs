@@ -1,6 +1,6 @@
-import {motion440} from './combat-motion-v440.mjs?v=590000';
-import {beginPose,settleBody599} from './entry-v428.mjs?v=599000';
-import {motion407} from './moves-v407.mjs?v=596000';
+import {root607,facing607,locomotion607} from './animation-engine-v607.mjs?v=607000';
+import {beginPose} from './entry-v428.mjs?v=599000';
+
 import {dexDecimetres405,dimensions405} from './size-v405.mjs?v=463000';
 import {atmosphere393,lighting393,shadow393} from './arena-atmosphere-v393.mjs?v=600000';
 import {loadFinal,specs} from './final-models-v323.mjs?v=463002';
@@ -33,7 +33,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {modelCandidates} from './model-sources-v2611.mjs?v=3100';
 import {deadline,disposeModel,contextRecovery} from './stability-v261.mjs';
-import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=599000';
+import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=607000';
 import {tunePokemonMaterial} from './visual-fidelity-v274.mjs';
 
 export function createArenaRenderer(canvas,world,onStatus,onError,stageIndex=0,strict316=false){
@@ -194,29 +194,16 @@ const marker481=new T.Mesh(new T.ShapeGeometry(tip481),new T.MeshBasicMaterial({
 marker481.renderOrder=5;scene.add(marker481);
 const wave481=[0,1].map(()=>{const ring=new T.Mesh(new T.RingGeometry(.925,1,32),new T.MeshBasicMaterial({color:0xffda8c,transparent:true,depthWrite:false,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;scene.add(ring);return ring});
 let frameIndex=0;function draw({duelId=0,camera,target,aspect,viewportWidth,viewportHeight,dt,pm,em,yaw,playerGround,enemyGround,motion,flight,p,e,commands,effects,ids=[25,16],shinies=[false,false],sceneSequence=null,captureAnim=null}){if(disabled||recovery.lost())return;frameIndex++;drawCapture(captureAnim);const w=viewportWidth??canvas.clientWidth,h=viewportHeight??canvas.clientHeight;if(!w||!h)return;if(w!==width||h!==height){renderer.setSize(w,h,false);width=w;height=h;}if(cam.aspect!==aspect){cam.aspect=aspect;cam.updateProjectionMatrix();}cam.position.fromArray(camera);cam.lookAt(...target);drawCommands(commands);marker481.visible=false;for(const ring of wave481)ring.visible=false;for(const s of slots.values())s.root.visible=false;for(const s of fallback.values())s.visible=false;[pm,em].forEach((m,i)=>{
- const id=ids[i],key=keyFor(id,i,shinies[i]),s=slots.get(key),pos=i?enemyGround:playerGround,absorb=i&&captureAnim?captureAnim.absorb*(1-captureAnim.reveal):0;const shadow=contact393[i];shadow.visible=absorb<.995;shadow.position.set(pos[0],.018,pos[1]);const sf=shadow393(Math.max(0,flight||0),qualityLow);shadow.scale.set(sf.width,sf.depth,1);shadow.material.opacity=sf.opacity*(1-absorb);if(absorb>=.995)return;if(!s){const o=fallback.get(key);if(o&&o.material.map){o.visible=true;o.position.set(pos[0],.85,pos[1]);const hit=i?motion.hitEnemy:motion.recoil;o.material.rotation=(i?-1:1)*hit*.55;const mode=i?e:p,u=sceneSequence?Math.min(1,sceneSequence.t/sceneSequence.duration):0,fall=mode==='faint'?Math.min(1,u*2):0,bounce=mode==='win'?Math.sin(u*Math.PI*4)*.11:mode==='intro'?Math.sin(u*Math.PI)*.17:0;o.material.rotation=(i?-1:1)*(hit*.55+fall*1.35);o.position.y=.85-fall*.55+bounce;o.scale.set(1.7*(1+hit*.15),1.7*(1-hit*.12-fall*.25),1);}return;}s.root.visible=true;const desired=yaw+(i?Math.PI:0),mode=i?e:p,actual=i?motion.enemyPos:motion.playerPos,point=actual||pos,reset=beginPose(s,duelId,frameIndex),old=reset?point:(s.previousPos||point),dx=point[0]-old[0],dz=point[1]-old[1],distance=Math.hypot(dx,dz),speed=dt>0?Math.min(12,distance/dt):0;const prior=reset||!Number.isFinite(s.facing)?desired:s.facing,delta=Math.atan2(Math.sin(desired-prior),Math.cos(desired-prior)),angle=prior+delta*(1-Math.exp(-dt*15));s.facing=angle;
+ const id=ids[i],key=keyFor(id,i,shinies[i]),s=slots.get(key),pos=i?enemyGround:playerGround,absorb=i&&captureAnim?captureAnim.absorb*(1-captureAnim.reveal):0;const shadow=contact393[i];shadow.visible=absorb<.995;shadow.position.set(pos[0],.018,pos[1]);const sf=shadow393(Math.max(0,flight||0),qualityLow);shadow.scale.set(sf.width,sf.depth,1);shadow.material.opacity=sf.opacity*(1-absorb);if(absorb>=.995)return;if(!s){const o=fallback.get(key);if(o&&o.material.map){o.visible=true;o.position.set(pos[0],.85,pos[1]);const hit=i?motion.hitEnemy:motion.recoil;o.material.rotation=(i?-1:1)*hit*.55;const mode=i?e:p,u=sceneSequence?Math.min(1,sceneSequence.t/sceneSequence.duration):0,fall=mode==='faint'?Math.min(1,u*2):0,bounce=mode==='win'?Math.sin(u*Math.PI*4)*.11:mode==='intro'?Math.sin(u*Math.PI)*.17:0;o.material.rotation=(i?-1:1)*(hit*.55+fall*1.35);o.position.y=.85-fall*.55+bounce;o.scale.set(1.7*(1+hit*.15),1.7*(1-hit*.12-fall*.25),1);}return;}s.root.visible=true;const desired=yaw+(i?Math.PI:0),requestedMode=i?e:p,actual=i?motion.enemyPos:motion.playerPos,point=actual||pos,reset=beginPose(s,duelId,frameIndex),old=reset?point:(s.previousPos||point),dx=point[0]-old[0],dz=point[1]-old[1],distance=Math.hypot(dx,dz),speed=dt>0?Math.min(12,distance/dt):0;const prior=reset||!Number.isFinite(s.facing)?desired:s.facing,delta=Math.atan2(Math.sin(desired-prior),Math.cos(desired-prior)),angle=facing607(prior,desired,dt,reset);s.facing=angle;const mode=locomotion607(s.locomotion607??={},requestedMode,speed,dt,reset);
  if(dt>0||!s.previousPos||reset)s.previousPos=[...point];const forward=distance>.0001?(dx*Math.sin(angle)+dz*Math.cos(angle))/distance:0,side=distance>.0001?(dx*Math.cos(angle)-dz*Math.sin(angle))/distance:0;
  const mm={...motion,actorSide:i,height:s.height,kick:i?motion.hitEnemy:motion.recoil,ap:i?(mode==='wind'?motion.enemyWind*.4:.42+motion.enemyStrike*.58):motion.ap,kind:i?(motion.enemyAttackKind==='melee'?'rush':motion.enemyAttackKind==='power'?'super':motion.enemyAttackKind?'shot':''):motion.kind,attackName:i?motion.enemyAttackName:motion.attackName,attackType:i?motion.enemyAttackType:motion.attackType,style:i?motion.enemyStyle:motion.style,speed,forward,side:mode==='dodge'?(i?motion.enemyDodgeSide:motion.dodgeSide):side,dodgeProgress:i?motion.enemyDodgeProgress:motion.dodgeProgress,alert:motion.alert,hpRatio:i?motion.enemyHP:motion.playerHP,hitProgress:i?motion.enemyHitProgress:motion.playerHitProgress,turnRate:dt>0?delta/dt:0,reset};
  if((id===68||id===25||id===6&&s.rig.charizard||id===150&&s.rig.mewtwo||id===4&&s.rig.charmander||id===183&&s.rig.marill||id===133&&s.rig.eevee||id===147&&s.rig.dratini||id===132&&s.rig.ditto||id===246&&s.rig.larvitar||id===417&&s.rig.pachirisu||id===248&&s.rig.tyranitar||id===448&&s.rig.lucario||id===778&&s.rig.mimikyu||s.rig.final)&&i&&['wind','attack','strike','rush'].includes(mode)){const peak=motion.enemyAttackKind==='melee'?.54:.42,launch=Math.max(.01,Math.min(.95,motion.enemyLaunchRatio||.23/1.02)),t=Math.max(0,Math.min(1,motion.enemyStrike||0));mm.ap=mode==='wind'?.24*(motion.enemyWind||0):t<launch?.24+(peak-.24)*t/launch:peak+(1-peak)*(t-launch)/(1-launch);mm.kind=motion.enemyAttackKind==='melee'?'rush':motion.enemyAttackKind==='power'?'super':'shot';}
  s.root.matrix.makeRotationY(angle);s.root.matrix.setPosition(pos[0],0,pos[1]);s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);
  const walking=['move','run','walk'].includes(mode);
  const gait=walking&&!reset&&distance<.7?Math.max(.35,Math.min(1.45,speed/(2.1+.65*(s.height||1)))):1;
- const baseBody=pose(s,mode,dt*gait,mm),accent407=motion407({chainStep:i?0:mm.chainStep,name:mm.attackName,type:mm.attackType,kind:mm.kind},mm.ap,mode,!!reduced407?.matches),accent440=motion440(s.motion440??={},mode,dt,mm,!!reduced407?.matches||absorb>0),body={...baseBody,lean:(baseBody.lean||0)+accent407.lean+accent440.lean,roll:(baseBody.roll||0)+accent407.roll+accent440.roll,lift:Math.max(0,(baseBody.lift||0)+(accent407.lift+accent440.lift)*Math.min(1,s.height||1))};
+ const baseBody=pose(s,mode,dt*gait,mm),body=root607(s.root607??={},baseBody,mode,dt,{reset,height:s.height,reduced:!!reduced407?.matches,scene:!!sceneSequence||absorb>0});
  if(!sceneSequence&&!captureAnim&&!['win','faint','ko','lose','intro'].includes(mode)){
   const height=(s.height||1.4)*(s.displayScale||1);
-  if(!reduced407?.matches){
-   if(mode==='hit'){
-    const kick=Math.min(1,Math.max(0,mm.kick||0)*1.6);
-    body.lean-=kick*.19;body.roll+=kick*(i?.085:-.085);
-    body.lift+=kick*Math.min(.12,height*.11);
-   }else if(!i&&mm.kind&&mm.kind!=='guard'&&mm.ap>0&&mm.ap<1){
-    const u=mm.ap,wind=Math.sin(Math.PI*Math.min(1,u/.41))**2;
-    const drive=Math.sin(Math.PI*Math.max(0,Math.min(1,(u-.32)/.43)))**2;
-    const power=mm.kind==='super'?1.5:mm.melee?1.12:.72;
-    body.lean+=power*(drive*.14-wind*.09);
-    body.roll+=power*(wind-drive)*.062*((mm.attackName?.length||0)%2?1:-1);
-   }
-  }
   if(i&&height<=.85&&motion.kind!=='super'){
    const size=Math.max(.16,Math.min(.48,Math.hypot(camera[0]-pos[0],camera[1]-height,camera[2]-pos[1])*.039));
    marker481.visible=true;marker481.position.set(pos[0],height+body.lift+size*.86+.09,pos[1]);
@@ -229,13 +216,6 @@ let frameIndex=0;function draw({duelId=0,camera,target,aspect,viewportWidth,view
    ring.material.opacity=(1-u)*(qualityLow?.42:.68);
   }
  }
- if(mode==='idle'||mode==='guard'){
-  const alpha=reset?1:1-Math.exp(-Math.max(0,dt)*9);
-  const desiredLift=Math.min(body.lift,Math.max(.006,s.height*.022));
-  s.restLift=reset?desiredLift:(s.restLift??desiredLift)*(1-alpha)+desiredLift*alpha;
-  body.lift=s.restLift;
- }else s.restLift=undefined;
- settleBody599(s,body,mode,dt,reset,mm.ap);
  const groundShadow393=shadow393(body.lift,qualityLow);shadow.scale.set(groundShadow393.width*Math.max(.12,s.extent*(s.displayScale||1)*.7),groundShadow393.depth*Math.max(.12,s.extent*(s.displayScale||1)*.7),1);shadow.material.opacity=Math.min(.52,groundShadow393.opacity*1.13)*(1-absorb);s.root.matrix.makeRotationFromEuler(bodyEuler340.set(body.lean,angle,body.roll,'YXZ'));if(absorb>0){const k=Math.max(.02,1-absorb);s.root.matrix.scale(bodyScale340.set(k,k,k));}s.root.matrix.setPosition(pos[0],0,pos[1]);s.root.matrixWorldNeedsUpdate=true;settle(s,dt,body.lift*(1-absorb),qualityLow,mode,reset);
 });forest.clearSight?.(camera,[[playerGround[0],(slots.get(keyFor(ids[0],0,shinies[0]))?.height||(dexDecimetres405[ids[0]]||14)/10)*.48,playerGround[1]],[playerGround[0],(slots.get(keyFor(ids[0],0,shinies[0]))?.height||(dexDecimetres405[ids[0]]||14)/10)*.93,playerGround[1]],[enemyGround[0],(slots.get(keyFor(ids[1],1,shinies[1]))?.height||(dexDecimetres405[ids[1]]||14)/10)*.48,enemyGround[1]],[enemyGround[0],(slots.get(keyFor(ids[1],1,shinies[1]))?.height||(dexDecimetres405[ids[1]]||14)/10)*.93,enemyGround[1]]]);forest.update(dt);const climate490=living490.step({dt,cam,qualityLow,quiet:!!reduced407?.matches,cut:!!(sceneSequence||captureAnim),duelId,effects});world500.step({dt,qualityLow,quiet:!!reduced407?.matches,cut:!!(sceneSequence||captureAnim),duelId,effects});const mood=lighting393(profile393,effects?.time||0,reduced407?.matches?{...effects,reduceMotion:true}:effects);ambient.intensity=mood.fill*climate490.fill;sun.intensity=mood.key*climate490.key;const finish600=sceneSequence?.kind==='result'&&effects?.result&&!reduced407?.matches?Math.sin(Math.PI*Math.min(1,sceneSequence.t/sceneSequence.duration)):0;
 const edge595=motion.kind==='super'&&!reduced407?.matches?Math.sin(Math.PI*Math.min(1,motion.ap||0)):0;
