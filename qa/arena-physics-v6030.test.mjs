@@ -13,3 +13,8 @@ test('retreat preserves original idle distance',()=>{near(at(.82,{...a,hit:true}
 test('impact envelope retains peak and smooth endpoints',()=>{near(reaction395(0,'super'),0);near(reaction395(.055,'super'),.63);near(reaction395(.34,'super'),0)});
 test('overlap, side isolation and reduced motion',()=>{const f={actual:true,t:.08,loss:20,maxHP:100,kind:'basic',melee:true};near(combinedRecoil603([f,{...f,t:0}],false,false),recoil429(f,false));near(combinedRecoil603([f],true,false),0);near(combinedRecoil603([f],false,true),recoil429(f,false)*.35)});
 test('rival steering is continuous',()=>{const rival=t=>{const e={x:0,z:0};rivalStep(e,{x:0,z:4},null,1/60,t,{label:'Normal',range:4,move:2});return e.x};near(rival(Math.PI/.65-.001),rival(Math.PI/.65+.001),.001);assert.ok(Math.abs(rival(Math.PI/(2*.65)))<=.48*2/60)});
+
+import {readFileSync} from 'node:fs';
+import {advanceMotion,separateFighters} from '../pokemon-arena/battle/dynamic-battle-v253.mjs';
+test('idle contact resolution does not repel a stationary player or restart movement',()=>{const p={x:0,z:0,tx:0,tz:0},e={x:0,z:.7,tx:0,tz:.7};for(let i=0;i<120;i++){separateFighters(p,e,.6);advanceMotion(p,1/60)}near(p.x,0);near(p.z,0);near(e.z,.7)});
+test('one contact solver per tick; swipes cannot queue distant movement',()=>{const read=n=>readFileSync(new URL('../pokemon-arena/battle/'+n,import.meta.url),'utf8');const engine=read('engine-v201.mjs');assert.doesNotMatch(read('opponent-v36.mjs'),/separateFighters\(/);assert.match(engine,/separateFighters\(player,enemy,spacing.contact\)/);assert.match(engine,/player.x\+x,-3.3,3.3\),tz=clamp\(player.z\+z/);assert.match(engine,/lostpointercapture/);assert.match(engine,/addEventListener\('blur',cancelMovement\)/)});
