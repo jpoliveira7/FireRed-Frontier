@@ -23,3 +23,8 @@ Pending: mobile visual inspection, broader elemental projectile work, environmen
 - 19 environmental lighting profiles; distinctive crystal, eclipse and astral weather, gentle light drift and emissive scenery.
 - Throttled 15/30 Hz scenery updates, existing instanced geometry reused, reduced-motion and custom photo compatibility. No collision or combat changes.
 - Pending visual QA for foliage, depth and lighting on mobile.
+
+## Candidate 5 — Premium Battle HUD
+- Element palettes for all 18 types, action-specific vector glyphs, compact simultaneous cost/status labels, cooldown ring and accessible status labels.
+- Refined health panel, action tray and tactile feedback; existing IDs, gesture bindings, rules and action dimensions preserved.
+- Added mobile metadata bounds assertions and pure card presentation tests. Visual QA pending.
