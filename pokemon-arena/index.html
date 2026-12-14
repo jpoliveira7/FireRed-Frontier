@@ -37,8 +37,8 @@ async function readZip(file){
  const BASE='60.7.0',DB='pokemon-arena-updates-v1',STORE='packages',KEY='current',empty=()=>({active:null});
  const $=id=>document.getElementById(id),frame=$('game'),dialog=$('installer'),status=$('status'),input=$('zip'),fallback=$('fallback');
  let dbPromise=null,current=empty(),storageOK=false,busy=false,launched=false,loadedVersion=BASE,runningHTML=null;
- const RELEASE_BLOB='f59bea92f8a5beb3abe90d9cb23e411b79bd395d';
- const releaseDefault={format:1,app:'pokemon-arena',version:BASE,game:'game.html',gameVersion:'60.6.0',gameBlob:RELEASE_BLOB};
+ const RELEASE_BLOB='9be930b73f93e78b1ca2e57e38e9521d01945668';
+ const releaseDefault={format:1,app:'pokemon-arena',version:BASE,game:'game.html',gameVersion:'60.7.0',gameBlob:RELEASE_BLOB};
  const releaseValid=m=>m?.format===1&&m.app==='pokemon-arena'&&/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(m.version)&&m.game==='game.html'&&(m.gameVersion===undefined||/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(m.gameVersion))&&/^[a-f0-9]{40}$/.test(m.gameBlob);
  async function timedFetch(url,options={},ms=7000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{...options,signal:c.signal})}finally{clearTimeout(t)}}
  const newerRelease=(v,base=BASE)=>{const a=v.split('.').map(Number),b=base.split('.').map(Number);for(let i=0;i<3;i++){if(a[i]!==b[i])return a[i]>b[i]}return false};
