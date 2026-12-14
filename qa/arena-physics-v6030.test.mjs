@@ -21,3 +21,5 @@ test('one contact solver per tick; swipes cannot queue distant movement',()=>{co
 
 test('faster movement remains bounded and settles at the commanded target',()=>{const p={x:0,z:0,tx:1,tz:0};advanceMotion(p,1/60);near(p.x,2.65/60);let prev=p.x;for(let i=0;i<120;i++){advanceMotion(p,1/60);assert.ok(p.x>=prev&&p.x<=1);prev=p.x;}near(p.x,1);const d={x:0,z:0,tx:1,tz:0};advanceMotion(d,1/60,true);near(d.x,5/60);});
 test('faster attack choreography preserves guard and ultimate timing',()=>{near(attackDuration6801({kind:'basic',dur:.83}),.70);near(attackDuration6801({kind:'rush',dur:1.1}),.94);near(attackDuration6801({kind:'shot',dur:.95}),.817);near(attackDuration6801({kind:'bolt',dur:1.5}),1.32);near(attackDuration6801({kind:'guard',dur:1.05}),1.05);near(attackDuration6801({kind:'super',dur:2.8}),2.8);const engine=readFileSync(new URL('../pokemon-arena/battle/engine-v201.mjs',import.meta.url),'utf8');assert.match(engine,/dur:attackDuration6801\(base\)/);});
+
+import './arena-competitive-v6900.test.mjs';
