@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='60.6.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
+const VERSION='60.6.1',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
 const RELEASE_BLOB='f59bea92f8a5beb3abe90d9cb23e411b79bd395d';
 const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','arena-icon-mewtwo-pikachu-180.png','arena-icon-v2-192.png','arena-icon-v2-512.png','forest-223.jpg','intro-poster-4730.webp','offline-v593.mjs','battle/roster-v316.js?v=530100','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'];
 const urls=resources.map(p=>new URL(p,root).href);
@@ -27,7 +27,7 @@ self.addEventListener('fetch',e=>{
  if(/^(?:battle\/|story\/|studio\/|[^/]+\.(?:mjs|js|css|mp4|webp|jpg|png|svg|webmanifest)$)/.test(p)&&p!=='sw.js'&&p!=='battle/roster-v316.js'&&p!=='intro-poster-4730.webp'&&p!=='intro-mobile.mp4'){
   e.respondWith((async()=>{
    const rev=u.searchParams.get('v');
-   if(p.startsWith('battle/')&&/^\d{6}$/.test(rev||'')&&Number(rev)>606000)return fetch(e.request,{cache:'no-store'});
+   if(p.startsWith('battle/')&&/^\d{6}$/.test(rev||'')&&Number(rev)>606100)return fetch(e.request,{cache:'no-store'});
    const key=new URL(p,root).href,hit=await cacheHit(localCache,key)||await cacheHit(CACHE,key);
    if(!hit)return fetch(e.request);
    const range=e.request.headers.get('Range');if(!range)return hit;
