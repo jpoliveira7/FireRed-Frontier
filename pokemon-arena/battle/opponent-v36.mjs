@@ -2,7 +2,7 @@ import {rivalAttackCost,spendRivalEnergy,stepRivalEnergy} from './combat-balance
 import {perfectGuard} from './combos-v413.mjs?v=413000';
 import {aim36} from './vision36.mjs';
 import {separateFighters} from './dynamic-battle-v253.mjs?v=2530';
-import {rivalChoice,difficulty} from './difficulty-v36.mjs?v=597000';
+import {rivalChoice,difficulty} from './difficulty-v36.mjs?v=610000';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const WIND=1.30,STRIKE=1.02,LAUNCH=.23;
 export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,pHP,active,charge,dodge,guard,superCharge,hitStop,fx,enemyStun,playerStun,counterReady,playerMaxHP=pHP,enemyDamage=18,enemySlow=false,balancePriority=false,rivalEnergy=null,lesson=false,profile=difficulty('normal'),spacing405={contact:1.05,idle:1.75,playerRadius:.49,enemyRadius:.38}},dt,{notice,cue,beep,damage,onOutcome=()=>{}}){
@@ -17,7 +17,7 @@ export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,
  }
  const wasCharging=rivalEnergy?.charging;stepRivalEnergy(rivalEnergy,dt,{busy:!!enemyAttack||enemyStun>0||!!enemy.evade,slow:enemySlow});if(rivalEnergy?.charging&&!wasCharging&&!enemyAttack&&!enemyStun&&!enemy.evade)notice('RIVAL A CARREGAR ENERGIA','good',.8);
  if(enemyStun>0){enemyAttack=null;enemy.speed=0;enemy.mode='idle';nextEnemy=Math.max(nextEnemy,elapsed+(lesson?profile.recovery+.45:enemyStun+.12));return {enemyAttack,nextEnemy,pHP,superCharge,hitStop,playerStun,counterReady};}
- if(!enemyAttack&&eHP>0&&!enemy.evade&&!rivalEnergy?.charging){const next=rivalChoice({profile,player,enemy,charge,active:balancePriority?null:active,elapsed,nextEnemy});if(next&&spendRivalEnergy(rivalEnergy,rivalAttackCost(next.kind))){enemyAttack=next;if(balancePriority)enemyAttack.balanceProtected=true;notice(next.kind==='melee'?'RIVAL PREPARA INVESTIDA':next.kind==='power'?'RIVAL PREPARA GOLPE FORTE':next.kind==='quick'?'RIVAL PREPARA GOLPE RÁPIDO':'RIVAL PREPARA ATAQUE','warn',next.wind);beep(220,.15,'triangle',.04);}}
+ if(!enemyAttack&&eHP>0&&!enemy.evade&&!rivalEnergy?.charging){const next=rivalChoice({profile:rivalEnergy?{...profile,energyBudget:rivalEnergy.value}:profile,player,enemy,charge,active:balancePriority?null:active,elapsed,nextEnemy});if(next&&spendRivalEnergy(rivalEnergy,rivalAttackCost(next.kind))){enemyAttack=next;if(balancePriority)enemyAttack.balanceProtected=true;notice(next.kind==='melee'?'RIVAL PREPARA INVESTIDA':next.kind==='power'?'RIVAL PREPARA GOLPE FORTE':next.kind==='quick'?'RIVAL PREPARA GOLPE RÁPIDO':'RIVAL PREPARA ATAQUE','warn',next.wind);beep(220,.15,'triangle',.04);}}
  if(enemyAttack){const a=enemyAttack;a.t+=dt;
  if(a.phase==='wind'&&a.t>=a.wind){a.phase='strike';a.t=0;aim36(player,a,profile.eye36);}
  else if(a.phase==='strike'){

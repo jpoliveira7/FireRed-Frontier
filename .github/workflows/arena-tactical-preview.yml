@@ -17,3 +17,31 @@ jobs:
       - run: node --test qa/arena-combat-balance-v606.test.mjs qa/arena-animation-v607.test.mjs qa/arena-physics-v6030.test.mjs qa/arena-tactical-v610.test.mjs
       - run: node scripts/arena-release.mjs
       - run: node qa/arena-rewards-v280.test.mjs
+  mobile-webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 scripts/arena-hosted-models.py
+      - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
+      - name: Install WebKit
+        timeout-minutes: 10
+        run: |
+          for file in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+            [ -f "$file" ] || continue
+            if grep -q 'packages.microsoft.com/ubuntu/24.04/prod' "$file"; then sudo mv "$file" "$file.disabled"; fi
+          done
+          for attempt in 1 2 3; do
+            if timeout 160s .arena-qa/node_modules/.bin/playwright install --with-deps webkit; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - run: node qa/arena-definitive-mobile.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-61-mobile-evidence
+          path: arena-definitive-mobile/
