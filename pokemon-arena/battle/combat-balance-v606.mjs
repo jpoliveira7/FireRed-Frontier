@@ -12,3 +12,8 @@ export function registerStagger(s,t,base,committed=false){
 }
 export function rivalPriority(s,t,attack){return protectedStagger(s,t)||!!(attack?.balanceProtected&&attack.phase!=='retreat')}
 export function recoveryAfter(kind){return kind==='basic'||kind==='shot'?.14:kind==='rush'||kind==='bolt'?.24:kind==='super'?.36:0}
+
+// Tactical preview: resource pressure without changing the tutorial or attack animations.
+export function tacticalBasicCost(kind){return kind==='shot'?10:8}
+export function tacticalEnergyRate({charge=false,active=null,playerStun=0,dodge=0,guard=0,recovery=0}={}){if(active||playerStun>0||dodge>0||guard>0||recovery>0)return 0;return charge?15:4}
+export function tacticalRecovery(kind,broken=false){return Math.max(broken?.75:0,kind==='guard'?.25:kind==='basic'||kind==='shot'?.38:kind==='rush'||kind==='bolt'?.55:kind==='super'?.80:0)}

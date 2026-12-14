@@ -40,3 +40,6 @@ test('rival can move while player is attacking; normal spacing preserved',()=>{
  assert.ok(Math.hypot(enemy.x,enemy.z+2)>0);
 });
 test('heavy attacks allow longer natural recovery',()=>{assert.ok(recoveryAfter('basic')<recoveryAfter('rush'));assert.ok(recoveryAfter('rush')<recoveryAfter('super'))});
+
+import {tacticalBasicCost,tacticalEnergyRate,tacticalRecovery} from '../pokemon-arena/battle/combat-balance-v606.mjs';
+test('tactical basic costs and regeneration prevent infinite attack spam',()=>{assert.equal(tacticalBasicCost('basic'),8);assert.equal(tacticalBasicCost('shot'),10);assert.equal(tacticalEnergyRate(),4);assert.equal(tacticalEnergyRate({charge:true}),15);for(const k of ['active','playerStun','dodge','guard','recovery'])assert.equal(tacticalEnergyRate({charge:true,[k]:1}),0);let energy=100,attacks=0;while(energy>=8){energy-=8;energy+=.83*tacticalEnergyRate({active:true})+.38*tacticalEnergyRate({recovery:1});attacks++}assert.equal(attacks,12);assert.ok(tacticalRecovery('basic',true)>=.75);assert.ok(tacticalRecovery('super')>tacticalRecovery('basic'));});

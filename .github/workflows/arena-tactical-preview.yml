@@ -1,0 +1,17 @@
+name: Arena tactical combat preview
+on:
+  push:
+    branches: [arena-61-tactical-combat-preview]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  combat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check pokemon-arena/battle/engine-v201.mjs
+      - run: node --test qa/arena-combat-balance-v606.test.mjs qa/arena-animation-v607.test.mjs qa/arena-physics-v6030.test.mjs
