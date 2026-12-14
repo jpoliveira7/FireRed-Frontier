@@ -1,0 +1,42 @@
+name: Arena 68 dual banners QA
+on:
+  push:
+    branches: [arena-68.0.0-dual-banners]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  integrate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build candidate and validate
+        run: |
+          if grep -q '"version": "67.0.0"' pokemon-arena/version.json; then
+            node scripts/arena-68-integrate.mjs
+            node scripts/arena-release.mjs --write 68.0.0
+            node --test qa/arena-68-dual-banners.test.mjs qa/arena-67-energy-rarity.test.mjs
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add pokemon-arena qa
+            git commit -m "Integrate 68.0.0 static dual banners and rarity rebalance"
+            git push origin HEAD:arena-68.0.0-dual-banners
+          fi
+      - run: python3 scripts/arena-hosted-models.py
+      - run: node scripts/arena-release.mjs
+      - run: node --test qa/arena-68-dual-banners.test.mjs qa/arena-67-energy-rarity.test.mjs qa/arena-adventure-v63.test.mjs qa/arena-daily-v64.test.mjs qa/arena-new-fighters-v66.test.mjs qa/arena-roster-v6202.test.mjs qa/arena-nextgen-v62.test.mjs
+      - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
+      - run: .arena-qa/node_modules/.bin/playwright install --with-deps webkit
+      - run: node qa/arena-menu-v281-smoke.mjs
+      - run: node qa/arena-new-fighters-v66-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena68-mobile
+          path: |
+            arena-menu-smoke/
+            arena-mobile-smoke/
