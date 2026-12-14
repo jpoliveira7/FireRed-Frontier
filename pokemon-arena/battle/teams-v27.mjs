@@ -1,5 +1,12 @@
 const D=(id,name,types,base,iv,passive,attacks)=>({id,name,types,base,iv,passive,attacks});
 export const roster=[
+D(669,"Flabébé",["fairy"],[44,38,39,42],[16,16,16,16],'',[["Vento Feérico","fairy"],["Voz Desarmante","fairy"],["Proteção","normal"],["Jardim Encantado","fairy"]]),
+D(185,"Sudowoodo",["rock"],[70,100,115,30],[16,16,16,16],'',[["Martelo de Madeira","grass"],["Deslizamento","rock"],["Proteção","normal"],["Avalanche Rochosa","rock"]]),
+D(334,"Altaria",["dragon","flying"],[75,70,90,80],[16,16,16,16],'',[["Bicada","flying"],["Pulso do Dragão","dragon"],["Proteção","normal"],["Vendaval Dracónico","dragon"]]),
+D(172,"Pichu",["electric"],[20,40,15,60],[16,16,16,16],'',[["Ataque Rápido","normal"],["Choque do Trovão","electric"],["Proteção","normal"],["Tempestade Elétrica","electric"]]),
+D(704,"Goomy",["dragon"],[45,50,35,40],[16,16,16,16],'',[["Investida","normal"],["Pulso do Dragão","dragon"],["Proteção","normal"],["Dilúvio Dracónico","dragon"]]),
+D(453,"Croagunk",["poison","fighting"],[48,61,40,50],[16,16,16,16],'',[["Golpe de Karaté","fighting"],["Bomba de Lodo","poison"],["Proteção","normal"],["Impacto Venenoso","poison"]]),
+D(192,"Sunflora",["grass"],[75,75,55,30],[16,16,16,16],'',[["Folha Navalha","grass"],["Raio Solar","grass"],["Proteção","normal"],["Tempestade Solar","grass"]]),
 D(331,"Cacnea",["grass"],[50,85,40,35],[16,16,16,16],'',[["Braço Espinhoso","grass"],["Sementes Bala","grass"],["Proteção","normal"],["Espinhos do Deserto","grass"]]),
 D(296,"Makuhita",["fighting"],[72,60,30,25],[16,16,16,16],'',[["Palma da Força","fighting"],["Onda de Vácuo","fighting"],["Proteção","normal"],["Punho Sísmico","fighting"]]),
 D(194,"Wooper",["water","ground"],[55,45,45,15],[16,16,16,16],'',[["Cabeçada","water"],["Jato de Água","water"],["Proteção","normal"],["Maré de Lama","ground"]]),
@@ -214,6 +221,6 @@ export function academyCards(moves){
  if(!moves.every(m=>m&&typeof m.name==='string'&&m.name.length>0&&m.name.length<=100&&Object.hasOwn(ACADEMY_TYPES,m.type)&&typeof m.kind==='string'&&[m.p,m.cost,m.cd,m.wind,m.recovery].every(Number.isFinite)&&m.p>=0&&m.p<=10&&m.cost>=0&&m.cost<=100&&m.cd>=0&&m.cd<=60&&m.wind>=0&&m.wind<=10&&m.recovery>=0&&m.recovery<=10))return null;
  return moves.map(m=>{const kind=m.p>=2&&['beam','area'].includes(m.kind)?'super':m.kind==='lunge'?'rush':m.kind==='beam'||m.kind==='area'?'bolt':'shot';return {name:m.name,type:ACADEMY_TYPES[m.type],kind,cost:Math.round(limit(m.cost,1,100)),dmg:Math.round(limit(m.p*16,1,80)),dur:kind==='super'?2.65:limit(m.wind+m.recovery+.55,.85,2.4),cd:m.cd,academy:true};});
 }
-export function moveCards(p){if(p.academyCards)return p.id===68?p.academyCards.map(c=>/karat[eé]|punho dreno|corpo a corpo|soco (?:cruzado|din[aâ]mico)|investida/i.test(c.name)?{...c,kind:'rush'}:c):p.academyCards;const data=[[12,21,1.45,'bolt'],[9,15,1.15,'shot'],[8,0,1.05,'guard'],[30,45,2.65,'super']];return data.map(([cost,dmg,dur,kind],i)=>({cost,dmg,dur,kind:p.id===68&&i===0?'rush':kind,name:p.attacks[i][0],type:p.attacks[i][1]}));}
+export function moveCards(p){if(p.academyCards)return p.id===68?p.academyCards.map(c=>/karat[eé]|punho dreno|corpo a corpo|soco (?:cruzado|din[aâ]mico)|investida/i.test(c.name)?{...c,kind:'rush'}:c):p.academyCards;const data=[[12,21,1.45,'bolt'],[9,15,1.15,'shot'],[8,0,1.05,'guard'],[30,45,2.65,'super']];return data.map(([cost,dmg,dur,kind],i)=>({cost,dmg,dur,kind:[68,185,334,172,704,453].includes(p.id)&&i===0?'rush':kind,name:p.attacks[i][0],type:p.attacks[i][1]}));}
 export function applyCondition(p,type,roll){if(p.condition||roll>.25||p.types.includes(type))return '';if(type==='electric')p.condition='PARALISIA';else if(type==='fire')p.condition='QUEIMADURA';else if(type==='poison')p.condition='VENENO';else return '';p.conditionTime=4;return p.condition;}
 export function stepCondition(p,dt){if(!p.condition)return 0;const old=p.conditionTime;p.conditionTime=Math.max(0,old-dt);const dmg=p.condition!=='PARALISIA'&&Math.ceil(old)>Math.ceil(p.conditionTime)?2:0;if(p.conditionTime<=0)p.condition='';return dmg;}

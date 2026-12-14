@@ -34,6 +34,26 @@ with tempfile.TemporaryDirectory() as tmp:
         p=stage/(id+'.glb')
         with p.open('rb') as f: magic,version,size=struct.unpack('<4sII',f.read(12))
         if magic!=b'glTF' or version!=2 or size!=spec['bytes'] or size!=p.stat().st_size or digest(p)!=spec['sha256']: raise ValueError('Invalid GLB '+id)
+
+    addon=pathlib.Path(tmp)/'Arena-66.0.0-modelos-servidor.zip'
+    if len(sys.argv)>1: shutil.copyfile(pathlib.Path(sys.argv[1])/addon.name,addon)
+    else: subprocess.run(['curl','-fLsS','--retry','3','--connect-timeout','20','--max-time','300','-o',str(addon),'https://github.com/jpoliveira7/FireRed-Frontier/releases/download/arena-models-66.0.0/'+addon.name],check=True)
+    if digest(addon)!='ddf55220d34369275f4082c1457a2c1e4077529178e3e110b99bd5103c8506e3': raise ValueError('Addon ZIP hash mismatch')
+    with zipfile.ZipFile(addon) as z:
+        extra=json.loads(z.read('asset-manifest-addon.json'))
+        expected={'669','185','334','172','704','453','192'}
+        if extra['app']!='pokemon-arena' or extra['modelCount']!=7 or set(extra['models'])!=expected: raise ValueError('Invalid addon manifest')
+        for id,spec in extra['models'].items():
+            if id in models: raise ValueError('Duplicate addon id '+id)
+            entry=z.getinfo('pokemon-arena/models/'+id+'.glb')
+            if entry.file_size!=spec['bytes'] or entry.file_size>40*1024*1024: raise ValueError('Invalid addon size '+id)
+            p=stage/(id+'.glb'); p.write_bytes(z.read(entry))
+            with p.open('rb') as f: magic,version,size=struct.unpack('<4sII',f.read(12))
+            if magic!=b'glTF' or version!=2 or size!=p.stat().st_size or digest(p)!=spec['sha256']: raise ValueError('Invalid addon GLB '+id)
+            models[id]=spec
+    manifest['modelCount']=len(models)
+    if len(models)!=70: raise ValueError('Incomplete expanded roster')
+    (stage/'asset-manifest.json').write_text(json.dumps(manifest),encoding='utf-8')
     OUT.mkdir(parents=True,exist_ok=True)
     for p in stage.iterdir(): shutil.copyfile(p,OUT/p.name)
-    print('63 verified hosted GLBs + built-in Machamp; Ditto excluded.')
+    print('70 verified hosted GLBs + built-in Machamp; Ditto excluded.')

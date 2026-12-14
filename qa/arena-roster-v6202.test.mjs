@@ -8,10 +8,10 @@ const roster=globalThis.ArenaRoster316.models;
 const special=new Set([778,448,417,248,246,132,147,133,183,4,25,6,68,150]);
 const renderer=readFileSync(new URL('../pokemon-arena/battle/renderer-v37.mjs',import.meta.url),'utf8');
 
-test('65 approved models: exact variant and route coverage',()=>{
- assert.equal(roster.length,65);
- assert.equal(new Set(roster.map(m=>m.id)).size,65);
- assert.equal(Object.keys(specs).length,51);
+test('72 approved models: exact variant and route coverage',()=>{
+ assert.equal(roster.length,72);
+ assert.equal(new Set(roster.map(m=>m.id)).size,72);
+ assert.equal(Object.keys(specs).length,58);
  for(const m of roster){
   if(specs[m.id]){
    assert.equal(specs[m.id].shiny,m.shiny,'variant '+m.id);
