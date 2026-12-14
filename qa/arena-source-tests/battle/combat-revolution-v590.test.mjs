@@ -8,7 +8,7 @@ test('portrait retains attack camera intent and reduced motion stays neutral',()
  const idle=cameraIntent(frame,[0,-1]);
  const attack={...frame,active:{kind:'super',t:.23,dur:1,hit:false,signature:'storm',type:'electric',species:25}};
  const shot=cameraIntent(attack,[0,-1]);
- assert.equal(shot.shot,'super-charge');assert.notDeepEqual(shot.camera,idle.camera);
+ assert.equal(shot.shot,'detail-charge');assert.equal(shot.subjects.length,1);assert.equal(shot.subjects[0].z,frame.player.z);assert.equal(shot.phase,'SUPREMO');assert.notDeepEqual(shot.camera,idle.camera);
  const dir=createDirector();
  for(let i=0;i<60;i++){const out=directCamera(dir,{...attack,reduceMotion:true},1/60);assert.ok(out.camera.every(Number.isFinite));assert.equal(out.shot,'battle');}
 });
