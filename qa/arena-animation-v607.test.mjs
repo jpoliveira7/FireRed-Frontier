@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPresentation607,sample607,read607,hitActive607,recoil607,facing607,root607,ground607,locomotion607} from '../pokemon-arena/battle/animation-engine-v607.mjs';
+import {createPresentation607,sample607,read607,hitActive607,recoil607,facing607,root607,ground607,locomotion607,support608} from '../pokemon-arena/battle/animation-engine-v607.mjs';
 test('fixed interpolation preserves spacing and never mutates physics',()=>{
  const s=createPresentation607(),p={x:0,z:2},e={x:0,z:-2};
  sample607(s,'a',p,e);p.x=e.x=1;sample607(s,'a',p,e,null,0,true);
@@ -28,4 +28,19 @@ test('ground rejects isolated bad minima and freezes on pause',()=>{
 test('shortest angular path and locomotion debounce',()=>{
  const a=facing607(Math.PI-.01,-Math.PI+.01,1/60);assert.ok(a>3.1&&a<3.2);
  const s={};assert.equal(locomotion607(s,'run',1,1/60,true),'run');assert.equal(locomotion607(s,'idle',0,1/60),'run');for(let i=0;i<6;i++)locomotion607(s,'idle',0,1/60);assert.equal(s.mode,'idle');
+});
+
+test('stable ground anchor rejects mesh jitter at 30, 60 and 120 fps',()=>{
+ for(const fps of [30,60,120]){
+  const s={};let previous=.018;
+  for(let i=0;i<fps*3;i++)assert.equal(support608(s,i%2?.9:-.9,1/fps,'idle',i===0,.4),.018);
+  for(let i=0;i<fps*2;i++){
+   const y=support608(s,.4,1/fps,'run',false,.4);
+   assert.ok(y<=.066001&&Math.abs(y-previous)<=.4*.38/fps+1e-8);
+   previous=y;
+  }
+  assert.equal(support608(s,.9,0,'idle',false,.4),previous);
+  for(let i=0;i<fps*2;i++)support608(s,NaN,1/fps,'guard',false,.4);
+  assert.ok(Math.abs(s.y-.018)<.0002);
+ }
 });
