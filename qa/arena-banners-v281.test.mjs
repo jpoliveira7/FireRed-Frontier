@@ -27,3 +27,24 @@ check(seen.size===roster.length,'catalog coverage');
 check(html.includes('id="cinematic281"')&&html.includes('summonMenu281')&&html.includes('rewardMenu281'));
 for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){if(m[2].trim()&&!/type=["'](?:application\/json|module)/.test(m[1])){new vm.Script(m[2]);checks++}}
 console.log(checks+' exclusive pool, guarantees and source checks PASS');
+
+
+const ctx=vm.createContext({});vm.runInContext(readFileSync(new URL('../pokemon-arena/battle/roster-v316.js',import.meta.url),'utf8'),ctx);
+const R=ctx.ArenaRoster316,legendIds=[150,151,384],shared=new Set(R.sharedIds),all=new Set(),exclusive=new Set();
+assert.equal(shared.size,24);assert.equal(R.models.length,72);
+for(const id of legendIds){
+ const pool=R.bannerPool(id),ids=new Set(pool.map(m=>m.id)),ex=R.exclusiveByLegend[id];
+ assert.equal(ids.size,40);assert.equal(ex.length,16);assert.equal(pool.filter(m=>m.rank==='LEGEND').length,1);
+ for(const x of ex){assert.ok(!exclusive.has(x)&&!shared.has(x));exclusive.add(x);assert.ok(ids.has(x));assert.ok(R.isExclusive(id,x))}
+ for(const x of shared)assert.ok(ids.has(x));
+ for(const x of ids)all.add(x);
+ for(const [roll,rank] of [[.005,'LEGEND'],[.02,'LR'],[.08,'SSR'],[.25,'SR'],[.99,'R']]){
+  const expected=pool.filter(m=>m.rank===rank);assert.ok(expected.length>0);
+  const drawn=new Set();for(let i=0;i<expected.length;i++){let j=0;const r=R.draw({count:1,legendId:id,random:()=>j++%2===0?roll:(i+.5)/expected.length});assert.equal(r.result[0].rank,rank);assert.ok(ids.has(r.result[0].id));drawn.add(r.result[0].id)}
+  assert.equal(drawn.size,expected.length);
+ }
+ const pity=R.draw({count:1,pity:99,legendId:id,random:()=>.99});assert.equal(pity.result[0].id,id);assert.equal(pity.pity,0);
+ const multi=R.draw({count:10,legendId:id,random:()=>.99});assert.ok(multi.result.every(v=>ids.has(v.id)));assert.equal(multi.result[9].rank,'SR');
+}
+assert.equal(all.size,72);assert.equal(exclusive.size,48);assert.throws(()=>R.bannerPool(99999));assert.deepEqual(JSON.parse(JSON.stringify(R.odds())),{R:58,SR:28,SSR:10,LR:3,LEGEND:1});
+console.log('V68: all 72 species, 3x40 pools, exclusive draws, pity and odds PASS');
