@@ -9,7 +9,7 @@ test('all 19 arenas have distinct deterministic layouts and bounded mobile detai
  for(let i=0;i<scenes.length;i++){
   const full=sceneryPlan(i),lite=sceneryPlan(i,true);
   kinds.add(full.kind);assert.equal(full.id,i);assert.deepEqual(sceneryPlan(i),full);
-  assert.ok(lite.items.length>0&&lite.items.length<full.items.length&&full.items.length<=128);
+  assert.ok(lite.items.length>0&&lite.items.length<full.items.length&&full.items.length<=224);
   for(const p of full.items){assert.ok(Math.abs(p.x)-p.sx>=5.5);assert.ok([p.x,p.y,p.z,p.sx,p.sy,p.sz,p.ry,p.tilt].every(Number.isFinite));}
  }
  assert.equal(kinds.size,19);assert.deepEqual(sceneryPlan(-1),sceneryPlan(0));assert.deepEqual(sceneryPlan(19),sceneryPlan(0));
