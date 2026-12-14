@@ -92,5 +92,5 @@ export function createBeach395(scene,renderer,low){
  }
  function clearSight(camera,subjects){for(const b of batches.values()){let dirty=false;for(let i=0;i<b.bounds.length;i++){if(!b.occlude[i])continue;const v=b.bounds[i],hide=subjects.some(p=>blocksSight395(camera,p,v.center,v.radius+.10));if(hide===b.hidden.has(i))continue;b.mesh.setMatrixAt(i,hide?hidden:b.mats[i]);if(hide)b.hidden.add(i);else b.hidden.delete(i);dirty=true;}if(dirty)b.mesh.instanceMatrix.needsUpdate=true;}}
  function update(dt){clock.value+=Math.max(0,Math.min(.1,dt||0));foamMat.opacity=.48+.10*Math.sin(clock.value*.8);}
- return {ground,update,clearSight,setPhoto:async()=>{throw Error('Imagem personalizada disponível na Floresta de Viridian')},resetPhoto(){},stats:{name:'Praia tropical',kind:'beach',batches:batches.size},hasPhoto:()=>false}
+ return {root,ground,waterMaterials:[ocean,wet],update,clearSight,setPhoto:async()=>{throw Error('Imagem personalizada disponível na Floresta de Viridian')},resetPhoto(){},stats:{name:'Praia tropical',kind:'beach',batches:batches.size},hasPhoto:()=>false}
 }
