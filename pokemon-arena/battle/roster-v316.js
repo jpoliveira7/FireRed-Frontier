@@ -8,7 +8,13 @@
  const activeRanks=()=>ranks.filter(r=>models.some(m=>m.rank===r));
  function rankFor(request,guaranteed=false){const available=activeRanks(),i=ranks.indexOf(request);if(available.includes(request))return request;return guaranteed?(available.find(r=>ranks.indexOf(r)>=i)||available.at(-1)):(available.filter(r=>ranks.indexOf(r)<=i).at(-1)||available[0]);}
  function odds(){const o={R:0,SR:0,SSR:0,LR:0,LEGEND:0};for(const r of ranks)o[rankFor(r)]+=base[r];return o;}
- function draw({count,pity=0,random=Math.random,legendId=null}){if(![1,10].includes(count))throw Error('Quantidade inválida');let streak=Math.max(0,Math.min(99,Math.floor(pity)||0)),result=[];for(let i=0;i<count;i++){const p=random();let r=streak>=99?rankFor('LEGEND',true):rankFor(p<.01?'LEGEND':p<.04?'LR':p<.14?'SSR':p<.42?'SR':'R');if(count===10&&i===9&&result.every(v=>v.rank==='R')&&r==='R')r=rankFor('SR',true);const pool=models.filter(m=>m.rank===r&&(r!=='LEGEND'||legendId===null||m.id===legendId)),m=pool[Math.min(pool.length-1,Math.max(0,Math.floor(random()*pool.length)))];result.push({id:m.id,rank:r,shiny:m.shiny});streak=r==='LEGEND'?0:Math.min(99,streak+1);}return {result,pity:streak};}
+ function draw({count,pity=0,random=Math.random,legendId=null}){if(![1,10].includes(count))throw Error('Quantidade inválida');const roster=bannerPool(legendId);let streak=Math.max(0,Math.min(99,Math.floor(pity)||0)),result=[];for(let i=0;i<count;i++){const p=random();let r=streak>=99?rankFor('LEGEND',true):rankFor(p<.01?'LEGEND':p<.04?'LR':p<.14?'SSR':p<.42?'SR':'R');if(count===10&&i===9&&result.every(v=>v.rank==='R')&&r==='R')r=rankFor('SR',true);const pool=roster.filter(m=>m.rank===r),m=pool[Math.min(pool.length-1,Math.max(0,Math.floor(random()*pool.length)))];result.push({id:m.id,rank:r,shiny:m.shiny});streak=r==='LEGEND'?0:Math.min(99,streak+1);}return {result,pity:streak};}
+ // V68: 16 exclusive species (including LEGEND) and 24 shared per portal.
+ const exclusiveByLegend=Object.freeze(Object.fromEntries(Object.entries({"150":[150,80,82,88,93,94,196,197,200,203,479,887,937,778,1000,100],"151":[151,669,185,172,192,242,331,333,133,132,183,25,418,637,195,959],"384":[384,149,334,147,382,383,706,704,246,248,6,194,658,157,4,744]}).map(([id,list])=>[id,Object.freeze(list)])));
+ const exclusiveSet=new Set(Object.values(exclusiveByLegend).flat());
+ const sharedIds=Object.freeze(ids.filter(id=>!exclusiveSet.has(id)));
+ function bannerPool(legendId){if(legendId===null||legendId===undefined)return models;const exclusive=exclusiveByLegend[legendId];if(!exclusive)throw Error('Banner inválido');return models.filter(m=>sharedIds.includes(m.id)||exclusive.includes(m.id));}
+ function isExclusive(legendId,id){return !!exclusiveByLegend[legendId]?.includes(Number(id));}
  const permits=(id,shiny)=>has(id)&&variant(id)===!!shiny;
- g.ArenaRoster316=Object.freeze({models,ids,byId,has,variant,modes,ranks:Object.freeze(ranks),rankFor,odds,draw,permits});
+ g.ArenaRoster316=Object.freeze({models,ids,byId,has,variant,modes,ranks:Object.freeze(ranks),rankFor,odds,draw,permits,bannerPool,isExclusive,sharedIds,exclusiveByLegend});
 })(globalThis);
