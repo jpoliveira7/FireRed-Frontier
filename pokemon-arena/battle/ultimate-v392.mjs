@@ -15,11 +15,48 @@ export function ultimateProfile392(species,style,type){
  const p=Object.freeze({width,height,tempo,seed,spin:id%2?1:-1,style,type,angle:seed*TAU});
  cache.set(key,p);return p;
 }
-function signature597(f,u,w,h,low,emit,line){
+function signature597(f,u,w,h,low,emit,line,c){
  const dx=f.x-f.fromX,dz=f.z-f.fromZ,d=Math.hypot(dx,dz);
  if(!(d>.001))return false;
  const s=Math.max(.31,Math.min(1.6,w*.75+h*.22)),k=1-u;
  const at=(x,y,z)=>[f.x+s*(dx*z-dz*x)/d,Math.max(.04,h*.52+y*s),f.z+s*(dz*z+dx*x)/d];
+ const n=low?6:10,rad=.24+1.36*(1-k*k),pulse=Math.sin(Math.PI*u);
+ const seed=((f.species*2654435761)>>>0)/4294967296;
+ const spark=(p,r,col=c)=>emit(p,[r*s,r*s,r*s],col,k);
+ if(f.species===25){
+  for(let i=0;i<(low?3:5);i++){
+   const a=TAU*i/5+.45,dx=Math.cos(a)*rad,dz=Math.sin(a)*rad;
+   let p=at(dx*.63,2.4-u,dz*.63);
+   for(let j=1;j<=5;j++){
+    const side=(j%2?1:-1)*.23*k,pt=at(dx+side,2.4-j*.57,dz-side*.47);
+    line(p,pt,j%2?[1,.92,.28]:[1,1,.85],.042*s*k);p=pt;
+   }
+   spark(p,.13*k,[1,.68,.1]);
+  }
+  return true;
+ }
+ if(f.species===6){
+  for(let i=0;i<n;i++){
+   const a=TAU*i/n+u*1.6,r=rad*(i%2?.83:1);
+   const p=at(Math.cos(a)*r,-.37,Math.sin(a)*r);
+   const q=at(Math.cos(a+.48)*r,.12+pulse*(i%2?.83:1.55),Math.sin(a+.48)*r);
+   line(p,q,[1,.21,.03],.102*k*s);spark(q,.155*k,[1,.74,.12]);
+  }
+  return true;
+ }
+ if(f.species===150||f.species===448){
+  const psy=f.species===150;
+  for(let j=0;j<2;j++)for(let i=0;i<n;i++){
+   const point=t=>{
+    const a=TAU*t/n+u*(j?3:-3),r=psy?.26+1.26*Math.abs(1-1.6*u):rad;
+    return at(Math.cos(a)*r,Math.sin(a)*r*(j?.56:-.56),Math.sin(a)*r*.85);
+   };
+   const p=point(i),q=point(i+1);
+   line(p,q,psy?[.91,.37,1]:[.22,.84,1],s*.036*k);
+   if(i%3===0)spark(p,.098*k,psy?[1,.79,1]:[.74,.94,1]);
+  }
+  return true;
+ }
  if(f.species===52){
   // Two crossed sweeps, each made of three curved claw marks.
   for(const side of [1,-1]){
@@ -48,7 +85,29 @@ function signature597(f,u,w,h,low,emit,line){
   }
   return true;
  }
- return false;
+ if(!['storm','beam','orbit','comet','spiral','vortex','slashes'].includes(f.signature))return false;
+ const spin=f.species%2?1:-1,phase=seed*TAU+spin*u*(1+3*seed);
+ for(let i=0;i<n;i++){
+  const a=phase+TAU*i/n,x=Math.cos(a),z=Math.sin(a),j=i/n;
+  let p,q;
+  switch(f.signature){
+   case 'storm':{
+    const t=clamp(u*1.45-j*.43);
+    p=at(x*rad,2.1-2.55*t,z*rad);q=at(x*rad*.82,2.55-2.55*t,z*rad*.82);break;
+   }
+   case 'beam':p=at(x*rad,z*rad*.78,-.28);q=at(x*rad*.62,z*rad*.50,.65+u);break;
+   case 'orbit':{
+    const pt=t=>at(Math.cos(t)*rad,Math.sin(t*2)*.49*pulse,Math.sin(t)*rad);
+    p=pt(a);q=pt(a+TAU/n);break;
+   }
+   case 'comet':p=at(x*rad,.94*pulse+z*.39-.27,rad*z);q=at(x*rad*.61,.5*pulse+z*.28-.3,rad*z*.61);break;
+   case 'spiral':p=at(x*rad,.1+1.3*j-.56*u,z*rad);q=at(Math.cos(a+.48)*rad,.23+1.3*j-.56*u,Math.sin(a+.48)*rad);break;
+   case 'vortex':p=at(x*rad,-.36+.19*j,z*rad);q=at(Math.cos(a+.73)*rad*.72,-.29+.84*pulse,Math.sin(a+.73)*rad*.72);break;
+   case 'slashes':p=at(x*rad,z*rad*.87,-.16);q=at(x*.21-z*spin*.62,z*.21+x*spin*.62,.17);break;
+  }
+  line(p,q,c,s*.041*k);if(i%2===0)spark(p,.08*k);
+ }
+ return true;
 }
 export function ultimateStage392(a){
  if(!a||a.kind!=='super')return null;
@@ -91,7 +150,7 @@ export function choreograph392(a,p,shots,hits,low,emit,line,color,dimensions={})
  const f=[...hits].reverse().find(x=>x.actual&&x.kind==='super'&&x.t>=0&&x.t<.48);
  if(!f)return;
  const profile=ultimateProfile392(f.species,f.signature,f.type),{style,angle,spin}=profile,width=profile.width*Math.max(.08,Math.min(3,Number.isFinite(dimensions.targetWidth)?dimensions.targetWidth:1)),height=Math.max(.08,Math.min(12,Number.isFinite(dimensions.targetHeight)?dimensions.targetHeight:profile.height)),c=color(f.type),u=f.t/.48,k=1-u,r=width*(.28+1.65*(1-k*k));
- if(!dimensions.reduced&&signature597(f,u,width,height,low,emit,line))return;
+ if(!dimensions.reduced&&signature597(f,u,width,height,low,emit,line,c))return;
  for(let i=0;i<count;i++){
   const a0=i*TAU/count+angle+spin*u,dx=Math.cos(a0),dz=Math.sin(a0);
   const y=style==='storm'?height*(1.2-u):style==='vortex'?.22+u*.25:height*(.3+.5*Math.sin(u*Math.PI));

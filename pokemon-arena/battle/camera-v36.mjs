@@ -1,6 +1,6 @@
 import {latestContact,force429} from './impact-v429.mjs?v=429000';
 import {height395} from './view-v395.mjs?v=395000';
-import {ultimateProfile392} from './ultimate-v392.mjs?v=597000';
+import {ultimateProfile392} from './ultimate-v392.mjs?v=598000';
 import {cameraKick} from './cinematic-impact-v254.mjs?v=2540';
 import {norm,sub,cross,dot} from './world-v14.mjs';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);},pulse=(u,a,b,c)=>smooth((u-a)/(b-a))*(1-smooth((u-b)/(c-b)));

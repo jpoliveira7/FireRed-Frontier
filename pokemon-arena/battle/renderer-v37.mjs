@@ -156,7 +156,19 @@ holder.scale.setScalar(dims405.scale*displayScale);orient.position.set(-center.x
  if(localIds.includes(id)&&![...pending].some(k=>k.startsWith(id+':'))){
  switch(id){case 25:localPikachuPromise=null;break;case 6:localCharizardPromise=null;break;case 150:localMewtwoPromise=null;break;case 4:localCharmanderPromise=null;break;case 183:localMarillPromise=null;break;case 133:localEeveePromise=null;break;case 147:localDratiniPromise=null;break;case 132:localDittoPromise=null;break;case 246:localLarvitarPromise=null;break;case 417:localPachirisuPromise=null;break;case 248:localTyranitarPromise=null;break;case 448:localLucarioPromise=null;break;case 778:localMimikyuPromise=null;break;}
  }if(!disabled)onStatus(new Set([...slots.keys()].map(k=>k.split(':')[0])).size,failed.size,slots.size);}}
-async function prepareTeams(teams){const all=teams.flatMap((team,side)=>team.map(v=>({id:typeof v==='number'?v:v.id,shiny:!!v.shiny,side})));const jobs=[...new Map(all.map(v=>[keyFor(v.id,v.side,v.shiny),v])).values()];for(let i=0;i<jobs.length;i+=2){await Promise.all(jobs.slice(i,i+2).map(({id,side,shiny})=>ensure(id,side,shiny)));}return jobs.every(({id,side,shiny})=>slots.has(keyFor(id,side,shiny)));}
+async function prepareTeams(teams){
+ const all=teams.flatMap((team,side)=>team.map((v,rank)=>({id:typeof v==='number'?v:v.id,shiny:!!v.shiny,side,rank})));
+ const jobs=[...new Map(all.map(v=>[keyFor(v.id,v.side,v.shiny),v])).values()].sort((a,b)=>a.rank-b.rank);
+ let cursor=0;
+ async function worker(){
+  while(cursor<jobs.length&&!disabled){
+   const {id,side,shiny}=jobs[cursor++];
+   await ensure(id,side,shiny);
+  }
+ }
+ await Promise.all([worker(),worker()]);
+ return jobs.every(({id,side,shiny})=>slots.has(keyFor(id,side,shiny)));
+}
 const missingModels=teams=>teams.flatMap((team,side)=>team.filter(v=>!slots.has(keyFor(v.id,side,v.shiny))).map(v=>'#'+v.id+(v.shiny?' shiny':''))); 
 const ready=(ids=[25,16],shinies=[false,false])=>ids.map((id,side)=>{const key=keyFor(id,side,shinies[side]);if(!strict316&&!params.has('integrated')&&id!==25&&id!==16)spriteFor(id,side,shinies[side]);if(!params.has('integrated')&&!strict316)void ensure(id,side,shinies[side]);return slots.has(key)||!strict316&&!!fallback.get(key)?.material.map;});
 const recovery=contextRecovery({onResume:()=>{width=height=0;renderer.shadowMap.needsUpdate=true;},onFatal:()=>{disabled=true;onError('Contexto WebGL perdido sem recuperação');}});canvas.addEventListener('webglcontextlost',event=>recovery.lose(event));canvas.addEventListener('webglcontextrestored',()=>recovery.restore());

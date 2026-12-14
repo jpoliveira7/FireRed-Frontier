@@ -4,7 +4,7 @@ import {impact408} from './impact-v408.mjs?v=464000';
 import {effects407} from './moves-v407.mjs?v=596000';
 import {spacing405} from './size-v405.mjs?v=463000';
 
-import {choreograph392} from './ultimate-v392.mjs?v=597000';
+import {choreograph392} from './ultimate-v392.mjs?v=598000';
 import {adapt36} from './vision36.mjs?v=409000';
 import {profile41,choice41,outcome41,tactics482,ready482} from './advanced-ai-v412.mjs?v=597000';
 import {precise34,step34} from './timing34.mjs';
@@ -33,7 +33,7 @@ import {arenaStorage} from './stage-v37.mjs';
 import {decorateCard,cardState,updateCard} from './cards-v35.mjs?v=472003';
 import {createBattleAudio} from './audio-v34.mjs?v=483000';
 import {createPerformanceGovernor} from './performance-v22.mjs?v=472003';
-import {sequence,advanceSequence,presentation,battleSummary} from './presentation-v29.mjs?v=464000';
+import {sequence,advanceSequence,presentation,battleSummary} from './presentation-v29.mjs?v=598000';
 import {roster,createFighter,createTeams,nextAlive,teamFraction,attackDamage as rawAttackDamage,moveCards,academyCards,applyCondition,stepCondition,typeFactor} from './teams-v27.mjs?v=463000';
 import {basicAction,scaledDamage,isMelee,isRanged,createProjectile,stepProjectile,canVanish,canQueue} from './rules-v31.mjs?v=2720';
 import {advanceOpponent} from './opponent-v36.mjs?v=597000';
@@ -43,9 +43,9 @@ import {createMind,observeMind,observeDefense,tacticalProfile,counterWindow,riva
 const minds=new WeakMap();function mindFor(mon){if(!minds.has(mon))minds.set(mon,createMind());return minds.get(mon)}
 import {difficulty,canEvade,rivalGuard} from './difficulty-v36.mjs?v=597000';
 import {mul,norm,sub,cross,dot,view,proj,transform,createWorld} from './world-v14.mjs';
-import {createDirector,directCamera} from './camera-v36.mjs?v=597000';
+import {createDirector,directCamera} from './camera-v36.mjs?v=598000';
 import {createPacer346,canBuffer346} from './fluid-v346.mjs?v=346000';
-import {createArenaRenderer} from './renderer-v37.mjs?v=597000';
+import {createArenaRenderer} from './renderer-v37.mjs?v=598000';
 import {createFrameGate} from './frame-gate-v324.mjs?v=324000';
 const dom=new Map(),$=id=>{if(dom.has(id))return dom.get(id);const el=document.getElementById(id);if(el)dom.set(id,el);return el;},canvas=$('arena'),app=$('app'),PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 let failureReported=false;
@@ -207,7 +207,13 @@ function count35(){
  if(show){const label=combo+' × COMBO';if(text35.data!==label)text35.data=label;bar35.style.transform='scaleX('+Math.min(1,comboTimer/3.4)+')'}
 }
 
-function rod(a,b,col,r=.045,glow=1){let d=sub(b,a),len=Math.hypot(...d),mid=a.map((v,i)=>(v+b[i])/2),y=norm(d),x=norm(cross(Math.abs(y[1])>.98?[1,0,0]:[0,1,0],y)),z=cross(x,y),m=new Float32Array([...x.map(v=>v*r),0,...y.map(v=>v*len/2),0,...z.map(v=>v*r),0,...mid,1]);draw(C,m,col,glow)}function lightning(a,b,t,scale=1){let prev=a;for(let j=1;j<=7;j++){let f=j/7,p=a.map((v,i)=>mix(v,b[i],f));if(j<7){p[0]+=Math.sin(j*12+t*35)*.24*scale;p[1]+=Math.cos(j*8+t*30)*.22*scale}rod(prev,p,[1,.86,.27],.055*scale,1.4);rod(prev,p,[1,1,.77],.018*scale,1.4);prev=p}}function render(t,dt){const a=active,cin=a?.kind==='super';app.classList.toggle('supreme594',cin&&state==='playing');const sceneShot=sceneSequence?presentation(sceneSequence,player,enemy,outcome(),aspect):null;if(integrated&&sceneShot&&sceneSequence?.kind==='start'){sceneShot.sub=sceneShot.title==='COMBATE!'?teams[0].length+' CONTRA '+teams[1].length:stageName.toUpperCase();if(sceneShot.title==='A TUA EQUIPA')sceneShot.title='O TEU POKÉMON';if(sceneShot.title==='EQUIPA RIVAL')sceneShot.title='ADVERSÁRIO';}const shot=directCamera(director,{active:state==='ended'?null:active,player,enemy,playerHeight:renderer.fighterHeight(mine().id,0,!!mine().shiny),enemyHeight:renderer.fighterHeight(foe().id,1,!!foe().shiny),playerWidth:renderer.fighterWidth(mine().id,0,!!mine().shiny),enemyWidth:renderer.fighterWidth(foe().id,1,!!foe().shiny),aspect,fx,projectiles,dodge,enemyAttack,sceneShot,sequence:sceneSequence,reduceMotion:!!reduced408?.matches},state==='paused'?0:dt);({camera,target}=shot);if(sceneShot){$('sequenceTitle').textContent=sceneShot.title;$('sequenceSub').textContent=sceneSequence.kind==='result'?(outcome()>0?mine().name:outcome()<0?foe().name:'Duelo equilibrado').toUpperCase():sceneSequence.kind==='ko'?(sceneSequence.side?foe().name:mine().name).toUpperCase():sceneShot.sub;}const title=$('cinematicTitle'),label346=state==='playing'&&shot.phase&&(!cin||a.t<a.dur*.35)?(a?.name?.toUpperCase()||shot.phase):'';title.classList.toggle('final464',!!label346&&cin);
+function rod(a,b,col,r=.045,glow=1){let d=sub(b,a),len=Math.hypot(...d),mid=a.map((v,i)=>(v+b[i])/2),y=norm(d),x=norm(cross(Math.abs(y[1])>.98?[1,0,0]:[0,1,0],y)),z=cross(x,y),m=new Float32Array([...x.map(v=>v*r),0,...y.map(v=>v*len/2),0,...z.map(v=>v*r),0,...mid,1]);draw(C,m,col,glow)}function lightning(a,b,t,scale=1){let prev=a;for(let j=1;j<=7;j++){let f=j/7,p=a.map((v,i)=>mix(v,b[i],f));if(j<7){p[0]+=Math.sin(j*12+t*35)*.24*scale;p[1]+=Math.cos(j*8+t*30)*.22*scale}rod(prev,p,[1,.86,.27],.055*scale,1.4);rod(prev,p,[1,1,.77],.018*scale,1.4);prev=p}}function render(t,dt){const a=active,cin=a?.kind==='super';app.classList.toggle('supreme594',cin&&state==='playing');const sceneShot=sceneSequence?presentation(sceneSequence,player,enemy,outcome(),aspect,!!reduced408?.matches):null;if(integrated&&sceneShot&&sceneSequence?.kind==='start'){sceneShot.sub=sceneShot.title==='COMBATE!'?teams[0].length+' CONTRA '+teams[1].length:stageName.toUpperCase();if(sceneShot.title==='A TUA EQUIPA')sceneShot.title='O TEU POKÉMON';if(sceneShot.title==='EQUIPA RIVAL')sceneShot.title='ADVERSÁRIO';}const shot=directCamera(director,{active:state==='ended'?null:active,player,enemy,playerHeight:renderer.fighterHeight(mine().id,0,!!mine().shiny),enemyHeight:renderer.fighterHeight(foe().id,1,!!foe().shiny),playerWidth:renderer.fighterWidth(mine().id,0,!!mine().shiny),enemyWidth:renderer.fighterWidth(foe().id,1,!!foe().shiny),aspect,fx,projectiles,dodge,enemyAttack,sceneShot,sequence:sceneSequence,reduceMotion:!!reduced408?.matches},state==='paused'?0:dt);({camera,target}=shot);if(sceneShot){
+ const intro598=sceneSequence.kind==='start'&&sceneShot.u<.74;
+ if(intro598){sceneShot.sub=sceneShot.u<.37?'A TUA EQUIPA':'ADVERSÁRIO';sceneShot.title=(sceneShot.u<.37?mine():foe()).name.toUpperCase()}
+ const tag598=sceneSequence.kind+'-'+(intro598?(sceneShot.u<.37?'p':'e'):outcome());
+ const banner598=$('sequenceBanner');
+ if(banner598.dataset.shot!==tag598)banner598.dataset.shot=tag598;
+ setHudText('sequenceTitle',sceneShot.title);const subtitle598=sceneSequence.kind==='result'?(outcome()>0?mine().name:outcome()<0?foe().name:'Duelo equilibrado').toUpperCase():sceneSequence.kind==='ko'?(sceneSequence.side?foe().name:mine().name).toUpperCase():sceneShot.sub;setHudText('sequenceSub',subtitle598);}const title=$('cinematicTitle'),label346=state==='playing'&&shot.phase&&(!cin||a.t<a.dur*.35)?(a?.name?.toUpperCase()||shot.phase):'';title.classList.toggle('final464',!!label346&&cin);
  if(title.textContent!==label346){title.textContent=label346;title.classList.toggle('on',!!label346);}softwareVP=mul(proj(PI/3.15,aspect),view(camera,target));softwareDraw=[];ambient36(t);if(state==='playing'){
  ultimate36(a,player,projectiles,fx);
  if(cin&&!a.launched&&!reduced408?.matches){
