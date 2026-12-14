@@ -1,7 +1,7 @@
 import {latestContact,recoil429} from './impact-v429.mjs?v=429000';
 import {nextCombo,comboOutcome,canChain,counterEligible} from './combos-v413.mjs?v=413000';
 import {impact408} from './impact-v408.mjs?v=464000';
-import {effects407} from './moves-v407.mjs?v=593100';
+import {effects407} from './moves-v407.mjs?v=596000';
 import {spacing405} from './size-v405.mjs?v=463000';
 
 import {choreograph392} from './ultimate-v392.mjs?v=408000';
@@ -45,7 +45,7 @@ import {difficulty,canEvade,rivalGuard} from './difficulty-v36.mjs?v=590000';
 import {mul,norm,sub,cross,dot,view,proj,transform,createWorld} from './world-v14.mjs';
 import {createDirector,directCamera} from './camera-v36.mjs?v=595000';
 import {createPacer346,canBuffer346} from './fluid-v346.mjs?v=346000';
-import {createArenaRenderer} from './renderer-v37.mjs?v=595000';
+import {createArenaRenderer} from './renderer-v37.mjs?v=596000';
 import {createFrameGate} from './frame-gate-v324.mjs?v=324000';
 const dom=new Map(),$=id=>{if(dom.has(id))return dom.get(id);const el=document.getElementById(id);if(el)dom.set(id,el);return el;},canvas=$('arena'),app=$('app'),PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 let failureReported=false;

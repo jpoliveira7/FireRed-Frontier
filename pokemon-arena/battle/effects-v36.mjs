@@ -1,4 +1,4 @@
-import {moveVisualProfile} from './moves-v407.mjs?v=593100';
+import {moveVisualProfile} from './moves-v407.mjs?v=596000';
 import {cinematic43} from './cinematic-v430.mjs?v=430000';
 import {contactFan,force429} from './impact-v429.mjs?v=429000';
 import {hasTrail} from './cinematic-strikes-v4258.mjs?v=428000';
@@ -66,6 +66,33 @@ export function sampleEffects({time=0,active=null,player,enemy,projectiles=[],fx
   const L=(a,b,col=c[1],alpha=.8)=>line(a,b,col,amp*alpha);
   const loop=(d,rad,y=0)=>{for(let j=0;j<N;j++){const q=j*TAU/N,qq=(j+1)*TAU/N;L(P(d,rad*Math.cos(q),y+rad*Math.sin(q)),P(d,rad*Math.cos(qq),y+rad*Math.sin(qq)),c[j%3]);}};
   const radial=(rad,y=0)=>ring(o.x,Math.max(.06,cy+y*r),o.z,rad*r,c[0],amp*.72);
+  if(!reduceMotion&&family==='bite'){
+   const snap=phase==='impact',spread=snap?.08+.72*(1-clamp(u/.32))**2:.32+.38*u;
+   const size=snap?Math.max(.23,Math.min(1.35,TH*.57)):r;
+   const tooth=(w,h)=>[o.x+sx*w*size,Math.max(.035,cy+h*size),o.z+sz*w*size];
+   const teeth=low?3:5;
+   for(const side of [-1,1])for(let i=0;i<teeth;i++){
+    const w=1.6*((i+.5)/teeth-.5),h=side*(spread+.26-.24*w*w),edge=.76/teeth;
+    const tip=tooth(w,h-side*(i===0||i===teeth-1?.38:.23));
+    L(tooth(w-edge,h),tip,0xfff5ec);L(tip,tooth(w+edge,h),0xc69efa);
+    if(snap&&u>.20)S(tip,.13,0xffde97);
+   }
+   return true;
+  }
+  if(!reduceMotion&&family==='dash'&&phase==='impact'){
+   for(const side of [-1,1])for(let j=0;j<3;j++){
+    const w=side*(.14+.24*j+.56*u);
+    L(P(-.85+u,w,-.22+j*.21),P(.42+u,w*1.35,.04+j*.21),j===1?0xffffff:0x7afff3);
+   }
+   radial(.24+1.25*u,-cy/r+.06);return true;
+  }
+  if(!reduceMotion&&family==='slash'&&phase==='impact'){
+   for(let j=0;j<3;j++)for(let i=0;i<(low?3:6);i++){
+    const pt=v=>P(-.12+.32*Math.sin(v*PI),spin*(v-.5)*1.75,(v-.5)*1.1+(j-1)*.26+.18*u);
+    L(pt(i/(low?3:6)),pt((i+1)/(low?3:6)),j===1?0xfff6d2:c[1]);
+   }
+   return true;
+  }
   if(family==='shield'){radial(.9,-.35);loop(.25,.68);return true;}
   if(phase==='prepare'){
    if(['dash','firedash','strike','bite'].includes(family)){for(let j=0;j<N;j++){const w=(j/(N-1)-.5)*1.25;L(P(-.9,w,-.24),P(-.12,w*.55,-.05),c[j%3],.65);if(family==='firedash')S(P(-.45,w,.10),.18,c[j%3]);}}
@@ -140,7 +167,20 @@ export function sampleEffects({time=0,active=null,player,enemy,projectiles=[],fx
   if(!active.launched&&ap<.42)namedMove(active,'prepare',player,enemy,playerHeight,enemyHeight,ap/.42);
   else if(['basic','rush'].includes(kind))namedMove(active,'travel',player,enemy,playerHeight,enemyHeight,ap);
  }else if(active&&['shot','bolt','super'].includes(kind)&&!active.launched&&!active.hit)prepare(player,ux,uz,type,style,ap/.42);
- if(guard){const q=time*2.5;ring(player.x,.045,player.z,.84,0x68cfff,.65);for(let i=0;i<8;i++){const a=q+i*PI/4;emit(player.x+Math.cos(a)*.73,.42+.3*Math.sin(a*2),player.z+Math.sin(a)*.73,.13,0x87e6ff,.7);}}
+ if(guard){
+  const h=Math.max(.35,Math.min(4,playerHeight||1)),r=Math.max(.42,h*.68);
+  const dx=enemy.x-player.x,dz=enemy.z-player.z,len=Math.hypot(dx,dz)||1;
+  const facet=(i,k)=>{const a=i*PI/3+PI/6,w=r*k*Math.cos(a),d=r*(.91-.29*k);
+   return [player.x+(dx*d-dz*w)/len,Math.max(.045,h*.55+r*k*Math.sin(a)),player.z+(dz*d+dx*w)/len]};
+  ring(player.x,.045,player.z,r,0x68ffdc,.55);
+  const alpha=reduceMotion?.5:.58+.15*Math.sin(time*5);
+  for(let i=0;i<6;i++){
+   const p=facet(i,1);line(p,facet(i+1,1),0x92ffe9,alpha);
+   line(p,facet(i,.59),0x5bddff,alpha*.65);
+   line(facet(i,.59),facet(i+1,.59),0xbafffb,alpha*.75);
+   emit(...p,.13*r,0x72ffe7,alpha);
+  }
+ }
  if(dodge>0){for(let i=0;i<6;i++)emit(player.x-ux*.16*i,.20+i*.1,player.z-uz*.16*i,.11,0xacebff,clamp(dodge/1.28)*.45);}
  if(enemyAttack?.phase==='wind'){const q=clamp(enemyAttack.t/(enemyAttack.wind||1.30));prepare(enemy,-ux,-uz,enemyType,attackStyle(enemyType,'bolt'),q);ring(enemy.x,.05,enemy.z,.68+q*.17,0xf98747,.28+q*.42);}
  if(enemyAttack?.projectile&&!enemyAttack.hit){const p={...enemyAttack.projectile,kind:'bolt',type:enemyType};if(hasTrail(enemyType))cinematicCue(p,enemyType,enemy,enemyHeight,player,playerHeight);else travel(p,enemyType,attackStyle(enemyType,'bolt'));}

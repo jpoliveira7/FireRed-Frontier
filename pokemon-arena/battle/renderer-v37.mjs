@@ -1,6 +1,6 @@
 import {motion440} from './combat-motion-v440.mjs?v=590000';
 import {beginPose} from './entry-v428.mjs?v=428000';
-import {motion407} from './moves-v407.mjs?v=593100';
+import {motion407} from './moves-v407.mjs?v=596000';
 import {dexDecimetres405,dimensions405} from './size-v405.mjs?v=463000';
 import {atmosphere393,lighting393,shadow393} from './arena-atmosphere-v393.mjs?v=590000';
 import {loadFinal,specs} from './final-models-v323.mjs?v=463002';
@@ -23,8 +23,8 @@ import {loadPikachu351} from './pikachu-native-v351.mjs?v=391000';
 import {hasNativeActions} from './native-combat-v310.mjs';
 import {coreNativeActions} from './native-models-v310.mjs';
 import {sceneFor,createCinematicStage} from './cinematic-stage-v214.mjs?v=590000';
-import {createBattleEffects} from './vfx-renderer-v36.mjs?v=593100';
-import {createHDStage} from './stage-v37.mjs?v=395000';
+import {createBattleEffects} from './vfx-renderer-v36.mjs?v=596000';
+import {createHDStage} from './stage-v37.mjs?v=596000';
 import * as T from 'three';
 import {createWorld500} from './world-effects-v500.mjs?v=590000';
 import {createLivingWorld490} from './living-world-v490.mjs?v=501000';

@@ -60,7 +60,25 @@ function motion407(a,progress,mode,reduce=false){const step=clamp407(a?.chainSte
   const beat=Math.sin(Math.PI*phase)**2,scale=.82+.38*named.variant;
   pose.lean*=scale;pose.roll=pose.roll*scale+named.spin*.018*beat;pose.lift*=scale;
   if(named.family==='firedash')pose.lean-=.035*beat;
-  if(named.family==='bite')pose.lean-=.025*beat;
+  const arc=(start,end)=>phase<=start||phase>=end?0:Math.sin(Math.PI*(phase-start)/(end-start))**2;
+  const side=named.spin;
+  if(named.family==='bite'){
+   pose.lean=.19*arc(0,.39)-.29*arc(.31,.67)+.07*arc(.55,.95);
+   pose.roll=side*.095*arc(.18,.63);pose.lift=.068*arc(.23,.59);
+  }else if(named.family==='dash'){
+   pose.lean+=.095*arc(.01,.29)-.115*arc(.21,.62);
+   pose.roll+=side*.13*(arc(.12,.42)-arc(.4,.69));
+  }else if(named.family==='slash'){
+   pose.roll+=side*.19*(arc(.03,.38)-arc(.3,.72));
+   pose.lift+=.06*arc(.2,.65);
+  }else if(named.family==='shield'){
+   pose.lean+=.13*arc(0,.34);pose.roll=0;pose.lift=0;
+  }else if(named.family==='lightning'){
+   pose.lean+=.065*(arc(.25,.44)-arc(.44,.62));
+   pose.lift+=.085*arc(.13,.7);
+  }else if(named.family==='beam'||named.family==='stream'){
+   pose.lean+=.1*arc(.36,.88);pose.roll*=.32;
+  }
  }
  if(!reduce&&a?.chainStep>0&&['basic','rush'].includes(a.kind)&&['rush','attack','strike'].includes(mode)){
   const beat=Math.sin(Math.PI*phase)**2;
