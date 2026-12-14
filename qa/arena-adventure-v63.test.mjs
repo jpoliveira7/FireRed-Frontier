@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {RECHARGE_MS as R,energyState,spendEnergy,nextEnergyMs,createAdventureStore} from '../pokemon-arena/story/adventure-energy-v63.mjs';
+const t=100000;
+test('migration starts full and marks old parts',()=>assert.deepEqual(energyState(null,t,81),{energy:6,anchor:t,claimed:2}));
+test('six attempts then blocked',()=>{let s=energyState(null,t);for(let n=0;n<6;n++){const q=spendEnergy(s,t);assert.equal(q.ok,true);s=q.state}assert.equal(s.energy,0);assert.equal(spendEnergy(s,t).ok,false)});
+test('exact interval and remainder',()=>{let s={energy:0,anchor:t,claimed:0};assert.equal(energyState(s,t+R-1).energy,0);assert.equal(energyState(s,t+R).energy,1);s=energyState(s,t+R*2+10);assert.equal(s.energy,2);assert.equal(nextEnergyMs(s,t+R*2+10),R-10)});
+test('offline cap and no banked time',()=>{let s=energyState({energy:0,anchor:t,claimed:0},t+R*100);assert.equal(s.energy,6);s=spendEnergy(s,t+R*100).state;assert.equal(energyState(s,t+R*100+R-1).energy,5)});
+test('fresh part only and finale',()=>{let s={energy:0,anchor:t,claimed:0};assert.equal(energyState(s,t,39).energy,0);s=energyState(s,t,40);assert.equal(s.energy,6);s=spendEnergy(s,t,40).state;assert.equal(energyState(s,t,40).energy,5);assert.equal(energyState(s,t,0).energy,5);assert.equal(energyState(s,t,360).claimed,9);assert.equal(energyState(s,t,360).energy,6)});
+test('clock rollback cannot grant energy',()=>{const s={energy:2,anchor:t+R,claimed:0};assert.equal(energyState(s,t).energy,2);assert.equal(energyState(s,t).anchor,t+R)});
+test('persistence and storage failure',()=>{let v=null;const storage={getItem:()=>v,setItem:(_,s)=>v=s};assert.equal(createAdventureStore(storage).spend(t,0).state.energy,5);assert.equal(createAdventureStore(storage).read(t,0).state.energy,5);assert.equal(createAdventureStore({getItem(){throw Error()}}).spend(t,0).unavailable,true)});
+test('refill recovered after progress is saved',()=>{let v=JSON.stringify({energy:0,anchor:t,claimed:0});const storage={getItem:()=>v,setItem:(_,s)=>v=s};assert.equal(createAdventureStore(storage).read(t,40).state.energy,6);assert.equal(createAdventureStore(storage).spend(t,40).state.energy,5)});

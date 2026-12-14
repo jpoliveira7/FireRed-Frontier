@@ -1,0 +1,50 @@
+name: Arena 65 cinematic story
+on:
+  push:
+    branches: [arena-65.0.0-cinematic-story]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  story:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test qa/arena-daily-v64.test.mjs qa/arena-adventure-v63.test.mjs qa/arena-roster-v6202.test.mjs qa/arena-nextgen-v62.test.mjs
+      - name: Validate story module and retained content
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {books,plannedParts} from './pokemon-arena/story/content.mjs';
+          import {extraParts as a} from './pokemon-arena/story/parts-02-03.mjs';
+          import {extraParts as b} from './pokemon-arena/story/parts-04-05.mjs';
+          import {extraParts as c} from './pokemon-arena/story/parts-06-07.mjs';
+          import {extraParts as d} from './pokemon-arena/story/parts-08-09.mjs';
+          const playable=[books,...a,...b,...c,...d];
+          const all=playable.flat();
+          assert.equal(plannedParts.length,20);
+          assert.equal(playable.length,9);
+          for (const part of playable) {
+            assert.equal(part.length,5);
+            for (const book of part) assert.equal(book[1].length,8);
+          }
+          assert.equal(all.length,45);
+          assert.equal(all.reduce((n,book)=>n+book[1].length,0),360);
+          const story=fs.readFileSync('pokemon-arena/story/index.html','utf8');
+          for(const marker of ['cinematic-story-650','previous65','steps65','prefers-reduced-motion','payAdventure63','arenaStory460Store','function complete(c,grade','function launch(c)']) assert.ok(story.includes(marker),marker);
+          for(const path of ['pokemon-arena/story/index.html','pokemon-arena/game.html','pokemon-arena/daily/index.html']){
+            let i=0;
+            for(const m of fs.readFileSync(path,'utf8').matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
+              if(!m[2].trim()||/src=|application\/json/.test(m[1]))continue;
+              const file='/tmp/arena65-'+path.split('/').at(-2)+'-'+i+++(/module/.test(m[1])?'.mjs':'.js');
+              fs.writeFileSync(file,m[2]);
+              execFileSync('node',['--check',file],{stdio:'inherit'});
+            }
+          }
+          console.log('Story structure, UI markers and script syntax OK');
+          JS

@@ -1,7 +1,7 @@
 'use strict';
-const VERSION='62.0.1',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
-const RELEASE_BLOB='e0e74936484c066bef67f973aebc30176b0cf4fe';
-const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','arena-icon-mewtwo-pikachu-180.png','arena-icon-v2-192.png','arena-icon-v2-512.png','forest-223.jpg','intro-poster-4730.webp','offline-v593.mjs','battle/roster-v316.js?v=530100','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs'];
+const VERSION='65.0.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
+const RELEASE_BLOB='6e5659321ec7e80e8c1223b0c4c734a230957b1c';
+const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','arena-icon-mewtwo-pikachu-180.png','arena-icon-v2-192.png','arena-icon-v2-512.png','forest-223.jpg','intro-poster-4730.webp','offline-v593.mjs','battle/roster-v316.js?v=530100','story/index.html','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs','story/adventure-energy-v63.mjs','daily/index.html','daily/daily-v64.mjs'];
 const urls=resources.map(p=>new URL(p,root).href);
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);
 function compareVersions(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]<y[i]?-1:1}return 0}
@@ -24,7 +24,7 @@ self.addEventListener('fetch',e=>{
  if(!u.pathname.startsWith(base.pathname))return;
  const p=u.pathname.slice(base.pathname.length);
  // Version-specific static modules and media; never substitute cached API or profile data.
- if(/^(?:battle\/|story\/|studio\/|[^/]+\.(?:mjs|js|css|mp4|webp|jpg|png|svg|webmanifest)$)/.test(p)&&p!=='sw.js'&&p!=='battle/roster-v316.js'&&p!=='intro-poster-4730.webp'&&p!=='intro-mobile.mp4'){
+ if(/^(?:battle\/|story\/|daily\/|studio\/|[^/]+\.(?:mjs|js|css|mp4|webp|jpg|png|svg|webmanifest)$)/.test(p)&&p!=='sw.js'&&p!=='battle/roster-v316.js'&&p!=='intro-poster-4730.webp'&&p!=='intro-mobile.mp4'){
   e.respondWith((async()=>{
    const rev=u.searchParams.get('v');
    if(p.startsWith('battle/')&&/^\d{6}[a-z]*$/.test(rev||'')&&Number(rev.slice(0,6))>620100)return fetch(e.request,{cache:'no-store'});

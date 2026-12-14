@@ -1,0 +1,17 @@
+name: Arena 62.0.2 roster audit
+on:
+  push:
+    branches: [arena-62.0.2-roster-qa]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-roster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test qa/arena-roster-v6202.test.mjs qa/arena-nextgen-v62.test.mjs

@@ -1,0 +1,19 @@
+name: Arena 63 adventure energy
+on:
+  push:
+    branches: [arena-63.0.0-adventure-energy]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  energy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test qa/arena-adventure-v63.test.mjs qa/arena-roster-v6202.test.mjs qa/arena-nextgen-v62.test.mjs
+      - run: |
+          node --input-type=module -e "import fs from 'node:fs'; const s=fs.readFileSync('pokemon-arena/story/index.html','utf8');fs.writeFileSync('/tmp/story.mjs',s.split('<script type=\"module\">')[1].split('</script>')[0])"
+          node --check /tmp/story.mjs
