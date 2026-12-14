@@ -45,7 +45,22 @@ export function createHDStage(scene,renderer,low=false){
  }
  async function setPhoto(blob){if(!(blob instanceof Blob)||blob.size>12*1024*1024)throw Error('Imagem até 12 MB');const token=++serial,url=URL.createObjectURL(blob);try{const im=new Image();im.src=url;await im.decode();if(token!==serial)return null;return installImage(im);}finally{URL.revokeObjectURL(url);}}
  function resetPhoto(){clearPhoto();for(const child of root.children)if(child.userData.far)child.visible=true;}
- function update(dt){forest.update(dt);waterUniform.value+=Math.max(0,dt);}
- return {update,clearSight:forest.clearSight,setPhoto,resetPhoto,stats:{...forest.stats,ruinBlocks:blockCount,water:true,rockTexture:low?256:512},hasPhoto:()=>!!photo};
+ const mist=low?null:new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({color:0xdcffff,transparent:true,opacity:.46,depthWrite:false}),40);
+ const drop=new T.Object3D();
+ if(mist){mist.count=0;mist.visible=false;mist.frustumCulled=false;mist.instanceMatrix.setUsage(T.DynamicDrawUsage);root.add(mist);}
+ function update(dt,adaptive=false,quiet=false){
+  if(mist)mist.visible=!quiet&&!adaptive;
+  if(quiet||!(dt>0))return;
+  forest.update(dt);waterUniform.value+=Math.min(.08,dt);
+  if(!mist?.visible)return;
+  for(let i=0;i<40;i++){
+   const k=(i*.618034+waterUniform.value*(.83+(i%7)*.09))%1;
+   const size=(.055+.013*(i%6))*Math.sin(Math.PI*k);
+   drop.position.set(w.x+Math.sin(i*7.9)*w.w*(.46+k*.21),.053+4*k*(1-k)*(.19+.067*(i%5)),fall.position.z+.18+k*(.48+.18*(i%6)));
+   drop.scale.set(size,size*.64,size*1.4);drop.updateMatrix();mist.setMatrixAt(i,drop.matrix);
+  }
+  mist.count=40;mist.instanceMatrix.needsUpdate=true;
+ }
+ return {ground:forest.ground,update,clearSight:forest.clearSight,setPhoto,resetPhoto,stats:{...forest.stats,ruinBlocks:blockCount,water:true,rockTexture:low?256:512},hasPhoto:()=>!!photo};
 }
 export function arenaStorage(){const name='arena-hd-v37';function db(){return new Promise((ok,no)=>{const req=indexedDB.open(name,1);req.onupgradeneeded=()=>req.result.createObjectStore('maps');req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error);});}async function op(mode,fn){const d=await db();try{return await new Promise((ok,no)=>{const tx=d.transaction('maps',mode),r=fn(tx.objectStore('maps'));let value;r.onsuccess=()=>{value=r.result};r.onerror=()=>no(r.error);tx.oncomplete=()=>ok(value);tx.onabort=()=>no(tx.error);tx.onerror=()=>no(tx.error);});}finally{d.close();}}return {load:()=>op('readonly',s=>s.get('forest')),save:b=>op('readwrite',s=>s.put(b,'forest')),clear:()=>op('readwrite',s=>s.delete('forest'))};}

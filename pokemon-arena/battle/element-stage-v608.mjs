@@ -10,14 +10,41 @@ export function createElementStage(scene){
  const plane=new T.PlaneGeometry(2,2);
  const marks=Array.from({length:4},()=>{
   const material=new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,
-   uniforms:{tint:{value:new T.Color()},fade:{value:0},heat:{value:0}},
+   uniforms:{tint:{value:new T.Color()},fade:{value:0},heat:{value:0},family:{value:0},progress:{value:0}},
    vertexShader:'varying vec2 p;void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:`varying vec2 p;uniform vec3 tint;uniform float fade,heat;
+   fragmentShader:`varying vec2 p;uniform vec3 tint;uniform float fade,heat,family,progress;
    void main(){
     float d=length(p)+.045*sin(p.x*19.+p.y*9.)+.03*cos(p.y*25.);
     float edge=1.-smoothstep(.48,.97,d);
     float vein=pow(max(0.,sin(d*18.+sin(13.*p.x))),5.);
-    gl_FragColor=vec4(mix(vec3(.028,.016,.012),tint,.1+heat*(.22+.68*vein)),edge*fade);
+    vec3 shade=mix(vec3(.028,.016,.012),tint,.1+heat*(.22+.68*vein));
+    float radius=length(p);
+    if(family==5.){
+     float grain=sin(p.x*24.+sin(p.y*18.))*cos(p.y*27.+p.x*8.);
+     float ember=smoothstep(.57,.91,grain+.24*sin(p.y*50.));
+     float rim=1.-smoothstep(.0,.08,abs(d+.08*grain-.58));
+     shade=vec3(.029,.013,.008)+tint*heat*(ember+rim*.78);
+     edge=(1.-smoothstep(.54,.91,d+.09*grain))*(.84+.16*grain);
+    }else if(family==1.){
+     float ripple=pow(.5+.5*cos(radius*28.-progress*23.),6.);
+     shade=mix(vec3(.04,.14,.21),tint,.35+.65*ripple);
+     edge=(1.-smoothstep(.72,.99,radius))*(.32+.68*ripple);
+    }else if(family==2.){
+     float angle=atan(p.y,p.x+.00001);
+     float facet=abs(sin(angle*3.))*radius;
+     float branch=1.-smoothstep(.014,.055,facet);
+     shade=mix(tint,vec3(.84,.97,1.),branch);
+     edge*=.32+.68*max(branch,vein);
+    }else if(family==3.){
+     float bolt=abs(sin(atan(p.y,p.x+.00001)*3.+sin(radius*19.)*.32+sin(radius*43.)*.12));
+     float crack=1.-smoothstep(.018,.083,bolt*radius);
+     shade=mix(vec3(.035,.024,.016),tint,crack*(.24+.76*heat));
+     edge*=.22+.78*crack;
+    }else if(family==4.){
+     shade=mix(tint,vec3(.89,.82,1.),vein*.44);
+     edge*=.25+.75*vein;
+    }
+    gl_FragColor=vec4(shade,edge*fade);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
    }`});
@@ -63,13 +90,14 @@ export function createElementStage(scene){
   for(const f of s.fx||[]){
    if(!f.actual||f.blocked||seen.has(f)||f.t<0||f.t>.32||!Number.isFinite(f.x+f.z))continue;
    seen.add(f);const m=marks[cursor++%marks.length];m.age=f.t;m.type=f.type||'normal';m.size=f.kind==='super'?1.32:.63;
+   m.u.family.value=m.type==='fire'?5:m.type==='water'?1:m.type==='ice'?2:['electric','ground','rock','fighting','steel'].includes(m.type)?3:['ghost','psychic','dragon','fairy','poison','dark'].includes(m.type)?4:0;
    m.mesh.position.set(f.x,.018,f.z);m.u.tint.value.setHex(hues[m.type]??hues.normal);
   }
   for(const m of marks){
    if(m.age>=2){m.mesh.visible=false;continue}
    const age=m.age;m.age+=Math.max(0,dt||0);
    const v=age/2,r=m.size*(.48+.52*(1-Math.exp(-age*12)));
-   m.mesh.visible=true;m.mesh.scale.setScalar(r);m.u.fade.value=.69*(1-v)**2;m.u.heat.value=Math.exp(-age*3.2);
+   m.mesh.visible=true;m.mesh.scale.setScalar(r);m.u.progress.value=v;m.u.fade.value=.69*(1-v)**2;m.u.heat.value=Math.exp(-age*3.2);
    const {x,z}=m.mesh.position;
    if(age<.4){
     const type=m.type,k=age/.4,n=low?7:15;

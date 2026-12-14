@@ -26,23 +26,23 @@ export function createLivingWorld490(scene,kind,{low=false}={}){
  const soft=['mist','cloud','snow','dust','sand','spray'].includes(weather);
  const mat=new T.MeshBasicMaterial({color:p.color,map:tex,transparent:true,opacity:weather==='rain'?.52:weather==='mist'||weather==='cloud'?.18:.68,depthWrite:false,side:T.DoubleSide});
  const particles=new T.InstancedMesh(geo,mat,ambientCount);particles.frustumCulled=false;particles.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(particles);
- const dummy=new T.Object3D(),particleScratch={},ringGeo=new T.RingGeometry(.72,1,32),markGeo=new T.CircleGeometry(1,18);
- const pool=Array.from({length:6},()=>{const ring=new T.Mesh(ringGeo,new T.MeshBasicMaterial({color:p.color,transparent:true,depthWrite:false,side:T.DoubleSide}));const mark=new T.Mesh(markGeo,new T.MeshBasicMaterial({color:0x493b32,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));ring.rotation.x=mark.rotation.x=-Math.PI/2;ring.visible=mark.visible=false;scene.add(ring,mark);return {ring,mark,age:10,life:1,x:0,z:0,power:1};});
+ const dummy=new T.Object3D(),particleScratch={},ringGeo=new T.RingGeometry(.72,1,32);
+ const pool=Array.from({length:p.water?6:0},()=>{const ring=new T.Mesh(ringGeo,new T.MeshBasicMaterial({color:p.color,transparent:true,depthWrite:false,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.visible=false;scene.add(ring);return {ring,age:10,life:1,x:0,z:0,power:1};});
  const seen=new WeakSet(),baseSky=scene.background?.isColor?scene.background.clone():null,baseFog=scene.fog?.color?.clone(),fogNear=scene.fog?.near,fogFar=scene.fog?.far,weatherFog=new T.Color(p.fog),dusk=new T.Color(0xd3a18a),night=new T.Color(0x7794bc);
  const climateSeed=Math.floor(Math.random()*3);let time=0,current=0,lastDuel=null,slot=0,disposed=false,particleClock=0,lastParticleCount=-1,particlesWereVisible=false;
  function step({dt=0,cam,qualityLow=false,quiet=false,cut=false,duelId=0,effects}={}){
   if(disposed)return {key:1,fill:1,rim:1};dt=clamp(Number.isFinite(dt)?dt:0,0,.08);time+=quiet||cut?0:dt;
   const variant=variant490(kind,Number(duelId||0)+climateSeed),target=variant===1?.43:variant===2?.55:0;
-  if(lastDuel!==duelId){if(lastDuel===null)current=target;lastDuel=duelId;for(const q of pool){q.age=10;q.ring.visible=q.mark.visible=false;}}
+  if(lastDuel!==duelId){if(lastDuel===null)current=target;lastDuel=duelId;for(const q of pool){q.age=10;q.ring.visible=false;}}
   current+=(target-current)*Math.min(1,dt*1.1);
   if(baseSky)scene.background.copy(baseSky).lerp(variant===1?dusk:night,current*.65);
   if(baseFog&&scene.fog){scene.fog.color.copy(baseFog).lerp(weatherFog,p.density).lerp(variant===1?dusk:night,current*.37);scene.fog.near=fogNear*(1-p.density*.18);scene.fog.far=fogFar*(1-p.density*.20);}
   particles.visible=!quiet&&!cut;particles.count=qualityLow||low?Math.min(ambientCount,20):ambientCount;
   particleClock+=dt;const refreshParticles=particles.visible&&(!particlesWereVisible||lastParticleCount!==particles.count||!qualityLow&&!low||particleClock>=1/30||dt===0);particlesWereVisible=particles.visible;if(refreshParticles){particleClock=0;lastParticleCount=particles.count;for(let j=0;j<particles.count;j++){const v=particle490(weather,j,time,particleScratch);dummy.position.set(v.x,v.y,v.z);if(cam)dummy.quaternion.copy(cam.quaternion);else dummy.rotation.set(0,0,0);dummy.rotateZ(soft?0:v.angle);dummy.scale.set(v.sx,v.sy,1);dummy.updateMatrix();particles.setMatrixAt(j,dummy.matrix);}particles.instanceMatrix.needsUpdate=true;}
-  if(!quiet&&!cut&&dt>0)for(const f of effects?.fx||[]){if(!f||typeof f!=='object'||!f.actual||f.t>.26||!Number.isFinite(f.x)||!Number.isFinite(f.z)||seen.has(f))continue;seen.add(f);const q=pool[slot++%pool.length];q.age=0;q.life=p.water?1.15:1.55;q.x=f.x;q.z=f.z;q.power=f.kind==='super'?1.5:.85;q.ring.position.set(q.x,.043,q.z);q.mark.position.set(q.x,.032,q.z);q.ring.material.color.setHex(p.water?0xbfeeff:weather==='snow'?0xe6f7ff:p.color);}
-  for(const q of pool){q.age+=dt;const u=q.age/q.life,visible=!quiet&&!cut&&u<1;q.ring.visible=visible&&u<.68;q.mark.visible=visible&&!p.water&&weather!=='motes';if(q.ring.visible){q.ring.scale.setScalar(q.power*(.22+1.55*u));q.ring.material.opacity=.36*(1-u/.68);}if(q.mark.visible){q.mark.scale.setScalar(q.power*(.35+.3*u));q.mark.material.opacity=.15*(1-u);}}
+  if(p.water&&!quiet&&!cut&&dt>0)for(const f of effects?.fx||[]){if(!f||typeof f!=='object'||!f.actual||f.blocked||f.t>.26||!Number.isFinite(f.x)||!Number.isFinite(f.z)||seen.has(f))continue;seen.add(f);const q=pool[slot++%pool.length];q.age=0;q.life=p.water?1.15:1.55;q.x=f.x;q.z=f.z;q.power=f.kind==='super'?1.5:.85;q.ring.position.set(q.x,.043,q.z);q.ring.material.color.setHex(p.water?0xbfeeff:weather==='snow'?0xe6f7ff:p.color);}
+  for(const q of pool){q.age+=dt;const u=q.age/q.life,visible=!quiet&&!cut&&u<1;q.ring.visible=visible&&p.water&&u<.68;if(q.ring.visible){q.ring.scale.setScalar(q.power*(.22+1.55*u));q.ring.material.opacity=.36*(1-u/.68);}}
   return {key:1-current*.26,fill:1-current*.16,rim:1+current*.10};
  }
- function dispose(){if(disposed)return;disposed=true;scene.remove(particles);particles.dispose();geo.dispose();mat.dispose();tex.dispose();for(const q of pool){scene.remove(q.ring,q.mark);q.ring.material.dispose();q.mark.material.dispose();}ringGeo.dispose();markGeo.dispose();}
+ function dispose(){if(disposed)return;disposed=true;scene.remove(particles);particles.dispose();geo.dispose();mat.dispose();tex.dispose();for(const q of pool){scene.remove(q.ring);q.ring.material.dispose();}ringGeo.dispose();}
  return {step,dispose,profile:p};
 }
