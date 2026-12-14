@@ -1,7 +1,6 @@
 import {rivalAttackCost,spendRivalEnergy,stepRivalEnergy} from './combat-balance-v606.mjs?v=610000';
 import {perfectGuard} from './combos-v413.mjs?v=413000';
 import {aim36} from './vision36.mjs';
-import {separateFighters} from './dynamic-battle-v253.mjs?v=2530';
 import {rivalChoice,difficulty} from './difficulty-v36.mjs?v=620006';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const WIND=1.30,STRIKE=1.02,LAUNCH=.23;
@@ -28,6 +27,6 @@ export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,
  }else if(a.phase==='retreat'){if(a.kind==='melee')move(spacing405.idle,5.4);if(a.t>=profile.recovery){enemyAttack=null;nextEnemy=elapsed+profile.rest+Math.random()*.7;}}
  }
  if(enemyAttack){enemy.speed=Math.hypot(enemy.x-ox,enemy.z-oz)/Math.max(dt,.001);enemy.mode=enemyAttack.phase==='strike'?'attack':enemyAttack.phase==='retreat'&&enemy.speed>.1?'run':'idle';}else if(enemy.evade){enemy.mode='dodge';}
- separateFighters(player,enemy,(active&&['basic','rush'].includes(active.kind)||enemyAttack?.kind==='melee'&&['strike','retreat'].includes(enemyAttack.phase))?spacing405.contact:spacing405.idle);
+ // Engine owns collision resolution once per simulation step.
  return {enemyAttack,nextEnemy,pHP,superCharge,hitStop,playerStun,counterReady};
 }
