@@ -1,3 +1,5 @@
+import {shotProfile} from './choreography-v6082.mjs';
+import {flightHeight} from './trajectory-v427.mjs?v=427000';
 import {latestContact,force429} from './impact-v429.mjs?v=429000';
 import {height395} from './view-v395.mjs?v=395000';
 import {ultimateProfile392} from './ultimate-v392.mjs?v=598000';
@@ -72,22 +74,27 @@ export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,
  if(!sequence&&!reduceMotion&&active?.kind==='super'){
   phase=active.hit?'IMPACTO':'SUPREMO';
   const contact=latestContact(fx,false,.55);
-  const closeHit=active.hit&&contact?.kind==='super';
+  const closeHit=active.hit&&contact?.kind==='super'&&!contact.blocked;
+  const [arc,rise,azimuth]=shotProfile(active);
   const flight=projectiles.find(p=>!p.dead&&p.kind==='super'&&Number.isFinite(p.x+p.z));
   if(flight&&!active.hit){
    const h=Math.max(.56,Math.min(2.6,playerHeight*.55+enemyHeight*.45));
-   const range=Math.max(2.1,h*2.35),lead=Math.min(.38,Math.hypot(enemy.x-flight.x,enemy.z-flight.z)*.25);
-   target=[flight.x+ux*lead,h*.56,flight.z+uz*lead];
-   camera=[flight.x+range*(rx*.74-ux*.68),h*.87+.34,flight.z+range*(rz*.74-uz*.68)];
+   const y=flightHeight(player,enemy,flight,playerHeight,enemyHeight)(0);
+   const span=Math.max(.22,aspect)*Math.tan(Math.PI/6.3);
+   const range=Math.max(2.6,h*2.35,Math.min(1.25,playerHeight*.58)*1.32/span,.99/span);
+   const lead=-Math.min(.36,Math.hypot(flight.x-player.x,flight.z-player.z)*.35);
+   target=[flight.x+ux*lead,y,flight.z+uz*lead];
+   const lateral=Math.sin(azimuth),along=Math.cos(azimuth);
+   camera=[flight.x+range*(rx*lateral-ux*along),y+.32+h*(.31+rise),flight.z+range*(rz*lateral-uz*along)];
    shot='detail-flight';subjects=[];
   }else if(!active.launched&&!active.hit||closeHit){
    const f=closeHit?enemy:player,h=actualHeight405(closeHit?enemyHeight:playerHeight);
    const v=closeHit?smooth(contact.t/.55):smooth(u/.415);
    const reach=Math.max(.55,h*1.72)*(closeHit?1+.36*v:1.26-.26*v);
-   const angle=closeHit?-.36+.34*v:.28+.42*v;
+   const angle=closeHit?-.36+arc*.72*v:.22+arc*v;
    const lateral=Math.cos(angle)*reach,forward=Math.sin(angle)*reach;
    target=[f.x,h*.51,f.z];
-   camera=[f.x+rx*lateral+ux*forward,Math.max(.44,h*(closeHit?.82+.35*v:.54-.23*v)),f.z+rz*lateral+uz*forward];
+   camera=[f.x+rx*lateral+ux*forward,Math.max(.44,h*(closeHit?.82+(.24+rise)*v:.56+(rise-.18)*v)),f.z+rz*lateral+uz*forward];
    subjects=[f];shot=closeHit?'detail-hit':'detail-charge';
   }
  }

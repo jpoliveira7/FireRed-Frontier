@@ -1,3 +1,4 @@
+import {createTrails} from './ribbons-v6082.mjs';
 import * as T from 'three';
 import {flightHeight} from './trajectory-v427.mjs?v=427000';
 const hues={fire:0xff5414,water:0x26bfff,electric:0xffda28,grass:0x8edf47,ice:0x87edff,rock:0xb28a59,ground:0xcb7a40,fighting:0xff7842,psychic:0xff60ae,ghost:0x996afa,steel:0xbacee1,dragon:0x687aff,poison:0xc059ff,bug:0xc6de40,fairy:0xff9adb,normal:0xffebcc,dark:0x9752ce,flying:0x91deff};
@@ -51,6 +52,7 @@ export function createElementStage(scene){
   const mesh=new T.Mesh(plane,material);mesh.rotation.x=-Math.PI/2;mesh.visible=false;scene.add(mesh);
   return {mesh,u:material.uniforms,age:10};
  });
+ const trails=createTrails(scene);
  let duel,seen=new WeakSet(),cursor=0;
  function piece(x,y,z,w,h,depth,angle,lean,tint,glow=0){
   if(pieces.count>=128||!Number.isFinite(x+y+z+w+h+depth+angle+lean))return;
@@ -58,18 +60,19 @@ export function createElementStage(scene){
   pieces.setMatrixAt(pieces.count,obj.matrix);pieces.setColorAt(pieces.count++,color.setHex(tint).lerp(hot,glow));
  }
  function draw(s,low,id,dt,hidden=false){
-  pieces.count=0;pieces.visible=false;lamp.intensity=0;
+  pieces.count=0;pieces.visible=false;lamp.intensity=0;trails.mesh.visible=false;
   if(id!==duel||hidden||!s||s.sequence||s.reduceMotion){
    duel=id;seen=new WeakSet();for(const m of marks){m.age=10;m.mesh.visible=false}
    if(hidden||!s||s.sequence||s.reduceMotion)return;
   }
   const {active:a,player:b,enemy:e,time:t=0,playerHeight:H=1,enemyHeight:E=1}=s;
   const heading=Math.atan2(e.x-b.x,e.z-b.z),dx=Math.sin(heading),dz=Math.cos(heading);
-  const fire=a?.type==='fire'&&a.kind==='super'&&!a.hit;
+  const fire=a?.type==='fire'&&a.kind==='super'&&!a.hit&&(a.name==='Roda de Fogo'||a.species===58&&a.signature==='spiral');
   const shot=s.projectiles?.find(p=>!p.dead&&p.kind==='super');
+  if(shot)trails.draw(s,shot,hues[shot.type||a?.type]??hues.normal,low);
   if(fire&&(!a.launched||shot)){
    const center=shot||b,r=Math.max(.31,Math.min(1.25,H*.58))*(shot?1:.45+.55*Math.min(1,a.t/(a.dur*.4)));
-   const y=shot?flightHeight(b,e,shot,H,E)(0):r+.04;
+   const y=shot?Math.max(r,flightHeight(b,e,shot,H,E)(0)):r+.04;
    const n=low?20:38;
    for(let j=0;j<n;j++){
     const q=t*10+j*tau/n,v=Math.sin(q),w=Math.cos(q),size=r*(.92+.08*Math.sin(5*q+t*7)),side=.12*r*Math.sin(q*3+t);

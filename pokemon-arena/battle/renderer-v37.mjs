@@ -1,5 +1,6 @@
+import {accentPose} from './choreography-v6082.mjs';
 import {terrain6081} from './terrain-v6081.mjs';
-import {createElementStage} from './element-stage-v608.mjs?v=608001';
+import {createElementStage} from './element-stage-v608.mjs?v=608002';
 import {root607,facing607,locomotion607} from './animation-engine-v607.mjs?v=607001';
 import {beginPose} from './entry-v428.mjs?v=599000';
 
@@ -203,7 +204,7 @@ let frameIndex=0;function draw({duelId=0,camera,target,aspect,viewportWidth,view
  s.root.matrix.makeRotationY(angle);s.root.matrix.setPosition(pos[0],0,pos[1]);s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);
  const walking=['move','run','walk'].includes(mode);
  const gait=walking&&!reset&&distance<.7?Math.max(.35,Math.min(1.45,speed/(2.1+.65*(s.height||1)))):1;
- const baseBody=pose(s,mode,dt*gait,mm),body=root607(s.root607??={},baseBody,mode,dt,{reset,height:s.height,reduced:!!reduced407?.matches,scene:!!sceneSequence||absorb>0});
+ const baseBody=accentPose(pose(s,mode,dt*gait,mm),mode,mm,effects,!!(sceneSequence||captureAnim||reduced407?.matches||effects?.reduceMotion)),body=root607(s.root607??={},baseBody,mode,dt,{reset,height:s.height,reduced:!!reduced407?.matches,scene:!!sceneSequence||absorb>0});
  if(!sceneSequence&&!captureAnim&&!['win','faint','ko','lose','intro'].includes(mode)){
   const height=(s.height||1.4)*(s.displayScale||1);
   if(i&&height<=.85&&motion.kind!=='super'){
