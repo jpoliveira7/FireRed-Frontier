@@ -1,0 +1,19 @@
+name: Arena 64 daily challenge
+on:
+  push:
+    branches: [arena-64.0.0-daily-challenge]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test qa/arena-daily-v64.test.mjs qa/arena-adventure-v63.test.mjs qa/arena-roster-v6202.test.mjs qa/arena-nextgen-v62.test.mjs
+      - run: |
+          node --input-type=module -e "import fs from 'node:fs'; for(const path of ['pokemon-arena/game.html','pokemon-arena/daily/index.html']){let i=0;for(const m of fs.readFileSync(path,'utf8').matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)){if(!m[2].trim()||/src=|application\\/json/.test(m[1]))continue;fs.writeFileSync('/tmp/'+path.split('/').at(-2)+'-'+i+++(/module/.test(m[1])?'.mjs':'.js'),m[2])}}"
+          for file in /tmp/pokemon-arena-*.js /tmp/pokemon-arena-*.mjs /tmp/daily-*.mjs; do if [ -f "$file" ]; then node --check "$file" || exit 1; fi; done
