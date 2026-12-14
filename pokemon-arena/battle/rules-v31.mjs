@@ -10,3 +10,6 @@ export function canQueue(active,queue,combo){return !!active&&queue.length<2&&co
 
 // Swept relative contact: normal opposing shots cancel without passing through each other.
 export function projectileClash69(a,b,dt){if(!a||!b||a.dead||b.dead||a.kind==='super'||a.life<=0||b.life<=0||!Number.isFinite(dt)||dt<=0)return false;const vx=a.vx-b.vx,vz=a.vz-b.vz,dx=a.x-b.x,dz=a.z-b.z;if(a.vx*b.vx+a.vz*b.vz>=0)return false;const t=clamp(-(dx*vx+dz*vz)/(vx*vx+vz*vz||1),0,dt);return Math.hypot(dx+vx*t,dz+vz*t)<=.32;}
+
+// Per-fighter, battle-local fatigue; changing attacks or taking a break resets the streak.
+export function repeatedAttack69(fighter,id,now){const old=fighter.repeat69;const count=old?.id===id&&now>=old.at&&now-old.at<=6?Math.min(5,old.count+1):1;fighter.repeat69={id,at:now,count};return count>=3?Math.min(.24,.12+(count-3)*.06):0;}
