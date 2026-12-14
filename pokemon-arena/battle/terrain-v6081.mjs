@@ -17,14 +17,26 @@ const groups={garden:'forest',ruins:'forest',swamp:'lake',sky:'snow',power:'city
 export function terrain6081(material,kind,low){
  const family=groups[kind]||kind,body=patterns[family];
  if(low||!body||!material)return ()=>{};
- const clock={value:0},gain={value:1};
+ const clock={value:0},gain={value:1},heat={value:new T.Vector4()};
  material.customProgramCacheKey=()=> 'terrain6081-'+family;
  material.onBeforeCompile=shader=>{
-  shader.uniforms.uStageClock=clock;shader.uniforms.uStageGain=gain;
+  shader.uniforms.uHeat6084=heat;shader.uniforms.uStageClock=clock;shader.uniforms.uStageGain=gain;
   shader.vertexShader='varying vec2 world6081;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nworld6081=(modelMatrix*vec4(position,1.)).xz;');
-  shader.fragmentShader='varying vec2 world6081;uniform float uStageClock,uStageGain;\nvec3 surface6081(vec2 p,float t){'+body+'}\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(1.),surface6081(world6081,uStageClock),uStageGain);');
+  shader.fragmentShader='uniform vec4 uHeat6084; varying vec2 world6081;uniform float uStageClock,uStageGain;\nvec3 surface6081(vec2 p,float t){'+body+'}\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   #ifdef USE_MAP
+    vec2 sampleUV=vMapUv;
+    if(uHeat6084.w>0.){
+     vec2 offset=world6081-uHeat6084.xy;
+     float strength=(1.-smoothstep(.0,1.45,length(offset)))*uHeat6084.w;
+     sampleUV+=vec2(sin(offset.y*21.+uHeat6084.z*26.),cos(offset.x*19.-uHeat6084.z*18.))*.0018*strength;
+    }
+    diffuseColor*=texture2D(map,sampleUV);
+   #endif
+  `).replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(1.),surface6081(world6081,uStageClock),uStageGain);');
  };
- return (dt,quiet,adaptive)=>{
+ return (dt,quiet,adaptive,hit)=>{
+  if(!quiet&&!adaptive&&hit?.type==='fire')heat.value.set(hit.x,hit.z,hit.t,1-hit.t/.85);
+  else heat.value.w=0;
   if(!quiet&&Number.isFinite(dt))clock.value+=Math.max(0,Math.min(.08,dt));
   gain.value=adaptive?.44:1;
  };

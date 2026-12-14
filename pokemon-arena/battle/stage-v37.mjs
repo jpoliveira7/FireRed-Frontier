@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {createForest} from './forest-v37.mjs?v=606100';
+import {createForest} from './forest-v37.mjs?v=608004';
 import {noise} from './forest-materials-v32.mjs';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function stageLayout(){return {ruins:[{x:-6.6,z:-10.4,a:.14},{x:6.4,z:-12,a:-.22}],pool:{x:0,z:-16,w:11,h:6},waterfall:{x:1.9,z:-18.5,w:2.1,h:4.7},mountains:Array.from({length:17},(_,i)=>{const a=i*Math.PI*2/17;return {x:Math.cos(a)*31,z:Math.sin(a)*31,h:8+6*noise(i*2.7,2),w:7+4*noise(i*4.3,1),a};})};}
@@ -48,7 +48,8 @@ export function createHDStage(scene,renderer,low=false){
  const mist=low?null:new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({color:0xdcffff,transparent:true,opacity:.46,depthWrite:false}),40);
  const drop=new T.Object3D();
  if(mist){mist.count=0;mist.visible=false;mist.frustumCulled=false;mist.instanceMatrix.setUsage(T.DynamicDrawUsage);root.add(mist);}
- function update(dt,adaptive=false,quiet=false){
+ function update(dt,adaptive=false,quiet=false,impact=null){
+  forest.shock(quiet||adaptive?null:impact);
   if(mist)mist.visible=!quiet&&!adaptive;
   if(quiet||!(dt>0))return;
   forest.update(dt);waterUniform.value+=Math.min(.08,dt);

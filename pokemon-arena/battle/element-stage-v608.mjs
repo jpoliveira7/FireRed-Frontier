@@ -1,3 +1,4 @@
+import {createImpactMesh,forceScale} from './impact-v6084.mjs';
 import {createTrails} from './ribbons-v6082.mjs';
 import * as T from 'three';
 import {flightHeight} from './trajectory-v427.mjs?v=427000';
@@ -52,7 +53,7 @@ export function createElementStage(scene){
   const mesh=new T.Mesh(plane,material);mesh.rotation.x=-Math.PI/2;mesh.visible=false;scene.add(mesh);
   return {mesh,u:material.uniforms,age:10};
  });
- const trails=createTrails(scene);
+ const trails=createTrails(scene),burst=createImpactMesh(scene);
  let duel,seen=new WeakSet(),cursor=0;
  function piece(x,y,z,w,h,depth,angle,lean,tint,glow=0){
   if(pieces.count>=128||!Number.isFinite(x+y+z+w+h+depth+angle+lean))return;
@@ -60,7 +61,7 @@ export function createElementStage(scene){
   pieces.setMatrixAt(pieces.count,obj.matrix);pieces.setColorAt(pieces.count++,color.setHex(tint).lerp(hot,glow));
  }
  function draw(s,low,id,dt,hidden=false){
-  pieces.count=0;pieces.visible=false;lamp.intensity=0;trails.mesh.visible=false;
+  pieces.count=0;pieces.visible=false;lamp.intensity=0;trails.mesh.visible=false;burst.mesh.visible=false;
   if(id!==duel||hidden||!s||s.sequence||s.reduceMotion){
    duel=id;seen=new WeakSet();for(const m of marks){m.age=10;m.mesh.visible=false}
    if(hidden||!s||s.sequence||s.reduceMotion)return;
@@ -92,14 +93,15 @@ export function createElementStage(scene){
   }
   for(const f of s.fx||[]){
    if(!f.actual||f.blocked||seen.has(f)||f.t<0||f.t>.32||!Number.isFinite(f.x+f.z))continue;
-   seen.add(f);const m=marks[cursor++%marks.length];m.age=f.t;m.type=f.type||'normal';m.size=f.kind==='super'?1.32:.63;
+   seen.add(f);const m=marks[cursor++%marks.length];m.age=f.t;m.type=f.type||'normal';m.size=forceScale(f);
    m.u.family.value=m.type==='fire'?5:m.type==='water'?1:m.type==='ice'?2:['electric','ground','rock','fighting','steel'].includes(m.type)?3:['ghost','psychic','dragon','fairy','poison','dark'].includes(m.type)?4:0;
    m.mesh.position.set(f.x,.018,f.z);m.u.tint.value.setHex(hues[m.type]??hues.normal);
   }
+  burst.draw(marks,low);
   for(const m of marks){
    if(m.age>=2){m.mesh.visible=false;continue}
    const age=m.age;m.age+=Math.max(0,dt||0);
-   const v=age/2,r=m.size*(.48+.52*(1-Math.exp(-age*12)));
+   const v=age/2,r=m.size*(m.type==="ice"?.16+.84*Math.min(1,age*2.7):.48+.52*(1-Math.exp(-age*12)));
    m.mesh.visible=true;m.mesh.scale.setScalar(r);m.u.progress.value=v;m.u.fade.value=.69*(1-v)**2;m.u.heat.value=Math.exp(-age*3.2);
    const {x,z}=m.mesh.position;
    if(age<.4){
@@ -109,7 +111,7 @@ export function createElementStage(scene){
      const lift=type==='fire'?k*1.35:4*k*(1-k)*(type==='water'?.74:.43);
      piece(x+Math.sin(q)*d,.045+lift*u*m.size,z+Math.cos(q)*d,w,w*(['ice','electric','steel'].includes(type)?4:type==='rock'?1:2.3),w,q,type==='fire'?.25:k*2.5,hues[type]??hues.normal,type==='fire'?1-k:0);
     }
-    if(!low&&lamp.intensity===0){lamp.position.set(x,.49,z);lamp.color.copy(m.u.tint.value);lamp.intensity=1.65*(1-k)**2}
+    if(!low&&lamp.intensity===0){lamp.position.set(x,.49,z);lamp.color.copy(m.u.tint.value);lamp.intensity=(type==="electric"?2.45:type==="fire"?2:1.55)*Math.min(1.25,m.size)*(1-k)**2}
    }
   }
   if(pieces.count){pieces.visible=true;pieces.instanceMatrix.needsUpdate=true;pieces.instanceColor.needsUpdate=true}
