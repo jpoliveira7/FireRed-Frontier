@@ -65,19 +65,27 @@ try{
   const bannerLegends=[['mewtwo',150],['mew',151],['rayquaza',384]];
   assert.deepEqual(await p.locator('[data-banner22]').evaluateAll(bs=>bs.map(b=>b.dataset.banner22)),bannerLegends.map(([id])=>id));
   const sharedPity=await p.locator('.pity281 strong').innerText();
+  const exclusive={150:[150,80,82,88,93,94,196,197,200,203,479,887,937,778,1000,100],151:[151,669,185,172,192,242,331,333,133,132,183,25,418,637,195,959],384:[384,149,334,147,382,383,706,704,246,248,6,194,658,157,4,744]};
+  const shared=expectedRoster.filter(id=>!Object.values(exclusive).flat().includes(id));
+  assert.equal(shared.length,24);
   for(let i=0;i<bannerLegends.length;i++){
    const [bannerId,legendId]=bannerLegends[i];
    await p.locator('[data-banner22="'+bannerId+'"]').click();
    assert.equal(await p.locator('[data-banner22="'+bannerId+'"]').getAttribute('aria-pressed'),'true');
    assert.equal(await p.locator('.pity281 strong').innerText(),sharedPity);
-   const expectedBanner=expectedRoster.filter(id=>![150,151,384].includes(id)||id===legendId);
+   const expectedBanner=[...shared,...exclusive[legendId]].sort((a,b)=>a-b);
+   assert.equal(expectedBanner.length,40);
+   assert.equal(await p.locator('.portalScene68').count(),1);
+   assert.equal(await p.locator('.portalExclusive68').innerText(),'16 exclusivos');
+   assert.match(await p.locator('#catalog281').innerText(),/40 Pokémon/);
    const draws=await p.evaluate(id=>{const r=globalThis.ArenaRoster316;return [r.draw({count:1,pity:99,random:()=>0.99,legendId:id}),r.draw({count:1,pity:0,random:()=>0,legendId:id}),r.odds()]},legendId);
    for(const draw of draws.slice(0,2)){assert.deepEqual(draw.result.map(v=>[v.id,v.rank]),[[legendId,'LEGEND']]);assert.equal(draw.pity,0)}
    assert.deepEqual(draws[2],{R:58,SR:28,SSR:10,LR:3,LEGEND:1});
    const banner=p.locator('.portalHero422');
    const layout=await p.evaluate(()=>{const b=document.querySelector('.portalHero422').getBoundingClientRect(),m=document.querySelector('.summonMenu281').getBoundingClientRect(),f=document.querySelector('.foot281').getBoundingClientRect();return {w:b.width,h:b.height,top:b.top,bottom:f.bottom,modalBottom:m.bottom,scroll:document.documentElement.scrollWidth,inner:innerWidth,footer:f.top}});
    assert.ok(layout.h>0&&layout.w>=250&&layout.bottom<=layout.modalBottom+1&&layout.scroll<=layout.inner+1,JSON.stringify(layout));
-   assert.equal(await banner.locator('img').count(),1);
+   assert.equal(await banner.locator('.portalArt422 img').count(),1);
+   assert.equal(await banner.locator('.portalCameo68 img').count(),2);
    const name=await banner.locator('h2').innerText();
    await p.screenshot({path:out+'/summon-'+width+'-'+i+'.png'});
    await p.locator('#catalog281').click();
@@ -85,6 +93,8 @@ try{
    assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(248).rank),'LR');
    assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(417).rank),'SR');
    assert.equal(await p.locator('.dex281 article').count(),expectedBanner.length);assert.deepEqual((await p.locator('.dex281 article img').evaluateAll(imgs=>imgs.map(im=>Number(im.dataset.sprite)))).sort((a,b)=>a-b),expectedBanner);
+   assert.equal(await p.locator('.dex281 article small').filter({hasText:'EXCLUSIVO ·'}).count(),16);
+   assert.equal(await p.locator('.dex281 article small').filter({hasText:'PARTILHADO ·'}).count(),24);
    await p.locator('#backBanner281').click();
    assert.equal(await p.locator('.portalHero422 h2').innerText(),name);
    assert.equal(await p.locator('[data-banner22]').count(),3);
