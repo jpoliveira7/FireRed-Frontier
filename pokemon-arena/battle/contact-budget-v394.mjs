@@ -24,13 +24,18 @@ export function initialContact394(blocks,read,samples=8){
 // Filter changing sampled ground minima; flight is applied separately.
 export function stableContact441(state,target,dt,mode,reset=false){
  if(!Number.isFinite(target))return Number.isFinite(state.y)?state.y:0;
- if(reset||!Number.isFinite(state.y)){state.y=target;return target}
+ if(reset||!Number.isFinite(state.y)){state.prev=state.older=state.y=target;return target}
  const step=Math.max(0,Math.min(.1,Number.isFinite(dt)?dt:0));
  if(!step)return state.y;
- const idle=mode==='idle'||mode==='guard',error=target-state.y;
- const band=idle?.006:.002;
+ const idle=mode==='idle'||mode==='guard';
+ if(idle){
+  const prev=state.prev??target,older=state.older??prev;
+  state.older=prev;state.prev=target;
+  target=prev+older+target-Math.max(prev,older,target)-Math.min(prev,older,target);
+ }else state.prev=state.older=undefined;
+ const error=target-state.y,band=idle?.012:.002;
  if(Math.abs(error)<=band)return state.y;
- const rate=idle?.45:2.4,k=1-Math.exp(-step*(idle?9:22)),delta=(error-Math.sign(error)*band)*k;
+ const rate=idle?.22:2.4,k=1-Math.exp(-step*(idle?5:22)),delta=(error-Math.sign(error)*band)*k;
  state.y+=Math.max(-rate*step,Math.min(rate*step,delta));
  return state.y;
 }

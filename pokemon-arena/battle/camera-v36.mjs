@@ -67,7 +67,7 @@ export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,
   const aimOffset=dynamic?clamp(focus-(portrait?.40-.035*far+.025*close:.50),-.24,.24)*.40:0;
   const aim59=clamp(aim+aimOffset,.32,.65),back59=Math.max(.65,back+dolly);
   camera=[player.x-ux*back59+rx*(shoulder+sway),Math.max(.55,lift+crane),player.z-uz*back59+rz*(shoulder+sway)];
-  target=[mix(player.x,enemy.x,aim59),Math.max(.18,ph*.41+eh*.12+crane*.15),mix(player.z,enemy.z,aim59)];
+  target=[mix(player.x,enemy.x,aim59),Math.max(.08,ph*(portrait?.24:.41)+eh*.12+crane*.15),mix(player.z,enemy.z,aim59)];
  }
  if(!sequence&&!reduceMotion&&active?.kind==='super'){
   const prep=pulse(u,0,.21,.45),release=pulse(u,.34,.58,.94);
@@ -97,13 +97,13 @@ export function frameSubjects(camera,target,subjects,aspect,sequence=false){
   const half=w*.51+Math.max(.025,h*.025),pad=Math.max(.035,h*.045);
   for(const x of [-half,half])for(const z of [-half,half])for(const y of [-pad,h+pad]){
    const rel=sub([f.x+x,y,f.z+z],camera),depth=-dot(rel,back);
-   extra=Math.max(extra,Math.abs(dot(rel,right))/safeX-depth,Math.abs(dot(rel,up))/safeY-depth,.35-depth);
+   extra=Math.max(extra,Math.abs(dot(rel,right))/safeX-depth,Math.abs(dot(rel,up))/(aspect<.85&&!sequence&&dot(rel,up)<0?tv*clamp(.45-.42*(aspect-.46),.30,.45):safeY)-depth,.35-depth);
   }
  }
  return camera.map((v,i)=>v+back[i]*Math.max(0,extra));
 }
 export function directCamera(d,frame,dt){dt=clamp(dt,0,.1);const dx=frame.enemy.x-frame.player.x,dz=frame.enemy.z-frame.player.z,len=Math.hypot(dx,dz);const next=len>(d.axis?.18:.001)?[dx/len,dz/len]:d.axis||[0,-1];
- if(!d.axis)d.axis=next;else{const old=Math.atan2(d.axis[0],d.axis[1]),a=Math.atan2(next[0],next[1]),delta=Math.atan2(Math.sin(a-old),Math.cos(a-old)),step=clamp(delta,-dt*3.5,dt*3.5);d.axis=[Math.sin(old+step),Math.cos(old+step)];}
+ if(!d.axis)d.axis=next;else{const old=Math.atan2(d.axis[0],d.axis[1]),a=Math.atan2(next[0],next[1]),delta=Math.atan2(Math.sin(a-old),Math.cos(a-old)),step=clamp(delta*(1-Math.exp(-dt*12)),-dt*2.6,dt*2.6);d.axis=[Math.sin(old+step),Math.cos(old+step)];}
  const intent=cameraIntent(frame.reduceMotion&&!frame.sequence?{...frame,active:null,enemyAttack:null,projectiles:[],dodge:0}:frame,d.axis),leavingWide=d.shot==='sequence-start-wide'&&intent.shot==='battle',cut=d.shot!==intent.shot&&!leavingWide&&(d.shot.startsWith('sequence-')||intent.shot.startsWith('sequence-'));if(d.shot!==intent.shot){d.shot=intent.shot;d.age=0;}d.age+=dt;
  if(!d.camera||cut){d.camera=intent.camera.slice();d.target=intent.target.slice();}
  else{const k=1-Math.exp(-dt*(frame.sequence?5.8:frame.reduceMotion?4.5:intent.shot==="approach"?8.2:intent.shot==="retreat"?6.2:intent.shot==="impact"?8:5.5));const old=sub(d.camera,d.target),want=sub(intent.camera,intent.target);
