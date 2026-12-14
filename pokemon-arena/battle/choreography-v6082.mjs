@@ -16,8 +16,8 @@ export function accentPose(base,mode,m,s,skip){
   const f=latestContact(s.fx||[],!m.actorSide,.34);
   if(!f)return base;
   const u=clamp(f.t/.34),weight=force429(f)*(f.blocked&&(!Number.isFinite(f.loss)||!(f.maxHP>0))?.68:1)*(f.kind==='super'?1.15:1);
-  lean=weight*(-.105*pulse(u,0,.19,.68)+.031*pulse(u,.36,.71,1));
-  roll=side*.055*weight*pulse(u,.04,.3,.95);
+  lean=weight*(-.145*pulse(u,0,.19,.68)+.045*pulse(u,.36,.71,1));
+  roll=side*.072*weight*pulse(u,.04,.3,.95);
  }else if(['attack','strike','wind','rush'].includes(mode)&&m.kind){
   const u=clamp(m.ap),melee=m.kind==='rush'||m.kind==='basic',superMove=m.kind==='super';
   const a=m.actorSide?null:s.active,peak=melee?.54:.42;
@@ -26,7 +26,7 @@ export function accentPose(base,mode,m,s,skip){
    for(const hit of a.strikes)lean+=.095*pulse(u,hit.at-.09,hit.at,hit.at+.12);
    lean=Math.min(.14,lean)-.038*prep;
   }else{
-   lean=(melee?.115:superMove?.096:.062)*follow-(superMove?.082:.045)*prep;
+   lean=(melee?.145:superMove?.115:.077)*follow-(superMove?.082:.045)*prep;
    if(!melee)lean-=.047*pulse(u,peak,peak+.14,peak+.4);
   }
   roll=side*(superMove?shotProfile(a)[3]:melee?.059:.023)*(follow-prep);

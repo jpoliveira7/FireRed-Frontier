@@ -8,6 +8,10 @@ import {norm,sub,cross,dot} from './world-v14.mjs';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);},pulse=(u,a,b,c)=>smooth((u-a)/(b-a))*(1-smooth((u-b)/(c-b)));
 const actualHeight405=h=>Math.max(.08,Number.isFinite(h)?h:1.4);
 const blend=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k));
+export function compactComposition62(ph,eh,d,aspect){
+ const ratio=Math.min(ph,eh)/Math.max(.08,ph,eh),small=1-smooth((ratio-.22)/.48),portrait=aspect<.85;
+ return {shoulder:small*(portrait?.30:.20)*Math.min(d,4),lift:small*.18*Math.min(1,Math.max(ph,eh)),aim:small*.10*(eh<ph?1:-1)};
+}
 export function createDirector(){return {camera:null,target:null,axis:null,shot:'',age:0,shake:0};}
 export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,enemyHeight=1.85,playerWidth=1.3,enemyWidth=1.3,active,aspect=1,projectiles=[],fx=[],dodge=0,enemyAttack,sceneShot=null,sequence=null},axis){
  const [ux,uz]=axis,rx=-uz,rz=ux,d=Math.hypot(enemy.x-player.x,enemy.z-player.z),close=clamp((4-d)/3,0,1);
@@ -67,8 +71,9 @@ export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,
   const sway=dynamic?clamp(side-neutralSide,-.65,1.15)*scale*.50:0;
   const crane=dynamic?clamp(height-neutralHeight,-.35,.75)*scale*.55:0;
   const aimOffset=dynamic?clamp(focus-(portrait?.40-.035*far+.025*close:.50),-.24,.24)*.40:0;
-  const aim59=clamp(aim+aimOffset,.32,.65),back59=Math.max(.65,back+dolly);
-  camera=[player.x-ux*back59+rx*(shoulder+sway),Math.max(.55,lift+crane),player.z-uz*back59+rz*(shoulder+sway)];
+  const compact=compactComposition62(ph,eh,d,aspect);
+  const aim59=clamp(aim+aimOffset+compact.aim,.30,.68),back59=Math.max(.65,back+dolly);
+  camera=[player.x-ux*back59+rx*(shoulder+sway+compact.shoulder),Math.max(.55,lift+crane-compact.lift),player.z-uz*back59+rz*(shoulder+sway+compact.shoulder)];
   target=[mix(player.x,enemy.x,aim59),Math.max(.08,ph*(portrait?.24:.41)+eh*.12+crane*.15),mix(player.z,enemy.z,aim59)];
  }
  if(!sequence&&!reduceMotion&&active?.kind==='super'){
@@ -91,7 +96,7 @@ export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,
    const f=closeHit?enemy:player,h=actualHeight405(closeHit?enemyHeight:playerHeight);
    const v=closeHit?smooth(contact.t/.55):smooth(u/.415);
    const reach=Math.max(.55,h*1.72)*(closeHit?1+.36*v:1.26-.26*v);
-   const angle=closeHit?-.36+arc*.72*v:.22+arc*v;
+   const angle=closeHit?-.36+arc*.90*v:.22+arc*1.12*v;
    const lateral=Math.cos(angle)*reach,forward=Math.sin(angle)*reach;
    target=[f.x,h*.51,f.z];
    camera=[f.x+rx*lateral+ux*forward,Math.max(.44,h*(closeHit?.82+(.24+rise)*v:.56+(rise-.18)*v)),f.z+rz*lateral+uz*forward];

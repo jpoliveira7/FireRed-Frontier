@@ -7,7 +7,7 @@ import {createLandmarks6085} from './landmarks-v6085.mjs?v=608005c';
 import {attachSurface6085} from './surface-v6085.mjs?v=608005b';
 import {createScenery6085} from './scenery-v6085.mjs?v=608005b';
 import {shockAt} from './impact-v6084.mjs';
-import {accentPose} from './choreography-v6082.mjs';
+import {accentPose} from './choreography-v6082.mjs?v=620001';
 import {terrain6081} from './terrain-v6081.mjs?v=608004';
 import {createElementStage} from './element-stage-v608.mjs?v=608004';
 import {root607,facing607,locomotion607} from './animation-engine-v607.mjs?v=607001';
@@ -39,7 +39,7 @@ import {createBattleEffects} from './vfx-renderer-v36.mjs?v=608003';
 import {createHDStage} from './stage-v37.mjs?v=609000';
 import * as T from 'three';
 import {createWorld500} from './world-effects-v500.mjs?v=590000';
-import {createLivingWorld490} from './living-world-v490.mjs?v=608007b';
+import {createLivingWorld490} from './living-world-v490.mjs?v=620001';
 import {lightMood} from './forest-materials-v32.mjs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
@@ -226,16 +226,16 @@ let frameIndex=0;function draw({duelId=0,camera,target,aspect,viewportWidth,view
  const baseBody=signaturePose6086(nativeBody,s.signature6086??={},id,mode,dt,mm,{reduced:!!(reduced407?.matches||effects?.reduceMotion),capture:!!captureAnim}),body=root607(s.root607??={},baseBody,mode,dt,{reset,height:s.height,reduced:!!reduced407?.matches,scene:!!sceneSequence||absorb>0});
  if(!sceneSequence&&!captureAnim&&!['win','faint','ko','lose','intro'].includes(mode)){
   const height=(s.height||1.4)*(s.displayScale||1);
-  if(i&&height<=.85&&motion.kind!=='super'){
-   const size=Math.max(.16,Math.min(.48,Math.hypot(camera[0]-pos[0],camera[1]-height,camera[2]-pos[1])*.039));
+  if(i&&height<=.90&&motion.kind!=='super'){
+   const size=Math.max(.19,Math.min(.48,Math.hypot(camera[0]-pos[0],camera[1]-height,camera[2]-pos[1])*.046));
    marker481.visible=true;marker481.position.set(pos[0],height+body.lift+size*.86+.09,pos[1]);
    marker481.quaternion.copy(cam.quaternion);marker481.scale.setScalar(size);
   }
   if(mode==='hit'&&!reduced407?.matches&&mm.hitProgress>=0&&mm.hitProgress<.64){
    const ring=wave481[i],u=mm.hitProgress/.64;
    ring.visible=true;ring.position.set(pos[0],.035,pos[1]);
-   ring.scale.setScalar(Math.max(.28,Math.min(.94,s.extent*.52))+.68*u*(2-u));
-   ring.material.opacity=(1-u)*(qualityLow?.42:.68);
+   ring.scale.setScalar(Math.max(.28,Math.min(.94,s.extent*.52))+.86*u*(2-u));
+   ring.material.opacity=(1-u)*(qualityLow?.42:.78);
   }
  }
  const groundShadow393=contactShadow6087(body.lift,Math.max(.12,s.extent*(s.displayScale||1)*.7),lighting6087.profile.sun,qualityLow);shadow.scale.set(groundShadow393.width,groundShadow393.depth,1);shadow.position.x+=groundShadow393.offsetX;shadow.position.z+=groundShadow393.offsetZ;shadow.rotation.set(-Math.PI/2,0,groundShadow393.angle);shadow.material.opacity=Math.min(.52,groundShadow393.opacity*1.13)*(1-absorb);s.root.matrix.makeRotationFromEuler(bodyEuler340.set(body.lean,angle,body.roll,'YXZ'));if(absorb>0){const k=Math.max(.02,1-absorb);s.root.matrix.scale(bodyScale340.set(k,k,k));}s.root.matrix.setPosition(pos[0],0,pos[1]);s.root.matrixWorldNeedsUpdate=true;settle(s,dt,body.lift*(1-absorb),qualityLow,mode,reset,!!(sceneSequence||captureAnim||['win','faint','ko','lose','intro'].includes(mode)),sceneSequence?.kind==='start');

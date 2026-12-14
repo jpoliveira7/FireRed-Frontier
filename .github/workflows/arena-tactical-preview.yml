@@ -1,7 +1,7 @@
 name: Arena tactical combat preview
 on:
   push:
-    branches: [arena-61-tactical-combat-preview]
+    branches: [arena-61-tactical-combat-preview, arena-62-nextgen-preview]
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,7 +14,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --check pokemon-arena/battle/engine-v201.mjs
-      - run: node --test qa/arena-combat-balance-v606.test.mjs qa/arena-animation-v607.test.mjs qa/arena-physics-v6030.test.mjs qa/arena-tactical-v610.test.mjs
+      - run: node --test qa/arena-combat-balance-v606.test.mjs qa/arena-animation-v607.test.mjs qa/arena-physics-v6030.test.mjs qa/arena-tactical-v610.test.mjs qa/arena-nextgen-v62.test.mjs
       - run: node scripts/arena-release.mjs
       - run: node qa/arena-rewards-v280.test.mjs
   mobile-webkit:

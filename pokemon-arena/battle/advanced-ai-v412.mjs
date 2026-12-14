@@ -4,6 +4,7 @@ function memory41(m){return m.ai41??=( {styles:{},last:"",repeat:0} )}
 function choice41(m,kind){const a=memory41(m);a.repeat=a.last===kind?Math.min(4,a.repeat+1):1;a.last=kind}
 function outcome41(m,kind,result){if(!["melee","quick","ranged","power"].includes(kind)||!["hit","miss","block","evade","immune"].includes(result))return;const a=memory41(m);for(const x of Object.values(a.styles)){x.n*=.94;x.success*=.94}const s=a.styles[kind]??={n:0,success:0};a.defenseRun597=(result==='block'||result==='evade')?(a.lastOutcome===result?Math.min(4,(a.defenseRun597||1)+1):1):0;a.lastOutcome=result;a.outcomeKind=kind;s.n=Math.min(8,s.n+1);s.success=Math.min(s.n,s.success+(result==="hit"?1:0))}
 function profile41(base,m,player,enemy,spacing){if(base.label==="Treino")return base;const hard=base.label==="Desafio",a=memory41(m),close=(base.meleeChance||0)>.35;const extra=close?-.48:.22;const bias=cap41(extra+(m.melee>m.ranged+1?.36:0)-(m.chargeTime>.85?.22:0),-.65,.65);return {...base,ai41:a,range:cap41(spacing.preferred+bias,spacing.idle+.12,Math.max(spacing.idle+.12,7)),contact405:spacing.contact,quickBias:cap41(base.quickBias||0,0,hard?.30:.23)}}
+export function rivalStyle62(id){return ['technical','aggressive','defensive','opportunist'][Math.abs(Number(id)||0)%4];}
 function pick41(p,dist,charge,random=Math.random){const a=p.ai41,contact=p.contact405??1.05,hard=p.label==="Desafio",near=dist<=contact+2.25&&dist>=Math.max(.15,contact-.30),weights={melee:near?cap41((p.meleeChance||.2)*2,.1,1.4):0,quick:.55+(p.quickBias||0)*2+(charge?.85:0),ranged:1,power:charge?.18:.50+(p.powerBias||0)};if(dist>contact+3.5)weights.melee=0;for(const k of Object.keys(weights)){if(weights[k]<=0)continue;const s=a.styles[k];if(s&&s.n>=1.8)weights[k]*=cap41(.65+.85*(s.success+1)/(s.n+2),.65,1.5);if(a.last===k&&a.repeat>=2)weights[k]*=.40;if(k==="power"&&a.last==="power")weights[k]*=.40}if(a.repeat>=2&&weights[a.last]>0)weights[a.last]=0;
  if(a.lastOutcome==='immune'&&weights[a.outcomeKind])weights[a.outcomeKind]*=.12;
  if(a.lastOutcome==='evade'&&a.outcomeKind==='quick')weights.power*=hard?1.55:1.25;
@@ -34,6 +35,10 @@ function pick41(p,dist,charge,random=Math.random){const a=p.ai41,contact=p.conta
   return {kind:'power',signature482:true,wind:Math.max(1.7,p.wind*1.48),launch:p.launch+.10,velocity:1.04,power:1.22,aim:0}
  }
  if(a.phase482){weights.quick*=1.24;weights.melee*=1.22}
+ if(a.style62==='aggressive'){weights.melee*=1.18;weights.quick*=1.10;}
+ else if(a.style62==='defensive'){weights.ranged*=1.17;weights.power*=.87;}
+ else if(a.style62==='opportunist'&&charge){weights.quick*=1.20;}
+ else if(a.style62==='technical'){weights.ranged*=1.08;weights.power*=1.09;}
  if(a.prefer482==='ranged')weights.melee*=1.4;
  if(a.prefer482==='melee')weights.ranged*=1.35;
  for(const k of Object.keys(weights))if(rivalAttackCost(k)>(p.energyBudget??100))weights[k]=0;if(!Object.values(weights).some(v=>v>0)){if((p.energyBudget??100)>=rivalAttackCost('quick'))weights.quick=1;else return null;}
@@ -43,7 +48,7 @@ export {memory41,choice41,outcome41,profile41,pick41};
 
 export function tactics482(profile,mind,foe,hp,announce){
  if(profile.label==='Treino')return;
- const a=memory41(mind);profile.ai41=a;
+ const a=memory41(mind);profile.ai41=a;a.style62=rivalStyle62(foe.id);
  a.prefer482=mind.repeat>=2?mind.lastKind:'';
  if(foe.boss&&!a.phase482&&hp>0&&hp<=foe.max*.5){
   a.phase482=a.open482=true;

@@ -9,7 +9,7 @@ import {spacing405} from './size-v405.mjs?v=463000';
 
 import {choreograph392} from './ultimate-v392.mjs?v=606000';
 import {adapt36} from './vision36.mjs?v=409000';
-import {profile41,choice41,outcome41,tactics482,ready482} from './advanced-ai-v412.mjs?v=610000';
+import {profile41,choice41,outcome41,tactics482,ready482} from './advanced-ai-v412.mjs?v=620001';
 import {precise34,step34} from './timing34.mjs';
 import './roster-v316.js?v=530100';
 const curatedPolicy316=globalThis.ArenaRoster316;
@@ -47,9 +47,9 @@ const staggers=new WeakMap();function staggerFor(mon){if(!staggers.has(mon))stag
 const minds=new WeakMap();function mindFor(mon){if(!minds.has(mon))minds.set(mon,createMind());return minds.get(mon)}
 import {difficulty,canEvade,rivalGuard} from './difficulty-v36.mjs?v=610000';
 import {mul,norm,sub,cross,dot,view,proj,transform,createWorld} from './world-v14.mjs';
-import {createDirector,directCamera} from './camera-v36.mjs?v=608002';
+import {createDirector,directCamera} from './camera-v36.mjs?v=620001';
 import {createPacer346,canBuffer346} from './fluid-v346.mjs?v=346000';
-import {createArenaRenderer} from './renderer-v37.mjs?v=609000';
+import {createArenaRenderer} from './renderer-v37.mjs?v=620001';
 import {createFrameGate} from './frame-gate-v324.mjs?v=324000';
 const dom=new Map(),$=id=>{if(dom.has(id))return dom.get(id);const el=document.getElementById(id);if(el)dom.set(id,el);return el;},canvas=$('arena'),app=$('app'),PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 let failureReported=false;
