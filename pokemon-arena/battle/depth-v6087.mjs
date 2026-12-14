@@ -32,22 +32,17 @@ export function createDepth6087(scene,index,low=false){
    const m=new T.Mesh(plane,rayMat);m.position.set(s*12,4.2,s*13);m.scale.set(2.8,9,1);m.renderOrder=2;root.add(m);rays.push(m);
   }
  }
- let time=0,disposed=false,lastFog=null,lastNear=0,lastFar=0;
+ let time=0,disposed=false;
  function step({dt=0,cam,quiet=false,cut=false,adaptive=false,customPhoto=false}={}){
   if(disposed)return;
   const disabled=quiet||cut||customPhoto,step=clamp(dt,0,.1);if(!disabled)time+=step;
   root.visible=!disabled&&!adaptive&&!low;
   if(fog?.isFogExp2&&baseDensity!==null){fog.density=baseDensity*(customPhoto?1:1+p.fog*.45);}
-  else if(fog?.isFog){
-   // Living world owns its fog values each frame. Avoid multiplying our own last result.
-   if(lastFog!==fog||fog.near!==lastNear||fog.far!==lastFar){lastNear=fog.near;lastFar=fog.far;lastFog=fog;}
-   // Linear fog remains under climate ownership: haze supplies added depth instead.
-  }
   if(!root.visible)return;
   material.uniforms.uTime.value=time;material.uniforms.uOpacity.value=p.haze;
   rayMat.uniforms.uTime.value=time;rayMat.uniforms.uOpacity.value=p.ray;
   for(const {m,x,z,phase} of haze){m.position.x=x+Math.sin(time*.15+phase)*.55;m.position.z=z+Math.cos(time*.12+phase)*.35;if(cam)m.quaternion.copy(cam.quaternion);}
-  for(let i=0;i<rays.length;i++){const m=rays[i];if(cam)m.quaternion.copy(cam.quaternion);m.rotateZ(i===0?-.24:.24);}
+  for(let i=0;i<rays.length;i++){const m=rays[i];if(cam)m.quaternion.copy(cam.quaternion);else m.quaternion.identity();m.rotateZ(i===0?-.24:.24);}
  }
  function dispose(){if(disposed)return;disposed=true;scene.remove(root);plane.dispose();material.dispose();rayMat.dispose();if(fog?.isFogExp2&&baseDensity!==null)fog.density=baseDensity;}
  return {root,step,dispose,profile:p,stats:{haze:haze.length,rays:rays.length}};
