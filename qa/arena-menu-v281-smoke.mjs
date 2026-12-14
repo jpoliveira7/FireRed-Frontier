@@ -30,6 +30,8 @@ try{
   await p.locator('[data-rewardtab281="daily"]').click();
   await p.screenshot({path:out+'/rewards-'+width+'.png'});
   await p.locator('#rewardClose28').click();
+  for(const [id,max] of [['adventureEnergy67',6],['arenaEnergy67',5]]){const el=p.locator('arena-lobby #'+id);await el.waitFor();assert.equal(await el.locator('b').innerText(),max+' / '+max);const r=await el.boundingBox();assert.ok(r&&r.x>=0&&r.y>=0&&r.x+r.width<=width+1&&r.y+r.height<=height+1,'Energy HUD '+id)}
+  await p.screenshot({path:out+'/energy-'+width+'.png'});
   // 47.4 passport: all five tabs, visible fixed controls, local customization, no overflow.
   await p.locator('arena-lobby button[data-go="profile"]').click();
   await p.locator('#modal.trainer387 .tpBody[data-section="overview"]').waitFor();
@@ -69,8 +71,8 @@ try{
    await p.screenshot({path:out+'/summon-'+width+'-'+i+'.png'});
    await p.locator('#catalog281').click();
    // Check the authoritative current rarity and roster.
-   assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(248).rank),'SSR');
-   assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(417).rank),'R');
+   assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(248).rank),'LR');
+   assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(417).rank),'SR');
    assert.equal(await p.locator('.dex281 article').count(),expectedRoster.length);assert.deepEqual((await p.locator('.dex281 article img').evaluateAll(imgs=>imgs.map(im=>Number(im.dataset.sprite)))).sort((a,b)=>a-b),expectedRoster);
    await p.locator('#backBanner281').click();
    assert.equal(await p.locator('.portalHero422 h2').innerText(),name);
