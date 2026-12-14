@@ -1,4 +1,4 @@
-import {contactBlocks394,refreshContact394,initialContact394,stableContact441} from './contact-budget-v394.mjs?v=595000';
+import {contactBlocks394,refreshContact394,initialContact394,stableContact441} from './contact-budget-v394.mjs?v=599000';
 import {createPoseBlend391,blendPose391} from './pose-transition-v391.mjs?v=391000';
 import {attachFinal,poseFinal,specs} from './final-models-v323.mjs?v=463000';
 import {attachMimikyu,poseMimikyu} from './mimikyu-native-v3120.mjs';
@@ -99,6 +99,16 @@ function pose(s,mode,dt,m){
  }
  return poseLegacy391(s,mode,dt,m);
 }
+function capture599(r){
+ if(!r.transition){
+  r.transition=new Map();r.fromPositions=new Map();
+  for(const b of r.rest.keys()){
+   r.transition.set(b,b.quaternion.clone());r.fromPositions.set(b,b.position.clone());
+  }
+ }else for(const [b,q] of r.transition){
+  q.copy(b.quaternion);r.fromPositions.get(b).copy(b.position);
+ }
+}
 function poseLegacy391(s,mode,dt,m){
  if(s.rig.final)return poseFinal(s.rig.final,mode,dt,m);
  if(s.rig.pachirisu)return posePachirisu(s.rig.pachirisu,mode,dt,m);
@@ -115,7 +125,17 @@ function poseLegacy391(s,mode,dt,m){
  if(s.rig.charizard)return poseCharizard(s.rig.charizard,mode,dt,m);
  if(s.rig.pikachu351)return posePikachu351(s.rig.pikachu351,mode,dt,m);
  if(s.rig.stadium)return poseStadium(s.rig.stadium,mode,dt,m);
- const r=s.rig,key=r.id===68?mode+'|'+machampAction(mode,m)+'|'+(['attack','rush','wind','strike'].includes(mode)?m.style||0:0):mode;if(r.mode!==key||m.reset){r.transition=new Map([...r.rest.keys()].map(b=>[b,b.quaternion.clone()]));r.fromBody=r.body?{...r.body}:null;r.fromPositions=new Map([...r.rest.keys()].map(b=>[b,b.position.clone()]));r.mode=key;r.mixAge=0;}r.mixAge+=dt;
+ const r=s.rig,key=r.id===68?mode+'|'+machampAction(mode,m)+'|'+(['attack','rush','wind','strike'].includes(mode)?m.style||0:0):mode;const strike=mode==='attack'||mode==='rush'||mode==='strike'||mode==='wind';
+ const phase=strike&&Number.isFinite(m.ap)?m.ap:0;
+ const changed=strike&&(r.move599!==m.attackName||r.phase599>.68&&phase<.18);
+ if(m.reset||!r.mode){
+  r.fromBody=null;r.mixAge=1;
+ }else if(r.mode!==key||changed){
+  capture599(r);
+  r.fromBody=r.body?{...r.body}:null;r.mixAge=0;
+ }
+ r.mode=key;r.move599=m.attackName;r.phase599=phase;
+ r.mixAge+=dt;
  const custom=r.id!==25&&r.id!==16,family=anatomy(r.id),motionId=custom?(family==='bird'?16:25):r.id;const motion=m.actorSide===0&&motionId===16?{...m,enemyWind:m.ap,enemyStrike:m.ap}:m;
  const v=advanceMotion(r.clock,motionId,mode,dt,{...motion,traits:anatomicalTraits(r.articulation?.profile,locomotionProfile(r.id))});let customBody=null;
  for(const [b,q] of r.rest){b.quaternion.copy(q);b.position.copy(r.positions.get(b));}r.root.updateWorldMatrix(true,true);
@@ -154,7 +174,7 @@ function poseLegacy391(s,mode,dt,m){
  }else applyArticulation(r,mode,m,T);
  updateFace(r.faceAtlas,r.id,mode,r.clock.age,r.clock.time,m.hpRatio??1,r.id===16?m.enemyStrike||0:m.ap||0,m.kind);
  for(const f of r.face){const p=(r.clock.time+1.6)%3.7;f.o.morphTargetInfluences[f.index]=p<.13?Math.sin(p/.13*Math.PI):0;}
- const u=clamp01(r.mixAge/(mode==='hit'?.045:individual?.action==='run'?.20:individual?.action==='guard'?.12:.14)),blend=u*u*(3-2*u);if(r.transition&&blend<1)for(const [b,q] of r.transition){b.quaternion.slerp(q,1-blend).normalize();if(individual&&r.fromPositions?.has(b))b.position.lerp(r.fromPositions.get(b),1-blend);}
+ const u=clamp01(r.mixAge/(mode==='hit'||mode==='dodge'?.045:strike?.09:individual?.action==='run'?.20:individual?.action==='guard'?.12:.14)),blend=u*u*(3-2*u);if(r.transition&&blend<1)for(const [b,q] of r.transition){b.quaternion.slerp(q,1-blend).normalize();if(r.fromPositions?.has(b))b.position.lerp(r.fromPositions.get(b),1-blend);}
  const body=individual?{lean:individual.lean,roll:individual.roll,lift:individual.lift,breath:0}:customBody||{lean:v.lean,roll:v.roll,lift:v.lift,breath:v.breath};if(!individual)for(const key of ['lean','roll','lift'])body[key]=(body[key]||0)+sig.body[key]+perf.body[key];body.lift=Math.max(0,body.lift);if(r.fromBody&&blend<1)for(const k of Object.keys(body))body[k]=T.MathUtils.lerp(r.fromBody[k]||0,body[k],blend);r.body=body;return body;
 }
 // Skin-aware contact: exact full minimum on a periodic scan, cached block minima between scans.
@@ -162,14 +182,16 @@ const gv=new T.Vector3();
 function settle(s,dt,flight,low=false,mode='idle',reset=false){
  const r=s.rig;r.holder.position.y=0;s.root.updateMatrixWorld(true);let min=Infinity;
  // One bounded sweep per rig; the old implementation scanned every vertex at once.
- const entries=r.meshes;const total=r.vertices394??=entries.reduce((n,e)=>n+e.mesh.geometry.attributes.position.count,0);const budget=Math.min(low?620:1500,Math.max(96,Math.ceil(total*Math.max(dt,1/120)/(low?1.25:.85))));const share=Math.max(2,Math.floor(budget/Math.max(1,entries.length)));
+ const entries=r.meshes;const total=r.vertices394??=entries.reduce((n,e)=>n+e.mesh.geometry.attributes.position.count,0);const budget=Math.min(low?620:1500,Math.max(96,Math.ceil(total*Math.max(dt,1/120)/(low?1.25:.85))));const resting599=mode==='idle'||mode==='guard';
+ const share=Math.max(2,Math.floor(budget*(resting599?.5:1)/Math.max(1,entries.length)));
  const seenSkeletons=r.skeletons394??=new Set();seenSkeletons.clear();
  for(const entry of entries){
   const m=entry.mesh,n=m.geometry.attributes.position.count;if(!n)continue;
   if(m.isSkinnedMesh&&!seenSkeletons.has(m.skeleton)){m.skeleton.update();seenSkeletons.add(m.skeleton)}
   const read=i=>m.getVertexPosition(i,gv).applyMatrix4(m.matrixWorld).y;
-  if(!entry.blocks394){entry.blocks394=contactBlocks394(n,low?32:48);initialContact394(entry.blocks394,read,low?5:8);entry.cursor394=0;}
-  if(dt>0){const refresh=refreshContact394(entry.blocks394,entry.cursor394,share,read);entry.cursor394=refresh.cursor;}
+  const fresh599=!entry.blocks394;
+  if(fresh599){entry.blocks394=contactBlocks394(n,low?32:48);initialContact394(entry.blocks394,read,low?5:8);entry.cursor394=0;}
+  if(dt>0&&!fresh599){const refresh=refreshContact394(entry.blocks394,entry.cursor394,share,read);entry.cursor394=refresh.cursor;}
   for(const b of entry.blocks394)min=Math.min(min,read(b.index));
  }
  if(Number.isFinite(min)){
