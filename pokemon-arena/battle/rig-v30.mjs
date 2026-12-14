@@ -180,9 +180,11 @@ function poseLegacy391(s,mode,dt,m){
 }
 // Skin-aware contact: exact full minimum on a periodic scan, cached block minima between scans.
 const gv=new T.Vector3();
-function settle(s,dt,flight,low=false,mode='idle',reset=false,scene=false){
+function settle(s,dt,flight,low=false,mode='idle',reset=false,scene=false,stableEntrance=false){
  const r=s.rig;r.holder.position.y=0;
  const apply=y=>{s.root.matrix.elements[13]=y;s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);};
+ // Opening choreography owns lift; never feed animated mesh minima back into its root.
+ if(stableEntrance){s.contact441=undefined;s.lastRest595=undefined;apply(support608(s.support608??={},.018,dt,'idle',reset,s.height)+Math.max(0,flight));return;}
  const rest=mode==='idle'||mode==='guard';
  if(!scene&&rest){s.contact441=undefined;apply(support608(s.support608??={},.018,dt,mode,reset,s.height));return;}
  if(scene)s.support608=undefined;else s.contact441=undefined;

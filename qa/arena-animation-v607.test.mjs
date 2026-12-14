@@ -44,3 +44,14 @@ test('stable ground anchor rejects mesh jitter at 30, 60 and 120 fps',()=>{
   assert.ok(Math.abs(s.y-.018)<.0002);
  }
 });
+
+test('opening keeps authored lift independent of mesh contact at 30, 60 and 120 fps',()=>{
+ for(const fps of [30,60,120]){
+  const s={};for(let i=0;i<fps*3;i++){
+   const lift=.12*Math.sin(Math.PI*i/(fps*3));
+   const y=support608(s,.018,1/fps,'idle',i===0,.4)+lift;
+   assert.ok(Math.abs(y-(.018+lift))<1e-10);
+  }
+  assert.equal(support608(s,.018,1/fps,'idle',false,.4),.018);
+ }
+});
