@@ -52,8 +52,8 @@ export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,
  if(!sequence||sequence.kind==='start'&&sceneShot?.u>=.74){
   const ph=actualHeight405(playerHeight),eh=actualHeight405(enemyHeight),wide=aspect>.9;
   const back=Math.max(1.0,ph*(wide?1.88:1.42),playerWidth*(wide?.85:1.12))+.12*close;
-  const shoulder=Math.min(back*(wide?.60:.43),Math.max(.36,playerWidth*.58+d*.085));
-  const lift=Math.max(ph*1.15,eh*.68,.8)+Math.min(d,6)*.15;
+  const shoulder=Math.min(back*(wide?.60:.32),Math.max(.36,playerWidth*.58+d*.085));
+  const lift=Math.max(ph*1.15,eh*.68,.8)+Math.min(d,6)*(wide?.15:.115);
   const aim=Math.min(.60,Math.max(.37,.48+.2*(focus-.5)));
   // Preserve cinematic intent after applying the portrait shoulder composition.
   const scale=Math.min(1.35,Math.max(.42,ph*.64+eh*.18)),portrait=!wide,far=smooth((d-2)/6);
@@ -73,7 +73,14 @@ export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,
   phase=active.hit?'IMPACTO':'SUPREMO';
   const contact=latestContact(fx,false,.55);
   const closeHit=active.hit&&contact?.kind==='super';
-  if(u<.415||closeHit){
+  const flight=projectiles.find(p=>!p.dead&&p.kind==='super'&&Number.isFinite(p.x+p.z));
+  if(flight&&!active.hit){
+   const h=Math.max(.56,Math.min(2.6,playerHeight*.55+enemyHeight*.45));
+   const range=Math.max(2.1,h*2.35),lead=Math.min(.38,Math.hypot(enemy.x-flight.x,enemy.z-flight.z)*.25);
+   target=[flight.x+ux*lead,h*.56,flight.z+uz*lead];
+   camera=[flight.x+range*(rx*.74-ux*.68),h*.87+.34,flight.z+range*(rz*.74-uz*.68)];
+   shot='detail-flight';subjects=[];
+  }else if(!active.launched&&!active.hit||closeHit){
    const f=closeHit?enemy:player,h=actualHeight405(closeHit?enemyHeight:playerHeight);
    const v=closeHit?smooth(contact.t/.55):smooth(u/.415);
    const reach=Math.max(.55,h*1.72)*(closeHit?1+.36*v:1.26-.26*v);
@@ -95,7 +102,7 @@ export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,
 // Fit the actual model envelope, including depth, wings and motion padding.
 export function frameSubjects(camera,target,subjects,aspect,sequence=false){
  const back=norm(sub(camera,target)),right=norm(cross([0,1,0],back)),up=cross(back,right);
- const tv=Math.tan(Math.PI/6.3),th=tv*Math.max(.2,aspect),safeX=th*.88,safeY=tv*(sequence?.78:.64);
+ const tv=Math.tan(Math.PI/6.3),th=tv*Math.max(.2,aspect),safeX=th*.88,safeY=tv*(sequence?.78:.58);
  let extra=0;
  for(const f of subjects){
   const h=actualHeight405(f.height),w=Math.max(.05,Number.isFinite(f.width)?f.width:1.3);
@@ -110,12 +117,15 @@ export function frameSubjects(camera,target,subjects,aspect,sequence=false){
 export function directCamera(d,frame,dt){dt=clamp(dt,0,.1);const dx=frame.enemy.x-frame.player.x,dz=frame.enemy.z-frame.player.z,len=Math.hypot(dx,dz);const next=len>(d.axis?.18:.001)?[dx/len,dz/len]:d.axis||[0,-1];
  if(!d.axis)d.axis=next;else{const old=Math.atan2(d.axis[0],d.axis[1]),a=Math.atan2(next[0],next[1]),delta=Math.atan2(Math.sin(a-old),Math.cos(a-old)),step=clamp(delta*(1-Math.exp(-dt*12)),-dt*2.6,dt*2.6);d.axis=[Math.sin(old+step),Math.cos(old+step)];}
  const intent=cameraIntent(frame.reduceMotion&&!frame.sequence?{...frame,active:null,enemyAttack:null,projectiles:[],dodge:0}:frame,d.axis),leavingWide=d.shot==='sequence-start-wide'&&intent.shot==='battle',cut=d.shot!==intent.shot&&!leavingWide&&(d.shot.startsWith('detail-')||intent.shot.startsWith('detail-')||d.shot.startsWith('sequence-')||intent.shot.startsWith('sequence-'));if(d.shot!==intent.shot){d.shot=intent.shot;d.age=0;}d.age+=dt;
- if(!d.camera||cut&&(frame.sequence||frame.reduceMotion)){d.camera=intent.camera.slice();d.target=intent.target.slice();d.shake=0;}
+ const travel=intent.shot==='detail-flight';
+ if(!d.camera||travel||cut&&(frame.sequence||frame.reduceMotion||intent.shot.startsWith('detail-')||d.lastDetail608)){
+  d.fit48=undefined; d.camera=intent.camera.slice();d.target=intent.target.slice();d.shake=0;}
  else{const k=1-Math.exp(-dt*(frame.sequence?5.8:frame.reduceMotion?4.5:intent.shot==="approach"?8.2:intent.shot==="retreat"?6.2:intent.shot.startsWith('detail-')?6.8:intent.shot==="impact"?6.5:5.5));const old=sub(d.camera,d.target),want=sub(intent.camera,intent.target);
  const oldAngle=Math.atan2(old[0],old[2]),newAngle=Math.atan2(want[0],want[2]),delta=Math.atan2(Math.sin(newAngle-oldAngle),Math.cos(newAngle-oldAngle));
  const angle=oldAngle+clamp(delta*k,-dt*2.7,dt*2.7),radius=mix(Math.max(.35,Math.hypot(old[0],old[2])),Math.max(.35,Math.hypot(want[0],want[2])),k);
  d.target=blend(d.target,intent.target,1-Math.exp(-dt*(frame.sequence?5.8:6.5)));d.camera=[d.target[0]+Math.sin(angle)*radius,d.target[1]+mix(old[1],want[1],k),d.target[2]+Math.cos(angle)*radius];}
  // If an introductory cut crosses the arena, never let the camera pass through the subject.
+ d.lastDetail608=intent.shot.startsWith("detail-");
  const delta=sub(d.camera,d.target),dist=Math.hypot(...delta);if(dist<.35){const back=norm(sub(intent.camera,intent.target));d.camera=d.target.map((v,i)=>v+back[i]*.35);}
  const camera=frameSubjects(d.camera,d.target,intent.subjects,frame.aspect,!!frame.sequence),hit=intent.hit;
  const need=Math.hypot(...sub(camera,d.target));
