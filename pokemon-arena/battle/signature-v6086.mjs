@@ -32,6 +32,27 @@ export function signatureFrame6086(state,id,mode,dt,m={},options={}){
   body.lean=p.lean*(.66*release-.44*prep-.16*recovery);
   body.roll=side*p.roll*p.agility*(.72*release-.42*prep);
   body.lift=height*p.lift*release*(melee?1:.50);
+  // Individual body language is additive; all impacts retain the engine's contact phase.
+  const anticipation=pulse(u,0,Math.min(peak-.02,Math.max(.09,p.peak*.56)),peak);
+  const tail=pulse(u,peak,peak+.09,Math.min(1,peak+.38));
+  switch(p.style){
+   case 'hammer':body.roll+=side*.055*(release-anticipation);body.lean-=.035*anticipation;break;
+   case 'horn':body.lean+=.036*release-.025*anticipation;body.roll*=.35;break;
+   case 'blade':case 'claw':body.roll+=side*.034*(release-tail)*(Math.abs(Math.trunc(m.style||0))%2?-1:1);break;
+   case 'brawler':case 'martial':body.lean+=.027*release;body.roll+=side*.023*(release-tail);break;
+   case 'wing':case 'swim':body.roll+=side*.028*(anticipation-tail);body.lift+=height*.009*anticipation;break;
+   case 'serpent':body.roll+=side*.038*(anticipation-release+tail*.5);break;
+   case 'psychic':case 'cannon':body.lean-=.023*anticipation;body.roll*=.48;break;
+   case 'electric':body.roll+=side*.023*release*Math.sin(u*Math.PI*8);break;
+   case 'ghost':case 'orb':body.roll+=side*.025*(anticipation-tail);body.lean*=.65;break;
+   case 'heavy':body.lean+=.034*release-.028*anticipation;body.lift*=.45;break;
+   case 'hop':body.lift+=height*.012*anticipation;break;
+   case 'ooze':body.roll*=.45;body.lift*=.4;body.lean+=.02*tail;break;
+   case 'flare':body.lean-=.024*anticipation;body.lean+=.022*release;break;
+   case 'quadruped':body.lean+=.023*release;body.roll*=.65;break;
+   case 'sway':body.roll+=side*.025*(anticipation-release);break;
+   case 'gentle':body.lean*=.75;body.roll*=.75;break;
+  }
  }else if(mode==='hit'){
   const u=clamp(m.hitProgress),k=pulse(u,0,.20,.82);
   body.lean=-p.lean*.72*k/Math.sqrt(p.mass);body.roll=side*p.roll*.40*k;
