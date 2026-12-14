@@ -1,0 +1,19 @@
+name: Arena 63 progression QA
+on:
+  push:
+    branches: [arena-63-world-progression-preview]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  progression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test qa/arena-adventure-v63.test.mjs
+      - run: node scripts/arena-release.mjs
+      - run: node --test qa/arena-nextgen-v62.test.mjs qa/arena-animation-v607.test.mjs
+      - run: node -e "const fs=require('fs');const html=fs.readFileSync('pokemon-arena/story/index.html','utf8');const m=html.match(/<script type=\"module\">([\s\S]*?)<\/script>/);fs.writeFileSync('/tmp/arena-story.mjs',m[1])" && node --check /tmp/arena-story.mjs
