@@ -1,7 +1,7 @@
 import {rivalAttackCost,spendRivalEnergy,stepRivalEnergy} from './combat-balance-v606.mjs?v=610000';
 import {perfectGuard} from './combos-v413.mjs?v=413000';
 import {aim36} from './vision36.mjs';
-import {rivalChoice,difficulty} from './difficulty-v36.mjs?v=620006';
+import {rivalChoice,difficulty} from './difficulty-v36.mjs?v=690000';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const WIND=1.30,STRIKE=1.02,LAUNCH=.23;
 export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,pHP,active,charge,dodge,guard,superCharge,hitStop,fx,enemyStun,playerStun,counterReady,playerMaxHP=pHP,enemyDamage=18,enemySlow=false,balancePriority=false,rivalEnergy=null,lesson=false,profile=difficulty('normal'),spacing405={contact:1.05,idle:1.75,playerRadius:.49,enemyRadius:.38}},dt,{notice,cue,beep,damage,onOutcome=()=>{}}){
@@ -10,12 +10,12 @@ export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,
  function hit(a,miss){if(a.hit)return;a.hit=true;const before=pHP;let actual=false;onOutcome(a.kind,dodge>0?'evade':miss?'miss':guard>0?'block':enemyDamage===0?'immune':'hit');
  if(dodge>0){notice('ESQUIVA','good',.45);}
  else if(miss)notice('ATAQUE FALHADO','good',1.1);
- else if(guard>0){const perfect=perfectGuard(guard,profile.label==='Treino');notice(perfect?'DEFESA PERFEITA':'DEFESA','good',1.2);cue('BLOQUEADO');superCharge=clamp(superCharge+(perfect?28:12),0,100);if(perfect)counterReady=1.8;}
+ else if(guard>0){const perfect=perfectGuard(guard,lesson);if(!lesson&&!perfect&&a.kind==='power'&&enemyDamage>0){guard=0;actual=true;const n=Math.max(1,Math.round(enemyDamage*profile.damage*(a.power||1)*.45));pHP=Math.max(0,pHP-n);playerStun=.42;hitStop=Math.max(hitStop,.055);damage(before-pHP,'player');notice('GUARDA QUEBRADA','warn',1);cue('GUARDA QUEBRADA');}else{notice(perfect?'DEFESA PERFEITA':'DEFESA','good',1.2);cue('BLOQUEADO');superCharge=clamp(superCharge+(perfect?28:12),0,100);if(perfect)counterReady=1.8;}}
  else if(enemyDamage===0){cue('IMUNE');notice('SEM EFEITO','good',1.1);}else{actual=true;const n=Math.max(1,Math.round(enemyDamage*profile.damage*(a.power||1)));pHP=Math.max(0,pHP-n);playerStun=.42;hitStop=Math.max(hitStop,a.kind==='power'?.085:a.kind==='quick'?.04:.06);damage(before-pHP,'player');notice('GOLPE RECEBIDO','warn',1);beep(95,.16,'triangle',.08);}
  fx.push({loss:before-pHP,maxHP:playerMaxHP,blocked:guard>0&&dodge<=0&&!miss,defender:'player',melee:a.kind==='melee',fromX:ox,fromZ:oz,kind:actual?'enemy':'miss',type:a.moveType,x:player.x,z:player.z,t:0,dur:.68,actual});
  }
  const wasCharging=rivalEnergy?.charging;stepRivalEnergy(rivalEnergy,dt,{busy:!!enemyAttack||enemyStun>0||!!enemy.evade,slow:enemySlow});if(rivalEnergy?.charging&&!wasCharging&&!enemyAttack&&!enemyStun&&!enemy.evade)notice('RIVAL A CARREGAR ENERGIA','good',.8);
- if(enemyStun>0){enemyAttack=null;enemy.speed=0;enemy.mode='idle';nextEnemy=Math.max(nextEnemy,elapsed+(lesson?profile.recovery+.45:enemyStun+.12));return {enemyAttack,nextEnemy,pHP,superCharge,hitStop,playerStun,counterReady};}
+ if(enemyStun>0){enemyAttack=null;enemy.speed=0;enemy.mode='idle';nextEnemy=Math.max(nextEnemy,elapsed+(lesson?profile.recovery+.45:enemyStun+.12));return {enemyAttack,nextEnemy,pHP,superCharge,hitStop,playerStun,counterReady,guard};}
  if(!enemyAttack&&eHP>0&&!enemy.evade&&!rivalEnergy?.charging){const next=rivalChoice({profile:rivalEnergy?{...profile,energyBudget:rivalEnergy.value}:profile,player,enemy,charge,active:balancePriority?null:active,elapsed,nextEnemy});if(next&&spendRivalEnergy(rivalEnergy,rivalAttackCost(next.kind))){enemyAttack=next;if(balancePriority)enemyAttack.balanceProtected=true;notice(next.kind==='melee'?'RIVAL PREPARA INVESTIDA':next.kind==='power'?'RIVAL PREPARA GOLPE FORTE':next.kind==='quick'?'RIVAL PREPARA GOLPE RÁPIDO':'RIVAL PREPARA ATAQUE','warn',next.wind);beep(220,.15,'triangle',.04);}}
  if(enemyAttack){const a=enemyAttack;a.t+=dt;
  if(a.phase==='wind'&&a.t>=a.wind){a.phase='strike';a.t=0;aim36(player,a,profile.eye36);}
@@ -28,5 +28,5 @@ export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,
  }
  if(enemyAttack){enemy.speed=Math.hypot(enemy.x-ox,enemy.z-oz)/Math.max(dt,.001);enemy.mode=enemyAttack.phase==='strike'?'attack':enemyAttack.phase==='retreat'&&enemy.speed>.1?'run':'idle';}else if(enemy.evade){enemy.mode='dodge';}
  // Engine owns collision resolution once per simulation step.
- return {enemyAttack,nextEnemy,pHP,superCharge,hitStop,playerStun,counterReady};
+ return {enemyAttack,nextEnemy,pHP,superCharge,hitStop,playerStun,counterReady,guard};
 }

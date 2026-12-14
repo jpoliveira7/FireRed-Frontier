@@ -29,5 +29,5 @@ export function tacticalProfile(base,mon,hp,m,lesson=false){
  move:cap(base.move*(speed?1.12:tank?.90:1),.85,1.85),
  adaptation:m.adaptation};
 }
-export function counterWindow(m,active,elapsed,next,stun,attack,enabled){if(!enabled||!active||!active.hit||active.kind==='guard'||m.checked===active)return next;m.checked=active;if(stun>0||attack||elapsed<m.counterAt)return next;m.counterAt=elapsed+5.5;return Math.min(next,elapsed+.65)}
+export function counterWindow(m,active,elapsed,next,stun,attack,enabled){if(!enabled||!active||!active.hit||active.kind==='guard'||m.checked===active)return next;m.checked=active;if(stun>0||attack||elapsed<m.counterAt)return next;m.counterAt=elapsed+4.5;return Math.min(next,elapsed+.42)}
 export function rivalChain(m,beforeHP,afterHP,ended,enabled){if(!enabled){m.followUp=false;m.chain=0;return}if(afterHP<beforeHP&&!m.followUp&&m.chain===0){m.followUp=true;m.chain=1}else if(ended){if(m.followUp)m.followUp=false;else m.chain=0}}
