@@ -17,3 +17,20 @@ jobs:
       - run: node scripts/arena-release.mjs
       - run: node --test qa/arena-nextgen-v62.test.mjs qa/arena-animation-v607.test.mjs
       - run: node -e "const fs=require('fs');const html=fs.readFileSync('pokemon-arena/story/index.html','utf8');const m=html.match(/<script type=\"module\">([\s\S]*?)<\/script>/);fs.writeFileSync('/tmp/arena-story.mjs',m[1])" && node --check /tmp/arena-story.mjs
+
+  progression-webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix .arena-qa --no-save playwright@1.56.1
+      - run: .arena-qa/node_modules/.bin/playwright install --with-deps webkit
+      - run: node qa/arena-progression-mobile-v63.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-63-progression-mobile
+          path: arena-progression-mobile/
