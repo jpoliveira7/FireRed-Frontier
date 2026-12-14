@@ -15,7 +15,7 @@ import {beginPose} from './entry-v428.mjs?v=599000';
 
 import {dexDecimetres405,dimensions405} from './size-v405.mjs?v=463000';
 import {atmosphere393,lighting393,shadow393} from './arena-atmosphere-v393.mjs?v=600000';
-import {loadFinal,specs} from './final-models-v323.mjs?v=463002';
+import {loadFinal,specs} from './final-models-v323.mjs?v=608006b';
 import {loadMimikyu} from './mimikyu-native-v3120.mjs';
 import {loadLucario} from './lucario-native-v3118.mjs?v=31190';
 import {loadDitto} from './ditto-native-v3110.mjs';
@@ -36,7 +36,7 @@ import {hasNativeActions} from './native-combat-v310.mjs';
 import {coreNativeActions} from './native-models-v310.mjs';
 import {sceneFor,createCinematicStage} from './cinematic-stage-v214.mjs?v=608007c';
 import {createBattleEffects} from './vfx-renderer-v36.mjs?v=608003';
-import {createHDStage} from './stage-v37.mjs?v=608004';
+import {createHDStage} from './stage-v37.mjs?v=609000';
 import * as T from 'three';
 import {createWorld500} from './world-effects-v500.mjs?v=590000';
 import {createLivingWorld490} from './living-world-v490.mjs?v=608007b';
