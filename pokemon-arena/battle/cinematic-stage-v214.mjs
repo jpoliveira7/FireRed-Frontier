@@ -1,4 +1,4 @@
-import {createBeach395} from './beach-v395.mjs?v=395000';
+import {createBeach395} from './beach-v395.mjs?v=608005b';
 import {blocksSight395} from './view-v395.mjs?v=395000';
 import * as T from 'three';
 import {noise,barkPixel} from './forest-materials-v32.mjs';
