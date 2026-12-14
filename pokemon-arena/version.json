@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "59.4.1",
+  "version": "59.5.0",
   "game": "game.html",
-  "gameBlob": "019dd47a3c1a058771c8a36e587f32bb7e6028c2",
-  "gameVersion": "59.4.1",
+  "gameBlob": "ad8278a8b79a22fcde78e3811727611860aaa026",
+  "gameVersion": "59.5.0",
   "edition": "Offline Edition"
 }

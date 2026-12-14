@@ -33,7 +33,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {modelCandidates} from './model-sources-v2611.mjs?v=3100';
 import {deadline,disposeModel,contextRecovery} from './stability-v261.mjs';
-import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=594100';
+import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=595000';
 import {tunePokemonMaterial} from './visual-fidelity-v274.mjs';
 
 export function createArenaRenderer(canvas,world,onStatus,onError,stageIndex=0,strict316=false){
@@ -187,7 +187,20 @@ let frameIndex=0;function draw({duelId=0,camera,target,aspect,viewportWidth,view
  const baseBody=pose(s,mode,dt*gait,mm),accent407=motion407({chainStep:i?0:mm.chainStep,name:mm.attackName,type:mm.attackType,kind:mm.kind},mm.ap,mode,!!reduced407?.matches),accent440=motion440(s.motion440??={},mode,dt,mm,!!reduced407?.matches||absorb>0),body={...baseBody,lean:(baseBody.lean||0)+accent407.lean+accent440.lean,roll:(baseBody.roll||0)+accent407.roll+accent440.roll,lift:Math.max(0,(baseBody.lift||0)+(accent407.lift+accent440.lift)*Math.min(1,s.height||1))};
  if(!sceneSequence&&!captureAnim&&!['win','faint','ko','lose','intro'].includes(mode)){
   const height=(s.height||1.4)*(s.displayScale||1);
-  if(i&&height<=.85){
+  if(!reduced407?.matches){
+   if(mode==='hit'){
+    const kick=Math.min(1,Math.max(0,mm.kick||0)*1.6);
+    body.lean-=kick*.19;body.roll+=kick*(i?.085:-.085);
+    body.lift+=kick*Math.min(.12,height*.11);
+   }else if(!i&&mm.kind&&mm.kind!=='guard'&&mm.ap>0&&mm.ap<1){
+    const u=mm.ap,wind=Math.sin(Math.PI*Math.min(1,u/.41))**2;
+    const drive=Math.sin(Math.PI*Math.max(0,Math.min(1,(u-.32)/.43)))**2;
+    const power=mm.kind==='super'?1.5:mm.melee?1.12:.72;
+    body.lean+=power*(drive*.14-wind*.09);
+    body.roll+=power*(wind-drive)*.062*((mm.attackName?.length||0)%2?1:-1);
+   }
+  }
+  if(i&&height<=.85&&motion.kind!=='super'){
    const size=Math.max(.16,Math.min(.48,Math.hypot(camera[0]-pos[0],camera[1]-height,camera[2]-pos[1])*.039));
    marker481.visible=true;marker481.position.set(pos[0],height+body.lift+size*.86+.09,pos[1]);
    marker481.quaternion.copy(cam.quaternion);marker481.scale.setScalar(size);
@@ -205,7 +218,8 @@ let frameIndex=0;function draw({duelId=0,camera,target,aspect,viewportWidth,view
   s.restLift=reset?desiredLift:(s.restLift??desiredLift)*(1-alpha)+desiredLift*alpha;
   body.lift=s.restLift;
  }else s.restLift=undefined;
- const groundShadow393=shadow393(body.lift,qualityLow);shadow.scale.set(groundShadow393.width*Math.max(.12,s.extent*(s.displayScale||1)*.7),groundShadow393.depth*Math.max(.12,s.extent*(s.displayScale||1)*.7),1);shadow.material.opacity=groundShadow393.opacity*(1-absorb);s.root.matrix.makeRotationFromEuler(bodyEuler340.set(body.lean,angle,body.roll,'YXZ'));if(absorb>0){const k=Math.max(.02,1-absorb);s.root.matrix.scale(bodyScale340.set(k,k,k));}s.root.matrix.setPosition(pos[0],0,pos[1]);s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);settle(s,dt,body.lift*(1-absorb),qualityLow,mode,reset);
-});forest.clearSight?.(camera,[[playerGround[0],(slots.get(keyFor(ids[0],0,shinies[0]))?.height||(dexDecimetres405[ids[0]]||14)/10)*.48,playerGround[1]],[playerGround[0],(slots.get(keyFor(ids[0],0,shinies[0]))?.height||(dexDecimetres405[ids[0]]||14)/10)*.93,playerGround[1]],[enemyGround[0],(slots.get(keyFor(ids[1],1,shinies[1]))?.height||(dexDecimetres405[ids[1]]||14)/10)*.48,enemyGround[1]],[enemyGround[0],(slots.get(keyFor(ids[1],1,shinies[1]))?.height||(dexDecimetres405[ids[1]]||14)/10)*.93,enemyGround[1]]]);forest.update(dt);const climate490=living490.step({dt,cam,qualityLow,quiet:!!reduced407?.matches,cut:!!(sceneSequence||captureAnim),duelId,effects});world500.step({dt,qualityLow,quiet:!!reduced407?.matches,cut:!!(sceneSequence||captureAnim),duelId,effects});const mood=lighting393(profile393,effects?.time||0,reduced407?.matches?{...effects,reduceMotion:true}:effects);ambient.intensity=mood.fill*climate490.fill;sun.intensity=mood.key*climate490.key;rim.intensity=mood.rim*climate490.rim;portraitFill581.position.copy(cam.position);portraitFill581.intensity=(['city','cave','castle','lab'].includes(stage[1])?.72:.36)*(qualityLow?.85:1);if(effects)battleEffects.draw(effects);if(renderer.shadowMap.enabled&&frameIndex%shadowEvery394===0)renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);}
+ const groundShadow393=shadow393(body.lift,qualityLow);shadow.scale.set(groundShadow393.width*Math.max(.12,s.extent*(s.displayScale||1)*.7),groundShadow393.depth*Math.max(.12,s.extent*(s.displayScale||1)*.7),1);shadow.material.opacity=Math.min(.52,groundShadow393.opacity*1.13)*(1-absorb);s.root.matrix.makeRotationFromEuler(bodyEuler340.set(body.lean,angle,body.roll,'YXZ'));if(absorb>0){const k=Math.max(.02,1-absorb);s.root.matrix.scale(bodyScale340.set(k,k,k));}s.root.matrix.setPosition(pos[0],0,pos[1]);s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);settle(s,dt,body.lift*(1-absorb),qualityLow,mode,reset);
+});forest.clearSight?.(camera,[[playerGround[0],(slots.get(keyFor(ids[0],0,shinies[0]))?.height||(dexDecimetres405[ids[0]]||14)/10)*.48,playerGround[1]],[playerGround[0],(slots.get(keyFor(ids[0],0,shinies[0]))?.height||(dexDecimetres405[ids[0]]||14)/10)*.93,playerGround[1]],[enemyGround[0],(slots.get(keyFor(ids[1],1,shinies[1]))?.height||(dexDecimetres405[ids[1]]||14)/10)*.48,enemyGround[1]],[enemyGround[0],(slots.get(keyFor(ids[1],1,shinies[1]))?.height||(dexDecimetres405[ids[1]]||14)/10)*.93,enemyGround[1]]]);forest.update(dt);const climate490=living490.step({dt,cam,qualityLow,quiet:!!reduced407?.matches,cut:!!(sceneSequence||captureAnim),duelId,effects});world500.step({dt,qualityLow,quiet:!!reduced407?.matches,cut:!!(sceneSequence||captureAnim),duelId,effects});const mood=lighting393(profile393,effects?.time||0,reduced407?.matches?{...effects,reduceMotion:true}:effects);ambient.intensity=mood.fill*climate490.fill;sun.intensity=mood.key*climate490.key;const edge595=motion.kind==='super'&&!reduced407?.matches?Math.sin(Math.PI*Math.min(1,motion.ap||0)):0;
+rim.intensity=mood.rim*climate490.rim*(1.12+edge595*.78);portraitFill581.position.copy(cam.position);portraitFill581.intensity=(['city','cave','castle','lab'].includes(stage[1])?.72:.36)*(qualityLow?.85:1);if(effects)battleEffects.draw(effects);if(renderer.shadowMap.enabled&&frameIndex%shadowEvery394===0)renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);}
 let disposed345=false;function dispose345(){if(disposed345)return;disposed345=true;disabled=true;recovery.dispose();living490.dispose();world500.dispose();draco.dispose();disposeModel(scene);slots.clear();fallback.clear();pending.clear();failed.clear();retryAfter.clear();for(const bucket of dynamic.values())for(const b of bucket.values())b.obj.dispose?.();dynamic.clear();geoCache.clear();renderer.renderLists.dispose();renderer.dispose();}window.addEventListener('pagehide',event=>{if(!event.persisted)dispose345()});onStatus(0,0);function setQuality(q){qualityLow=!q.shadows;shadowEvery394=Math.max(1,q.shadowEvery||1);const ratio=Math.max(.75,Math.min(1.5,q.ratio));if(ratio!==currentRatio){currentRatio=ratio;renderer.setPixelRatio(ratio);width=height=0;}const shadows=q.shadows&&!low;if(renderer.shadowMap.enabled!==shadows){renderer.shadowMap.enabled=shadows;sun.castShadow=shadows;sun.shadow.needsUpdate=true;renderer.shadowMap.needsUpdate=true;}}return {fighterHeight:(id,side=0,shiny=false)=>slots.get(keyFor(id,side,shiny))?.height||(dexDecimetres405[id]?dexDecimetres405[id]/10:catalog.get(id)?.height||1.4),fighterWidth:(id,side,shiny)=>slots.get(keyFor(id,side,shiny))?.extent||(dexDecimetres405[id]?dexDecimetres405[id]/10:catalog.get(id)?.height||1.4)*.7,ready,prepareTeams,missingModels,dispose:dispose345,modelKind:(id,side,shiny)=>slots.get(keyFor(id,side,shiny))?.kind,draw,setQuality,metrics:()=>({geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,models:slots.size,pending:pending.size,ratio:renderer.getPixelRatio()}),isSuspended:()=>disabled||recovery.lost(),setArenaPhoto:forest.setPhoto,resetArenaPhoto:forest.resetPhoto,arenaStats:forest.stats};
 }

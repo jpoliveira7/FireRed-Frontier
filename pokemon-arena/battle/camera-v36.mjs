@@ -70,14 +70,19 @@ export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,
   target=[mix(player.x,enemy.x,aim59),Math.max(.08,ph*(portrait?.24:.41)+eh*.12+crane*.15),mix(player.z,enemy.z,aim59)];
  }
  if(!sequence&&!reduceMotion&&active?.kind==='super'){
-  const prep=pulse(u,0,.21,.45),release=pulse(u,.34,.58,.94);
-  const span=clamp(Math.max(playerHeight,playerWidth,enemyHeight*.6),.75,3);
-  const offset=span*(1.9*prep-.96*release);
-  camera[0]+=rx*offset;camera[2]+=rz*offset;
-  camera[1]=Math.max(.45,camera[1]*(1-.47*prep)+span*.93*release);
-  target=blend(target,[player.x,playerHeight*.51,player.z],.52*prep);
-  target=blend(target,[enemy.x,enemyHeight*.5,enemy.z],.36*release);
   phase=active.hit?'IMPACTO':'SUPREMO';
+  const contact=latestContact(fx,false,.55);
+  const closeHit=active.hit&&contact?.kind==='super';
+  if(u<.415||closeHit){
+   const f=closeHit?enemy:player,h=actualHeight405(closeHit?enemyHeight:playerHeight);
+   const v=closeHit?smooth(contact.t/.55):smooth(u/.415);
+   const reach=Math.max(.55,h*1.72)*(closeHit?1+.36*v:1.26-.26*v);
+   const angle=closeHit?-.36+.34*v:.28+.42*v;
+   const lateral=Math.cos(angle)*reach,forward=Math.sin(angle)*reach;
+   target=[f.x,h*.51,f.z];
+   camera=[f.x+rx*lateral+ux*forward,h*(closeHit?.82+.35*v:.54-.23*v),f.z+rz*lateral+uz*forward];
+   subjects=[f];shot=closeHit?'detail-hit':'detail-charge';
+  }
  }
  if(sceneShot&&sequence){shot='sequence-'+sequence.kind+(sequence.kind==='start'?(sceneShot.u<.37?'-player':sceneShot.u<.74?'-rival':'-wide'):'');phase='';if(shot!=='sequence-start-wide'){camera=sceneShot.camera.slice();target=sceneShot.target.slice();if(sequence.kind==='ko'){const v=sub(camera,target),r=Math.hypot(...v);if(r>5.2)camera=target.map((x,i)=>x+v[i]*5.2/r);}}const side=sequence.side?enemy:player;
  if(sequence.kind==='ko'||sequence.kind==='switch')subjects=[side];
@@ -104,7 +109,7 @@ export function frameSubjects(camera,target,subjects,aspect,sequence=false){
 }
 export function directCamera(d,frame,dt){dt=clamp(dt,0,.1);const dx=frame.enemy.x-frame.player.x,dz=frame.enemy.z-frame.player.z,len=Math.hypot(dx,dz);const next=len>(d.axis?.18:.001)?[dx/len,dz/len]:d.axis||[0,-1];
  if(!d.axis)d.axis=next;else{const old=Math.atan2(d.axis[0],d.axis[1]),a=Math.atan2(next[0],next[1]),delta=Math.atan2(Math.sin(a-old),Math.cos(a-old)),step=clamp(delta*(1-Math.exp(-dt*12)),-dt*2.6,dt*2.6);d.axis=[Math.sin(old+step),Math.cos(old+step)];}
- const intent=cameraIntent(frame.reduceMotion&&!frame.sequence?{...frame,active:null,enemyAttack:null,projectiles:[],dodge:0}:frame,d.axis),leavingWide=d.shot==='sequence-start-wide'&&intent.shot==='battle',cut=d.shot!==intent.shot&&!leavingWide&&(d.shot.startsWith('sequence-')||intent.shot.startsWith('sequence-'));if(d.shot!==intent.shot){d.shot=intent.shot;d.age=0;}d.age+=dt;
+ const intent=cameraIntent(frame.reduceMotion&&!frame.sequence?{...frame,active:null,enemyAttack:null,projectiles:[],dodge:0}:frame,d.axis),leavingWide=d.shot==='sequence-start-wide'&&intent.shot==='battle',cut=d.shot!==intent.shot&&!leavingWide&&(d.shot.startsWith('detail-')||intent.shot.startsWith('detail-')||d.shot.startsWith('sequence-')||intent.shot.startsWith('sequence-'));if(d.shot!==intent.shot){d.shot=intent.shot;d.age=0;}d.age+=dt;
  if(!d.camera||cut){d.camera=intent.camera.slice();d.target=intent.target.slice();}
  else{const k=1-Math.exp(-dt*(frame.sequence?5.8:frame.reduceMotion?4.5:intent.shot==="approach"?8.2:intent.shot==="retreat"?6.2:intent.shot==="impact"?8:5.5));const old=sub(d.camera,d.target),want=sub(intent.camera,intent.target);
  const oldAngle=Math.atan2(old[0],old[2]),newAngle=Math.atan2(want[0],want[2]),delta=Math.atan2(Math.sin(newAngle-oldAngle),Math.cos(newAngle-oldAngle));
