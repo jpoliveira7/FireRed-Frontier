@@ -72,7 +72,7 @@ try{
    await p.locator('#catalog281').click();
    // Check the authoritative current rarity and roster.
    assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(248).rank),'LR');
-   assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(417).rank),'R');
+   assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(417).rank),'SR');
    assert.equal(await p.locator('.dex281 article').count(),expectedRoster.length);assert.deepEqual((await p.locator('.dex281 article img').evaluateAll(imgs=>imgs.map(im=>Number(im.dataset.sprite)))).sort((a,b)=>a-b),expectedRoster);
    await p.locator('#backBanner281').click();
    assert.equal(await p.locator('.portalHero422 h2').innerText(),name);
