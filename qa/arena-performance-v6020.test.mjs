@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createPerformanceGovernor as governor} from '../pokemon-arena/battle/performance-v22.mjs';
+const drive=(g,hz,s,work)=>{for(let i=0;i<Math.round(hz*s);i++){g.sample(1/hz);g.sampleWork(work)}return g};
+test('expensive frames downgrade even at 60 Hz',()=>assert.ok(drive(governor(),60,4,.015).tier>=1));
+test('cheap frames preserve quality',()=>assert.equal(drive(governor(),60,20,.003).tier,0));
+test('expensive drawing prevents premature recovery',()=>{const g=drive(governor(),30,15,.016),tier=g.tier;assert.ok(drive(g,60,20,.016).tier>=tier)});
+test('cheap drawing allows recovery',()=>{const g=drive(governor(),30,15,.004);assert.equal(drive(g,60,100,.004).tier,0)});
+test('manual quality remains unchanged under load',()=>assert.equal(drive(governor({auto:false}),25,30,.05).tier,0));
+test('stall counter survives downgrade',()=>{const g=governor();g.sample(.35);g.sample(.4);assert.equal(g.tier,1);assert.equal(g.stallCount,2)});
+test('reset clears work metrics but preserves quality',()=>{const g=drive(governor(),45,4,.016),tier=g.tier;g.reset();assert.equal(g.tier,tier);assert.equal(g.workMs,0);assert.equal(g.stallCount,0)});
