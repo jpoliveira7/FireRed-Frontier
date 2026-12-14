@@ -69,6 +69,16 @@ export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,
   camera=[player.x-ux*back59+rx*(shoulder+sway),Math.max(.55,lift+crane),player.z-uz*back59+rz*(shoulder+sway)];
   target=[mix(player.x,enemy.x,aim59),Math.max(.18,ph*.41+eh*.12+crane*.15),mix(player.z,enemy.z,aim59)];
  }
+ if(!sequence&&!reduceMotion&&active?.kind==='super'){
+  const prep=pulse(u,0,.21,.45),release=pulse(u,.34,.58,.94);
+  const span=clamp(Math.max(playerHeight,playerWidth,enemyHeight*.6),.75,3);
+  const offset=span*(1.9*prep-.96*release);
+  camera[0]+=rx*offset;camera[2]+=rz*offset;
+  camera[1]=Math.max(.45,camera[1]*(1-.47*prep)+span*.93*release);
+  target=blend(target,[player.x,playerHeight*.51,player.z],.52*prep);
+  target=blend(target,[enemy.x,enemyHeight*.5,enemy.z],.36*release);
+  phase=active.hit?'IMPACTO':'SUPREMO';
+ }
  if(sceneShot&&sequence){shot='sequence-'+sequence.kind+(sequence.kind==='start'?(sceneShot.u<.37?'-player':sceneShot.u<.74?'-rival':'-wide'):'');phase='';if(shot!=='sequence-start-wide'){camera=sceneShot.camera.slice();target=sceneShot.target.slice();if(sequence.kind==='ko'){const v=sub(camera,target),r=Math.hypot(...v);if(r>5.2)camera=target.map((x,i)=>x+v[i]*5.2/r);}}const side=sequence.side?enemy:player;
  if(sequence.kind==='ko'||sequence.kind==='switch')subjects=[side];
  else if(sequence.kind==='result')subjects=[sceneShot.modeE==='win'?enemy:sceneShot.modeP==='win'?player:side];
