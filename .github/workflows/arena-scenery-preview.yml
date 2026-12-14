@@ -16,5 +16,5 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --ignore-scripts --package-lock=false three@0.160.1
       - run: |
-          for f in pokemon-arena/battle/{lighting-v6087,secondary-v6086,native-selection-v6086,final-models-v323,rig-v30,signature-v6086,landmarks-v6085,surface-v6085,scenery-v6085,renderer-v37,engine-v201,cinematic-stage-v214,beach-v395}.mjs; do node --check "$f" || exit 1; done
-          node --test qa/lighting-v6087.test.mjs qa/secondary-v6086.test.mjs qa/native-selection-v6086.test.mjs qa/signature-v6086.test.mjs qa/landmarks-v6085.test.mjs qa/scenery-v6085.test.mjs qa/surface-v6085.test.mjs qa/impact-v6084.test.mjs
+          for f in pokemon-arena/battle/{depth-v6087,living-world-v490,lighting-v6087,secondary-v6086,native-selection-v6086,final-models-v323,rig-v30,signature-v6086,landmarks-v6085,surface-v6085,scenery-v6085,renderer-v37,engine-v201,cinematic-stage-v214,beach-v395}.mjs; do node --check "$f" || exit 1; done
+          node --test qa/depth-v6087.test.mjs qa/lighting-v6087.test.mjs qa/secondary-v6086.test.mjs qa/native-selection-v6086.test.mjs qa/signature-v6086.test.mjs qa/landmarks-v6085.test.mjs qa/scenery-v6085.test.mjs qa/surface-v6085.test.mjs qa/impact-v6084.test.mjs
