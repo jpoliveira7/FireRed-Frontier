@@ -43,7 +43,7 @@ export function createBeach395(scene,renderer,low){
  });
  const sandMat=new T.MeshStandardMaterial({map:sandMap,roughness:1,bumpMap:low?null:sandMap,bumpScale:.023,side:T.DoubleSide});
  // Central sandbank. The liquid plane under it extends to the visible horizon.
- root.add(beachPatch(rings(1,0,.002),sandMat));
+ const ground=beachPatch(rings(1,0,.002),sandMat);root.add(ground);
  const wet=new T.MeshStandardMaterial({color:0xb5a27f,map:sandMap,roughness:.63,side:T.DoubleSide});
  root.add(beachPatch(rings(1.035,1,-.006),wet));
  const ocean=new T.MeshStandardMaterial({color:0x248db4,roughness:.22,metalness:.12});
@@ -92,5 +92,5 @@ export function createBeach395(scene,renderer,low){
  }
  function clearSight(camera,subjects){for(const b of batches.values()){let dirty=false;for(let i=0;i<b.bounds.length;i++){if(!b.occlude[i])continue;const v=b.bounds[i],hide=subjects.some(p=>blocksSight395(camera,p,v.center,v.radius+.10));if(hide===b.hidden.has(i))continue;b.mesh.setMatrixAt(i,hide?hidden:b.mats[i]);if(hide)b.hidden.add(i);else b.hidden.delete(i);dirty=true;}if(dirty)b.mesh.instanceMatrix.needsUpdate=true;}}
  function update(dt){clock.value+=Math.max(0,Math.min(.1,dt||0));foamMat.opacity=.48+.10*Math.sin(clock.value*.8);}
- return {update,clearSight,setPhoto:async()=>{throw Error('Imagem personalizada disponível na Floresta de Viridian')},resetPhoto(){},stats:{name:'Praia tropical',kind:'beach',batches:batches.size},hasPhoto:()=>false}
+ return {ground,update,clearSight,setPhoto:async()=>{throw Error('Imagem personalizada disponível na Floresta de Viridian')},resetPhoto(){},stats:{name:'Praia tropical',kind:'beach',batches:batches.size},hasPhoto:()=>false}
 }
