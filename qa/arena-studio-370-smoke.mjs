@@ -22,7 +22,7 @@ try{
   try{await p.locator('#tgSubmit').click({timeout:30000});}catch(e){console.error('Startup errors:',errors);await p.screenshot({path:out+'/startup-failure-'+width+'.png'}).catch(()=>{});throw e;}
   await p.locator('#modal.prizes541 .club541').waitFor();
   await p.locator('#rewardClose28').click();
-  await p.locator('#partyBtn').click();
+  await p.locator('arena-lobby button[data-go="partyBtn"]').click();
   const party=p.locator('#modal.party371');await party.waitFor();assert.equal(await party.locator('.p58grid > [data-slot]').count(),6);const g=await party.locator('.p58grid').boundingBox();for(const b of await party.locator('.p58grid > [data-slot]').all()){const r=await b.boundingBox();assert.ok(r&&g&&r.y>=g.y-1&&r.y+r.height<=g.y+g.height+1,'team card clipped')}await party.locator('#partyResTab5803').click();await party.locator('#partyResPanel5803').waitFor();assert.equal(await party.locator('.p58grid > [data-slot]').count(),6);await party.locator('#partySynTab5803').click();await party.locator('#synergy336').waitFor();await party.locator('#partyResTab5803').click();
   await p.locator('[data-profile="68"]').first().click();
   const modal=p.locator('#modal.studio370');

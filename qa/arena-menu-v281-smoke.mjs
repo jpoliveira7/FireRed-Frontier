@@ -31,7 +31,7 @@ try{
   await p.screenshot({path:out+'/rewards-'+width+'.png'});
   await p.locator('#rewardClose28').click();
   // 47.4 passport: all five tabs, visible fixed controls, local customization, no overflow.
-  await p.locator('#profile').click();
+  await p.locator('arena-lobby button[data-go="profile"]').click();
   await p.locator('#modal.trainer387 .tpBody[data-section="overview"]').waitFor();
   assert.equal(await p.locator('.tpTabs button').count(),5);
   for(const tab of ['goals','awards','history','custom','overview']){
@@ -48,17 +48,17 @@ try{
   }
   await p.locator('#teClose').click();
 
-  // Wallet regression: both balances must remain visible and within the lobby header.
-  await p.locator('#wallet381').waitFor();
+  // Current lobby has a shadow-DOM header; legacy EXP is still synchronized, not displayed there.
+  await p.locator('arena-lobby #money').waitFor();
   await p.waitForFunction(()=>/^\d+ Yenes$/.test(document.querySelector('#balance')?.textContent||'')&&/^\d+ EXP$/.test(document.querySelector('#expWallet381')?.textContent||''));
-  const wallet=await p.evaluate(()=>{const h=document.querySelector('#menu .topright').getBoundingClientRect(),w=document.querySelector('#wallet381').getBoundingClientRect(),e=document.querySelector('#expWallet381').getBoundingClientRect(),b=document.querySelector('#balance').getBoundingClientRect();return {left:w.left>=h.left-1,right:w.right<=h.right+1,visible:e.width>0&&e.height>0&&b.width>0&&b.height>0,bottom:e.bottom<=w.bottom+1,top:b.top>=w.top-1};});
+  const wallet=await p.evaluate(()=>{const root=document.querySelector('arena-lobby').shadowRoot,h=root.querySelector('header').getBoundingClientRect(),m=root.querySelector('#money'),w=m.getBoundingClientRect(),amount=Number(m.textContent.replace(/[^0-9]/g,'')),expected=Number(document.querySelector('#balance').textContent.split(' ')[0]);return {left:w.left>=h.left-1,right:w.right<=h.right+1,visible:w.width>0&&w.height>0,bottom:w.bottom<=h.bottom+1,top:w.top>=h.top-1,amount:amount===expected};});
   assert.ok(Object.values(wallet).every(Boolean),JSON.stringify(wallet));
-  await p.locator('#settingsBtn').click();
+  await p.locator('arena-lobby button[data-go="settingsBtn"]').click();
   for(const id of ['tyranitar','pachirisu','stadium','charizard','mewtwo'])assert.equal(await p.locator('[id^="'+id+'File"],[id^="'+id+'Choose"],[id^="'+id+'Restore"],[id^="'+id+'Status"]').count(),0);
   assert.equal(await p.locator('#saveSettings').isEnabled(),true);
-  await p.locator('#cancelSettings').click();
+  await p.locator('#settingsBack').click();
 
-  await p.locator('#summonEntry22').click();
+  await p.locator('arena-lobby button[data-go="summonEntry22"]').click();
   await p.locator('.summonMenu281').waitFor();
   for(let i=0;i<1;i++){
    const banner=p.locator('.portalHero422');
@@ -76,8 +76,8 @@ try{
    assert.equal(await p.locator('.portalHero422 h2').innerText(),name);
    assert.equal(await p.locator('[data-banner22]').count(),1);
   }
-  await p.locator('#summonClose22').click();await p.locator('#dexBtn').click();await p.locator('#roster button[data-id]').first().waitFor();assert.deepEqual((await p.locator('#roster button[data-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.id)))).sort((a,b)=>a-b),expectedRoster);await p.locator('#back').click();await p.locator('#arenaPlay240').click();assert.deepEqual((await p.locator('#modes button[data-mode]').evaluateAll(bs=>bs.map(b=>b.dataset.mode))).sort(),['daily64','online54','ranked339','story460','survival','training']);await p.locator('#arenaModesClose240').click();await p.locator('#arenaQuickRank451').click();await p.locator('#rankClose339').waitFor();await p.locator('#rankClose339').click();
-  assert.equal(await p.locator('#arenaPlay240').isVisible(),true);
+  await p.locator('#summonClose22').click();await p.locator('arena-lobby button[data-go="dexBtn"]').click();await p.locator('#roster button[data-id]').first().waitFor();assert.deepEqual((await p.locator('#roster button[data-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.id)))).sort((a,b)=>a-b),expectedRoster);await p.locator('#back').click();await p.locator('arena-lobby button[data-go="arenaPlay240"]').click();assert.deepEqual((await p.locator('#modes button[data-mode]').evaluateAll(bs=>bs.map(b=>b.dataset.mode))).sort(),['daily64','online54','ranked339','story460','survival','training']);await p.locator('#arenaModesClose240').click();await p.locator('arena-lobby button[data-go="arenaQuickRank451"]').click();await p.locator('#rankClose339').waitFor();await p.locator('#rankClose339').click();
+  assert.equal(await p.locator('arena-lobby button[data-go="arenaPlay240"]').isVisible(),true);
   assert.equal(errors.length,0,errors.join('; '));
   console.log('V28.1 menu smoke '+width+'x'+height+' PASS');
   await c.close();
