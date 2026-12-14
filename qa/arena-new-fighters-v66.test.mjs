@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {inspectFinal,specs} from '../pokemon-arena/battle/final-models-v323.mjs';
+import {stats338} from '../pokemon-arena/battle/balance-v338.mjs';
+import {roster,createFighter,moveCards} from '../pokemon-arena/battle/teams-v27.mjs';
+import '../pokemon-arena/battle/roster-v316.js';
+const ids=[669,185,334,172,704,453,192];
+const manifest=JSON.parse(fs.readFileSync('pokemon-arena/models/asset-manifest.json'));
+test('70 verified hosted models and 72 roster slots',()=>{assert.equal(manifest.modelCount,70);assert.equal(globalThis.ArenaRoster316.ids.length,72);assert.ok(!globalThis.ArenaRoster316.has(625));});
+for(const id of ids)test('actual hosted GLB and playable fighter '+id,async()=>{
+ const s=specs[id],b=fs.readFileSync('pokemon-arena/models/'+id+'.glb');
+ await inspectFinal(id,b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));
+ assert.equal(manifest.models[id].sha256,s.sha);
+ assert.ok(globalThis.ArenaRoster316.permits(id,s.shiny));
+ assert.ok(roster.some(v=>v.id===id));
+ for(const lv of [1,25,60])assert.ok(Object.values(stats338(id,lv,[16,16,16,16,16,16])).every(Number.isFinite));
+ const p=createFighter(id);assert.ok(p.hp>0);
+ assert.equal(moveCards(p).length,4);assert.ok(moveCards(p).every(v=>v.name&&v.type&&Number.isFinite(v.cost)));
+});
