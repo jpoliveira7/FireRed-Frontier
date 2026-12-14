@@ -92,13 +92,14 @@ export function createLandmarks6085(scene,index,low=false){
  const plan=landmarkPlan6085(index,low),root=new T.Group();root.name='landmarks-6085-'+plan.kind;scene.add(root);
  const geo={box:new T.BoxGeometry(1,1,1),column:new T.CylinderGeometry(.8,1,1,low?7:12),cone:new T.ConeGeometry(1,1,low?8:16),spire:new T.ConeGeometry(1,1,5),stone:new T.IcosahedronGeometry(1,low?0:1),ring:new T.TorusGeometry(1,.065,low?5:8,low?16:32),orb:new T.SphereGeometry(1,12,8),gem:new T.OctahedronGeometry(1,0)};
  const mats=new Map(),parts=new Map(),d=new T.Object3D(),hidden=new T.Matrix4().makeScale(0,0,0);
- for(const p of plan.items){const k=p.shape+':'+p.c+':'+p.glow;if(!parts.has(k))parts.set(k,{geo:geo[p.shape],color:p.c,glow:p.glow,entries:[]});const b=parts.get(k);d.position.set(p.x,p.y,p.z);d.rotation.set(p.rx||0,p.ry,p.rz);d.scale.set(p.w,p.h,p.d);d.updateMatrix();b.entries.push({matrix:d.matrix.clone(),far:p.far});}
+ for(const p of plan.items){const k=p.shape+':'+p.c+':'+p.glow+':'+p.far;if(!parts.has(k))parts.set(k,{geo:geo[p.shape],color:p.c,glow:p.glow,far:p.far,entries:[]});const b=parts.get(k);d.position.set(p.x,p.y,p.z);d.rotation.set(p.rx||0,p.ry,p.rz);d.scale.set(p.w,p.h,p.d);d.updateMatrix();b.entries.push({matrix:d.matrix.clone(),far:p.far});}
  for(const b of parts.values()){const matKey=b.color+':'+b.glow;if(!mats.has(matKey))mats.set(matKey,new T.MeshStandardMaterial({color:b.color,roughness:b.glow?.42:.84,metalness:b.glow?.22:.06,emissive:b.glow?b.color:0,emissiveIntensity:b.glow?.40:0}));const m=new T.InstancedMesh(b.geo,mats.get(matKey),b.entries.length);b.mesh=m;b.geo.computeBoundingSphere();for(let i=0;i<b.entries.length;i++){const e=b.entries[i],sphere=b.geo.boundingSphere.clone().applyMatrix4(e.matrix);e.center=sphere.center.toArray();e.radius=sphere.radius;e.hidden=false;m.setMatrixAt(i,e.matrix);}m.computeBoundingSphere();m.instanceMatrix.needsUpdate=true;m.receiveShadow=true;m.castShadow=false;root.add(m);}
  let adaptive=low,disposed=false;
- function setQuality(q){adaptive=low||!!q;}
+ function setQuality(q){adaptive=low||!!q;for(const b of parts.values())b.mesh.visible=!(adaptive&&b.far);}
+ setQuality(low);
  function clearSight(camera,subjects,customPhoto=false){
   if(disposed)return;root.visible=!customPhoto;if(!root.visible)return;
-  for(const b of parts.values()){let changed=false;for(let i=0;i<b.entries.length;i++){const e=b.entries[i],hide=(adaptive&&e.far)||subjects.some(p=>blocksSight395(camera,p,e.center,e.radius+.05));if(e.hidden===hide)continue;e.hidden=hide;b.mesh.setMatrixAt(i,hide?hidden:e.matrix);changed=true;}if(changed)b.mesh.instanceMatrix.needsUpdate=true;}
+  for(const b of parts.values()){if(!b.mesh.visible)continue;let changed=false;for(let i=0;i<b.entries.length;i++){const e=b.entries[i],hide=subjects.some(p=>blocksSight395(camera,p,e.center,e.radius+.05));if(e.hidden===hide)continue;e.hidden=hide;b.mesh.setMatrixAt(i,hide?hidden:e.matrix);changed=true;}if(changed)b.mesh.instanceMatrix.needsUpdate=true;}
  }
  function dispose(){if(disposed)return;disposed=true;scene.remove(root);for(const b of parts.values())b.mesh.dispose();for(const g of Object.values(geo))g.dispose();for(const m of mats.values())m.dispose();}
  return {root,clearSight,setQuality,dispose,stats:{kind:plan.kind,instances:plan.items.length,batches:parts.size}};
