@@ -1,7 +1,7 @@
 name: Arena 3D QA
 on:
   push:
-    branches: [arena-3d-stability-260-qa, pokemon-arena-legends]
+    branches: [arena-3d-stability-260-qa, pokemon-arena-legends, arena-60.6-combat-balance]
   pull_request:
     branches: [pokemon-arena-legends]
   workflow_dispatch:
