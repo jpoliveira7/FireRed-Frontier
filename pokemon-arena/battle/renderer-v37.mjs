@@ -15,7 +15,7 @@ import {beginPose} from './entry-v428.mjs?v=599000';
 
 import {dexDecimetres405,dimensions405} from './size-v405.mjs?v=463000';
 import {atmosphere393,lighting393,shadow393} from './arena-atmosphere-v393.mjs?v=600000';
-import {loadFinal,specs} from './final-models-v323.mjs?v=608006b';
+import {loadFinal,specs} from './final-models-v323.mjs?v=620100';
 import {loadMimikyu} from './mimikyu-native-v3120.mjs';
 import {loadLucario} from './lucario-native-v3118.mjs?v=31190';
 import {loadDitto} from './ditto-native-v3110.mjs';
@@ -45,7 +45,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {modelCandidates} from './model-sources-v2611.mjs?v=3100';
 import {deadline,disposeModel,contextRecovery} from './stability-v261.mjs';
-import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=608006b';
+import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=620100';
 import {tunePokemonMaterial} from './visual-fidelity-v274.mjs';
 
 export function createArenaRenderer(canvas,world,onStatus,onError,stageIndex=0,strict316=false){

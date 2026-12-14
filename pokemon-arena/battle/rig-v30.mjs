@@ -2,7 +2,7 @@ import {nativeBlendKey6086} from './native-selection-v6086.mjs?v=608006b';
 import {contactBlocks394,refreshContact394,initialContact394} from './contact-budget-v394.mjs?v=599000';
 import {ground607,support608} from './animation-engine-v607.mjs?v=607001';
 import {createPoseBlend391,blendPose391} from './pose-transition-v391.mjs?v=391000';
-import {attachFinal,poseFinal,specs} from './final-models-v323.mjs?v=608006b';
+import {attachFinal,poseFinal,specs} from './final-models-v323.mjs?v=620100';
 import {attachMimikyu,poseMimikyu} from './mimikyu-native-v3120.mjs';
 import {attachLucario,poseLucario} from './lucario-native-v3118.mjs?v=31190';
 import {attachDitto,poseDitto} from './ditto-native-v3110.mjs';
@@ -96,7 +96,7 @@ function pose(s,mode,dt,m){
  if(adapter){
   const state=r.blend391??=createPoseBlend391(r.rest.keys());
   const body=r.final?poseFinal(adapter,mode,dt,m):posePikachu351(adapter,mode,dt,m);
-  const key=nativeBlendKey6086(mode,adapter.name,m);
+  const key=r.id===82&&r.final&&adapter.name===adapter.s.clips[0]?'magneton-hover':r.id===82&&r.final&&adapter.name===adapter.s.clips[2]?'magneton-glide':nativeBlendKey6086(mode,adapter.name,m);
   return blendPose391(state,key,mode,dt,m,body)
  }
  return poseLegacy391(s,mode,dt,m);
@@ -186,6 +186,8 @@ function settle(s,dt,flight,low=false,mode='idle',reset=false,scene=false,stable
  const apply=y=>{s.root.matrix.elements[13]=y;s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);};
  // Opening choreography owns lift; never feed animated mesh minima back into its root.
  if(stableEntrance){s.contact441=undefined;s.lastRest595=undefined;apply(support608(s.support608??={},.018,dt,'idle',reset,s.height)+Math.max(0,flight));return;}
+ // Magneton floats using its native tracks; do not chase moving mesh minima.
+ if(r.id===82&&r.final&&!scene){s.contact441=undefined;s.lastRest595=undefined;s.support608=undefined;apply(.018);return;}
  const rest=mode==='idle'||mode==='guard';
  if(!scene&&rest){s.contact441=undefined;apply(support608(s.support608??={},.018,dt,mode,reset,s.height));return;}
  if(scene)s.support608=undefined;else s.contact441=undefined;

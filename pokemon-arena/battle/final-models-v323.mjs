@@ -83,20 +83,21 @@ export function poseFinal(r,mode,dt,m={}){
  const reset=r.mode!==family||m.reset;
  if(reset){r.mode=family;r.age=0}else r.age+=step;
  let i=0,loop=true,phase=null;
+ const magneton=r.id===82;
  const attack=nativeAttack6086(r.id,mode,m,c),reaction=nativeReaction6086(mode,r.age,m,r.bank.get(c[12])?.duration);
  if(attack||reaction){const q=attack||reaction;i=q.index;loop=q.loop;phase=q.phase}
  else if(mode==='intro'){i=15;loop=false}
  else if(mode==='dodge'){i=4;loop=false}
  else if(mode==='jump'){i=5}
- else if(mode==='guard'||mode==='charge'){i=1}
- else if(mode==='move'||mode==='run'||m.speed>.35){i=m.speed>(r.name===c[3]?1.65:2.2)?3:2}
- else if(m.alert){i=1}
+ else if(mode==='guard'||mode==='charge'){i=magneton?0:1}
+ else if(mode==='move'||mode==='run'||(magneton?mode==='walk':m.speed>.35)){i=magneton?2:m.speed>(r.name===c[3]?1.65:2.2)?3:2}
+ else if(m.alert&&!magneton){i=1}
  const name=c[i],clip=r.bank.get(name);
  if(r.name!==name||m.reset||reset&&r.loop!==loop){
   const prev=r.action;r.action=r.mixer.clipAction(clip);if(prev&&prev!==r.action)prev.stop();
-  r.action.reset();r.action.setLoop(loop?r.T.LoopRepeat:r.T.LoopOnce,loop?Infinity:1);r.action.clampWhenFinished=!loop;r.action.play();r.name=name;r.loop=loop;
+  r.action.reset();r.action.setLoop(loop?(magneton&&i===0?r.T.LoopPingPong:r.T.LoopRepeat):r.T.LoopOnce,loop?Infinity:1);r.action.clampWhenFinished=!loop;r.action.play();r.name=name;r.loop=loop;
  }
  if(phase!==null){r.action.paused=true;r.action.time=Math.max(0,Math.min(clip.duration-1e-5,phase*clip.duration));r.mixer.update(0)}
- else{r.action.paused=false;r.mixer.update(step*([2,3].includes(i)?strideRate391(m.speed,i===3?'run':'walk'):1))}
+ else{r.action.paused=false;r.mixer.update(step*(magneton&&i===0?.65:[2,3].includes(i)?strideRate391(m.speed,i===3?'run':'walk'):1))}
  return {lean:0,roll:0,lift:[479,151,887,384,478,93,82,149,200,637,333].includes(r.id)?.25:0,breath:0};
 }
