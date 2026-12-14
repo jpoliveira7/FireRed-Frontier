@@ -147,7 +147,7 @@ export function choreograph392(a,p,shots,hits,low,emit,line,color,dimensions={})
   const ri=(charge?.07+.17*v:.18)*width;
   emit([center[0]+(charge?dx*.24:0),center[1],center[2]+(charge?dz*.24:0)],[ri,ri,ri],c,.9);
  }
- const f=[...hits].reverse().find(x=>x.actual&&x.kind==='super'&&x.t>=0&&x.t<.48);
+ let f;for(let i=hits.length-1;i>=0;i--){const x=hits[i];if(x.actual&&x.kind==='super'&&x.t>=0&&x.t<.48){f=x;break;}}
  if(!f)return;
  const profile=ultimateProfile392(f.species,f.signature,f.type),{style,angle,spin}=profile,width=profile.width*Math.max(.08,Math.min(3,Number.isFinite(dimensions.targetWidth)?dimensions.targetWidth:1)),height=Math.max(.08,Math.min(12,Number.isFinite(dimensions.targetHeight)?dimensions.targetHeight:profile.height)),c=color(f.type),u=f.t/.48,k=1-u,r=width*(.28+1.65*(1-k*k));
  if(!dimensions.reduced&&signature597(f,u,width,height,low,emit,line,c))return;
