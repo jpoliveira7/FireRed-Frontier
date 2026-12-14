@@ -1,7 +1,7 @@
 // Telegraph-based evasion; no invulnerability, teleport or automatic hit cancellation.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const tactics={easy:{chance:.12,cd:4.8,speed:2.4,travel:1.05},normal:{chance:.46,cd:3.2,speed:3.8,travel:1.6},hard:{chance:.68,cd:2.4,speed:4.3,travel:1.85}};
-export function rivalStep(enemy,player,active,dt,elapsed,profile,{stun=0,attack=null,slow=false,lesson=false,random=Math.random}={}){
+export function rivalStep(enemy,player,active,dt,elapsed,profile,{stun=0,attack=null,slow=false,lesson=false,freeMove=false,random=Math.random}={}){
  const p=tactics[profile.label==='Treino'?'easy':profile.label==='Desafio'?'hard':'normal'],ox=enemy.x,oz=enemy.z;
  if(stun>0||lesson){enemy.evade=null;return false}
  if(active&&!active.hit&&active.kind!=='guard'&&active!==enemy.seenAttack&&active.t/active.dur>=.22&&active.t/active.dur<=.48){
@@ -14,7 +14,7 @@ export function rivalStep(enemy,player,active,dt,elapsed,profile,{stun=0,attack=
  if(Math.hypot(goal.x-enemy.x,goal.z-enemy.z)>.65){enemy.evade={...goal,left:.58};enemy.evadeAfter=elapsed+(profile.evadeCD??p.cd);enemy.evadeSide=goal.side;return true}
  }}
  if(enemy.evade){const q=enemy.evade,dx=q.x-enemy.x,dz=q.z-enemy.z,len=Math.hypot(dx,dz),step=Math.min(len,p.speed*dt*(slow?.65:1));q.left-=dt;if(len>.001){enemy.x+=dx/len*step;enemy.z+=dz/len*step}enemy.tx=enemy.x;enemy.tz=enemy.z;enemy.speed=Math.hypot(enemy.x-ox,enemy.z-oz)/Math.max(dt,.001);enemy.mode='dodge';if(q.left<=0||len<.04)enemy.evade=null;return false}
- if(!attack&&!active){const dx=player.x-enemy.x,dz=player.z-enemy.z,len=Math.hypot(dx,dz)||1,side=Math.tanh(3*Math.sin(elapsed*.65));const radial=clamp((len-profile.range)*.65,-1,1),vx=dx/len*radial-dz/len*side*.48,vz=dz/len*radial+dx/len*side*.48;enemy.x=clamp(enemy.x+vx*profile.move*dt,-3.3,3.3);enemy.z=clamp(enemy.z+vz*profile.move*dt,-6.5,6.1);enemy.tx=enemy.x;enemy.tz=enemy.z;enemy.speed=Math.hypot(enemy.x-ox,enemy.z-oz)/Math.max(dt,.001);enemy.mode=enemy.speed>.1?'run':'idle'}
+ if(!attack&&(!active||freeMove)){const dx=player.x-enemy.x,dz=player.z-enemy.z,len=Math.hypot(dx,dz)||1,side=Math.tanh(3*Math.sin(elapsed*.65));const radial=clamp((len-profile.range)*.65,-1,1),vx=dx/len*radial-dz/len*side*.48,vz=dz/len*radial+dx/len*side*.48;enemy.x=clamp(enemy.x+vx*profile.move*dt,-3.3,3.3);enemy.z=clamp(enemy.z+vz*profile.move*dt,-6.5,6.1);enemy.tx=enemy.x;enemy.tz=enemy.z;enemy.speed=Math.hypot(enemy.x-ox,enemy.z-oz)/Math.max(dt,.001);enemy.mode=enemy.speed>.1?'run':'idle'}
  else if(!enemy.evade){enemy.speed=0;enemy.mode='idle'}
  return false;
 }
