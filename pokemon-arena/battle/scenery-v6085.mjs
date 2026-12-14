@@ -47,20 +47,32 @@ export function sceneryPlan(index,low=false){
  }
  return {id,kind,items};
 }
+function rock6085(low){
+ const geo=new T.IcosahedronGeometry(1,low?0:2),p=geo.attributes.position;
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.13*Math.sin(x*11+y*7)*Math.cos(z*9-y*4)+.065*Math.cos(x*17+z*13);p.setXYZ(i,x*k,y*k,z*k);}
+ geo.computeVertexNormals();return geo;
+}
+function blade6085(low){
+ const pos=[],idx=[],steps=low?3:6;
+ for(let i=0;i<=steps;i++){const t=i/steps,w=.48*Math.sin(Math.PI*(.16+.84*t)),z=.8*t*t,y=t-.5;pos.push(-w,y,z,0,y,z-.12*Math.sin(Math.PI*t),w,y,z);}
+ for(let i=0;i<steps;i++)for(let j=0;j<2;j++){const a=i*3+j,b=a+3;idx.push(a,b,a+1,a+1,b,b+1);}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();return geo;
+}
 export function createScenery6085(scene,index,low=false){
  const plan=sceneryPlan(index,low),root=new T.Group();root.name='scenery-6085-'+plan.kind;scene.add(root);
- const geometries={rock:new T.IcosahedronGeometry(1,low?0:1),blade:new T.ConeGeometry(1,1,5),bud:new T.IcosahedronGeometry(1,0),shell:new T.SphereGeometry(1,8,5),box:new T.BoxGeometry(1,1,1),crystal:new T.OctahedronGeometry(.8,0),ring:new T.TorusGeometry(.8,.09,6,16)};
+ const geometries={rock:rock6085(low),blade:blade6085(low),bud:new T.IcosahedronGeometry(1,0),shell:new T.SphereGeometry(1,8,5),box:new T.BoxGeometry(1,1,1),crystal:new T.OctahedronGeometry(.8,0),ring:new T.TorusGeometry(.8,.09,6,16)};
  const groups=new Map(),d=new T.Object3D(),hidden=new T.Matrix4().makeScale(0,0,0);
- for(const p of plan.items){const key=p.shape+':'+p.color+':'+p.glow;if(!groups.has(key))groups.set(key,{geo:geometries[p.shape],color:p.color,glow:p.glow,items:[],bounds:[],hidden:new Set()});const b=groups.get(key);
+ for(const p of plan.items){const key=p.shape+':'+p.color+':'+p.glow;if(!groups.has(key))groups.set(key,{geo:geometries[p.shape],color:p.color,glow:p.glow,shape:p.shape,items:[],bounds:[],hidden:new Set()});const b=groups.get(key);
   d.position.set(p.x,p.y,p.z);d.rotation.set(0,p.ry,p.tilt);d.scale.set(p.sx,p.sy,p.sz);d.updateMatrix();b.items.push(d.matrix.clone());
  }
- for(const b of groups.values()){b.geo.computeBoundingSphere();const material=new T.MeshStandardMaterial({color:b.color,roughness:b.glow?.42:.86,metalness:b.glow?.15:.04,emissive:b.glow?b.color:0,emissiveIntensity:b.glow?.42:0});
+ for(const b of groups.values()){b.geo.computeBoundingSphere();const material=new T.MeshStandardMaterial({color:b.color,roughness:b.glow?.42:.86,metalness:b.glow?.15:.04,emissive:b.glow?b.color:0,emissiveIntensity:b.glow?.42:0,side:b.shape==='blade'?T.DoubleSide:T.FrontSide});
   b.mesh=new T.InstancedMesh(b.geo,material,b.items.length);b.mesh.name='scenery-detail';b.mesh.receiveShadow=true;b.mesh.castShadow=false;
   b.items.forEach((m,i)=>{b.mesh.setMatrixAt(i,m);const s=b.geo.boundingSphere.clone().applyMatrix4(m);b.bounds.push({center:s.center.toArray(),radius:s.radius})});b.mesh.computeBoundingSphere();b.mesh.instanceMatrix.needsUpdate=true;root.add(b.mesh);
  }
+ function setQuality(adaptive=false){for(const b of groups.values())b.mesh.count=adaptive&&!low?Math.max(1,Math.ceil(b.items.length*.65)):b.items.length;}
  function clearSight(camera,subjects,customPhoto=false){
   root.visible=!customPhoto;if(!root.visible)return;
   for(const b of groups.values()){let dirty=false;for(let i=0;i<b.bounds.length;i++){const v=b.bounds[i],hide=subjects.some(p=>blocksSight395(camera,p,v.center,v.radius+.05));if(hide===b.hidden.has(i))continue;b.mesh.setMatrixAt(i,hide?hidden:b.items[i]);if(hide)b.hidden.add(i);else b.hidden.delete(i);dirty=true;}if(dirty)b.mesh.instanceMatrix.needsUpdate=true;}
  }
- return {root,clearSight,stats:{kind:plan.kind,instances:plan.items.length,batches:groups.size}};
+ return {root,clearSight,setQuality,stats:{kind:plan.kind,instances:plan.items.length,batches:groups.size}};
 }
