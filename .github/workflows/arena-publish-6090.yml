@@ -1,4 +1,5 @@
 name: Arena 60.9.0 gated publication
+# Retry after correcting hidden supreme-card layout assertion.
 on:
   push:
     branches: [arena-60.9.0-definitive-qa]
