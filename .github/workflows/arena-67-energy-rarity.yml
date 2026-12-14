@@ -26,6 +26,7 @@ jobs:
             git commit -m "Integrate 67.0.0 lobby energy, five ranks and calibrated combat"
             git push origin HEAD:arena-67.0.0-energy-rarity
           fi
+      - run: python3 scripts/arena-hosted-models.py
       - run: node scripts/arena-release.mjs
       - run: node --test qa/arena-67-energy-rarity.test.mjs qa/arena-adventure-v63.test.mjs qa/arena-daily-v64.test.mjs qa/arena-new-fighters-v66.test.mjs qa/arena-roster-v6202.test.mjs qa/arena-nextgen-v62.test.mjs
       - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
