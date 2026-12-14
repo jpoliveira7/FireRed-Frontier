@@ -1,0 +1,107 @@
+name: Arena 60.9.0 gated publication
+on:
+  push:
+    branches: [arena-60.9.0-definitive-qa]
+    paths: ['.github/workflows/arena-publish-6090.yml']
+permissions:
+  contents: read
+concurrency:
+  group: arena-60.9.0-production-release
+  cancel-in-progress: false
+jobs:
+  automated-regressions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false three@0.160.1
+      - run: node scripts/arena-candidate-6090.mjs --write && node scripts/arena-candidate-6090.mjs --check
+      - run: |
+          for f in pokemon-arena/battle/{reflections-v6087,depth-v6087,living-world-v490,lighting-v6087,secondary-v6086,native-selection-v6086,final-models-v323,rig-v30,signature-v6086,landmarks-v6085,surface-v6085,scenery-v6085,renderer-v37,engine-v201,cinematic-stage-v214,beach-v395,stage-v37}.mjs; do node --check "$f" || exit 1; done
+          node --test qa/reflections-v6087.test.mjs qa/depth-v6087.test.mjs qa/lighting-v6087.test.mjs qa/secondary-v6086.test.mjs qa/native-selection-v6086.test.mjs qa/signature-v6086.test.mjs qa/landmarks-v6085.test.mjs qa/scenery-v6085.test.mjs qa/surface-v6085.test.mjs qa/impact-v6084.test.mjs qa/arena-physics-v6030.test.mjs qa/arena-performance-v6001.test.mjs qa/arena-performance-v6010.test.mjs qa/arena-performance-v6020.test.mjs qa/arena-performance-v6040.test.mjs qa/arena-combat-balance-v606.test.mjs qa/arena-animation-v607.test.mjs
+  webkit-arenas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/arena-candidate-6090.mjs --write
+      - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
+      - run: .arena-qa/node_modules/.bin/playwright install --with-deps webkit
+      - run: node qa/arena-definitive-webkit.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-60.9.0-final-scenes
+          path: arena-definitive-webkit/
+  integrated-combat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/arena-candidate-6090.mjs --write
+      - run: python3 scripts/arena-hosted-models.py
+      - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
+      - run: .arena-qa/node_modules/.bin/playwright install --with-deps webkit
+      - run: node qa/arena-definitive-mobile.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-60.9.0-integrated-combat
+          path: arena-definitive-mobile/
+  publish:
+    needs: [automated-regressions, webkit-arenas, integrated-combat]
+    if: github.repository == 'jpoliveira7/FireRed-Frontier' && github.ref == 'refs/heads/arena-60.9.0-definitive-qa'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate unchanged production baseline and tested candidate
+        run: |
+          git fetch origin pokemon-arena-legends arena-60.9.0-definitive-qa
+          test "$(git rev-parse origin/pokemon-arena-legends)" = "af9ab76802ee0c69613eb3b8c63866a22de72d61"
+          test "$(git rev-parse origin/arena-60.9.0-definitive-qa)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor origin/pokemon-arena-legends HEAD
+      - name: Prepare and verify exact production files
+        run: |
+          node scripts/arena-candidate-6090.mjs --write
+          node scripts/arena-candidate-6090.mjs --check
+          git add pokemon-arena/game.html pokemon-arena/index.html pokemon-arena/version.json pokemon-arena/sw.js pokemon-arena/offline-v593.mjs pokemon-arena/battle/engine-v201.mjs
+          git diff --exit-code
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Release Pokémon Arena Legends 60.9.0 — Cinematic Definitive Edition"
+          node scripts/arena-candidate-6090.mjs --check
+      - name: Publish only by fast-forward, never overwrite a newer production change
+        run: git push origin HEAD:refs/heads/pokemon-arena-legends
+  verify-live:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Verify the deployed release and battle engine
+        run: |
+          for i in $(seq 1 36); do
+            if curl -fsS --max-time 10 -H 'Cache-Control: no-cache' "https://pokemon-arena-legends.onrender.com/version.json?verify=$GITHUB_RUN_ID-$i" -o /tmp/arena-version.json && python3 -c 'import json; m=json.load(open("/tmp/arena-version.json")); assert m["version"]=="60.9.0" and m["gameVersion"]=="60.9.0"' && curl -fsS --max-time 10 "https://pokemon-arena-legends.onrender.com/battle/index.html?v=609000" -o /tmp/arena-battle.html && grep -q 'engine-v201.mjs?v=609000' /tmp/arena-battle.html; then
+              echo "60.9.0 confirmed live"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "Deployment not yet confirmed live"
+          exit 1
