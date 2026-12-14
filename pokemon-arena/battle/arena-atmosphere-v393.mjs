@@ -17,8 +17,13 @@ const profiles={
  power:[0xffd977,0x7ebdff,0x4c4e49,2.12,1.12,11,44,320,.026,'electric'],
  garden:[0xffdbb0,0xd8e8ff,0x5c8567,2.4,1.45,11,46,730,.032,'forest']
 };
-export function atmosphere393(kind){
- const [sun,rim,ground,key,fill,near,far,frequency,gain,sound]=profiles[kind]||profiles.forest;
+const evening600={
+ 16:[0xb2deff,0x68fff1,0x34446a,1.97,1.48,10,39,360,.025,'cave'],
+ 17:[0xffbd80,0xca97ff,0x553751,2.25,1.31,13,48,410,.026,'wind'],
+ 18:[0xcbceff,0x94ccff,0x41476c,1.98,1.45,17,56,710,.022,'wind']
+};
+export function atmosphere393(kind,index=0){
+ const [sun,rim,ground,key,fill,near,far,frequency,gain,sound]=evening600[index]||profiles[kind]||profiles.forest;
  return {sun,rim,ground,key,fill,near,far,frequency,gain,sound}
 }
 const clamp=x=>Math.max(0,Math.min(1,x));

@@ -1,5 +1,5 @@
 import {moveVisualProfile} from './moves-v407.mjs?v=596000';
-import {cinematic43} from './cinematic-v430.mjs?v=430000';
+import {cinematic43} from './cinematic-v430.mjs?v=600000';
 import {contactFan,force429} from './impact-v429.mjs?v=429000';
 import {hasTrail} from './cinematic-strikes-v4258.mjs?v=428000';
 import {flightHeight} from './trajectory-v427.mjs?v=427000';

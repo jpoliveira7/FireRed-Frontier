@@ -1,8 +1,8 @@
-import {atmosphere393,ambientAccent393} from './arena-atmosphere-v393.mjs?v=393000';
+import {atmosphere393,ambientAccent393} from './arena-atmosphere-v393.mjs?v=600000';
 // Small Web Audio mixer. All effects are original synthesized sounds; external cries are optional.
 const ids=[25,16,4,1,7,19],clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const voices={25:[780,1180,920],16:[1560,2180,1400],4:[250,430,190],1:[340,520,280],7:[470,680,360],19:[820,510,690]};
-export function soundRecipe(event,{type='normal',kind='shot',id=25,species=0,signature=''}={}){
+export function soundRecipe(event,{type='normal',kind='shot',id=25,species=0,signature='',counter=false,blocked=false,name=''}={}){
  const fx=(f,end,d,v,w='sine',delay=0)=>({f,end,d,v,w,delay}),noise=(f,end,d,v,delay=0)=>({f,end,d,v,w:'noise',delay});
  if(event==='cry'){const v=voices[id]||voices[25];return v.map((f,i)=>fx(f,f*.76,.14,.065,'triangle',i*.095));}
  if(event==='prepare'&&kind==='super'&&signature){const base=180+(species%11)*13;return [fx(base*.55,base*2.4,.42,.05,'triangle'),fx(base,base*3,.32,.035,'sine',.16),noise(460,1500,.32,.028,.1)]}
@@ -14,17 +14,23 @@ export function soundRecipe(event,{type='normal',kind='shot',id=25,species=0,sig
  if(type==='grass')return [noise(3900,1300,.18,.12),fx(880,620,.13,.04)];
  return [noise(1600,480,.22,.10),fx(290,85,.22,.07,'triangle')];}
  if(event==='impact'){
+  if(blocked)return [noise(1320,340,.13,.06),fx(790,480,.19,.046,'sine'),fx(1185,720,.16,.022,'sine',.018)];
+  const snap=/mordida|presa|bite|crunch/i.test(name),slice=/garra|corte|lâmina|slash/i.test(name);
   const heavy=kind==='super'||kind==='power',close=kind==='basic'||kind==='rush'||kind==='melee';
   const [freq,end,wave,air]=({electric:[1120,185,'sawtooth',5100],water:[490,168,'sine',1800],fire:[180,53,'triangle',830],grass:[560,130,'triangle',3400],ice:[1640,820,'sine',4400],rock:[138,40,'triangle',610],ground:[112,37,'sine',720],steel:[1260,560,'sine',2900],fighting:[225,56,'triangle',1350],psychic:[430,810,'sine',2200],ghost:[580,133,'sine',1050],dragon:[275,62,'triangle',960],dark:[146,49,'triangle',690],bug:[860,190,'triangle',3600],fairy:[980,1490,'sine',3100],poison:[426,81,'sine',1260],flying:[320,115,'sine',3950]})[type]||[295,75,'triangle',2300];
-  return [fx(heavy?87:close?162:130,42,heavy?.33:close?.18:.125,.123,'triangle'),noise(air,160,heavy?.27:.14,.107),fx(freq,end,close?.095:.18,wave==='sawtooth'?.027:.054,wave,.014),...(heavy?[noise(870,93,.33,.079,.065)]:[])]
+  const accent=counter?[fx(660,990,.12,.038,'sine'),fx(990,1320,.13,.032,'sine',.052)]:
+   snap?[noise(2300,260,.071,.082),fx(245,64,.082,.068,'triangle',.064)]:
+   slice?[noise(6400,830,.115,.076),noise(4800,650,.11,.053,.085)]:
+   heavy?[fx(148,52,.35,.052,'sine',.09)]:[];
+  return [...accent,fx(heavy?87:close?162:130,42,heavy?.33:close?.18:.125,.123,'triangle'),noise(air,160,heavy?.27:.14,.107),fx(freq,end,close?.095:.18,wave==='sawtooth'?.027:.054,wave,.014),...(heavy?[noise(870,93,.33,.079,.065)]:[])]
  }
  if(event==='dodge')return [noise(950,4100,.15,.13),fx(1100,230,.12,.055,'sine',.04)];
  if(event==='guard')return [fx(670,510,.28,.065,'sine'),fx(1340,1020,.22,.035,'sine'),noise(2100,800,.16,.045)];
  if(event==='step')return [noise(700,180,.085,.035)];
  if(event==='charge')return [fx(220,380,.35,.035,'sine'),fx(440,760,.30,.02,'sine')];
  if(event==='ko')return [fx(175,55,.52,.11,'triangle'),noise(550,100,.23,.055)];
- if(event==='win')return [0,4,7,12].map((n,i)=>fx(392*2**(n/12),392*2**(n/12)*.998,.33,.06,'triangle',i*.13));
- if(event==='lose')return [0,-3,-7].map((n,i)=>fx(294*2**(n/12),294*2**(n/12)*.98,.32,.05,'triangle',i*.16));
+ if(event==='win')return [0,7,12,16,19].map((n,i)=>fx(392*2**(n/12),392*2**(n/12)*.998,.33,.06,'triangle',i*.13));
+ if(event==='lose')return [0,-2,-5,-9].map((n,i)=>fx(294*2**(n/12),294*2**(n/12)*.98,.32,.05,'triangle',i*.16));
  return [fx(660,470,.10,.045,'sine')];
 }
 export function createBattleAudio(host=window){
@@ -49,7 +55,7 @@ export function createBattleAudio(host=window){
  function setPlaying(v){v=!!v;if(playing===v)return;playing=v;if(!v){generation++;stopVoices();}apply();}
  function update(dt,{charge=false,moving=false}={}){if(!enabled||!visible||!playing||!ready)return;clock+=clamp(dt,0,.1);if(clock>=nextBird){nextBird=clock+4+Math.random()*7;const accent=ambientAccent393(atmosphere.sound);if(accent)emit(accent);}if(charge&&clock>=nextCharge){nextCharge=clock+.43;play('charge');}if(moving&&clock>=nextStep){nextStep=clock+.26;play('step');}}
  function ui(f=440,d=.12,type='sine',vol=.05){if(!enabled||!visible||!ready||!ctx||ctx.state!=='running')return;try{emit({f:clamp(f,60,2200),end:Math.max(50,f*.65),d:clamp(d,.04,.22),v:Math.min(vol,.035),w:['sine','triangle','square','sawtooth'].includes(type)?type:'sine',delay:0});}catch{}}
- function setArena(kind){atmosphere=atmosphere393(kind);if(ctx&&ambientFilter)ambientFilter.frequency.setTargetAtTime(atmosphere.frequency,ctx.currentTime,.25);apply()}
+ function setArena(kind,index){atmosphere=atmosphere393(kind,index);if(ctx&&ambientFilter)ambientFilter.frequency.setTargetAtTime(atmosphere.frequency,ctx.currentTime,.25);apply()}
  function dispose(){if(disposed394)return;disposed394=true;playing=false;ready=false;visible=false;stopVoices();buffers.clear();lastCry.clear();try{ambient?.stop();ambient?.disconnect();ambientFilter?.disconnect();windGain?.disconnect();bus?.disconnect();master?.disconnect();ctx?.close()?.catch(()=>{});}catch{}}
  return {dispose,setArena,unlock,setEnabled,setVisible,setPlaying,update,play,cry,ui,stats:()=>({ready,enabled,visible,playing,loadedCries:buffers.size,voices:sources.size})};
 }

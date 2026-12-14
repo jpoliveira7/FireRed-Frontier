@@ -26,7 +26,18 @@ export function sceneFor(n){return scenes[Number.isInteger(n)&&n>=0&&n<scenes.le
 export function createCinematicStage(scene,renderer,low,index){
 const [name,kind,sky,fog,floor,edge,accent]=sceneFor(index);if(kind==='beach')return createBeach395(scene,renderer,low);const root=new T.Group();scene.add(root);
 const c=document.createElement('canvas'),n=low?256:512;c.width=c.height=n;const cx=c.getContext('2d'),im=cx.createImageData(n,n),color=new T.Color(floor);
-for(let y=0;y<n;y++)for(let x=0;x<n;x++){const q=(y*n+x)*4,u=x/n,v=y/n,grain=noise(x*.61,y*.61),mass=noise(u*8,v*8),strata=noise(u*21+mass*2,v*16),veins=Math.abs(Math.sin(u*36+v*25+mass*8));let a=.76+mass*.2+strata*.16+(grain-.5)*.08;if(kind==='snow')a=.78+mass*.31+Math.sin(u*38+v*12+mass*6)*.035;else if(kind==='desert'||kind==='beach')a+=.06*Math.sin(v*100+mass*12);else if(kind==='volcano'||kind==='cave')a*=veins<.06?.79:1;const paved=['lab','city','power','sky','ruins','castle'].includes(kind),tile=kind==='sky'?128:kind==='ruins'||kind==='castle'?96:64;let line=1;if(paved){const xx=(x+Math.floor(y/tile)%2*tile/2)%tile,yy=y%tile;line=xx<2||yy<2?.74:1+.11*(noise(Math.floor((x+Math.floor(y/tile)%2*tile/2)/tile),Math.floor(y/tile))-.5);if(xx>=2&&yy>=2&&(xx<5||yy<5))line*=1.08;}else if(kind==='dojo'){line=x%32<2?.68:1+.09*Math.sin(x*.37+mass*6);if(y%128<2&&Math.floor(x/32)%2===0)line*=.8;}im.data[q]=Math.min(255,color.r**(1/2.2)*255*a*line);im.data[q+1]=Math.min(255,color.g**(1/2.2)*255*a*line);im.data[q+2]=Math.min(255,color.b**(1/2.2)*255*a*line);im.data[q+3]=255}cx.putImageData(im,0,0);
+const paved=['lab','city','power','sky','ruins','castle'].includes(kind),tile=kind==='sky'?n/4:kind==='ruins'||kind==='castle'?n/6:n/8;
+const floorRGB=[color.r,color.g,color.b].map(ch=>ch**(1/2.2)*255),tint=[accent>>16,(accent>>8)&255,accent&255];
+const tech=['lab','city','power'].includes(kind),natural=['garden','swamp','lake'].includes(kind);
+for(let y=0;y<n;y++)for(let x=0;x<n;x++){const q=(y*n+x)*4,u=x/n,v=y/n,grain=noise(x*.61,y*.61),mass=noise(u*8,v*8),strata=noise(u*21+mass*2,v*16),veins=Math.abs(Math.sin(u*36+v*25+mass*8));let a=.76+mass*.2+strata*.16+(grain-.5)*.08;if(kind==='snow')a=.78+mass*.31+Math.sin(u*38+v*12+mass*6)*.035;else if(kind==='desert'||kind==='beach')a+=.06*Math.sin(v*100+mass*12);else if(kind==='volcano'||kind==='cave')a*=veins<.06?.79:1;let line=1;if(paved){const xx=(x+Math.floor(y/tile)%2*tile/2)%tile,yy=y%tile;line=xx<2||yy<2?.74:1+.11*(noise(Math.floor((x+Math.floor(y/tile)%2*tile/2)/tile),Math.floor(y/tile))-.5);if(xx>=2&&yy>=2&&(xx<5||yy<5))line*=1.08;}else if(kind==='dojo'){line=x%32<2?.68:1+.09*Math.sin(x*.37+mass*6);if(y%128<2&&Math.floor(x/32)%2===0)line*=.8;}let glow=0;
+ if(tech&&y%tile<1&&x%tile>tile*.24&&x%tile<tile*.76)glow=.34;
+ if(kind==='volcano'&&veins<.027)glow=.48;
+ if(index===16&&veins<.045)glow=.29;
+ if(natural)line*=.94+.14*mass;
+ const value=a*line*(1-glow);
+ im.data[q]=floorRGB[0]*value+tint[0]*glow;
+ im.data[q+1]=floorRGB[1]*value+tint[1]*glow;
+ im.data[q+2]=floorRGB[2]*value+tint[2]*glow;im.data[q+3]=255}cx.putImageData(im,0,0);
 const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(4,5);tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
 const ground=new T.Mesh(new T.PlaneGeometry(44,52),new T.MeshStandardMaterial({map:tex,roughness:.92,bumpMap:low?null:tex,bumpScale:.035}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;root.add(ground);
 const mat=new T.MeshStandardMaterial({color:edge,roughness:.94}),bright=new T.MeshStandardMaterial({color:accent,roughness:.7,emissive:accent,emissiveIntensity:.13}),dark=new T.MeshStandardMaterial({color:new T.Color(edge).multiplyScalar(.48),roughness:.99});

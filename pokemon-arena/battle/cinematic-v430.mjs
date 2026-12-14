@@ -37,6 +37,26 @@ export function cinematic43({time=0,active,player,enemy,projectiles=[],fx=[],cha
  if(sequence){const u=clamp(sequence.t/Math.max(.01,sequence.duration));let side=sequence.side||0;
   if(sequence.kind==='start')side=u<.37?0:u<.74?1:-1;
   if(sequence.kind==='result')side=result>0?0:result<0?1:-1;
+  if(sequence.kind==='ko'&&!reduceMotion){
+   const f=side?enemy:player,H=h(side?enemyHeight:playerHeight),v=clamp((u-.15)/.56);
+   if(f&&v>0&&v<1){
+    const r=clamp(.65*H,.35,1.35);
+    ring(f.x,.046,f.z,r*(.42+1.25*v),0xffcf94,.54*pulse(v));
+    for(let i=0;i<n;i++){
+     const a=tau*i/n,d=r*(.35+v*(.65+i%3*.21));
+     emit(f.x+Math.cos(a)*d,.05+pulse(v)*r*.23,f.z+Math.sin(a)*d,.13*r,0xffddb4,.5*pulse(v))
+    }
+   }
+  }
+  if(sequence.kind==='result'&&result!==0&&!reduceMotion){
+   const f=result>0?player:enemy,H=h(result>0?playerHeight:enemyHeight),r=clamp(H*.64,.32,1.65);
+   const color=result>0?0xffd675:0x9abdec;
+   for(let i=0;i<n;i++){
+    const a=tau*i/n+u*1.6,v=(i*.618+u*1.25)%1,x=f.x+Math.cos(a)*r,z=f.z+Math.sin(a)*r;
+    const y=.08+v*H*1.35,fade=pulse(v)*pulse(u);
+    emit(x,y,z,.092*r,color,fade);line([x,y,z],[x,y+.12*r,z],color,.76*fade);
+   }
+  }
   if(['start','switch','result'].includes(sequence.kind)&&side>=0){const v=sequence.kind==='start'?(side===0?u/.37:(u-.37)/.37):u;
    aura(side?enemy:player,side?enemyHeight:playerHeight,side?enemyType:playerType,pulse(v)*.9,'scene',side+1);}
  }
