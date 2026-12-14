@@ -17,3 +17,9 @@ Pending: mobile visual inspection, broader elemental projectile work, environmen
 - Hand-directed signature families for 60+ roster entries; deterministic species rhythm, angle, camera orbit and height.
 - Bounded world-space accents synchronized to preparation, projectile flight and confirmed impact; preserve existing bespoke animations and camera safety fit.
 - No simulation, duration, damage or progression changes. Reduced-motion mode skips new accents. Mobile visual inspection pending.
+
+## Candidate 4 — Living Arenas
+- Animated procedural grass and buds with wind and local impact response; existing line-of-sight hiding preserved.
+- 19 environmental lighting profiles; distinctive crystal, eclipse and astral weather, gentle light drift and emissive scenery.
+- Throttled 15/30 Hz scenery updates, existing instanced geometry reused, reduced-motion and custom photo compatibility. No collision or combat changes.
+- Pending visual QA for foliage, depth and lighting on mobile.

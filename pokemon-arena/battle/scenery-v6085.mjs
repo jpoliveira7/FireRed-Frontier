@@ -1,3 +1,4 @@
+import {arenaLife62,arenaLifeStep62} from './arena-life-v62.mjs?v=620004';
 import * as T from 'three';
 import {blocksSight395} from './view-v395.mjs';
 const profiles=[["forest",5467704,8559445,11969403],["cave",4605527,7830170,11183849],["volcano",3746859,6897977,16738348],["lake",6125145,10266762,8571338],["beach",7702380,12825230,16245956],["ruins",6975320,11576203,8754003],["city",2635594,5598076,6744311],["snow",6651014,14150127,10277615],["swamp",3953475,7897691,10534763],["dojo",6898482,10845780,15318125],["lab",4610920,10271681,7072992],["desert",9332041,12819564,14992010],["castle",4274253,7627133,12028899],["sky",6388881,12044758,15122300],["power",3556683,7898753,16104776],["garden",4946246,9677413,15968698],["crystal",3294561,7111348,7727100],["eclipse",5060683,9270373,16032602],["astral",3949935,9016504,12101631]];
@@ -62,17 +63,31 @@ export function createScenery6085(scene,index,low=false){
  const plan=sceneryPlan(index,low),root=new T.Group();root.name='scenery-6085-'+plan.kind;scene.add(root);
  const geometries={rock:rock6085(low),blade:blade6085(low),bud:new T.IcosahedronGeometry(1,0),shell:new T.SphereGeometry(1,8,5),box:new T.BoxGeometry(1,1,1),crystal:new T.OctahedronGeometry(.8,0),ring:new T.TorusGeometry(.8,.09,6,16)};
  const groups=new Map(),d=new T.Object3D(),hidden=new T.Matrix4().makeScale(0,0,0);
- for(const p of plan.items){const key=p.shape+':'+p.color+':'+p.glow;if(!groups.has(key))groups.set(key,{geo:geometries[p.shape],color:p.color,glow:p.glow,shape:p.shape,items:[],bounds:[],hidden:new Set()});const b=groups.get(key);
-  d.position.set(p.x,p.y,p.z);d.rotation.set(0,p.ry,p.tilt);d.scale.set(p.sx,p.sy,p.sz);d.updateMatrix();b.items.push(d.matrix.clone());
+ for(const p of plan.items){const key=p.shape+':'+p.color+':'+p.glow;if(!groups.has(key))groups.set(key,{geo:geometries[p.shape],color:p.color,glow:p.glow,shape:p.shape,items:[],motion:[],bounds:[],hidden:new Set()});const b=groups.get(key);
+  d.position.set(p.x,p.y,p.z);d.rotation.set(0,p.ry,p.tilt);d.scale.set(p.sx,p.sy,p.sz);d.updateMatrix();b.items.push(d.matrix.clone());b.motion.push(p);
  }
  for(const b of groups.values()){b.geo.computeBoundingSphere();const material=new T.MeshStandardMaterial({color:b.color,roughness:b.glow?.42:.86,metalness:b.glow?.15:.04,emissive:b.glow?b.color:0,emissiveIntensity:b.glow?.42:0,side:b.shape==='blade'?T.DoubleSide:T.FrontSide});
   b.mesh=new T.InstancedMesh(b.geo,material,b.items.length);b.mesh.name='scenery-detail';b.mesh.receiveShadow=true;b.mesh.castShadow=false;
-  b.items.forEach((m,i)=>{b.mesh.setMatrixAt(i,m);const s=b.geo.boundingSphere.clone().applyMatrix4(m);b.bounds.push({center:s.center.toArray(),radius:s.radius})});b.mesh.computeBoundingSphere();b.mesh.instanceMatrix.needsUpdate=true;root.add(b.mesh);
+  b.items.forEach((m,i)=>{b.mesh.setMatrixAt(i,m);const s=b.geo.boundingSphere.clone().applyMatrix4(m);b.bounds.push({center:s.center.toArray(),radius:s.radius})});b.mesh.computeBoundingSphere();b.mesh.instanceMatrix.needsUpdate=true;root.add(b.mesh);if(b.shape==='blade'||b.shape==='bud'){b.mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);b.mesh.frustumCulled=false;}
+ }
+ let life={time:0,clock:0,initialized:false};
+ function step({dt=0,quiet=false,cut=false,adaptive=false,customPhoto=false,impact=null}={}){
+  const previous=life;life=arenaLifeStep62(life,dt,{quiet,cut,adaptive,customPhoto});
+  if(!life.refresh&&!(life.disabled&&!previous.disabled))return;
+  for(const b of groups.values()){
+   if(b.glow){const q=arenaLife62(plan.kind,life.time);b.mesh.material.emissiveIntensity=life.disabled?.42:q.glow;}
+   if(b.shape!=='blade'&&b.shape!=='bud')continue;
+   for(let i=0;i<b.motion.length;i++){
+    const p=b.motion[i],q=arenaLife62(plan.kind,life.time,p.x,p.z,impact),sway=life.disabled?0:q.sway*(b.shape==='bud'?.45:1);
+    d.position.set(p.x,p.y,p.z);d.rotation.set(sway*.45,p.ry,p.tilt+sway);d.scale.set(p.sx,p.sy,p.sz);d.updateMatrix();b.items[i].copy(d.matrix);
+    if(!b.hidden.has(i))b.mesh.setMatrixAt(i,b.items[i]);
+   }b.mesh.instanceMatrix.needsUpdate=true;
+  }
  }
  function setQuality(adaptive=false){for(const b of groups.values())b.mesh.count=adaptive&&!low?Math.max(1,Math.ceil(b.items.length*.65)):b.items.length;}
  function clearSight(camera,subjects,customPhoto=false){
   root.visible=!customPhoto;if(!root.visible)return;
-  for(const b of groups.values()){let dirty=false;for(let i=0;i<b.bounds.length;i++){const v=b.bounds[i],hide=subjects.some(p=>blocksSight395(camera,p,v.center,v.radius+.05));if(hide===b.hidden.has(i))continue;b.mesh.setMatrixAt(i,hide?hidden:b.items[i]);if(hide)b.hidden.add(i);else b.hidden.delete(i);dirty=true;}if(dirty)b.mesh.instanceMatrix.needsUpdate=true;}
+  for(const b of groups.values()){let dirty=false;for(let i=0;i<b.bounds.length;i++){const v=b.bounds[i],hide=subjects.some(p=>blocksSight395(camera,p,v.center,v.radius+(b.shape==='blade'||b.shape==='bud'?.20:.05)));if(hide===b.hidden.has(i))continue;b.mesh.setMatrixAt(i,hide?hidden:b.items[i]);if(hide)b.hidden.add(i);else b.hidden.delete(i);dirty=true;}if(dirty)b.mesh.instanceMatrix.needsUpdate=true;}
  }
- return {root,clearSight,setQuality,stats:{kind:plan.kind,instances:plan.items.length,batches:groups.size}};
+ return {root,clearSight,setQuality,step,stats:{kind:plan.kind,instances:plan.items.length,batches:groups.size}};
 }

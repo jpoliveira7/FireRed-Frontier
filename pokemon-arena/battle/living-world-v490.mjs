@@ -1,3 +1,4 @@
+import {arenaLife62} from './arena-life-v62.mjs?v=620004';
 import * as T from 'three';
 const presets={
  forest:['leaves',0xbad28b,0xacc9ac,.17],cave:['dust',0xbac2e8,0x4a506c,.10],
@@ -7,10 +8,11 @@ const presets={
  swamp:['mist',0xa4c5a5,0x597269,.21],dojo:['dust',0xf9d3a0,0x64504b,.07],
  lab:['motes',0x91f4fa,0x3c6271,.07],desert:['sand',0xebbf83,0xcda37d,.22],
  castle:['mist',0xc2acd9,0x554866,.19],sky:['cloud',0xf1f8ff,0xa9d2ec,.12],
- power:['motes',0xffdf8d,0x4e6970,.08],garden:['petals',0xffb6d1,0xb6c4ac,.14]
+ power:['motes',0xffdf8d,0x4e6970,.08],garden:['petals',0xffb6d1,0xb6c4ac,.14],
+ crystal:['motes',0xb7e8ff,0x6979ae,.11],eclipse:['embers',0xffc28a,0x75658a,.13],astral:['motes',0xc7b5ff,0x535f9b,.10]
 };
 const tau=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),fract=v=>v-Math.floor(v);
-export function livingProfile(kind){const [weather,color,fog,density]=presets[kind]||presets.forest;return {weather,color,fog,density,indoor:['cave','dojo','lab','power','castle'].includes(kind),water:['lake','beach','swamp'].includes(kind)}}
+export function livingProfile(kind){const [weather,color,fog,density]=presets[kind]||presets.forest;return {weather,color,fog,density,indoor:['cave','dojo','lab','power','castle','crystal','astral'].includes(kind),water:['lake','beach','swamp'].includes(kind)}}
 export function particle490(weather,j,t,out={}){
  const a=j*2.399963,seed=fract(j*.618034+.23),rain=weather==='rain',snow=weather==='snow',fall=rain||snow||weather==='petals'||weather==='leaves',rise=weather==='embers'||weather==='motes',speed=rain?1.18:snow?.12:fall?.18:rise?.14:.035;
  const u=fract(seed+t*speed),wind=weather==='sand'?2.4:rain?1.0:weather==='cloud'?.6:.36;
@@ -41,7 +43,7 @@ export function createLivingWorld490(scene,kind,{low=false}={}){
   particleClock+=dt;const refreshParticles=particles.visible&&(!particlesWereVisible||lastParticleCount!==particles.count||!qualityLow&&!low||particleClock>=1/30||dt===0);particlesWereVisible=particles.visible;if(refreshParticles){particleClock=0;lastParticleCount=particles.count;for(let j=0;j<particles.count;j++){const v=particle490(weather,j,time,particleScratch);dummy.position.set(v.x,v.y,v.z);if(cam)dummy.quaternion.copy(cam.quaternion);else dummy.rotation.set(0,0,0);dummy.rotateZ(soft?0:v.angle);dummy.scale.set(v.sx,v.sy,1);dummy.updateMatrix();particles.setMatrixAt(j,dummy.matrix);}particles.instanceMatrix.needsUpdate=true;}
   if(!quiet&&!cut&&dt>0&&pool.length)for(const f of effects?.fx||[]){if(!f||typeof f!=='object'||!f.actual||f.blocked||f.t>.26||!Number.isFinite(f.x)||!Number.isFinite(f.z)||seen.has(f))continue;seen.add(f);const q=pool[slot++%pool.length];q.age=0;q.life=p.water?1.15:1.55;q.x=f.x;q.z=f.z;q.power=(f.kind==='super'?1.5:.85)*(p.water?1:.72);q.ring.position.set(q.x,.043,q.z);q.ring.material.color.setHex(p.water?0xbfeeff:weather==='snow'?0xe6f7ff:p.color);}
   for(const q of pool){q.age+=dt;const u=q.age/q.life,visible=!quiet&&!cut&&u<1;q.ring.visible=visible&&u<.68;if(q.ring.visible){q.ring.scale.setScalar(q.power*(.22+1.55*u));q.ring.material.opacity=(p.water?.36:.16)*(1-u/.68);}}
-  return {key:1-current*.26,fill:1-current*.16,rim:1+current*.10};
+  const light=arenaLife62(kind,time);return {key:(1-current*.26)*(quiet||cut?1:light.key),fill:(1-current*.16)*(quiet||cut?1:light.fill),rim:1+current*.10};
  }
  function dispose(){if(disposed)return;disposed=true;scene.remove(particles);particles.dispose();geo.dispose();mat.dispose();tex.dispose();for(const q of pool){scene.remove(q.ring);q.ring.material.dispose();}ringGeo.dispose();}
  return {step,dispose,profile:p};
