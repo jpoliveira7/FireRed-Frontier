@@ -7,3 +7,8 @@ Base: published 61.0.0 be61aaf. Preview only; release manifest unchanged until v
 - Four rival tendencies; budget filtering and attack timing unchanged.
 - No changes to player or rival energy formulas, action costs, recovery, rewards or save schema.
 Pending: mobile visual inspection, broader elemental projectile work, environment art, per-species ultimate choreography, deeper HUD redesign, regression QA and release synchronization.
+
+## Candidate 2 — Attack Engine
+- 18 elemental projectile profiles; shared player/rival geometry, attack-size scaling, bounded mobile budgets and visual-only trajectories.
+- Existing damage, collision, action timers, resource mechanics and save handling unchanged.
+- Tests cover all types, both quality levels, invalid input and rival projectile routing. Visual validation still pending.

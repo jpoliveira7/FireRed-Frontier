@@ -1,3 +1,4 @@
+import {projectilePieces62,shotList62} from './projectile-v62.mjs?v=620002';
 import {createImpactMesh,forceScale} from './impact-v6084.mjs';
 import {createTrails} from './ribbons-v6082.mjs';
 import * as T from 'three';
@@ -83,12 +84,10 @@ export function createElementStage(scene){
    }
    lamp.position.set(center.x,y,center.z);lamp.intensity=low?1.3:2.6;lamp.color.setHex(hues.fire);
   }
-  for(const p of s.projectiles||[]){
-   if(p.dead||p===shot&&fire)continue;
-   const type=p.type||a?.type||'normal',angle=Math.atan2(p.vx,p.vz),height=flightHeight(b,e,p,H,E),n=low?6:13;
-   for(let j=0;j<n;j++){
-    const f=j/n,len=f*Math.min(1.45,Math.hypot(p.x-b.x,p.z-b.z)),q=j*2.4+t*13,w=(1-f)*.084;
-    piece(p.x-Math.sin(angle)*len+Math.cos(angle)*Math.sin(q)*f*.16,height(len)+Math.cos(q)*f*.13+(type==='fire'?f*.2:0),p.z-Math.cos(angle)*len-Math.sin(angle)*Math.sin(q)*f*.16,w,w*(type==='water'?2.9:1.75),w,angle,1.57+Math.sin(q)*.19,hues[type]??hues.normal,type==='fire'?(1-f)*.84:0);
+  for(const {shot:p,rival} of shotList62(s)){
+   if(!rival&&fire&&p.kind==='super')continue;
+   for(const v of projectilePieces62(p,rival?e:b,rival?b:e,rival?E:H,rival?H:E,t,low)){
+    piece(v.x,v.y,v.z,v.w,v.h,v.depth,v.angle,v.lean,hues[v.type]??hues.normal,v.glow);
    }
   }
   for(const f of s.fx||[]){
