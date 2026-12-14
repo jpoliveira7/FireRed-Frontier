@@ -1,7 +1,8 @@
+import {nativeBlendKey6086} from './native-selection-v6086.mjs?v=608006b';
 import {contactBlocks394,refreshContact394,initialContact394} from './contact-budget-v394.mjs?v=599000';
 import {ground607,support608} from './animation-engine-v607.mjs?v=607001';
 import {createPoseBlend391,blendPose391} from './pose-transition-v391.mjs?v=391000';
-import {attachFinal,poseFinal,specs} from './final-models-v323.mjs?v=463000';
+import {attachFinal,poseFinal,specs} from './final-models-v323.mjs?v=608006b';
 import {attachMimikyu,poseMimikyu} from './mimikyu-native-v3120.mjs';
 import {attachLucario,poseLucario} from './lucario-native-v3118.mjs?v=31190';
 import {attachDitto,poseDitto} from './ditto-native-v3110.mjs';
@@ -95,7 +96,7 @@ function pose(s,mode,dt,m){
  if(adapter){
   const state=r.blend391??=createPoseBlend391(r.rest.keys());
   const body=r.final?poseFinal(adapter,mode,dt,m):posePikachu351(adapter,mode,dt,m);
-  const action=['wind','attack','strike','rush'].includes(mode);const key=mode+'|'+adapter.name+'|'+(action?(m.attackName||'')+'|'+(m.style||0):'');
+  const key=nativeBlendKey6086(mode,adapter.name,m);
   return blendPose391(state,key,mode,dt,m,body)
  }
  return poseLegacy391(s,mode,dt,m);
