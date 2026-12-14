@@ -1,0 +1,30 @@
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101c22}canvas{width:100%;height:100%;display:block}</style><script type="importmap">{"imports":{"three":"/.arena-qa/node_modules/three/build/three.module.js","three/addons/":"/.arena-qa/node_modules/three/examples/jsm/"}}</script></head><body><canvas id="arena"></canvas><script type="module">
+import {createArenaRenderer} from '/pokemon-arena/battle/renderer-v37.mjs?v=609000';
+import {scenes} from '/pokemon-arena/battle/cinematic-stage-v214.mjs?v=608007c';
+const query=new URLSearchParams(location.search),index=Number(query.get('stage')||0),low=query.has('low'),canvas=document.querySelector('canvas'),errors=[];
+let render;
+try{
+ render=createArenaRenderer(canvas,{},()=>{},e=>errors.push(String(e)),index,false);
+ const w=innerWidth,h=innerHeight,player={x:0,z:2},enemy={x:0,z:-2};
+ const motion={ap:0,kind:'',recoil:0,hitEnemy:0,playerHP:1,enemyHP:1,playerPos:[0,2],enemyPos:[0,-2]};
+ const frame={duelId:1,camera:[4,3.8,8.5],target:[0,.9,-1],aspect:w/h,viewportWidth:w,viewportHeight:h,dt:1/60,pm:[],em:[],yaw:0,playerGround:[0,2],enemyGround:[0,-2],motion,flight:0,p:'idle',e:'idle',commands:[],ids:[25,6],shinies:[false,false]};
+ const base={time:0,player,enemy,playerHeight:1.2,enemyHeight:1.8,projectiles:[],fx:[],playerType:'electric',enemyType:'fire',energy:50};
+ function draw(effects,overrides={}){render.draw({...frame,...overrides,effects});}
+ draw(base);
+ const initial=render.metrics();
+ const types=['fire','water','electric','ice','rock','psychic'];
+ for(let i=0;i<types.length;i++){
+  const type=types[i],f={actual:true,blocked:false,melee:false,kind:'super',type,x:0,z:-2,t:.08,loss:35,maxHP:100};
+  draw({...base,time:i*.1,fx:[f]});
+ }
+ const combat=render.metrics();
+ render.setQuality({shadows:false,effectsLow:true,ratio:.75,shadowEvery:3});
+ draw({...base,time:1,reduceMotion:true});const adaptive=render.metrics();
+ render.setQuality({shadows:!low,effectsLow:false,ratio:1,shadowEvery:1});
+ draw({...base,time:2,fx:[]},{duelId:2});
+ const gl=canvas.getContext('webgl2')||canvas.getContext('webgl');
+ const glErrors=[];if(gl)for(let i=0;i<16;i++){const e=gl.getError();if(e===gl.NO_ERROR)break;glErrors.push(e);}
+ window.audit6090={index,name:scenes[index][0],low,initial,combat,adaptive,glErrors,errors,context:!!gl,canvas:[canvas.width,canvas.height],suspended:render.isSuspended()};
+ window.dispose6090=()=>render.dispose();
+}catch(e){window.audit6090={index,low,error:String(e),stack:e.stack,errors};}
+</script></body></html>
