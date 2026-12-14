@@ -1,0 +1,38 @@
+name: Arena 66 new fighters QA
+on:
+  push:
+    branches: [arena-66.0.0-new-fighters]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  new-fighters:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch and verify official addon; integrate candidate
+        run: |
+          curl -fLsS --retry 3 -o /tmp/Arena-66.0.0-modelos-servidor.zip https://github.com/jpoliveira7/FireRed-Frontier/releases/download/arena-models-66.0.0/Arena-66.0.0-modelos-servidor.zip
+          if grep -q '"version": "65.0.0"' pokemon-arena/version.json; then
+            python3 scripts/arena-66-integrate.py /tmp/Arena-66.0.0-modelos-servidor.zip
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add pokemon-arena scripts/arena-hosted-models.py qa/arena-roster-v6202.test.mjs qa/arena-new-fighters-v66-smoke.mjs
+            git commit -m "Integrate Arena 66.0.0 seven hosted fighters"
+            git push origin HEAD:arena-66.0.0-new-fighters
+          fi
+      - run: python3 scripts/arena-hosted-models.py
+      - run: node scripts/arena-release.mjs
+      - run: node --test qa/arena-new-fighters-v66.test.mjs qa/arena-roster-v6202.test.mjs qa/arena-nextgen-v62.test.mjs qa/arena-daily-v64.test.mjs qa/arena-adventure-v63.test.mjs
+      - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
+      - run: .arena-qa/node_modules/.bin/playwright install --with-deps webkit
+      - run: node qa/arena-new-fighters-v66-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena66-webkit
+          path: arena-mobile-smoke/
