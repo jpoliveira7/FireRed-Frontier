@@ -25,8 +25,14 @@ jobs:
           import {extraParts as b} from './pokemon-arena/story/parts-04-05.mjs';
           import {extraParts as c} from './pokemon-arena/story/parts-06-07.mjs';
           import {extraParts as d} from './pokemon-arena/story/parts-08-09.mjs';
-          const all=[books,...a,...b,...c,...d].flat();
-          assert.equal(plannedParts.length,9);
+          const playable=[books,...a,...b,...c,...d];
+          const all=playable.flat();
+          assert.equal(plannedParts.length,20);
+          assert.equal(playable.length,9);
+          for (const part of playable) {
+            assert.equal(part.length,5);
+            for (const book of part) assert.equal(book[1].length,8);
+          }
           assert.equal(all.length,45);
           assert.equal(all.reduce((n,book)=>n+book[1].length,0),360);
           const story=fs.readFileSync('pokemon-arena/story/index.html','utf8');
