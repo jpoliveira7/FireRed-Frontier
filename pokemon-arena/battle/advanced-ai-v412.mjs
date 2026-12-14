@@ -24,7 +24,7 @@ function pick41(p,dist,charge,random=Math.random){const a=p.ai41,contact=p.conta
  if(a.defenseRun597>=2&&p.label!=='Treino'){
   const bias=(hard?.20:.13)*Math.min(3,a.defenseRun597);
   if(a.lastOutcome==='block'){
-   weights.quick*=1+bias;weights.power*=1-bias*.65;
+   weights.quick*=1+bias*.35;weights.power*=1+bias*.75;
   }else if(a.lastOutcome==='evade'){
    if(near)weights.melee*=1+bias;
    else if(!charge)weights.power*=1+bias;
