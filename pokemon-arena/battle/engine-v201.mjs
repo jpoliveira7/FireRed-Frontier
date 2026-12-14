@@ -1,4 +1,4 @@
-import {createPresentation607,sample607,read607,hitActive607,recoil607} from './animation-engine-v607.mjs?v=607000';
+import {createPresentation607,sample607,read607,hitActive607,recoil607} from './animation-engine-v607.mjs?v=607001';
 import {createStagger,registerStagger,protectedStagger,underPressure,rivalPriority,recoveryAfter} from './combat-balance-v606.mjs?v=606000';
 import {latestContact,combinedRecoil603} from './impact-v429.mjs?v=603000';
 import {nextCombo,comboOutcome,canChain,counterEligible} from './combos-v413.mjs?v=413000';
@@ -46,9 +46,9 @@ const staggers=new WeakMap();function staggerFor(mon){if(!staggers.has(mon))stag
 const minds=new WeakMap();function mindFor(mon){if(!minds.has(mon))minds.set(mon,createMind());return minds.get(mon)}
 import {difficulty,canEvade,rivalGuard} from './difficulty-v36.mjs?v=597000';
 import {mul,norm,sub,cross,dot,view,proj,transform,createWorld} from './world-v14.mjs';
-import {createDirector,directCamera} from './camera-v36.mjs?v=607000';
+import {createDirector,directCamera} from './camera-v36.mjs?v=607001';
 import {createPacer346,canBuffer346} from './fluid-v346.mjs?v=346000';
-import {createArenaRenderer} from './renderer-v37.mjs?v=607000';
+import {createArenaRenderer} from './renderer-v37.mjs?v=607001';
 import {createFrameGate} from './frame-gate-v324.mjs?v=324000';
 const dom=new Map(),$=id=>{if(dom.has(id))return dom.get(id);const el=document.getElementById(id);if(el)dom.set(id,el);return el;},canvas=$('arena'),app=$('app'),PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 let failureReported=false;
