@@ -1,4 +1,4 @@
-import {root607,facing607,locomotion607} from './animation-engine-v607.mjs?v=607000';
+import {root607,facing607,locomotion607} from './animation-engine-v607.mjs?v=607001';
 import {beginPose} from './entry-v428.mjs?v=599000';
 
 import {dexDecimetres405,dimensions405} from './size-v405.mjs?v=463000';
@@ -33,7 +33,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {modelCandidates} from './model-sources-v2611.mjs?v=3100';
 import {deadline,disposeModel,contextRecovery} from './stability-v261.mjs';
-import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=607000';
+import {rigFor,pose,settle,clamp01,hasAnimatedRig} from './rig-v30.mjs?v=607001';
 import {tunePokemonMaterial} from './visual-fidelity-v274.mjs';
 
 export function createArenaRenderer(canvas,world,onStatus,onError,stageIndex=0,strict316=false){
@@ -216,7 +216,7 @@ let frameIndex=0;function draw({duelId=0,camera,target,aspect,viewportWidth,view
    ring.material.opacity=(1-u)*(qualityLow?.42:.68);
   }
  }
- const groundShadow393=shadow393(body.lift,qualityLow);shadow.scale.set(groundShadow393.width*Math.max(.12,s.extent*(s.displayScale||1)*.7),groundShadow393.depth*Math.max(.12,s.extent*(s.displayScale||1)*.7),1);shadow.material.opacity=Math.min(.52,groundShadow393.opacity*1.13)*(1-absorb);s.root.matrix.makeRotationFromEuler(bodyEuler340.set(body.lean,angle,body.roll,'YXZ'));if(absorb>0){const k=Math.max(.02,1-absorb);s.root.matrix.scale(bodyScale340.set(k,k,k));}s.root.matrix.setPosition(pos[0],0,pos[1]);s.root.matrixWorldNeedsUpdate=true;settle(s,dt,body.lift*(1-absorb),qualityLow,mode,reset);
+ const groundShadow393=shadow393(body.lift,qualityLow);shadow.scale.set(groundShadow393.width*Math.max(.12,s.extent*(s.displayScale||1)*.7),groundShadow393.depth*Math.max(.12,s.extent*(s.displayScale||1)*.7),1);shadow.material.opacity=Math.min(.52,groundShadow393.opacity*1.13)*(1-absorb);s.root.matrix.makeRotationFromEuler(bodyEuler340.set(body.lean,angle,body.roll,'YXZ'));if(absorb>0){const k=Math.max(.02,1-absorb);s.root.matrix.scale(bodyScale340.set(k,k,k));}s.root.matrix.setPosition(pos[0],0,pos[1]);s.root.matrixWorldNeedsUpdate=true;settle(s,dt,body.lift*(1-absorb),qualityLow,mode,reset,!!(sceneSequence||captureAnim||['win','faint','ko','lose','intro'].includes(mode)));
 });forest.clearSight?.(camera,[[playerGround[0],(slots.get(keyFor(ids[0],0,shinies[0]))?.height||(dexDecimetres405[ids[0]]||14)/10)*.48,playerGround[1]],[playerGround[0],(slots.get(keyFor(ids[0],0,shinies[0]))?.height||(dexDecimetres405[ids[0]]||14)/10)*.93,playerGround[1]],[enemyGround[0],(slots.get(keyFor(ids[1],1,shinies[1]))?.height||(dexDecimetres405[ids[1]]||14)/10)*.48,enemyGround[1]],[enemyGround[0],(slots.get(keyFor(ids[1],1,shinies[1]))?.height||(dexDecimetres405[ids[1]]||14)/10)*.93,enemyGround[1]]]);forest.update(dt);const climate490=living490.step({dt,cam,qualityLow,quiet:!!reduced407?.matches,cut:!!(sceneSequence||captureAnim),duelId,effects});world500.step({dt,qualityLow,quiet:!!reduced407?.matches,cut:!!(sceneSequence||captureAnim),duelId,effects});const mood=lighting393(profile393,effects?.time||0,reduced407?.matches?{...effects,reduceMotion:true}:effects);ambient.intensity=mood.fill*climate490.fill;sun.intensity=mood.key*climate490.key;const finish600=sceneSequence?.kind==='result'&&effects?.result&&!reduced407?.matches?Math.sin(Math.PI*Math.min(1,sceneSequence.t/sceneSequence.duration)):0;
 const edge595=motion.kind==='super'&&!reduced407?.matches?Math.sin(Math.PI*Math.min(1,motion.ap||0)):0;
 rim.intensity=mood.rim*climate490.rim*(1.12+edge595*.78+finish600*.45);portraitFill581.position.copy(cam.position);portraitFill581.intensity=(['city','cave','castle','lab'].includes(stage[1])?.72:.36)*(qualityLow?.85:1);if(effects)battleEffects.draw(effects,effectsLow604);if(renderer.shadowMap.enabled&&frameIndex%shadowEvery394===0)renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);}
