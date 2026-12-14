@@ -122,6 +122,7 @@ export function directCamera(d,frame,dt){dt=clamp(dt,0,.1);const dx=frame.enemy.
  if(!Number.isFinite(d.fit48)||frame.sequence)d.fit48=need;
  else d.fit48=Math.max(need,need+(d.fit48-need)*Math.exp(-dt*4.8));
  if(need>.001&&d.fit48>need)for(let i=0;i<3;i++)camera[i]=d.target[i]+(camera[i]-d.target[i])*d.fit48/need;
- const kick=hit&&hit.t<.24&&!frame.sequence&&!frame.reduceMotion?cameraKick(hit.t,hit.kind)*.055*force429(hit)*clamp(Math.max(frame.playerHeight||1,frame.enemyHeight||1)*.65,.15,1):0;d.shake=frame.reduceMotion||frame.sequence?0:mix(d.shake||0,kick,1-Math.exp(-dt*18));if(Math.abs(d.shake)>.001){const right=norm(cross([0,1,0],norm(sub(camera,d.target))));camera[0]+=right[0]*d.shake;camera[2]+=right[2]*d.shake;}
+ // No oscillatory camera displacement for ordinary hits; cinematic supers retain a restrained kick.
+ const kick=hit?.kind==='super'&&hit.t<.24&&!frame.sequence&&!frame.reduceMotion?cameraKick(hit.t,hit.kind)*.018*force429(hit)*clamp(Math.max(frame.playerHeight||1,frame.enemyHeight||1)*.65,.15,1):0;d.shake=frame.reduceMotion||frame.sequence||hit?.kind!=='super'?0:mix(d.shake||0,kick,1-Math.exp(-dt*18));if(Math.abs(d.shake)>.001){const right=norm(cross([0,1,0],norm(sub(camera,d.target))));camera[0]+=right[0]*d.shake;camera[2]+=right[2]*d.shake;}
  return {camera:hit&&!frame.sequence?frameSubjects(camera,d.target,intent.subjects,frame.aspect,false):camera,target:d.target.slice(),phase:intent.phase,shot:intent.shot,cut};
 }

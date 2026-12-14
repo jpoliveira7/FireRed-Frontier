@@ -59,3 +59,22 @@ export function locomotion607(s,mode,speed,dt,reset=false){
  else if(s.mode!=='idle'){s.idleAge=(s.idleAge||0)+clamp(dt,0,.1);if(s.idleAge>=.075)s.mode='idle'}
  return s.mode||'idle';
 }
+
+// Stable support plane: animation tracks own vertical movement; the rig only prevents excessive floor penetration.
+export function support608(s,target,dt,mode,reset=false,height=1.4){
+ const anchor=.018,h=Math.max(.08,Number.isFinite(height)?height:1.4);
+ const t=Math.max(0,Math.min(.1,Number.isFinite(dt)?dt:0));
+ const rest=mode==='idle'||mode==='guard';
+ const sample=Number.isFinite(target)?Math.max(anchor,Math.min(anchor+h*.12,target)):anchor;
+ if(reset||!Number.isFinite(s.y)){s.y=anchor;s.a=s.b=anchor;}
+ if(!t)return s.y;
+ let goal=anchor;
+ if(!rest){
+  const a=s.a,b=s.b;s.b=a;s.a=sample;
+  goal=a+b+sample-Math.min(a,b,sample)-Math.max(a,b,sample);
+ }else{s.a=s.b=anchor;}
+ const delta=goal-s.y,limit=h*.38*t;
+ s.y+=Math.max(-limit,Math.min(limit,delta*(1-Math.exp(-t*9))));
+ if(Math.abs(s.y-goal)<.00015)s.y=goal;
+ return s.y;
+}

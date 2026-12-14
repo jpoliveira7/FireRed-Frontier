@@ -1,5 +1,5 @@
 import {contactBlocks394,refreshContact394,initialContact394} from './contact-budget-v394.mjs?v=599000';
-import {ground607} from './animation-engine-v607.mjs?v=607000';
+import {ground607,support608} from './animation-engine-v607.mjs?v=607001';
 import {createPoseBlend391,blendPose391} from './pose-transition-v391.mjs?v=391000';
 import {attachFinal,poseFinal,specs} from './final-models-v323.mjs?v=463000';
 import {attachMimikyu,poseMimikyu} from './mimikyu-native-v3120.mjs';
@@ -180,8 +180,13 @@ function poseLegacy391(s,mode,dt,m){
 }
 // Skin-aware contact: exact full minimum on a periodic scan, cached block minima between scans.
 const gv=new T.Vector3();
-function settle(s,dt,flight,low=false,mode='idle',reset=false){
- const r=s.rig;r.holder.position.y=0;s.root.updateMatrixWorld(true);let min=Infinity;
+function settle(s,dt,flight,low=false,mode='idle',reset=false,scene=false){
+ const r=s.rig;r.holder.position.y=0;
+ const apply=y=>{s.root.matrix.elements[13]=y;s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);};
+ const rest=mode==='idle'||mode==='guard';
+ if(!scene&&rest){s.contact441=undefined;apply(support608(s.support608??={},.018,dt,mode,reset,s.height));return;}
+ if(scene)s.support608=undefined;else s.contact441=undefined;
+ s.root.updateMatrixWorld(true);let min=Infinity;
  // One bounded sweep per rig; the old implementation scanned every vertex at once.
  const entries=r.meshes;const total=r.vertices394??=entries.reduce((n,e)=>n+e.mesh.geometry.attributes.position.count,0);const budget=Math.min(low?620:1500,Math.max(96,Math.ceil(total*Math.max(dt,1/120)/(low?1.25:.85))));const resting599=mode==='idle'||mode==='guard';
  const share=Math.max(2,Math.floor(budget*(resting599?.5:1)/Math.max(1,entries.length)));
@@ -201,7 +206,10 @@ function settle(s,dt,flight,low=false,mode='idle',reset=false){
   if(!reset&&Math.abs(flight-(s.lastRest595??flight))<band)flight=s.lastRest595??flight;
   s.lastRest595=flight;
  }else s.lastRest595=undefined;
- const ground=ground607(s.contact441??={},.018-min,dt,mode,reset,s.height);const correction=ground+Math.max(0,flight);s.root.matrix.elements[13]+=correction;s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);}
+ }
+ const target=Number.isFinite(min)?.018-min:.018;
+ const ground=scene?ground607(s.contact441??={},target,dt,mode,reset,s.height):support608(s.support608??={},target,dt,mode,reset,s.height);
+ apply(ground+Math.max(0,flight));
 }
 
 // Reject rigs whose named bones cannot actually receive the procedural animation.
