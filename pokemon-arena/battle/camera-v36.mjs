@@ -1,3 +1,4 @@
+import {ultimateDirection62} from './ultimate-cinema-v62.mjs?v=620003';
 import {shotProfile} from './choreography-v6082.mjs';
 import {flightHeight} from './trajectory-v427.mjs?v=427000';
 import {latestContact,force429} from './impact-v429.mjs?v=429000';
@@ -80,7 +81,7 @@ export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,
   phase=active.hit?'IMPACTO':'SUPREMO';
   const contact=latestContact(fx,false,.55);
   const closeHit=active.hit&&contact?.kind==='super'&&!contact.blocked;
-  const [arc,rise,azimuth]=shotProfile(active);
+  const [arc,rise,azimuth]=shotProfile(active),style62=ultimateDirection62(active.species,active.signature);
   const flight=projectiles.find(p=>!p.dead&&p.kind==='super'&&Number.isFinite(p.x+p.z));
   if(flight&&!active.hit){
    const h=Math.max(.56,Math.min(2.6,playerHeight*.55+enemyHeight*.45));
@@ -96,10 +97,11 @@ export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,
    const f=closeHit?enemy:player,h=actualHeight405(closeHit?enemyHeight:playerHeight);
    const v=closeHit?smooth(contact.t/.55):smooth(u/.415);
    const reach=Math.max(.55,h*1.72)*(closeHit?1+.36*v:1.26-.26*v);
-   const angle=closeHit?-.36+arc*.90*v:.22+arc*1.12*v;
+   const signatureOrbit=style62.orbit*style62.spin*Math.sin(Math.PI*v);
+   const angle=(closeHit?-.36+arc*.90*v:.22+arc*1.12*v)+signatureOrbit;
    const lateral=Math.cos(angle)*reach,forward=Math.sin(angle)*reach;
    target=[f.x,h*.51,f.z];
-   camera=[f.x+rx*lateral+ux*forward,Math.max(.44,h*(closeHit?.82+(.24+rise)*v:.56+(rise-.18)*v)),f.z+rz*lateral+uz*forward];
+   camera=[f.x+rx*lateral+ux*forward,Math.max(.44,h*((closeHit?.82+(.24+rise)*v:.56+(rise-.18)*v)+style62.lift*Math.sin(Math.PI*v))),f.z+rz*lateral+uz*forward];
    subjects=[f];shot=closeHit?'detail-hit':'detail-charge';
   }
  }

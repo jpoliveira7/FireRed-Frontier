@@ -1,6 +1,6 @@
 import {effectBatch} from './batch-v6083.mjs';
 import * as T from 'three';
-import {sampleEffects} from './effects-v36.mjs?v=606100';
+import {sampleEffects} from './effects-v36.mjs?v=620003';
 export function createBattleEffects(scene,low=false){
  const quiet48=globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");const cap=low?70:150,lineCap=low?180:420,canvas=document.createElement('canvas');canvas.width=64;canvas.height=64;const c=canvas.getContext('2d'),g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,'rgba(255,255,255,.95)');g.addColorStop(.34,'rgba(255,255,255,.48)');g.addColorStop(.72,'rgba(255,255,255,.10)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64);const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
  const sprites=effectBatch(scene,cap,tex);

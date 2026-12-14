@@ -12,3 +12,8 @@ Pending: mobile visual inspection, broader elemental projectile work, environmen
 - 18 elemental projectile profiles; shared player/rival geometry, attack-size scaling, bounded mobile budgets and visual-only trajectories.
 - Existing damage, collision, action timers, resource mechanics and save handling unchanged.
 - Tests cover all types, both quality levels, invalid input and rival projectile routing. Visual validation still pending.
+
+## Candidate 3 — Cinematic Ultimates
+- Hand-directed signature families for 60+ roster entries; deterministic species rhythm, angle, camera orbit and height.
+- Bounded world-space accents synchronized to preparation, projectile flight and confirmed impact; preserve existing bespoke animations and camera safety fit.
+- No simulation, duration, damage or progression changes. Reduced-motion mode skips new accents. Mobile visual inspection pending.
