@@ -62,6 +62,6 @@ export function createHDStage(scene,renderer,low=false){
   }
   mist.count=40;mist.instanceMatrix.needsUpdate=true;
  }
- return {ground:forest.ground,update,clearSight:forest.clearSight,setPhoto,resetPhoto,stats:{...forest.stats,ruinBlocks:blockCount,water:true,rockTexture:low?256:512},hasPhoto:()=>!!photo};
+ return {root,ground:forest.ground,waterMaterials:[waterMat],update,clearSight:forest.clearSight,setPhoto,resetPhoto,stats:{...forest.stats,ruinBlocks:blockCount,water:true,rockTexture:low?256:512},hasPhoto:()=>!!photo};
 }
 export function arenaStorage(){const name='arena-hd-v37';function db(){return new Promise((ok,no)=>{const req=indexedDB.open(name,1);req.onupgradeneeded=()=>req.result.createObjectStore('maps');req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error);});}async function op(mode,fn){const d=await db();try{return await new Promise((ok,no)=>{const tx=d.transaction('maps',mode),r=fn(tx.objectStore('maps'));let value;r.onsuccess=()=>{value=r.result};r.onerror=()=>no(r.error);tx.oncomplete=()=>ok(value);tx.onabort=()=>no(tx.error);tx.onerror=()=>no(tx.error);});}finally{d.close();}}return {load:()=>op('readonly',s=>s.get('forest')),save:b=>op('readwrite',s=>s.put(b,'forest')),clear:()=>op('readwrite',s=>s.delete('forest'))};}
