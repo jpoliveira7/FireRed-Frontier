@@ -62,22 +62,25 @@ try{
 
   await p.locator('arena-lobby button[data-go="summonEntry22"]').click();
   await p.locator('.summonMenu281').waitFor();
-  for(let i=0;i<1;i++){
-   const banner=p.locator('.portalHero422');
-   const layout=await p.evaluate(()=>{const b=document.querySelector('.portalHero422').getBoundingClientRect(),m=document.querySelector('.summonMenu281').getBoundingClientRect(),f=document.querySelector('.foot281').getBoundingClientRect();return {w:b.width,h:b.height,top:b.top,bottom:f.bottom,modalBottom:m.bottom,scroll:document.documentElement.scrollWidth,inner:innerWidth,footer:f.top}});
-   assert.ok(layout.h>0&&layout.w>=250&&layout.bottom<=layout.modalBottom+1&&layout.scroll<=layout.inner+1,JSON.stringify(layout));
-   assert.equal(await banner.locator('img').count(),1);
-   const name=await banner.locator('h2').innerText();
-   await p.screenshot({path:out+'/summon-'+width+'-'+i+'.png'});
+  const catalogIds=[];
+  for(const id of ['primordial','mystic']){
+   const banner=p.locator('[data-banner22="'+id+'"]');await banner.click();
+   assert.equal(await banner.getAttribute('aria-pressed'),'true');
+   assert.equal(await p.locator('[data-banner22]').count(),2);
+   assert.equal(await banner.locator('img').count(),3);
+   const name=await banner.locator('strong').innerText();
+   const layout=await p.evaluate(()=>{const m=document.querySelector('.summonMenu281').getBoundingClientRect(),f=document.querySelector('.foot281').getBoundingClientRect(),b=document.querySelector('.body281').getBoundingClientRect();return [...document.querySelectorAll('.poster68')].every(el=>{const r=el.getBoundingClientRect();return r.width>=250&&r.height>=70&&r.top>=b.top-1&&r.bottom<=f.top+1&&getComputedStyle(el).animationName==='none'})&&f.bottom<=m.bottom+1&&document.documentElement.scrollWidth<=innerWidth+1;});
+   assert.ok(layout,'Both static posters and footer must fit '+width+' '+id);
+   assert.equal(await p.locator('.selected68 b').innerText(),name);
+   assert.deepEqual(await p.locator('.odds281 b').allTextContents(),id==='primordial'?['1%','2%','12%','30%','55%']:['1%','0%','14%','30%','55%']);
+   await p.screenshot({path:out+'/summon-'+width+'-'+id+'.png'});
    await p.locator('#catalog281').click();
-   // Check the authoritative current rarity and roster.
-   assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(248).rank),'LR');
-   assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(417).rank),'SR');
-   assert.equal(await p.locator('.dex281 article').count(),expectedRoster.length);assert.deepEqual((await p.locator('.dex281 article img').evaluateAll(imgs=>imgs.map(im=>Number(im.dataset.sprite)))).sort((a,b)=>a-b),expectedRoster);
+   const got=(await p.locator('.dex281 article img').evaluateAll(imgs=>imgs.map(im=>Number(im.dataset.sprite)))).sort((a,b)=>a-b);
+   const expected=await p.evaluate(id=>globalThis.ArenaRoster316.bannerPool(id).map(v=>v.id).sort((a,b)=>a-b),id);assert.deepEqual(got,expected);catalogIds.push(...got);
    await p.locator('#backBanner281').click();
-   assert.equal(await p.locator('.portalHero422 h2').innerText(),name);
-   assert.equal(await p.locator('[data-banner22]').count(),1);
+   assert.equal(await p.locator('[data-banner22="'+id+'"]').getAttribute('aria-pressed'),'true');
   }
+  assert.deepEqual(catalogIds.sort((a,b)=>a-b),expectedRoster);
   await p.locator('#summonClose22').click();await p.locator('arena-lobby button[data-go="dexBtn"]').click();await p.locator('#roster button[data-id]').first().waitFor();assert.deepEqual((await p.locator('#roster button[data-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.id)))).sort((a,b)=>a-b),expectedRoster);await p.locator('#back').click();await p.locator('arena-lobby button[data-go="arenaPlay240"]').click();assert.deepEqual((await p.locator('#modes button[data-mode]').evaluateAll(bs=>bs.map(b=>b.dataset.mode))).sort(),['daily64','online54','ranked339','story460','survival','training']);await p.locator('#arenaModesClose240').click();await p.locator('arena-lobby button[data-go="arenaQuickRank451"]').click();await p.locator('#rankClose339').waitFor();await p.locator('#rankClose339').click();
   assert.equal(await p.locator('arena-lobby button[data-go="arenaPlay240"]').isVisible(),true);
   assert.equal(errors.length,0,errors.join('; '));

@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "67.0.0",
+  "version": "68.0.0",
   "game": "game.html",
-  "gameBlob": "0580464660f3b3b16b36c1d809b2d59a429ca070",
-  "gameVersion": "67.0.0",
+  "gameBlob": "c8f2a0a04a7eb3f57ea3597ca702181faa23c4be",
+  "gameVersion": "68.0.0",
   "edition": "Cinematic Story Revolution"
 }
