@@ -32,3 +32,23 @@ jobs:
         with:
           name: arena-60.9.0-webkit-evidence
           path: arena-definitive-webkit/
+  offline-release-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node scripts/arena-candidate-6090.mjs --write
+          node scripts/arena-candidate-6090.mjs --check
+          git diff --stat
+          git diff -- pokemon-arena/version.json pokemon-arena/sw.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arena-60.9.0-release-metadata
+          path: |
+            pokemon-arena/version.json
+            pokemon-arena/offline-v593.mjs
+            pokemon-arena/sw.js
