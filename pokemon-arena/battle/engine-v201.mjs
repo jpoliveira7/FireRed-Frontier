@@ -9,7 +9,7 @@ import {spacing405} from './size-v405.mjs?v=463000';
 
 import {choreograph392} from './ultimate-v392.mjs?v=606000';
 import {adapt36} from './vision36.mjs?v=409000';
-import {profile41,choice41,outcome41,tactics482,ready482} from './advanced-ai-v412.mjs?v=620001';
+import {profile41,choice41,outcome41,tactics482,ready482} from './advanced-ai-v412.mjs?v=620006';
 import {precise34,step34} from './timing34.mjs';
 import './roster-v316.js?v=530100';
 const curatedPolicy316=globalThis.ArenaRoster316;
@@ -39,13 +39,13 @@ import {createPerformanceGovernor} from './performance-v22.mjs?v=604000';
 import {sequence,advanceSequence,presentation,battleSummary} from './presentation-v29.mjs?v=598000';
 import {roster,createFighter,createTeams,nextAlive,teamFraction,attackDamage as rawAttackDamage,moveCards,academyCards,applyCondition,stepCondition,typeFactor} from './teams-v27.mjs?v=463000';
 import {basicAction,scaledDamage,isMelee,isRanged,createProjectile,stepProjectile,canVanish,canQueue} from './rules-v31.mjs?v=2720';
-import {advanceOpponent} from './opponent-v36.mjs?v=610000';
+import {advanceOpponent} from './opponent-v36.mjs?v=620006';
 import {ease,advanceMotion,separateFighters,meleePath603} from './dynamic-battle-v253.mjs?v=603000';
-import {rivalStep,captureFrame} from './tactics-v2182.mjs?v=606000';
+import {rivalStep,captureFrame} from './tactics-v2182.mjs?v=620006';
 import {createMind,observeMind,observeDefense,tacticalProfile,counterWindow,rivalChain} from './intelligent-combat-v252.mjs?v=333000';
 const staggers=new WeakMap();function staggerFor(mon){if(!staggers.has(mon))staggers.set(mon,createStagger());return staggers.get(mon)}
 const minds=new WeakMap();function mindFor(mon){if(!minds.has(mon))minds.set(mon,createMind());return minds.get(mon)}
-import {difficulty,canEvade,rivalGuard} from './difficulty-v36.mjs?v=610000';
+import {difficulty,canEvade,rivalGuard} from './difficulty-v36.mjs?v=620006';
 import {mul,norm,sub,cross,dot,view,proj,transform,createWorld} from './world-v14.mjs';
 import {createDirector,directCamera} from './camera-v36.mjs?v=620003';
 import {createPacer346,canBuffer346} from './fluid-v346.mjs?v=346000';

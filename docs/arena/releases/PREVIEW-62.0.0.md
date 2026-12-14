@@ -28,3 +28,8 @@ Pending: mobile visual inspection, broader elemental projectile work, environmen
 - Element palettes for all 18 types, action-specific vector glyphs, compact simultaneous cost/status labels, cooldown ring and accessible status labels.
 - Refined health panel, action tray and tactile feedback; existing IDs, gesture bindings, rules and action dimensions preserved.
 - Added mobile metadata bounds assertions and pure card presentation tests. Visual QA pending.
+
+## Candidate 6 — Strategic Combat AI
+- Species-directed tactical archetypes; bounded spacing, lateral movement and attack selection adjustments based on observed combat behaviour.
+- Training mode, attack telegraphs, damage, resource values, existing counter windows and save schema unchanged.
+- Tests cover observed patterns, zero-weight preservation, attack budgets and minimum windup. Final visual/regression QA pending.
