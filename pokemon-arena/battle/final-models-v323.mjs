@@ -1,3 +1,4 @@
+import {nativeAttack6086,nativeReaction6086} from './native-selection-v6086.mjs?v=608006b';
 import {hostedModel} from './hosted-models-v592.mjs';
 import {strideRate391} from './pose-transition-v391.mjs?v=391000';
 const specs=Object.freeze({
@@ -76,4 +77,26 @@ export const loadMeowth=()=>loadFinal(52),loadFroslass=()=>loadFinal(478);
 export const loadRayquaza=()=>loadFinal(384),loadGholdengo=()=>loadFinal(1000);
 export const loadDragapult=()=>loadFinal(887),loadCeruledge=()=>loadFinal(937),loadArmarouge=()=>loadFinal(936);
 export function attachFinal(id,model,clips,T){const s=specs[id],bank=new Map(clips.map(c=>[c.name,c]));if(!s.clips.every(n=>bank.has(n)&&bank.get(n).duration>0))throw Error('Clips incompletos '+s.name);for(const clip of clips)for(const track of clip.tracks)if(/(?:^|\\.)origin\\.position$/i.test(track.name)&&track.getValueSize()===3)for(let i=0;i<track.values.length;i+=3){track.values[i]=0;track.values[i+2]=0;}return {id,s,bank,mixer:new T.AnimationMixer(model),T,action:null,name:null,age:0};}
-export function poseFinal(r,mode,dt,m={}){const c=r.s.clips,p=Math.max(0,Math.min(1,Number.isFinite(m.ap)?m.ap:0)),kind=m.kind||'';let i=0,loop=true,phase=null;if(mode==='intro'){i=15;loop=false}else if(mode==='win'){i=14}else if(mode==='faint'||mode==='ko'){i=r.age<1?12:13;loop=i===13}else if(mode==='hit'){i=m.hpRatio<.2?11:10;loop=false}else if(mode==='dodge'){i=4;loop=false}else if(mode==='jump'){i=5}else if(['rush','attack','wind','strike'].includes(mode)){i=kind==='super'?9:['basic','rush','melee','lunge'].includes(kind)||mode==='rush'?(m.style%2?7:6):8;loop=false;phase=p}else if(mode==='guard'||mode==='charge'){i=1}else if(mode==='move'||mode==='run'||m.speed>.35){i=m.speed>(r.name===c[3]?1.65:2.2)?3:2}else if(m.alert){i=1}if(r.mode!==mode||m.reset){r.mode=mode;r.age=0}else r.age+=Math.min(.1,Math.max(0,dt||0));const name=c[i],clip=r.bank.get(name);if(r.name!==name||m.reset){const prev=r.action;r.action=r.mixer.clipAction(clip);r.action.reset();r.action.setLoop(loop?r.T.LoopRepeat:r.T.LoopOnce,loop?Infinity:1);r.action.clampWhenFinished=!loop;r.action.play();if(prev&&prev!==r.action){prev.stop()}r.name=name;}if(phase!==null){r.action.paused=true;r.action.time=Math.min(clip.duration-1e-5,phase*clip.duration);r.mixer.update(0)}else{r.action.paused=false;r.mixer.update(Math.max(0,Math.min(.1,dt||0))*([2,3].includes(i)?strideRate391(m.speed,i===3?'run':'walk'):1))}return {lean:0,roll:0,lift:[479,151,887,384,478,93,82,149,200,637,333].includes(r.id)?.25:0,breath:0};}
+export function poseFinal(r,mode,dt,m={}){
+ const c=r.s.clips,step=Math.max(0,Math.min(.1,Number.isFinite(dt)?dt:0));
+ const family=['rush','attack','wind','strike'].includes(mode)?'attack':mode;
+ const reset=r.mode!==family||m.reset;
+ if(reset){r.mode=family;r.age=0}else r.age+=step;
+ let i=0,loop=true,phase=null;
+ const attack=nativeAttack6086(r.id,mode,m,c),reaction=nativeReaction6086(mode,r.age,m,r.bank.get(c[12])?.duration);
+ if(attack||reaction){const q=attack||reaction;i=q.index;loop=q.loop;phase=q.phase}
+ else if(mode==='intro'){i=15;loop=false}
+ else if(mode==='dodge'){i=4;loop=false}
+ else if(mode==='jump'){i=5}
+ else if(mode==='guard'||mode==='charge'){i=1}
+ else if(mode==='move'||mode==='run'||m.speed>.35){i=m.speed>(r.name===c[3]?1.65:2.2)?3:2}
+ else if(m.alert){i=1}
+ const name=c[i],clip=r.bank.get(name);
+ if(r.name!==name||m.reset||reset&&r.loop!==loop){
+  const prev=r.action;r.action=r.mixer.clipAction(clip);if(prev&&prev!==r.action)prev.stop();
+  r.action.reset();r.action.setLoop(loop?r.T.LoopRepeat:r.T.LoopOnce,loop?Infinity:1);r.action.clampWhenFinished=!loop;r.action.play();r.name=name;r.loop=loop;
+ }
+ if(phase!==null){r.action.paused=true;r.action.time=Math.max(0,Math.min(clip.duration-1e-5,phase*clip.duration));r.mixer.update(0)}
+ else{r.action.paused=false;r.mixer.update(step*([2,3].includes(i)?strideRate391(m.speed,i===3?'run':'walk'):1))}
+ return {lean:0,roll:0,lift:[479,151,887,384,478,93,82,149,200,637,333].includes(r.id)?.25:0,breath:0};
+}
