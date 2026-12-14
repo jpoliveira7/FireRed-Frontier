@@ -31,5 +31,5 @@ export function createPerformanceGovernor({low=false,auto=true,dpr=1}={}){
   return false
  }
  function sampleWork(seconds){if(!Number.isFinite(seconds)||seconds<0)return;const t=Math.min(.25,seconds);work=workN?work*.9+t*.1:t;workN=Math.min(1000,workN+1)}
- return {sample,reset,sampleWork,get workMs(){return work*1000},get stallCount(){return stallCount},get quality(){return levels[tier]},get tier(){return tier},get fps(){return avg?Math.round(1/avg):0},get recentStalls(){return spikes.length}}
+ return {sample,reset,sampleWork,get workMs(){return work*1000},get stallCount(){return stallCount},get quality(){return {...levels[tier],effectsLow:low||tier>=2}},get tier(){return tier},get fps(){return avg?Math.round(1/avg):0},get recentStalls(){return spikes.length}}
 }
