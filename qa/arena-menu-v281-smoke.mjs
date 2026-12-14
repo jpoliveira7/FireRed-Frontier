@@ -62,7 +62,18 @@ try{
 
   await p.locator('arena-lobby button[data-go="summonEntry22"]').click();
   await p.locator('.summonMenu281').waitFor();
-  for(let i=0;i<1;i++){
+  const bannerLegends=[['mewtwo',150],['mew',151],['rayquaza',384]];
+  assert.deepEqual(await p.locator('[data-banner22]').evaluateAll(bs=>bs.map(b=>b.dataset.banner22)),bannerLegends.map(([id])=>id));
+  const sharedPity=await p.locator('.pity281 strong').innerText();
+  for(let i=0;i<bannerLegends.length;i++){
+   const [bannerId,legendId]=bannerLegends[i];
+   await p.locator('[data-banner22="'+bannerId+'"]').click();
+   assert.equal(await p.locator('[data-banner22="'+bannerId+'"]').getAttribute('aria-pressed'),'true');
+   assert.equal(await p.locator('.pity281 strong').innerText(),sharedPity);
+   const expectedBanner=expectedRoster.filter(id=>![150,151,384].includes(id)||id===legendId);
+   const draws=await p.evaluate(id=>{const r=globalThis.ArenaRoster316;return [r.draw({count:1,pity:99,random:()=>0.99,legendId:id}),r.draw({count:1,pity:0,random:()=>0,legendId:id}),r.odds()]},legendId);
+   for(const draw of draws.slice(0,2)){assert.deepEqual(draw.result.map(v=>[v.id,v.rank]),[[legendId,'LEGEND']]);assert.equal(draw.pity,0)}
+   assert.deepEqual(draws[2],{R:58,SR:28,SSR:10,LR:3,LEGEND:1});
    const banner=p.locator('.portalHero422');
    const layout=await p.evaluate(()=>{const b=document.querySelector('.portalHero422').getBoundingClientRect(),m=document.querySelector('.summonMenu281').getBoundingClientRect(),f=document.querySelector('.foot281').getBoundingClientRect();return {w:b.width,h:b.height,top:b.top,bottom:f.bottom,modalBottom:m.bottom,scroll:document.documentElement.scrollWidth,inner:innerWidth,footer:f.top}});
    assert.ok(layout.h>0&&layout.w>=250&&layout.bottom<=layout.modalBottom+1&&layout.scroll<=layout.inner+1,JSON.stringify(layout));
@@ -73,10 +84,10 @@ try{
    // Check the authoritative current rarity and roster.
    assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(248).rank),'LR');
    assert.equal(await p.evaluate(()=>globalThis.ArenaRoster316.byId(417).rank),'SR');
-   assert.equal(await p.locator('.dex281 article').count(),expectedRoster.length);assert.deepEqual((await p.locator('.dex281 article img').evaluateAll(imgs=>imgs.map(im=>Number(im.dataset.sprite)))).sort((a,b)=>a-b),expectedRoster);
+   assert.equal(await p.locator('.dex281 article').count(),expectedBanner.length);assert.deepEqual((await p.locator('.dex281 article img').evaluateAll(imgs=>imgs.map(im=>Number(im.dataset.sprite)))).sort((a,b)=>a-b),expectedBanner);
    await p.locator('#backBanner281').click();
    assert.equal(await p.locator('.portalHero422 h2').innerText(),name);
-   assert.equal(await p.locator('[data-banner22]').count(),1);
+   assert.equal(await p.locator('[data-banner22]').count(),3);
   }
   await p.locator('#summonClose22').click();await p.locator('arena-lobby button[data-go="dexBtn"]').click();await p.locator('#roster button[data-id]').first().waitFor();assert.deepEqual((await p.locator('#roster button[data-id]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.id)))).sort((a,b)=>a-b),expectedRoster);await p.locator('#back').click();await p.locator('arena-lobby button[data-go="arenaPlay240"]').click();assert.deepEqual((await p.locator('#modes button[data-mode]').evaluateAll(bs=>bs.map(b=>b.dataset.mode))).sort(),['daily64','online54','ranked339','story460','survival','training']);await p.locator('#arenaModesClose240').click();await p.locator('arena-lobby button[data-go="arenaQuickRank451"]').click();await p.locator('#rankClose339').waitFor();await p.locator('#rankClose339').click();
   assert.equal(await p.locator('arena-lobby button[data-go="arenaPlay240"]').isVisible(),true);
