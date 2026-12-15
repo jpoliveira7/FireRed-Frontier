@@ -6,7 +6,7 @@ permissions:
   contents: write
 jobs:
   verify-and-publish:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,9 +16,7 @@ jobs:
           node-version: '22'
       - run: node scripts/arena-release.mjs
       - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
-      - run: |
-          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
-          .arena-qa/node_modules/.bin/playwright install --with-deps webkit
+      - run: .arena-qa/node_modules/.bin/playwright install --with-deps webkit
       - run: node qa/arena-snorlax-menu-v72101.mjs
       - name: Publish only validated candidate
         run: |
