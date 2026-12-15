@@ -27,7 +27,7 @@ self.addEventListener('fetch',e=>{
  if(/^(?:battle\/|story\/|daily\/|studio\/|[^/]+\.(?:mjs|js|css|mp4|webp|jpg|png|svg|webmanifest)$)/.test(p)&&p!=='sw.js'&&p!=='battle/roster-v316.js'&&p!=='intro-poster-4730.webp'&&p!=='intro-mobile.mp4'){
   e.respondWith((async()=>{
    const rev=u.searchParams.get('v');
-   if(p.startsWith('battle/')&&/^\d{6}[a-z]*$/.test(rev||'')&&Number(rev.slice(0,6))>660000)return fetch(e.request,{cache:'no-store'});
+   if(p.startsWith('battle/')&&/^\d{6}[a-z]*$/.test(rev||'')&&Number(rev.slice(0,6))>660000){try{const response=await fetch(e.request,{cache:'no-store'});if(response.ok)return response;}catch{}const local=await cacheHit(localCache,new URL(p,root).href);return local||unavailable();}
    const key=new URL(p,root).href,hit=await cacheHit(localCache,key)||await cacheHit(CACHE,key);
    if(!hit)return fetch(e.request);
    const range=e.request.headers.get('Range');if(!range)return hit;

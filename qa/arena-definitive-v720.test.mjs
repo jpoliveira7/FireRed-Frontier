@@ -1,0 +1,5 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {preserveProjectile720,duelSnapshot720} from '../pokemon-arena/battle/integration-v720.mjs';
+test('already launched projectiles survive a subsequent hit, but uncommitted actions do not',()=>{const p=[{life:.7,dead:false}];for(const kind of ['shot','bolt','super'])assert.ok(preserveProjectile720({kind,launched:true,hit:false},p));for(const a of [{kind:'rush',launched:true},{kind:'shot',launched:false},{kind:'shot',launched:true,hit:true},null])assert.ok(!preserveProjectile720(a,p));assert.ok(!preserveProjectile720({kind:'shot',launched:true},[{life:0}]));assert.ok(!preserveProjectile720({kind:'shot',launched:true},p,true));});
+test('read-only QA snapshot does not expose mutable battle objects',()=>{const p={x:1,z:2},a=duelSnapshot720({elapsed:3,player:p,enemy:{x:4,z:5},active:{kind:'rush'},enemyAttack:{phase:'wind'},energy:90,vanish:55,dodge:.2,guard:0,pHP:90,eHP:99});a.player[0]=0;assert.equal(p.x,1);assert.equal(a.rival,'wind');});
