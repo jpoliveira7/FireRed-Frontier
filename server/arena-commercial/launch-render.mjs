@@ -5,13 +5,14 @@ import {createSQLiteStore} from './sqlite-store.mjs';
 import {createClient} from './control.mjs';
 import {createDashboard} from './dashboard.mjs';
 const password=process.env.ARENA_DASHBOARD_PASSWORD;
-if(!password||!process.env.RENDER_EXTERNAL_URL)throw Error('Dashboard password and Render URL required');
+if(!process.env.RENDER_EXTERNAL_URL)throw Error('Render URL required');
 const token=randomBytes(48).toString('base64url');
 const store=createSQLiteStore(process.env.ARENA_SQLITE_FILE||'/tmp/arena-commercial/policy.db');
 const api=createCommercialServer({store,token});
 const listen=(s,p,host)=>new Promise((ok,fail)=>{s.once('error',fail);s.listen(p,host,ok)});
 await listen(api,0,'127.0.0.1');
-const panel=createDashboard({client:createClient({token,base:'http://127.0.0.1:'+api.address().port}),password,publicOrigin:process.env.RENDER_EXTERNAL_URL});
+// With no configured password, generate a fresh inaccessible credential; the public API stays disabled.
+const panel=createDashboard({client:createClient({token,base:'http://127.0.0.1:'+api.address().port}),password:password||randomBytes(48).toString('base64url'),publicOrigin:process.env.RENDER_EXTERNAL_URL});
 await listen(panel,Number(process.env.PORT||10000),'0.0.0.0');
 console.log('Arena commercial preview ready; delivery disabled');
 let stopping=false;async function shutdown(){if(stopping)return;stopping=true;await Promise.all([api,panel].map(s=>new Promise(r=>s.close(r))));store.close()}
