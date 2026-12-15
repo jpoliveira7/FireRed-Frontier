@@ -1,0 +1,16 @@
+name: Arena 73.19 delivery candidate
+on:
+  push:
+    branches: [arena-73.19.0-commercial-delivery-rc]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check pokemon-arena/ads/remote-sponsor-v7319.mjs
+      - run: node --test qa/arena-commercial-delivery-v7319.test.mjs qa/arena-commercial-launch-v7314.test.mjs qa/arena-commercial-backend-v7315.test.mjs qa/arena-commercial-cloud-store.test.mjs
