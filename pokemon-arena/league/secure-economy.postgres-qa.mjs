@@ -5,6 +5,8 @@ import pg from 'pg';
 import {connectDatabase} from './postgres.mjs';
 import {walletBalances,applyWalletEvent} from './secure-economy.mjs';
 import {claimVerifiedRankedWin,SECURE_RANKED_WIN_BALLS} from './secure-rewards.mjs';
+import {summonWithEarnedBalls} from './secure-summon.mjs';
+import roster from './secure-summon-roster.mjs';
 import {secureWalletHttp,secureWalletCutoff,isSecureWalletRoute} from './secure-wallet-http.mjs';
 test('server-owned wallet ledger on disposable PostgreSQL',async()=>{
  const url=new URL(process.env.DATABASE_URL||'');
@@ -74,5 +76,44 @@ test('server-owned wallet ledger on disposable PostgreSQL',async()=>{
   assert.equal((await secureWalletHttp(options)).value.applied,true);
   assert.equal((await secureWalletHttp(options)).value.applied,false);
   assert.equal((await secureWalletHttp({...options,method:'GET',route:'/api/secure-wallet'})).value.balances.balls,2);
+
+  // Authoritative draw candidate: exact public odds and banners, atomic spend and receipt.
+  const summonSql=await readFile(new URL('./secure-summon.sql',import.meta.url),'utf8');
+  await admin.query(summonSql);await admin.query(summonSql);
+  assert.deepEqual(roster.odds(),{R:58,SR:28,SSR:10,LR:3,LEGEND:1});
+  for(const banner of [150,151,384]){
+   for(const [p,rank] of [[0,'LEGEND'],[.01,'LR'],[.04,'SSR'],[.14,'SR'],[.42,'R']]){
+    assert.equal(roster.draw({count:1,legendId:banner,random:()=>p}).result[0].rank,rank);
+   }
+   assert.equal(roster.draw({count:1,pity:99,legendId:banner,random:()=>.99}).result[0].id,banner);
+   assert.equal(roster.draw({count:10,legendId:banner,random:()=>.99}).result[9].rank,'SR');
+  }
+  await applyWalletEvent(db,{uid:1,currency:'balls',delta:300,source:'reward',reference:'test:draw-balance'});
+  const request={requestId:'a'.repeat(32),banner:150,count:10};
+  const before=(await walletBalances(db,1)).balls;
+  const draw=await summonWithEarnedBalls(db,1,request);
+  assert.equal(draw.applied,true);assert.equal(draw.cost,200);assert.equal(draw.balanceAfter,before-200);
+  assert.equal(draw.items.length,10);
+  assert.ok(draw.items.some(x=>x.rank!=='R'));
+  assert.ok(draw.items.every(x=>roster.bannerPool(150).some(m=>m.id===x.id&&m.rank===x.rank&&m.shiny===x.shiny)));
+  assert.deepEqual(await summonWithEarnedBalls(db,1,request),{...draw,applied:false});
+  assert.equal((await walletBalances(db,1)).balls,before-200);
+  await assert.rejects(summonWithEarnedBalls(db,1,{...request,banner:151}),/conflict/);
+  await assert.rejects(summonWithEarnedBalls(db,2,request),/Insufficient/);
+  await assert.rejects(summonWithEarnedBalls(db,1,{...request,amount:0}),/Invalid/);
+  await assert.rejects(summonWithEarnedBalls(db,1,{...request,requestId:'b'.repeat(32)}),/Insufficient/);
+  await admin.query("UPDATE arena_league.secure_summon_state SET pity=99 WHERE uid=1");
+  const single={requestId:'c'.repeat(32),banner:384,count:1};
+  const legend=await summonWithEarnedBalls(db,1,single);
+  assert.deepEqual(legend.items,[{id:384,rank:'LEGEND',shiny:false}]);assert.equal(legend.pity,0);
+  const remaining=(await walletBalances(db,1)).balls;
+  // Simulate failure after debit: transaction must roll back both ledger and receipt.
+  await admin.query('REVOKE INSERT ON arena_league.secure_summon_specimens FROM arena_league_app');
+  await assert.rejects(summonWithEarnedBalls(db,1,{...single,requestId:'d'.repeat(32)}),/permission denied/);
+  assert.equal((await walletBalances(db,1)).balls,remaining);
+  assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM secure_summon_receipts WHERE uid=?").get(1)).n,2);
+  assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM secure_wallet_ledger WHERE source='spend' AND reference LIKE 'summon:v1:%'").get()).n,2);
+  await assert.rejects(db.exec("DELETE FROM secure_summon_receipts"),/permission denied/);
+  console.log('Protected summon QA: exact LR odds, guaranteed ranks, replay, overdraft, account isolation and rollback passed.');
  }finally{if(db)await db.close();await admin.end()}
 });
