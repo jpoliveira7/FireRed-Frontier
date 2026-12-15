@@ -5983,6 +5983,32 @@ $('worldBtn').innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="n
 $('worldBtn').onclick=()=>$('profile').click();
 $('bagBtn').innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffe09c" stroke-width="2"><path d="M4 11v10h16V11M2 7h20v4H2zM12 7v14M12 7C0 7 7-4 12 7C17-4 24 7 12 7Z"/></svg><span>Prémios</span>';
 $('bagBtn').onclick=()=>showRewards28();
+
+/* Arena resource shop: isolated, non-commercial preview. No payment or save mutations. */
+const resourceCatalog387=Object.freeze([
+{key:'crystals',label:'Cristais',art:'gem',offers:[[100,99],[550,499],[1200,999],[2600,1999],[7000,4999]]},
+{key:'credits',label:'Yenes',art:'coin',offers:[[1000,99],[5500,499],[12000,999],[26000,1999]]},
+{key:'balls',label:'Pokébolas',art:'ball',offers:[[10,99],[30,249],[65,499],[140,999]]},
+{key:'energy',label:'Energias',art:'bolt',offers:[[50,99],[150,249],[350,499],[800,999]]}
+]);
+let resourceTab387='crystals',resourceChoice387=-1;
+const shopEuro387=cents=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(cents/100);
+const shopCount387=n=>new Intl.NumberFormat('pt-PT').format(n);
+function shopArt387(type){
+ const paths={gem:'<path d="M12 2 22 9 12 23 2 9Z" fill="#61c9f5"/><path d="m2 9 10 14 4-14-4-7-4 7z" fill="#b9f1ff"/><path d="M2 9h20M12 2 8 9l4 14 4-14z" fill="none" stroke="#fff9"/>',coin:'<circle cx="12" cy="12" r="10" fill="#f3c05b" stroke="#fff0b0"/><circle cx="12" cy="12" r="7" fill="#af742a"/><path d="m8 7 4 5 4-5m-4 5v6m-4-4h8" stroke="#ffe8a6" stroke-width="2" fill="none"/>',ball:'<circle cx="12" cy="12" r="10" fill="#f3f5ff" stroke="#1b2837"/><path d="M2 12a10 10 0 0 1 20 0Z" fill="#ef5b63"/><path d="M2 12h20" stroke="#1b2837" stroke-width="3"/><circle cx="12" cy="12" r="4" fill="#fff" stroke="#1b2837" stroke-width="2"/>',bolt:'<path d="M14 1 3 14h8l-1 9L22 9h-8Z" fill="#f4de7b" stroke="#fff4b4" stroke-linejoin="round"/>'};
+ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+paths[type]+'</svg>';
+}
+function showResourceShop387(){
+ const group=resourceCatalog387.find(g=>g.key===resourceTab387)||resourceCatalog387[0],selected=group.offers[resourceChoice387];
+ const balance=group.key==='credits'?shopCount387(save.credits)+' Yenes':group.key==='balls'?shopCount387(save.balls)+' Pokébolas':'Não disponível no saldo atual';
+ const warning=group.key==='balls'?'As invocações aleatórias não estão disponíveis através desta loja.':group.key==='energy'?'Recurso proposto; não altera a energia de combate.':group.key==='crystals'?'Moeda proposta; ainda não integrada na carteira.':'Saldo real apenas para consulta.';
+ showModal('<header class="consolehead"><div><div class="tag">ARENA · LOJA DE RECURSOS</div><h1>Loja</h1></div><button id="resourceClose387" aria-label="Fechar loja">×</button></header><div class="consolebody resourceBody387"><section class="resourceHero387"><small>DEMONSTRAÇÃO · COMPRAS BLOQUEADAS</small><h2>'+group.label+'</h2><p>'+balance+'</p>'+shopArt387(group.art)+'</section><nav class="resourceTabs387" aria-label="Recursos">'+resourceCatalog387.map(g=>'<button type="button" data-resource387="'+g.key+'" aria-pressed="'+(g.key===group.key)+'">'+shopArt387(g.art)+'<span>'+g.label+'</span></button>').join('')+'</nav><div class="resourceGrid387">'+group.offers.map(([q,c],i)=>'<button type="button" data-offer387="'+i+'" aria-pressed="'+(resourceChoice387===i)+'">'+shopArt387(group.art)+'<strong>'+shopCount387(q)+'</strong><small>'+group.label+'</small><b>'+shopEuro387(c)+'</b></button>').join('')+'</div><p class="resourceNotice387">'+warning+' Nenhuma compra será cobrada nem serão entregues recursos nesta demonstração.</p><div id="resourceConfirmation387" role="status">'+(selected?'Selecionado: '+shopCount387(selected[0])+' '+group.label+' · '+shopEuro387(selected[1]):'Seleciona uma quantidade para consultar o preço.')+'</div></div><footer class="consolefoot resourceFoot387"><button id="resourceBack387">Voltar</button><button type="button" class="gold" disabled>Pagamento indisponível</button></footer>','resourceShop387');
+ $('resourceClose387').onclick=$('resourceBack387').onclick=closeModal;
+ $('modal').querySelectorAll('[data-resource387]').forEach(b=>b.onclick=()=>{resourceTab387=b.dataset.resource387;resourceChoice387=-1;showResourceShop387()});
+ $('modal').querySelectorAll('[data-offer387]').forEach(b=>b.onclick=()=>{resourceChoice387=Number(b.dataset.offer387);showResourceShop387()});
+}
+const resourceEntry387=document.createElement('button');resourceEntry387.id='resourceShopBtn387';resourceEntry387.type='button';resourceEntry387.innerHTML=shopArt387('gem')+'<span>Loja</span>';resourceEntry387.onclick=()=>{resourceChoice387=-1;showResourceShop387()};document.querySelector('#menu .lobbyshortcuts').append(resourceEntry387);
+
 })();</script><style>@layer aurora{#modeLab[data-kind=training] .mlModeBanner{background:linear-gradient(93deg,#05263bf5,#12394e99 52%,transparent),url(forest-223.jpg) center 55%/cover!important;border:1px solid #81ffe9aa!important;border-radius:6px 26px!important;min-height:114px!important}
 #modeLab[data-kind=training] .mlModeBanner h2{font-style:italic!important;font-size:21px!important;text-shadow:0 3px 6px #031929}
 #modeLab[data-kind=training] .mlModeBanner img{height:94px!important;width:94px!important;object-fit:contain!important;filter:drop-shadow(0 5px 6px #001a32aa)!important}
@@ -6574,4 +6600,19 @@ $('bagBtn').onclick=()=>showRewards28();
 #app #modal.cinemaMenu281.rewardMenu281 .passTrack281 article.today281{border-color:#ffe098!important;box-shadow:inset 0 0 0 1px #e6bf77!important}
 @media(orientation:landscape) and (max-height:520px){#app #modal.cinemaMenu281.rewardMenu281 .passTrack281{grid-template-columns:repeat(5,minmax(0,1fr))!important}#app #modal.cinemaMenu281.rewardMenu281 .passTrack281 article:nth-child(n+9){grid-column:auto}#app #modal.cinemaMenu281.rewardMenu281 .passTrack281 article{min-height:61px!important}}
 </style>
+
+<style id="resourceShopStyle387">
+#app #menu .lobbyshortcuts{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#app #menu #resourceShopBtn387{min-width:0!important;color:#ffe4a3!important;display:flex!important;align-items:center;justify-content:center;gap:4px}#resourceShopBtn387 svg{width:20px;height:20px}
+#app #modal.resourceShop387{display:flex;flex-direction:column;max-height:calc(100dvh - 24px);width:min(94%,560px);padding:12px;gap:9px;background:linear-gradient(145deg,#243d55,#0c1729);border:1px solid #e1cc9660;overflow:hidden;text-align:left}
+.resourceShop387 .resourceBody387{flex:1;min-height:0;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px}
+.resourceHero387{position:relative;overflow:hidden;flex:none;padding:14px 90px 14px 14px;border:1px solid #9ac9eb66;border-radius:17px;background:radial-gradient(ellipse at 85% 50%,#315f82,#1d2b48 58%,#12243b);min-height:100px}
+.resourceHero387>svg{position:absolute;right:13px;top:15px;width:62px;height:62px;filter:drop-shadow(0 6px 6px #0007)}
+.resourceHero387 small{font-size:9px;letter-spacing:1px;color:#ffdf9a}.resourceHero387 h2{margin:5px 0;font-size:26px}.resourceHero387 p{margin:0;color:#d4e5f4}
+.resourceTabs387{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;flex:none}.resourceTabs387 button{padding:7px 2px;min-height:52px;display:grid;justify-items:center;gap:3px;font-size:10px;background:#172b40}.resourceTabs387 svg{width:22px;height:22px}.resourceTabs387 button[aria-pressed=true]{border-color:#f6d395;background:#354b61;color:#ffdf9a}
+.resourceGrid387{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:none}.resourceGrid387 button{display:grid;justify-items:center;gap:4px;padding:12px 7px;background:radial-gradient(ellipse at 50% 10%,#39536d,#182a42 66%);border:1px solid #9db8d14d;border-radius:15px;min-height:120px}.resourceGrid387 button[aria-pressed=true]{border-color:#ffe0a0;box-shadow:inset 0 0 0 1px #ffe0a0}.resourceGrid387 svg{width:40px;height:40px;filter:drop-shadow(0 4px 5px #0008)}.resourceGrid387 strong{font-size:21px}.resourceGrid387 small{color:#bed1e5;font-size:11px}.resourceGrid387 b{width:100%;background:#102037;color:#ffe0a0;padding:7px;border-radius:9px;font-size:14px}
+.resourceNotice387,#resourceConfirmation387{font-size:11px;line-height:1.4;margin:0;padding:9px;border-radius:9px;background:#0d192a;color:#c4d5e5}.resourceFoot387{display:grid;grid-template-columns:1fr 2fr;gap:7px;flex:none}.resourceFoot387 button{min-height:44px;font-size:12px}
+@media(orientation:landscape) and (max-height:520px){.resourceGrid387{grid-template-columns:repeat(4,minmax(0,1fr))}.resourceHero387{min-height:70px;padding:8px 90px 8px 12px}.resourceHero387>svg{width:48px;height:48px;top:10px}.resourceGrid387 button{min-height:100px;padding:6px}.resourceGrid387 svg{width:27px;height:27px}}
+</style>
+
 </body></html>
