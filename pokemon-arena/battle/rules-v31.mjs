@@ -22,3 +22,11 @@ export function projectileClash69(a,b,dt){if(!a||!b||a.dead||b.dead||a.kind==='s
 
 // Per-fighter, battle-local fatigue; changing attacks or taking a break resets the streak.
 export function repeatedAttack69(fighter,id,now){const old=fighter.repeat69;const count=old?.id===id&&now>=old.at&&now-old.at<=6?Math.min(5,old.count+1):1;fighter.repeat69={id,at:now,count};return count>=3?Math.min(.24,.12+(count-3)*.06):0;}
+
+// Follow ordinary target motion only during early preparation. Aim locks before
+// the rival's first dodge window (22%); committed projectiles never home.
+export function earlyAim722(a,target,{evading=false,lesson=false}={}){
+ if(lesson||evading||!a||!['shot','bolt'].includes(a.kind)||a.launched||a.hit||!Number.isFinite(a.dur)||a.dur<=0||!Number.isFinite(a.t)||a.t<0||a.t/a.dur>.20)return null;
+ if(!Number.isFinite(target?.x)||!Number.isFinite(target?.z))return null;
+ return [target.x,target.z];
+}
