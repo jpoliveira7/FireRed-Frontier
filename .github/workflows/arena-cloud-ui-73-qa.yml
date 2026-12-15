@@ -1,0 +1,23 @@
+name: Arena 73 cloud UI QA
+on:
+  pull_request:
+    branches: [pokemon-arena-legends]
+  push:
+    branches: [dev/arena-73-cloud-ui]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/arena-release.mjs
+      - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
+      - run: .arena-qa/node_modules/.bin/playwright install --with-deps webkit
+      - run: node qa/arena-cloud-ui-v73.mjs
+      - run: node qa/arena-email-ui-v72103.mjs
+      - run: node qa/arena-resource-shop-v72102.mjs
