@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "72.10.0",
+  "version": "72.10.1",
   "game": "game.html",
-  "gameBlob": "076240934af670ada25b56cc09114f37496082fd",
-  "gameVersion": "72.10.0",
-  "edition": "Stability & Performance"
+  "gameBlob": "793ed73579b20a12a2e3630b4ff1e19c9cc81e0b",
+  "gameVersion": "72.10.1",
+  "edition": "Resource Shop Preview"
 }
