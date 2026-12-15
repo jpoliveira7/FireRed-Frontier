@@ -146,6 +146,7 @@ jobs:
       ARENA_ADVENTURE_HISTORY_ENABLED: '1'
       ARENA_SECURE_WALLET_ENABLED: '1'
       ARENA_SECURE_WALLET_SINCE: '1700000000000'
+      ARENA_SECURE_SUMMON_ENABLED: '1'
       QA_CLIENTS: ${{ matrix.clients }}
     steps:
       - uses: actions/checkout@v4
@@ -177,7 +178,7 @@ jobs:
           let child;
           try{
             await db.query('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;');
-            for(const f of ['postgres-schema.sql','adventure.sql','legacy57.sql','email-auth.sql','secure-economy.sql','adventure-history.sql']) await db.query(readFileSync(f,'utf8'));
+            for(const f of ['postgres-schema.sql','adventure.sql','legacy57.sql','email-auth.sql','secure-economy.sql','adventure-history.sql','secure-summon.sql']) await db.query(readFileSync(f,'utf8'));
             await db.query("ALTER ROLE arena_league_app LOGIN PASSWORD 'local_test_only'");
             for(let i=0;i<clients;i++){
               const {rows:[{id}]}=await db.query("INSERT INTO arena_league.users(name,salt,hash) VALUES ($1,'synthetic','synthetic') RETURNING id",['HttpQA_'+i]);
@@ -189,7 +190,7 @@ jobs:
             child=spawn(process.execPath,['server-pg.mjs'],{env:{...process.env,PORT:'18883'},stdio:'inherit'});
             const base='http://127.0.0.1:18883',origin='https://pokemon-arena-legends.onrender.com',samples=[];
             let ready=false;
-            for(let i=0;i<100;i++){try{const r=await fetch(base+'/health',{signal:AbortSignal.timeout(1000)});if(r.ok){ready=true;break}}catch{}await delay(100)}
+            for(let i=0;i<100;i++){try{const r=await fetch(base+'/health',{signal:AbortSignal.timeout(1000)});if(r.ok){const h=await r.json();assert.equal(h.secureSummon,true);ready=true;break}}catch{}await delay(100)}
             assert.ok(ready,'HTTP server failed to start');
             async function req(i,path,body,expected=200){
               const t=performance.now();
@@ -232,6 +233,29 @@ jobs:
             assert.ok(Number(pct(.95))<2000,'CI p95 exceeds 2s');
             const r=await db.query("SELECT count(*)::int AS n FROM arena_league.adventure WHERE revision=3");
             assert.equal(r.rows[0].n,clients);
+            // Separate functional smoke test, excluded from load measurements.
+            await db.query("UPDATE arena_league.secure_wallet SET balance=40 WHERE uid=(SELECT id FROM arena_league.users WHERE name='HttpQA_0') AND currency='balls'");
+            const request={requestId:randomBytes(16).toString('hex'),banner:150,count:1};
+            const draw=await req(0,'secure-wallet/summon',request);
+            assert.equal(draw.applied,true);
+            assert.equal(draw.cost,20);
+            assert.equal(draw.balanceAfter,20);
+            assert.equal(draw.items.length,1);
+            assert.deepEqual(await req(0,'secure-wallet/summon',request),{...draw,applied:false});
+            await req(0,'secure-wallet/summon',{...request,banner:151},409);
+            await req(0,'secure-wallet/summon',{...request,uid:2},400);
+            await req(0,'secure-wallet/summon',undefined,405);
+            await req(1,'secure-wallet/summon',request,409);
+            const balance=await req(0,'secure-wallet');
+            assert.equal(balance.balances.balls,20);
+            const unauthorized=await fetch(base+'/api/secure-wallet/summon',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(request)});
+            assert.equal(unauthorized.status,401);
+            await unauthorized.arrayBuffer();
+            const denied=await fetch(base+'/api/secure-wallet/summon',{method:'POST',headers:{origin:'https://invalid.example','content-type':'application/json',authorization:'Bearer '+tokens[0]},body:JSON.stringify(request)});
+            assert.equal(denied.status,403);
+            await denied.arrayBuffer();
+            console.log('Protected summon HTTP smoke passed: authenticated draw, retry, balance, origin and ownership.');
+
           }finally{
             if(child&&child.exitCode===null&&child.signalCode===null){const exited=new Promise(r=>child.once('exit',r));child.kill();await exited;}
             await db.end();
