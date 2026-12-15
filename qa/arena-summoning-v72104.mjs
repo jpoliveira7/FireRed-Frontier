@@ -2,6 +2,23 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {webkit,chromium} from '../.arena-qa/node_modules/playwright/index.mjs';
 const game=await readFile('pokemon-arena/game.html','utf8');
+await import('../pokemon-arena/battle/roster-v316.js');
+const roster=globalThis.ArenaRoster316;
+assert.deepEqual(roster.odds(),{R:58,SR:28,SSR:10,LR:3,LEGEND:1});
+assert.ok(game.includes("LR:'Premier Ball'"));
+assert.ok(!game.includes("LR:'Elite Ball'"));
+for(const legendId of [150,151,384]){
+ for(const [roll,rank] of [[0,'LEGEND'],[.01,'LR'],[.04,'SSR'],[.14,'SR'],[.42,'R'],[.999,'R']]){
+  let seq=[roll,0];const d=roster.draw({count:1,legendId,random:()=>seq.shift()??0});
+  assert.equal(d.result[0].rank,rank);
+  assert.equal(roster.byId(d.result[0].id).rank,rank);
+  assert.ok(roster.bannerPool(legendId).some(p=>p.id===d.result[0].id));
+ }
+ const guaranteed=roster.draw({count:1,pity:99,legendId,random:()=>.99});
+ assert.equal(guaranteed.result[0].id,legendId);assert.equal(guaranteed.pity,0);
+ const multi=roster.draw({count:10,legendId,random:()=>.99});
+ assert.deepEqual(multi.result.map(x=>x.rank),[...Array(9).fill('R'),'SR']);
+}
 const start=game.indexOf('function prepareForest(){'),end=game.indexOf('function ascensionText360',start);
 assert.ok(start>=0&&end>start);
 const code=game.slice(start,end);
