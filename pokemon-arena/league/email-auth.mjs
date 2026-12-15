@@ -75,7 +75,7 @@ export function createEmailHandler({db,serial,auth,limit,clientIp,body,send,deri
    });
   }
   if(!validCode(b.code)||!['register','link','reset'].includes(b.purpose))return send(res,400,{error:'Código ou pedido inválido'});
-  if(b.purpose!=='link'&&!validPassword(b.password))return send(res,400,{error:'Palavra-passe: 10–128 caracteres'});
+  if(!validPassword(b.password))return send(res,400,{error:'Palavra-passe: 10–128 caracteres'});
   const name=typeof b.name==='string'?b.name.trim():'';
   if(b.purpose==='register'&&!/^[a-zA-Z0-9_]{3,20}$/.test(name))return send(res,400,{error:'Identificador: 3–20 letras, números ou _'});
   return serial(async()=>{
@@ -96,6 +96,10 @@ export function createEmailHandler({db,serial,auth,limit,clientIp,body,send,deri
      uid=await auth(req);
      if(!uid||uid!==c.uid||existing||await db.prepare('SELECT uid FROM account_emails WHERE uid=?').get(uid)){await db.exec('ROLLBACK');return send(res,409,{error:'Não foi possível associar a conta'})}
      await db.prepare('INSERT INTO account_emails(uid,email,verified_at) VALUES (?,?,?)').run(uid,email,Date.now());
+     const salt=token(),hash=(await derive(b.password,salt)).toString('hex');
+     await db.prepare('UPDATE users SET salt=?,hash=? WHERE id=?').run(salt,hash,uid);
+     await db.prepare('DELETE FROM sessions WHERE uid=?').run(uid);
+     recoveryCode=await issueRecovery(uid);
     }else{
      uid=c.uid;
      if(!existing||existing.uid!==uid){await db.exec('ROLLBACK');return send(res,401,{error:'Código inválido ou expirado'})}
@@ -107,7 +111,6 @@ export function createEmailHandler({db,serial,auth,limit,clientIp,body,send,deri
     await db.prepare('DELETE FROM email_challenges WHERE email=?').run(email);
     await db.exec('COMMIT');
    }catch(e){await db.exec('ROLLBACK');throw e}
-   if(b.purpose==='link')return send(res,200,{ok:true});
    if(b.purpose==='reset')return send(res,200,{ok:true,recoveryCode});
    return loginSession(req,res,uid,recoveryCode);
   });
