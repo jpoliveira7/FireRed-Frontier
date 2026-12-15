@@ -1,0 +1,16 @@
+name: Arena 73.8 provider preview
+on:
+  push:
+    branches: [arena-73.8.0-provider-integration-preview]
+permissions:
+  contents: read
+jobs:
+  provider:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test qa/arena-sponsor-v735.test.mjs qa/arena-sponsor-ledger-v736.test.mjs qa/arena-sponsor-gateway-v737.test.mjs qa/arena-google-rewarded-v738.test.mjs
