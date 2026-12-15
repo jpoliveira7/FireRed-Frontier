@@ -1,0 +1,30 @@
+name: Arena cinematic summoning QA
+on:
+  pull_request:
+    branches: [pokemon-arena-legends]
+  push:
+    branches: [dev/arena-72104-cinematic-summoning]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/arena-release.mjs
+      - run: npm install --prefix .arena-qa --no-save playwright@1.56.1
+      - name: Install browser dependencies and browsers
+        run: |
+          # Microsoft packages are unrelated to browser QA; disable only that runner source if present.
+          for file in /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources; do
+            if [ -f "$file" ]; then sudo mv "$file" "$file.disabled"; fi
+          done
+          for attempt in 1 2 3; do
+            if .arena-qa/node_modules/.bin/playwright install --with-deps webkit chromium; then exit 0; fi
+            if [ "$attempt" -eq 3 ]; then exit 1; fi
+            sleep 5
+          done
+      - run: node qa/arena-summoning-v72104.mjs
