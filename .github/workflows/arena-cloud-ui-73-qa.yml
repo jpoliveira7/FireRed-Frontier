@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [pokemon-arena-legends]
   push:
-    branches: [dev/arena-73-cloud-ui, dev/arena-73-integrated-qa]
+    branches: [dev/arena-73-cloud-ui, dev/arena-73-integrated-qa, dev/arena-protected-summon-ui]
 permissions:
   contents: read
 jobs:
