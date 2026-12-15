@@ -196,12 +196,75 @@ function speakerArt70(who,text){
  const url='https://archives.bulbagarden.net/media/upload/'+asset;
  return '<div class="speakerArt70 officialSpeaker701 '+(/^(birch|maylene)$/.test(key)?'wide701':'tall701')+'" aria-hidden="true">'+fallback.replace('class="speakerArt70"','class="speakerFallback701"')+'<img alt="" decoding="async" referrerpolicy="no-referrer" src="'+url+'"></div>';
 }
+// Distinct, offline vector character designs: face, silhouette, hairstyle, costume and role accessory.
+const cast702={
+"nara":["#f3c7a2","#683c38","#216f86","long","round","headband","#ffcb70"],
+"caio":["#e4aa80","#293b50","#aa6040","spike","square","scarf","#e8bd6d"],
+"íris":["#f1cbb1","#51445e","#655b91","bob","oval","glasses","#a9d8e6"],
+"lia":["#b57e5e","#37232b","#b67a46","braid","round","scarf","#78d5ce"],
+"elias":["#d6a47e","#45414c","#425a78","sweep","square","glasses","#e5cc91"],
+"selene":["#e5bfab","#372c48","#405a84","long","oval","pendant","#b9a5ef"],
+"atlas":["#b88369","#242b36","#4b5364","crop","square","armor","#d6ae6e"],
+"vértice":["#c6a69a","#272335","#51435f","sweep","angular","visor","#bb86e7"],
+"operadora":["#e9bd9a","#3d2c24","#417b78","bob","round","headset","#80e3dd"],
+"condutora":["#dba982","#634439","#545b78","braid","oval","cap","#e0b268"],
+"mensageira":["#cba180","#332824","#9a584e","spike","round","satchel","#e7c86d"],
+"investigadora":["#e3bda1","#665043","#4a7b83","bun","oval","glasses","#a6d9d4"],
+"técnica":["#bc8b72","#3e3033","#537e88","bob","angular","goggles","#ffd076"],
+"avó de lia":["#e2bb9a","#b8b2ae","#857b91","bun","round","pendant","#e6bd77"],
+"ancião":["#c9a07d","#a5a2a3","#75654c","crop","angular","beard","#d5c79e"],
+"conservador":["#d4ad8b","#625346","#6b7451","sweep","oval","glasses","#c7b27c"],
+"investigador":["#d9b795","#51483b","#647b8a","crop","oval","glasses","#b3deeb"],
+"cientista":["#d9b49b","#353843","#6c9295","spike","angular","goggles","#74e0bd"],
+"marinheiro":["#ac775b","#3c3431","#2e6688","crop","square","cap","#e4e6d7"],
+"capitão":["#bc8b6a","#74736f","#3c516f","sweep","square","cap","#e1bb71"],
+"mergulhador":["#be987d","#352e32","#3b8b89","crop","round","goggles","#52e5e6"],
+"pescador":["#b58461","#6c5a48","#747d46","sweep","round","cap","#f0b976"],
+"técnico":["#d0a07e","#3c3e3f","#647883","spike","square","headset","#e9ac60"],
+"vigia":["#b38b72","#2d323d","#52634d","crop","angular","hood","#b5c77a"],
+"segurança":["#a87355","#2d2626","#424b65","crop","square","armor","#bfc6d7"],
+"comerciante":["#d2a47e","#634839","#966244","sweep","round","satchel","#f2ca73"],
+"habitante":["#e1ba95","#785745","#757c55","bob","oval","scarf","#b6d392"],
+"guardião":["#ad866d","#383b42","#716144","long","angular","hood","#edca7d"],
+"agente":["#d5a681","#252c3b","#354052","crop","angular","visor","#dc6c7d"],
+"agente aqua":["#b9876d","#263e4d","#235e95","spike","square","headband","#63d9fa"],
+"agente atlas":["#c49d80","#333847","#555d75","sweep","angular","visor","#bca3ec"],
+"comandante":["#d6a784","#243244","#612e49","sweep","square","armor","#ec667b"],
+"comandante atlas":["#b38b79","#252637","#434f6b","crop","square","armor","#a19af1"],
+"comandante galactic":["#d7ad9e","#4f738b","#33415e","spike","angular","armor","#8ee1f7"],
+"comandante magma":["#c99478","#472d35","#813c3c","sweep","angular","hood","#f68a53"],
+"oficial aqua":["#bd8e75","#293c52","#245d8c","bob","oval","headband","#7ee7f5"],
+"oficial galactic":["#e1b4a1","#66778a","#48516e","bob","oval","visor","#a6deff"],
+"recruta":["#c79878","#382e36","#37374a","crop","round","cap","#e66b78"],
+"recruta galactic":["#d6ad99","#738596","#47546d","crop","round","visor","#9cdbef"],
+"recruta magma":["#bf927b","#412e37","#733842","crop","angular","hood","#f58a53"]
+};
 function originalSpeaker701(who,text){
- if(/narrador/i.test(who))return '';
- const role=/^oak$/i.test(who)?'oak':/^nara$/i.test(who)?'nara':/^caio$/i.test(who)?'caio':/íris/i.test(who)?'iris':/recruta|comandante|agente|rocket/i.test(who)?'rival':'other';
- const p={oak:['#e8e8d8','#a6b0b3','#416f86','#e5b68f'],nara:['#f3c7a2','#683c38','#216f86','#e7b08b'],caio:['#e4aa80','#293b50','#aa6040','#dca480'],iris:['#f1cbb1','#51445e','#655b91','#e5ae96'],rival:['#d6a784','#243244','#612e49','#c99274'],other:['#e3b18d','#465361','#3b7072','#d49b7b']}[role];
- const key=String(who).trim().toLowerCase(),[skin,hair,coat,shadow]=originalPalettes701[key]||p,old=role==='oak'||/ancião|avó|conservador/.test(key),long=role==='nara'||role==='iris'||/lia|selene|operadora|condutora|mensageira|investigadora|técnica/.test(key),serious=/perigo|destru|ataque|falh|medo|não|alerta/i.test(text);
- return '<div class="speakerArt70" aria-hidden="true"><svg viewBox="0 0 320 310" preserveAspectRatio="xMidYMax meet"><defs><linearGradient id="coat70" x2=".8" y2="1"><stop stop-color="'+(old?'#f0ede0':coat)+'"/><stop offset="1" stop-color="'+(old?'#8aabae':'#14283d')+'"/></linearGradient><radialGradient id="face70" cx=".35" cy=".28" r=".83"><stop stop-color="'+skin+'"/><stop offset=".58" stop-color="'+skin+'"/><stop offset="1" stop-color="'+shadow+'"/></radialGradient><linearGradient id="hair701" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="'+hair+'"/><stop offset=".4" stop-color="'+hair+'"/><stop offset="1" stop-color="#111e2a"/></linearGradient></defs><ellipse cx="160" cy="298" rx="116" ry="11" fill="#040f1c" opacity=".5"/>'+(long?'<path d="M100 58Q160 0 224 66L243 238H77Z" fill="'+hair+'"/>':'')+'<path d="M30 310L48 243Q63 210 120 195H200Q257 210 272 243L290 310Z" fill="url(#coat70)" stroke="#102333" stroke-width="3"/><path d="M127 174v34l33 32 33-32v-34" fill="url(#face70)" stroke="#735347" stroke-width="2"/><path d="M119 196l41 43-27 71H79l17-86zM201 196l-41 43 27 71h54l-17-86z" fill="'+(old?'#f5f0d9':coat)+'" stroke="#182f40" stroke-width="2"/><path d="M137 230l23 13 23-13 18 80h-82Z" fill="'+(old?'#a45655':'#172c40')+'"/><ellipse cx="101" cy="126" rx="13" ry="20" fill="'+shadow+'"/><ellipse cx="219" cy="126" rx="13" ry="20" fill="'+shadow+'"/><path d="M101 90Q105 41 160 39Q215 41 219 90L213 151Q207 179 160 195Q113 179 107 151Z" fill="url(#face70)" stroke="#715145" stroke-width="2"/><path d="M99 117Q78 57 112 38Q133 15 170 23Q223 12 234 76L219 119 207 73Q182 87 154 66Q127 91 113 91L104 120Z" fill="url(#hair701)" stroke="#25323c" stroke-width="2"/>'+(old?'<path d="M95 85l-12-26 24 6-7-28 25 8 8-20 23 10 23-16 9 23 23-8 12 25 16-3-7 39-16-15-16-23-33 10-34-12-22 26z" fill="#e2e4de" stroke="#9aadb1" stroke-width="2"/>':'<path d="M108 66Q145 21 198 47M111 73Q139 36 183 49M126 59Q157 31 204 58" fill="none" stroke="#ffffff25" stroke-width="2.5"/>')+'<g stroke="'+hair+'" stroke-linecap="round" stroke-width="4"><path d="M117 '+(serious?105:101)+'l28 '+(serious?5:0)+'M175 '+(serious?110:101)+'l28 '+(serious?-5:0)+'"/></g><g class="eyes70"><path d="M117 118Q132 108 146 119Q132 131 117 118ZM174 119Q188 108 203 118Q188 131 174 119Z" fill="#f9f2df" stroke="#573d3a" stroke-width="1.5"/><g fill="#294858"><ellipse cx="133" cy="119" rx="5.5" ry="7"/><ellipse cx="187" cy="119" rx="5.5" ry="7"/></g><g fill="#fff"><circle cx="131" cy="116" r="1.7"/><circle cx="185" cy="116" r="1.7"/></g></g><path d="M159 120l-4 22 9 2" fill="none" stroke="#a46d58" stroke-width="2" stroke-linecap="round"/><path d="'+(serious?'M146 163q14-5 28 0':'M146 159q14 12 28 0')+'" stroke="#784b47" fill="none" stroke-width="2.5" stroke-linecap="round"/>'+(old?'<g stroke="#956f5e" fill="none" opacity=".6"><path d="M117 133l9 3M194 136l9-3M139 84h41M143 91h34M134 174l10 5M176 179l10-5"/></g>':'')+'<path d="M65 252l19 58M255 252l-19 58" stroke="#bdd3d630" stroke-width="2"/><rect x="211" y="255" width="23" height="14" rx="3" fill="#e7c889" opacity=".9"/></svg></div>';
+ const key=String(who).trim().toLowerCase();
+ if(key==='narrador')return '';
+ const [skin,hair,coat,style,shape,gear,accent]=cast702[key]||['#d4ad92','#4d3e42','#4d6374','sweep','oval','scarf','#c9cbd5'];
+ const seed=[...key].reduce((n,c)=>(n*31+c.codePointAt(0))>>>0,7),id='p'+seed.toString(36);
+ const old=/avó|ancião|capitão|conservador|oak|rowan/.test(key),serious=/perigo|destru|ataque|falh|medo|não|alerta/i.test(text);
+ const face={round:'M93 99Q90 57 160 52Q230 57 227 99L221 147Q214 185 160 199Q106 185 99 147Z',oval:'M99 100Q98 52 160 49Q222 52 221 100L215 154Q208 185 160 202Q112 185 105 154Z',square:'M94 93Q98 46 160 47Q222 46 226 93L221 158 194 190 160 201 126 190 99 158Z',angular:'M98 96Q100 48 160 47Q220 48 222 96L216 155 160 205 104 155Z'}[shape];
+ const hairline={long:'M91 125Q62 44 117 28Q147 7 186 24Q238 22 241 88L220 135 205 72Q166 94 143 64Q122 97 108 105Z',braid:'M93 118Q73 43 118 26Q173 3 216 36Q245 62 224 130L207 78Q167 61 118 103Z',bob:'M84 139Q68 46 119 26Q188 5 228 52L243 155 217 169 210 83Q154 115 108 77L105 153Z',spike:'M91 122L77 69 92 32 111 45 131 15 147 36 179 8 188 38 223 18 215 49 245 54 225 119 207 79 174 61 144 82 120 66 107 110Z',sweep:'M90 119Q70 42 129 25Q203 4 237 63L217 123 205 75Q174 56 132 83L106 115Z',crop:'M94 111Q83 56 115 37Q160 13 206 36Q235 52 224 112L207 79 191 68 123 75 110 112Z',bun:'M92 123Q75 57 116 31Q155 12 199 31Q233 50 224 122L209 79Q160 101 114 81L104 121Z'}[style];
+ const back=style==='long'||style==='braid'?'<path d="M92 69Q160 5 228 69L248 242Q214 270 190 230L126 245Q91 263 70 240Z" fill="url(#'+id+'h)"/>':style==='bun'?'<circle cx="185" cy="27" r="32" fill="url(#'+id+'h)" stroke="#192736" stroke-width="2"/>':'';
+ const braid=style==='braid'?'<path d="M95 120Q71 167 91 209T76 272" stroke="'+hair+'" stroke-width="24" fill="none" stroke-linecap="round"/><path d="M84 156l15 13-16 13 15 14-13 13 13 15" stroke="#fff4dd" opacity=".22" stroke-width="3" fill="none"/>':'';
+ const accessories={
+ headband:'<path d="M91 78Q159 59 229 77L228 91Q161 73 93 93Z" fill="'+accent+'"/><path d="M114 81l25-5" stroke="#fff" opacity=".5" stroke-width="2"/>',
+ scarf:'<path d="M111 194Q159 221 208 193L219 222 187 239 122 225Z M184 226l25 9 15 62-34-12Z" fill="'+accent+'" stroke="#192d3d" stroke-width="2"/>',
+ glasses:'<g fill="#c4ecfa" fill-opacity=".12" stroke="'+accent+'" stroke-width="3"><rect x="106" y="106" width="47" height="28" rx="8"/><rect x="167" y="106" width="47" height="28" rx="8"/><path d="M153 115h14"/></g>',
+ goggles:'<g fill="#356372" stroke="'+accent+'" stroke-width="4"><rect x="105" y="100" width="48" height="37" rx="12"/><rect x="167" y="100" width="48" height="37" rx="12"/><path d="M153 116h14"/></g><path d="M112 108l26-4M175 108l26-4" stroke="#fff" opacity=".55" stroke-width="3"/>',
+ headset:'<path d="M91 108Q80 38 160 35Q240 38 229 108" fill="none" stroke="'+accent+'" stroke-width="6"/><rect x="84" y="102" width="16" height="36" rx="6" fill="#243744" stroke="'+accent+'" stroke-width="2"/><path d="M92 130Q89 159 131 158" fill="none" stroke="'+accent+'" stroke-width="3"/><circle cx="133" cy="158" r="4" fill="'+accent+'"/>',
+ cap:'<path d="M82 75Q88 32 157 27Q218 27 237 77L215 91Q160 66 82 88Z" fill="'+coat+'" stroke="#1b2b3c" stroke-width="3"/><path d="M83 83Q166 62 236 84Q219 102 155 92Z" fill="'+accent+'"/><path d="M147 43h26v17h-26z" fill="'+accent+'"/>',
+ hood:'<path d="M82 148L64 95Q66 29 159 13Q252 29 256 96L236 150 224 93Q209 53 160 48Q111 53 96 93Z" fill="'+coat+'" stroke="'+accent+'" stroke-width="3"/>',
+ visor:'<path d="M99 104Q160 96 221 104L214 133Q160 144 106 133Z" fill="#203545" stroke="'+accent+'" stroke-width="3"/><path d="M114 113l54-5" stroke="'+accent+'" stroke-width="3" opacity=".8"/>',
+ armor:'<path d="M40 251l29-30 47-8-7 30-45 33zM280 251l-29-30-47-8 7 30 45 33z" fill="'+accent+'" stroke="#142b3c" stroke-width="3"/><path d="M142 250h36l-18 25z" fill="'+accent+'"/>',
+ satchel:'<path d="M78 224l24-11 110 97h-34z" fill="'+accent+'" stroke="#182c3d" stroke-width="2"/><rect x="211" y="260" width="29" height="18" rx="3" fill="#574639" stroke="'+accent+'" stroke-width="3"/>',
+ pendant:'<path d="M123 203l37 56 37-56" fill="none" stroke="'+accent+'" stroke-width="3"/><path d="M160 246l10 12-10 13-10-13z" fill="'+accent+'"/>',
+ beard:'<path d="M112 154Q160 185 208 154L199 184 160 216 121 184Z" fill="'+hair+'" stroke="#424751" stroke-width="2"/>'
+ }[gear]||'';
+ const eye=seed%2?'#376075':'#594b3d',brow=serious?'M113 104l30 7M177 111l30-7':'M113 103q15-7 30 0M177 103q15-7 30 0';
+ return '<div class="speakerArt70 original702" aria-hidden="true"><svg viewBox="0 0 320 310" preserveAspectRatio="xMidYMax meet"><defs><linearGradient id="'+id+'h" x2=".8" y2="1"><stop stop-color="'+hair+'"/><stop offset="1" stop-color="#142330"/></linearGradient><radialGradient id="'+id+'f" cx=".35" cy=".27" r=".8"><stop stop-color="#fff5df"/><stop offset=".18" stop-color="'+skin+'"/><stop offset=".75" stop-color="'+skin+'"/><stop offset="1" stop-color="#966e65"/></radialGradient><linearGradient id="'+id+'c" x2="1" y2="1"><stop stop-color="'+coat+'"/><stop offset="1" stop-color="#14283b"/></linearGradient></defs><ellipse cx="160" cy="301" rx="121" ry="9" fill="#020b16" opacity=".45"/>'+back+'<path d="M28 310l15-57q11-31 81-57h72q70 26 81 57l15 57Z" fill="url(#'+id+'c)" stroke="#172c3c" stroke-width="3"/><path d="M124 170v35l36 30 36-30v-35" fill="'+skin+'" stroke="#82605a" stroke-width="2"/><path d="M120 195l40 40-28 75H83l18-87zM200 195l-40 40 28 75h49l-18-87z" fill="'+coat+'" stroke="#203348" stroke-width="2"/><path d="M137 230l23 13 23-13 17 80h-80Z" fill="#16293a"/><ellipse cx="98" cy="128" rx="12" ry="18" fill="'+skin+'" stroke="#966e65"/><ellipse cx="222" cy="128" rx="12" ry="18" fill="'+skin+'" stroke="#966e65"/><path d="'+face+'" fill="url(#'+id+'f)" stroke="#785751" stroke-width="2"/><path d="'+hairline+'" fill="url(#'+id+'h)" stroke="#172b3b" stroke-width="2"/>'+braid+'<path d="M106 65Q145 24 198 47M119 69Q151 40 188 50" fill="none" stroke="#fff" opacity=".16" stroke-width="3"/><path d="'+brow+'" stroke="'+hair+'" stroke-width="4" fill="none" stroke-linecap="round"/><g class="eyes70"><path d="M111 119Q128 106 146 119Q129 132 111 119ZM174 119Q191 106 209 119Q192 132 174 119Z" fill="#fff5e5" stroke="#674b4b" stroke-width="2"/><ellipse cx="130" cy="119" rx="6.5" ry="8" fill="'+eye+'"/><ellipse cx="190" cy="119" rx="6.5" ry="8" fill="'+eye+'"/><circle cx="130" cy="120" r="3" fill="#172b3b"/><circle cx="190" cy="120" r="3" fill="#172b3b"/><circle cx="128" cy="116" r="2" fill="#fff"/><circle cx="188" cy="116" r="2" fill="#fff"/></g><path d="M160 123l-5 23 10 2" stroke="#a27164" stroke-width="2" fill="none" stroke-linecap="round"/><path d="'+(serious?'M146 166q14-5 28 0':'M146 161q14 10 28 0')+'" stroke="#824f4f" stroke-width="2.7" fill="none" stroke-linecap="round"/>'+(old?'<path d="M112 137l10 4m76 0 10-4m-69-51h42m-43 92 9 5m26 0 9-5" stroke="#997469" opacity=".6" fill="none"/>':'')+'<path d="M67 254l15 56M253 254l-15 56" stroke="'+accent+'" opacity=".35" stroke-width="2"/>'+accessories+'</svg></div>';
 }
 
 function cinemaLand(p,seed=0,sceneMode=false){
