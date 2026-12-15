@@ -5559,21 +5559,20 @@ function showSummons(){
  hydrateCards();
 }
 function summonDraw22(count,free=false){const reward=Rewards28.normalize(save),p=save.summoning22,cost=free?0:count*20;if(free&&(count!==1||reward.free<1))return;if(summonBusy22||p.pending.length||![1,10].includes(count)||save.balls<cost)return;summonBusy22=true;const snapshot=JSON.stringify(save);try{const rng=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296,{result,pity}=R316.draw({count,pity:p.pity,random:rng});if(free)reward.free--;save.balls-=cost;p.pity=pity;p.total+=count;p.pending=result.map(v=>obtainSummon372(v,rng));if(!persist())throw Error('Gravação indisponível')}catch(err){save=JSON.parse(snapshot);summonBusy22=false;showSummons();showSaveWarning('Não foi possível guardar a invocação. Saldo e coleção restaurados.');return}showSummonReveal22() }
-let forestMovie;
-function prepareForest(){
- if(forestMovie || directorReduced())return;
- const video=document.createElement('video');
- video.playsInline=true;
- video.preload='auto';
- video.poster='forest-223.jpg';
- video.src='forest-223.mp4';
- forestMovie=video;
-}
+function prepareForest(){/* Real-time invocation; no fixed movie download. */}
+const summonBall3862=Object.freeze({
+ R:{name:'Poké Ball',tone:'#fff1d2',top:'#e94245',band:'#20252d',delay:720,hold:740},
+ SR:{name:'Great Ball',tone:'#68caff',top:'#2868d9',band:'#20252d',delay:870,hold:850},
+ SSR:{name:'Ultra Ball',tone:'#ffd36d',top:'#242a38',band:'#171c25',delay:1110,hold:1050},
+ LR:{name:'Premier Ball',tone:'#fff2ec',top:'#f4f4f3',band:'#d43b43',delay:1360,hold:1250},
+ LEGEND:{name:'Master Ball',tone:'#c7a2ff',top:'#753cc9',band:'#252032',delay:1740,hold:1500}
+});
+function summonBallConfig3862(rank){return summonBall3862[rank]||summonBall3862.R}
 function forestSound(v,suspense=false,delay=0){
  if(!save.sound||!save.fxVolume||document.hidden)return;
  const ctx=unlockAudio();
  if(!ctx)return;
- const [hz,seconds]=suspense?[110,delay/1000]:{R:[850,.18],SR:[1900,.24],SSR:[3400,.36],LEGEND:[310,.85]}[v.rank];
+ const [hz,seconds]=suspense?[110,delay/1000]:({R:[850,.18],SR:[1900,.24],SSR:[3400,.36],LR:[2600,.55],LEGEND:[310,.85]}[v.rank]||[850,.18]);
  const n=Math.ceil(ctx.sampleRate*seconds),buffer=ctx.createBuffer(1,n,ctx.sampleRate);
  const samples=buffer.getChannelData(0);
  for(let i=0;i<n;i++)samples[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n)**2;
@@ -5592,10 +5591,8 @@ function showSummonReveal22(){
  if(!list.length){const prior=save.summoning22.pending;save.summoning22.pending=[];if(prior.length&&!persist()){save.summoning22.pending=prior;pausedContent316();return}showSummons();return}
  clearTimeout(summonTimer22);
  summonBusy22=true;
- const tones={R:'#75ffad',SR:'#75caff',SSR:'#d7a2ff',LEGEND:'#ffd567'};
- const ranks=Object.keys(tones);
- const best=list.reduce((a,b)=>ranks.indexOf(a.rank)>=ranks.indexOf(b.rank)?a:b);
- const shiny=list.some(v=>v.shiny),reduced=directorReduced();
+ const tones=Object.fromEntries(Object.entries(summonBall3862).map(([rank,cfg])=>[rank,cfg.tone]));
+ const reduced=directorReduced();
  showModal('<div class="grove"></div>','forestSummon222');
  const host=$('modal').firstChild,root=host.attachShadow({mode:'open'});
  root.innerHTML=`<style>*{box-sizing:border-box}
@@ -5652,7 +5649,24 @@ header:has(#skip:not([hidden])) h1{font-size:clamp(16px,5vw,22px)}
 #spot .rays{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg at 50% 47%,transparent 0 7deg,var(--tone) 9deg,transparent 11deg 16deg);mask-image:radial-gradient(ellipse closest-side,#000,transparent 84%);opacity:.27}
 #spot.waiting{background:#020c1a}
 #spot.waiting::before{opacity:.34}
-#spot.waiting img{filter:brightness(0) drop-shadow(0 0 10px var(--tone))}
+#spot.waiting img{opacity:0}
+#spot .ballScene3862{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;perspective:700px}
+.ballScene3862 svg{width:clamp(110px,35vw,180px);height:auto;overflow:visible;filter:drop-shadow(0 18px 11px #001017b0) drop-shadow(0 0 13px var(--tone));transform-origin:center;will-change:transform,opacity}
+.ballScene3862 .lid3862,.ballScene3862 .bottom3862{transform-box:fill-box;transform-origin:center;transition:transform .28s cubic-bezier(.15,.7,.25,1),opacity .28s}
+.ballScene3862.opened .lid3862{transform:translateY(-42px) rotate(-17deg);opacity:0}
+.ballScene3862.opened .bottom3862{transform:translateY(25px) rotate(9deg);opacity:0}
+.ballScene3862.opened svg{opacity:0;transition:opacity .3s}
+.ballScene3862 .deco3862{display:none}
+.ballScene3862[data-rank=SR] .great3862,.ballScene3862[data-rank=SSR] .ultra3862,.ballScene3862[data-rank=LEGEND] .master3862{display:block}
+.ballName3862{position:absolute;top:69%;left:0;right:0;font:800 clamp(12px,4vw,18px) system-ui;letter-spacing:.15em;color:var(--tone);text-shadow:0 2px 8px #00161d}
+.ballScene3862.opened .ballName3862{opacity:0}
+#spot.waiting{background:linear-gradient(#031b2466,#06162515 40%,#00161dbb 88%),url(forest-223.jpg) center/cover,#10352f}
+#spot.waiting .base{opacity:.55}
+#spot .mist3862{position:absolute;inset:-15%;pointer-events:none;background:radial-gradient(ellipse at 30% 65%,#8ce9e01f,transparent 45%),radial-gradient(ellipse at 70% 30%,#e0ffce20,transparent 38%);animation:mist3862 5s ease-in-out infinite alternate;will-change:transform}
+@keyframes mist3862{to{transform:translate3d(5%,3%,0) scale(1.09)}}
+#spot.waiting .rays{opacity:.12}
+#spot.waiting .ballScene3862{visibility:visible}
+#spot:not(.waiting) .ballScene3862:not(.opened){visibility:hidden}
 #spot.waiting .caption{visibility:hidden}
 #spot.waiting .base{opacity:.2}
 #spot.shiny .caption span{background:linear-gradient(100deg,#90fff4,#fffaca,#ffaaff,#93c8ff);background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:none}
@@ -5662,7 +5676,14 @@ header:has(#skip:not([hidden])) h1{font-size:clamp(16px,5vw,22px)}
  <section hidden><header><div><small>FLORESTA ANCESTRAL</small><h1>Resultado da invocação</h1></div><output aria-live="polite"></output></header>
  <main class="${list.length===1?'solo':''}"></main>
  <footer><button id="done" disabled>Continuar</button><button id="again" disabled>Invocar novamente</button></footer></section>
- <div id="spot" hidden><div class="rays"></div><div class="base"></div><div class="glint"></div>
+ <div id="spot" hidden><div class="mist3862"></div><div class="rays"></div><div class="base"></div><div class="glint"></div>
+ <div class="ballScene3862" aria-hidden="true"><svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="ballLight3862" cx=".28" cy=".18" r=".85"><stop stop-color="#fff" stop-opacity=".72"/><stop offset=".48" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#001020" stop-opacity=".45"/></radialGradient><radialGradient id="ballWhite3862" cx=".35" cy=".16" r=".9"><stop stop-color="#fff"/><stop offset=".66" stop-color="#e2e8eb"/><stop offset="1" stop-color="#83909d"/></radialGradient><clipPath id="ballClip3862"><circle cx="80" cy="80" r="66"/></clipPath></defs>
+ <g class="bottom3862"><path d="M14 80H146A66 66 0 0 1 14 80Z" fill="url(#ballWhite3862)"/><path d="M15 80H145" stroke="var(--band3862)" stroke-width="9"/><circle cx="80" cy="80" r="17" fill="var(--band3862)"/><circle cx="80" cy="80" r="11" fill="url(#ballWhite3862)" stroke="#858d99" stroke-width="2"/><circle cx="80" cy="80" r="6" fill="#fff"/></g>
+ <g class="lid3862" clip-path="url(#ballClip3862)"><path d="M14 80A66 66 0 0 1 146 80Z" fill="var(--top3862)"/>
+ <g class="deco3862 great3862" fill="#ef454b"><path d="M15 36L40 19 57 43 34 61Z"/><path d="M145 36L120 19 103 43 126 61Z"/></g>
+ <g class="deco3862 ultra3862" fill="#f3cf36"><path d="M22 30L42 18 62 68 45 68Z"/><path d="M138 30L118 18 98 68 115 68Z"/><path d="M42 18H118L124 32H36Z"/></g>
+ <g class="deco3862 master3862" fill="#e874bd"><ellipse cx="36" cy="38" rx="17" ry="12" transform="rotate(-35 36 38)"/><ellipse cx="124" cy="38" rx="17" ry="12" transform="rotate(35 124 38)"/><path d="M64 60V33L80 49 96 33V60H90V46L80 56 70 46V60Z" fill="#fff"/></g>
+ <path d="M14 80A66 66 0 0 1 146 80Z" fill="url(#ballLight3862)"/><path d="M14 76H146" stroke="var(--band3862)" stroke-width="8"/><path d="M34 42Q48 21 70 19" fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="4" stroke-linecap="round"/></g></svg><div class="ballName3862"></div></div>
  <div class="counter"></div><div class="caption"><span></span><h2></h2><small></small></div></div>
  <canvas aria-hidden="true"></canvas><button id="skip">Saltar</button>`;
  const find=s=>root.querySelector(s);
@@ -5699,45 +5720,19 @@ header:has(#skip:not([hidden])) h1{font-size:clamp(16px,5vw,22px)}
   grid.append(card);
   return card;
  });
- prepareForest();
- const video=forestMovie;
- forestMovie=null;
- function stopMovie(){
-  clearTimeout(watchdog);
-  if(!video)return;
-  video.onended=video.onerror=video.ontimeupdate=null;
-  video.pause();
-  video.remove();
-  video.removeAttribute('src');
-  video.load();
- }
+ function stopMovie(){clearTimeout(watchdog)}
  function draw(now){
-  if(!active()){stopMovie();return}
+  if(!active()||!ctx){stopMovie();return}
   const w=host.clientWidth,h=host.clientHeight;
-  if(canvas.width!==w*2||canvas.height!==h*2){canvas.width=w*2;canvas.height=h*2;ctx.scale(2,2)}
+  const scale=Math.min(2,window.devicePixelRatio||1);
+  const cw=Math.round(w*scale),ch=Math.round(h*scale);
+  if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;ctx.setTransform(scale,0,0,scale,0,0)}
   ctx.clearRect(0,0,w,h);
-  const t=started?0:video.currentTime;
-  const power=Math.min(1,Math.max(0,(t-3.65)/1.7))*Math.min(1,Math.max(0,(7.2-t)/.9));
-  if(power){
-   const x=w/2,y=h*.6;
-   const glow=ctx.createRadialGradient(x,y,1,x,y,h*.63);
-   glow.addColorStop(0,tones[best.rank]);glow.addColorStop(1,tones[best.rank]+'00');
-   ctx.globalAlpha=power*(best.rank==='LEGEND'?.83:.48);
-   ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
-   if(t>5.18){
-    ctx.globalAlpha=power*.65;
-    for(let i=0;i<58;i++){
-     ctx.fillStyle=shiny?'hsl('+i*37+' 95% 76%)':tones[best.rank];
-     ctx.fillRect(x+Math.sin(i*5+t)*w*.44,(i*87-t*210+h*5)%h,1.6,3+i%9);
-    }
-   }
-  }
   if(current)stardust(now,w,h);
   particles=particles.filter(p=>{
    const age=(now-p.time)/p.life;
    if(age>=1)return false;
-   ctx.globalAlpha=Math.max(0,1-age);
-   ctx.fillStyle=p.color;
+   ctx.globalAlpha=Math.max(0,1-age);ctx.fillStyle=p.color;
    const x=p.x+p.dx*age,y=p.y+p.dy*age+28*age*age;
    ctx.fillRect(x-1,y-p.size,2,2*p.size);ctx.fillRect(x-p.size,y-1,2*p.size,2);
    return true;
@@ -5831,9 +5826,13 @@ header:has(#skip:not([hidden])) h1{font-size:clamp(16px,5vw,22px)}
    later(()=>present(waitUntil),65);
    return;
   }
-  const legend=v.rank==='LEGEND',delay=legend?1610:v.rank==='SSR'?980:0;
-  const hold=legend?1550:delay?1250:v.shiny?1050:v.rank==='SR'?850:680;
+  const legend=v.rank==='LEGEND',cfg=summonBallConfig3862(v.rank),delay=cfg.delay;
+  const hold=Math.max(cfg.hold,v.shiny?1050:0);
   current={v,card,img,start:performance.now(),delay};
+  const ball=spot.querySelector('.ballScene3862'),ballSvg=ball.querySelector('svg');
+  ball.classList.remove('opened');ball.dataset.rank=v.rank;
+  ball.style.setProperty('--top3862',cfg.top);ball.style.setProperty('--band3862',cfg.band);
+  ball.querySelector('.ballName3862').textContent=cfg.name;
   spot.style.setProperty('--tone',tones[v.rank]);
   spot.className=(delay?'waiting ':'')+(v.shiny?'shiny':'');
   spot.hidden=false;
@@ -5842,6 +5841,7 @@ header:has(#skip:not([hidden])) h1{font-size:clamp(16px,5vw,22px)}
   spot.querySelector('h2').textContent=byId(v.id).n;
   spot.querySelector('small').textContent=card.querySelector('em').textContent;
   spot.querySelector('.base').after(img);
+  ballSvg.animate([{opacity:0,transform:'translate3d(0,-95%,0) rotate(-55deg) scale(.5)'},{opacity:1,transform:'translate3d(0,9%,0) rotate(13deg) scale(1.04)',offset:.42},{transform:'translate3d(0,-13%,0) rotate(-8deg) scale(.97)',offset:.6},{transform:'translate3d(0,0,0) rotate(5deg) scale(1)',offset:.78},{transform:'translate3d(0,0,0) rotate(-3deg) scale(1.04)',offset:.9},{transform:'translate3d(0,0,0) rotate(0deg) scale(1)'}],{duration:delay,easing:'ease-in-out'});
   spot.querySelector('.rays').animate([{transform:'rotate(0deg)'},{transform:'rotate(46deg)'}],{duration:delay+hold});
   if(delay){
    current.stopSound=forestSound(v,true,delay);
@@ -5851,11 +5851,12 @@ header:has(#skip:not([hidden])) h1{font-size:clamp(16px,5vw,22px)}
   }else unveil();
   function unveil(){
    spot.classList.remove('waiting');
+   ball.classList.add('opened');
    for(const a of img.getAnimations())a.cancel();
    forestSound(v);
    if(delay){
     spot.querySelector('.glint').animate([{transform:'translateX(-65%)',opacity:0},{opacity:.8,offset:.46},{transform:'translateX(65%)',opacity:0}],{duration:490});
-    img.animate([{transform:'scale(.76)',filter:'brightness(3)'},{transform:'scale(1.12)',offset:.52},{transform:'none'}],{duration:600,easing:'ease-out'});
+    img.animate([{opacity:0,transform:'scale(.38)',filter:'brightness(1.8)'},{opacity:1,transform:'scale(1.08)',offset:.62},{opacity:1,transform:'none'}],{duration:540,easing:'cubic-bezier(.16,.84,.3,1)'});
    }else img.animate(entry(v),{duration:390,easing:'ease-out'});
    spot.querySelector('.caption').animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:delay?460:250,easing:'ease-out'});
    later(()=>{
@@ -5899,18 +5900,7 @@ header:has(#skip:not([hidden])) h1{font-size:clamp(16px,5vw,22px)}
  done.onclick=()=>finish(false);
  again.onclick=()=>finish(true);
  if(reduced){results(true);return}
- root.prepend(video);
- video.muted=!save.sound||!save.fxVolume;
- video.volume=Math.max(0,Math.min(1,save.fxVolume/100));
- function guard(){clearTimeout(watchdog);watchdog=setTimeout(()=>results(),4500)}
- guard();
- video.ontimeupdate=guard;
- video.onended=video.onerror=()=>results();
- video.play().catch(()=>{
-  if(started||!active())return;
-  video.muted=true;
-  video.play().catch(()=>results());
- });
+ results();
  if(ctx)raf=requestAnimationFrame(draw);
 }
 function ascensionText360(id){const o=ascensionOffer360(save,id,level(id));return '★'.repeat(o.stars)+'☆'.repeat(5-o.stars)}
