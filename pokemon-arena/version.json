@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "72.1.0",
+  "version": "72.10.0",
   "game": "game.html",
-  "gameBlob": "7577d4f1254a0882d39c2428cef5446e3e4f3824",
-  "gameVersion": "72.1.0",
-  "edition": "Combat Perfection"
+  "gameBlob": "076240934af670ada25b56cc09114f37496082fd",
+  "gameVersion": "72.10.0",
+  "edition": "Stability & Performance"
 }
