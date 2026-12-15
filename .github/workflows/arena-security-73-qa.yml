@@ -33,6 +33,9 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --prefix pokemon-arena/league --ignore-scripts --no-audit --no-fund
+      - run: node --check pokemon-arena/league/server-pg.mjs
       - run: node --check pokemon-arena/league/secure-economy.mjs
+      - run: node --check pokemon-arena/league/secure-rewards.mjs
+      - run: node --check pokemon-arena/league/secure-wallet-http.mjs
       - run: node --test pokemon-arena/league/secure-economy.postgres-qa.mjs
       - run: node --test pokemon-arena/league/email-auth.test.mjs
