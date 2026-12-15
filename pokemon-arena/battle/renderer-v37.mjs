@@ -3,7 +3,7 @@ import {attachReflections6087} from './reflections-v6087.mjs?v=608007c';
 import {createDepth6087,contactShadow6087} from './depth-v6087.mjs?v=608007b';
 import {createLighting6087} from './lighting-v6087.mjs?v=608007';
 import {attachSecondary6086} from './secondary-v6086.mjs?v=608006c';
-import {signaturePose6086} from './signature-v6086.mjs?v=608006';
+import {signaturePose6086,signatureProfile6086} from './signature-v6086.mjs?v=608006';
 import {createLandmarks6085} from './landmarks-v6085.mjs?v=608005c';
 import {attachSurface6085} from './surface-v6085.mjs?v=608005b';
 import {createScenery6085} from './scenery-v6085.mjs?v=620004';
@@ -220,8 +220,7 @@ let frameIndex=0;function draw({duelId=0,camera,target,aspect,viewportWidth,view
  const mm={...motion,actorSide:i,height:s.height,kick:i?motion.hitEnemy:motion.recoil,ap:i?(mode==='wind'?motion.enemyWind*.4:.42+motion.enemyStrike*.58):motion.ap,kind:i?(motion.enemyAttackKind==='melee'?'rush':motion.enemyAttackKind==='power'?'super':motion.enemyAttackKind?'shot':''):motion.kind,attackName:i?motion.enemyAttackName:motion.attackName,attackType:i?motion.enemyAttackType:motion.attackType,style:i?motion.enemyStyle:motion.style,speed,forward,side:mode==='dodge'?(i?motion.enemyDodgeSide:motion.dodgeSide):side,dodgeProgress:i?motion.enemyDodgeProgress:motion.dodgeProgress,alert:motion.alert,hpRatio:i?motion.enemyHP:motion.playerHP,hitProgress:i?motion.enemyHitProgress:motion.playerHitProgress,turnRate:dt>0?delta/dt:0,reset};
  if((id===68||id===25||id===6&&s.rig.charizard||id===150&&s.rig.mewtwo||id===4&&s.rig.charmander||id===183&&s.rig.marill||id===133&&s.rig.eevee||id===147&&s.rig.dratini||id===132&&s.rig.ditto||id===246&&s.rig.larvitar||id===417&&s.rig.pachirisu||id===248&&s.rig.tyranitar||id===448&&s.rig.lucario||id===778&&s.rig.mimikyu||s.rig.final)&&i&&['wind','attack','strike','rush'].includes(mode)){mm.ap=rivalPhase724({mode,kind:motion.enemyAttackKind,wind:motion.enemyWind,strike:motion.enemyStrike,launch:motion.enemyLaunchRatio||.23/1.02});mm.kind=motion.enemyAttackKind==='melee'?'rush':motion.enemyAttackKind==='power'?'super':'shot';}
  s.root.matrix.makeRotationY(angle);s.root.matrix.setPosition(pos[0],0,pos[1]);s.root.matrixWorldNeedsUpdate=true;s.root.updateMatrixWorld(true);
- const walking=['move','run','walk'].includes(mode);
- const gait=gait724(s.gait724??={}, {mode,speed,height:s.height,distance,dt,reset});
+ const gait=gait724(s.gait724??={}, {mode,speed,height:s.height,distance,dt,reset,tempo:signatureProfile6086(id)?.tempo??1});
  if(s.secondary6086===undefined)s.secondary6086=attachSecondary6086(s.rig,T);s.secondary6086?.restore();
  const nativeBody=accentPose(pose(s,mode,dt*gait,mm),mode,mm,effects,!!(sceneSequence||captureAnim||reduced407?.matches||effects?.reduceMotion));s.secondary6086?.apply(mode,dt,mm,{reduced:!!(reduced407?.matches||effects?.reduceMotion),capture:!!captureAnim});
  const baseBody=signaturePose6086(nativeBody,s.signature6086??={},id,mode,dt,mm,{reduced:!!(reduced407?.matches||effects?.reduceMotion),capture:!!captureAnim}),body=root607(s.root607??={},baseBody,mode,dt,{reset,height:s.height,reduced:!!reduced407?.matches,scene:!!sceneSequence||absorb>0});
