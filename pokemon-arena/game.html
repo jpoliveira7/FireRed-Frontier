@@ -5845,7 +5845,7 @@ header:has(#skip:not([hidden])) h1{font-size:clamp(16px,5vw,22px)}
   spot.querySelector('.rays').animate([{transform:'rotate(0deg)'},{transform:'rotate(46deg)'}],{duration:delay+hold});
   if(delay){
    current.stopSound=forestSound(v,true,delay);
-   img.animate([{opacity:0,transform:'scale(.42)'},{opacity:1,transform:'scale(.74)',offset:.5},{transform:'scale(.9)'},{transform:'scale(.76)'}],{duration:delay,fill:'forwards'});
+   // Keep the Pokémon completely hidden until the ball opens.
    spot.querySelector('.base').animate([{opacity:.12},{opacity:1},{opacity:.12}],{duration:delay/(legend?3:2),iterations:legend?3:2});
    later(unveil,delay);
   }else unveil();
