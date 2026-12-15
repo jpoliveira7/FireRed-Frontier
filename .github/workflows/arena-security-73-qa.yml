@@ -39,3 +39,4 @@ jobs:
       - run: node --check pokemon-arena/league/secure-wallet-http.mjs
       - run: node --test pokemon-arena/league/secure-economy.postgres-qa.mjs
       - run: node --test pokemon-arena/league/email-auth.test.mjs
+      - run: node --test pokemon-arena/league/security-guard.test.mjs
