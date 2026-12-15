@@ -33,3 +33,19 @@ export function saveIntegritySignals(snapshot){
  // imports and version migrations may produce large changes.
  return flags;
 }
+
+// Bound concurrent request-body readers independently of the serial database queue.
+// The returned release function is idempotent and must be called in a finally block.
+export function createBodyGate(max=64){
+ if(!Number.isSafeInteger(max)||max<1)throw Error('Invalid body limit');
+ let active=0,peak=0;
+ return {
+  acquire(){
+   if(active>=max)return null;
+   active++;peak=Math.max(peak,active);
+   let released=false;
+   return ()=>{if(!released){released=true;active--}};
+  },
+  active:()=>active,peak:()=>peak
+ };
+}
