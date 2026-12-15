@@ -1,0 +1,9 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createPreview,DURATION,OFFERS} from '../pokemon-arena/ads/sponsor-preview-v735.mjs';
+function fixture(){let t=Date.UTC(2026,0,1),v=null,fail=false;const storage={getItem:()=>v,setItem:(k,x)=>{if(fail)throw Error('quota');v=x}};return {m:createPreview(storage,'test',()=>t),advance:n=>t+=n,storage,fail:()=>fail=true}}
+test('opt-in, no premature or duplicate grant',()=>{const f=fixture(),m=f.m;assert.equal(m.begin('yen'),null);assert.ok(m.choose('allow'));const a=m.begin('yen');assert.ok(a);assert.equal(m.begin('ball'),null);assert.equal(m.finish(a.id),false);f.advance(DURATION);assert.ok(m.finish(a.id));assert.equal(m.finish(a.id),false);assert.equal(m.read().used.yen,1)});
+test('cancel and deny prevent grant',()=>{const f=fixture(),m=f.m;m.choose('allow');let a=m.begin('energy');m.cancel();f.advance(DURATION);assert.equal(m.finish(a.id),false);a=m.begin('ball');m.choose('deny');f.advance(DURATION);assert.equal(m.finish(a.id),false);assert.equal(m.read().used.ball,0)});
+test('limits and new day',()=>{const f=fixture(),m=f.m;m.choose('allow');for(const [k,o] of Object.entries(OFFERS)){for(let i=0;i<o.limit;i++){const a=m.begin(k);assert.ok(a);f.advance(DURATION);assert.ok(m.finish(a.id))}assert.equal(m.begin(k),null)}f.advance(86400000);assert.deepEqual(m.read().used,{yen:0,energy:0,ball:0})});
+test('failed storage and invalid offer fail closed',()=>{const f=fixture(),m=f.m;m.choose('allow');assert.equal(m.begin('arena'),null);const a=m.begin('yen');f.advance(DURATION);f.fail();assert.equal(m.finish(a.id),false);assert.equal(m.read().used.yen,0)});
+test('cross-day pending offer rejected',()=>{const f=fixture(),m=f.m;m.choose('allow');const a=m.begin('yen');f.advance(86400000);assert.equal(m.finish(a.id),false)});

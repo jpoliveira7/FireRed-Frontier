@@ -1,0 +1,4 @@
+# 73.5 — Sponsored rewards preview (73.1–73.5 consolidated)
+Base: official 72.10.0 (de1c18018642254cd9a49ed8149b518328d3b9a5).
+Opt-in via game.html?adsPreview=1 (or parent query). Existing reward and shop screens expose a discreet test entry only when enabled. No changes to lobby/battle/story or release manifest.
+Static dedicated screen with internal scroll, safe areas, accessible controls, explicit local test preference, cancellation, daily caps, single pending attempt, no external ad SDK or tracking. A 3-second mock records ONLY test counters in sessionStorage; no real wallet, Pokéball or energy grants. Limits are per test tab, not server-side fraud protection. No legal consent management for real ads is implemented; preview opt-in is not GDPR consent. Production requires rights/approval, provider integration, age/privacy review, compliant consent flow and verified server-side reward ledger. Physical iPhone and browser validation pending.
