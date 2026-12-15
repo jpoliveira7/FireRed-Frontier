@@ -1,3 +1,4 @@
+import {chainWeights714} from './rival-director-v714.mjs?v=714000';
 import {strategyStyle62,rivalPlan62,biasWeights62} from './rival-strategy-v62.mjs?v=620006';
 import {rivalAttackCost} from './combat-balance-v606.mjs?v=610000';
 const cap41=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -39,7 +40,7 @@ function pick41(p,dist,charge,random=Math.random){const a=p.ai41,contact=p.conta
  Object.assign(weights,biasWeights62(weights,a.plan62||rivalPlan62(a.style62,{},hard),{near,charge,hard}));
  if(a.prefer482==='ranged')weights.melee*=1.4;
  if(a.prefer482==='melee')weights.ranged*=1.35;
- for(const k of Object.keys(weights))if(rivalAttackCost(k)>(p.energyBudget??100))weights[k]=0;if(!Object.values(weights).some(v=>v>0)){if((p.energyBudget??100)>=rivalAttackCost('quick'))weights.quick=1;else return null;}
+ if(p.director714){for(const k of Object.keys(weights))weights[k]*=p.director714.weights[k]??1;Object.assign(weights,chainWeights714(weights,p.follow714,dist,contact));}for(const k of Object.keys(weights))if(rivalAttackCost(k)>(p.energyBudget??100))weights[k]=0;if(!Object.values(weights).some(v=>v>0)){if((p.energyBudget??100)>=rivalAttackCost('quick'))weights.quick=1;else return null;}
  let roll=cap41(random(),0,.999999)*Object.values(weights).reduce((x,y)=>x+y,0);let kind="ranged";for(const k of Object.keys(weights)){roll-=weights[k];if(roll<0){kind=k;break}}const w=p.wind,l=p.launch,aim=p.aim;return kind==="melee"?{kind,wind:Math.max(.85,w*.88),launch:.38,power:.95,aim:0}:kind==="quick"?{kind,wind:Math.max(hard?.82:.90,w*.88),launch:l,velocity:1.10,power:.80,aim}:kind==="power"?{kind,wind:w*1.35,launch:l+.08,velocity:.85,power:1.22,aim:aim*.7}:{kind,wind:w,launch:l,velocity:1,power:1,aim}}
 export {memory41,choice41,outcome41,profile41,pick41};
 
