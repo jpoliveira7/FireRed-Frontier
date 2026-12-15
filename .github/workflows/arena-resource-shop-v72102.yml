@@ -1,0 +1,20 @@
+name: Arena resource shop validation
+on:
+  push:
+    branches: [dev/arena-72101-resource-shop]
+  pull_request:
+    branches: [pokemon-arena-legends]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/arena-release.mjs
+      - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
+      - run: .arena-qa/node_modules/.bin/playwright install --with-deps webkit
+      - run: node qa/arena-resource-shop-v72102.mjs
