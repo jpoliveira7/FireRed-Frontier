@@ -9,8 +9,8 @@ const browser=await webkit.launch();
 try{
  for(const [width,height] of [[393,852],[375,667],[852,393]]){
   const c=await browser.newContext({viewport:{width,height},isMobile:width<height,hasTouch:true,serviceWorkers:'block'}),p=await c.newPage(),mutations=[];
-  const health={ok:true,cloud:true,demo:false,emailAuth:true,adventureHistory:true,secureWallet:true};
-  let remote={revision:0,snapshot:null},prior=null;
+  const health={ok:true,cloud:true,demo:false,emailAuth:true,adventureHistory:true,secureWallet:true,secureSummon:true};
+  let remote={revision:0,snapshot:null},prior=null,balls=78,receipt=null,draws=0,loseResponse=true;
   await p.route('**/*',async r=>{
    const u=new URL(r.request().url()),req=r.request();
    if(u.origin===cloud){
@@ -28,7 +28,20 @@ try{
      remote={revision:remote.revision+1,snapshot:clone(x.snapshot),updated:Date.now()};
      return reply({revision:remote.revision,updated:remote.updated});
     }
-    if(u.pathname==='/api/secure-wallet')return reply({balances:{crystals:123,credits:456,balls:78,energy:9}});
+    if(u.pathname==='/api/secure-wallet')return reply({balances:{crystals:123,credits:456,balls,energy:9}});
+    if(u.pathname==='/api/secure-wallet/inventory')return reply({pity:receipt?1:0,items:receipt?[{id:25,rank:'SR',shiny:false,quantity:1}]:[],recent:receipt?[{requestId:receipt.requestId,banner:150,quantity:1,created:receipt.created}]:[]});
+    if(u.pathname==='/api/secure-wallet/summon'){
+     const x=req.postDataJSON();
+     assert.equal(x.banner,150);assert.equal(x.count,1);assert.match(x.requestId,/^[a-f0-9]{32}$/);
+     if(!receipt){draws++;balls-=20;receipt={requestId:x.requestId,banner:x.banner,created:Date.now(),items:[{id:25,rank:'SR',shiny:false}],cost:20,balanceAfter:balls,pity:1,rulesVersion:'test'};}
+     assert.equal(x.requestId,receipt.requestId);
+     if(loseResponse){loseResponse=false;return r.abort();}
+     return reply({...receipt,applied:false});
+    }
+    if(u.pathname==='/api/secure-wallet/receipt'){
+     const x=req.postDataJSON();
+     return receipt&&x.requestId===receipt.requestId?reply({...receipt,applied:false}):reply({error:'Not found'},404);
+    }
     if(u.pathname==='/api/adventure/history')return reply({versions:prior?[{revision:prior.revision,saved_at:prior.updated}]:[]});
     if(u.pathname==='/api/adventure/restore'){
      const x=req.postDataJSON();mutations.push(x);
@@ -54,6 +67,23 @@ try{
   await p.locator('.cloudWallet73').waitFor();
   assert.match(await choices.innerText(),/Cristais\s*123/);assert.match(await choices.innerText(),/Pokébolas\s*78/);
   assert.ok(await dialog.evaluate(e=>{const b=e.getBoundingClientRect();return b.left>=-1&&b.right<=innerWidth+1&&b.top>=-1&&b.bottom<=innerHeight+1}));
+  const summon=p.locator('#summon74');
+  await summon.waitFor({state:'visible'});
+  await summon.click();
+  await choices.getByRole('button',{name:'Mewtwo · 1× · 20 PB',exact:true}).click();
+  await choices.getByRole('button',{name:'Cancelar',exact:true}).click();
+  assert.equal(draws,0);
+  await choices.getByRole('button',{name:'Mewtwo · 1× · 20 PB',exact:true}).click();
+  await choices.getByRole('button',{name:'Confirmar invocação',exact:true}).click();
+  await p.waitForFunction(()=>!document.querySelector('#account54').hasAttribute('aria-busy'));
+  assert.equal(draws,1);assert.equal(balls,58);
+  await summon.click();
+  await choices.getByRole('button',{name:'Recuperar invocação',exact:true}).click();
+  await choices.getByRole('button',{name:'Ver coleção protegida',exact:true}).waitFor();
+  await choices.getByRole('button',{name:'Ver coleção protegida',exact:true}).click();
+  await p.waitForFunction(()=>document.querySelector('#status54').textContent.includes('Pokébolas protegidas: 58'));
+  assert.match(await choices.innerText(),/Pikachu ×1/);
+  assert.equal(draws,1);
   await history.click();
   await p.waitForFunction(()=>document.querySelector('#status54').textContent.includes('Ainda não há'));
   prior=clone(remote);prior.snapshot.credits=12;
