@@ -1,0 +1,16 @@
+name: Arena 73.6 ledger preview
+on:
+  push:
+    branches: [arena-73.6.0-sponsor-ledger-preview]
+permissions:
+  contents: read
+jobs:
+  ledger:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test qa/arena-sponsor-v735.test.mjs qa/arena-sponsor-ledger-v736.test.mjs
