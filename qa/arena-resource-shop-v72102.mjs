@@ -22,7 +22,7 @@ try{
   await p.locator('#acManage52').click();await p.locator('#arenaAccounts52[open]').waitFor();await p.locator('#arenaAccounts52 .acClose52').click();
   await p.locator('#tgEdit').click();assert.ok(await p.locator('#tgName').isVisible());assert.equal(await p.locator('#tgName').inputValue(),'QA');
   await p.locator('#tgSubmit').click();
-  await p.locator('#bagBtn').click();
+  await p.locator('[data-go="shop54"]').click();
   await p.locator('#resourcePreview72101').click();
   const modal=p.locator('#modal.resourceShop387');await modal.waitFor();
   const before=await p.evaluate(()=>localStorage.getItem('arena-legends-v1'));

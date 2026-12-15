@@ -18,3 +18,27 @@ jobs:
       - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
       - run: .arena-qa/node_modules/.bin/playwright install --with-deps webkit
       - run: node qa/arena-resource-shop-v72102.mjs
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev/arena-72101-resource-shop'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Publish only the validated commit on the unchanged production branch
+        run: |
+          git fetch origin pokemon-arena-legends dev/arena-72101-resource-shop
+          test "$(git rev-parse origin/pokemon-arena-legends)" = "4a8f5fcd6e11d359189d9791473825f51cac3816"
+          test "$(git rev-parse origin/dev/arena-72101-resource-shop)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor origin/pokemon-arena-legends HEAD
+          git push origin HEAD:refs/heads/pokemon-arena-legends
+      - name: Verify live release and content hash
+        run: |
+          for i in $(seq 1 36); do
+            if curl -fsS 'https://pokemon-arena-legends.onrender.com/version.json?release=72.10.2' | grep -q '4e28178806bad84be1388836ab7f3a31ad2d41c2' && curl -fsS 'https://pokemon-arena-legends.onrender.com/game.html?v=72.10.2' -o /tmp/arena.html && test "$(git hash-object /tmp/arena.html)" = '4e28178806bad84be1388836ab7f3a31ad2d41c2'; then exit 0; fi
+            sleep 10
+          done
+          exit 1
