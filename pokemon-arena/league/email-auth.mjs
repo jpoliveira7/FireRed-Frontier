@@ -19,7 +19,7 @@ export async function sendChallenge(email,code,purpose,env=process.env,fetcher=f
 const generic={ok:true,message:'Se o pedido for elegível, receberás um email com instruções.'};
 export function createEmailHandler({db,serial,auth,limit,clientIp,body,send,derive,validPassword,token,issueRecovery,state,integrated,cookie,dummySalt}){
  const getEmail=e=>db.prepare('SELECT uid FROM account_emails WHERE email=?').get(e);
- const paths=new Set(['/api/email/request','/api/email/confirm','/api/email/login']);
+ const paths=new Set(['/api/email/request','/api/email/confirm','/api/email/login','/api/email/status']);
  const passwordMatches=async(u,p)=>{
   const computed=await derive(p,u?.salt||dummySalt);
   return !!u&&timingSafeEqual(computed,Buffer.from(u.hash,'hex'));
@@ -36,6 +36,11 @@ export function createEmailHandler({db,serial,auth,limit,clientIp,body,send,deri
   if(!emailConfigured())return send(res,503,{error:'Autenticação por email indisponível'});
   const ip=clientIp(req);
   if(!limit('email-ip:'+ip,12))return send(res,429,{error:'Tenta mais tarde'});
+  if(route==='/api/email/status')return serial(async()=>{
+   const uid=await auth(req);
+   if(!uid)return send(res,401,{error:'Inicia sessão'});
+   return send(res,200,{linked:!!await db.prepare('SELECT uid FROM account_emails WHERE uid=?').get(uid)});
+  });
   const b=await body(req),email=normalizeEmail(b.email);
   if(!email)return send(res,400,{error:'Email inválido'});
   if(!limit('email-address:'+digestCode(email),8))return send(res,429,{error:'Tenta mais tarde'});
