@@ -8,7 +8,7 @@ export const digestCode=code=>createHash('sha256').update(code).digest('hex');
 export const validCode=code=>typeof code==='string'&&/^[a-f0-9]{64}$/.test(code);
 export const createCode=()=>randomBytes(32).toString('hex');
 export const challengeExpiry=t=>t+15*60*1000;
-export function emailConfigured(env=process.env){return !!(env.RESEND_API_KEY&&env.ARENA_EMAIL_FROM)}
+export function emailConfigured(env=process.env){return !!(env.ARENA_EMAIL_ENABLED==='1'&&env.RESEND_API_KEY&&env.ARENA_EMAIL_FROM)}
 export async function sendChallenge(email,code,purpose,env=process.env,fetcher=fetch){
  if(!emailConfigured(env))throw Error('Email unavailable');
  if(normalizeEmail(email)!==email||!validCode(code)||!['register','link','reset'].includes(purpose))throw Error('Invalid challenge');
@@ -61,7 +61,8 @@ export function createEmailHandler({db,serial,auth,limit,clientIp,body,send,deri
    });
    if(eligible)try{await sendChallenge(email,code,purpose)}catch{
     await serial(()=>db.prepare('DELETE FROM email_challenges WHERE digest=?').run(digest));
-    return send(res,503,{error:'Envio temporariamente indisponível'});
+    console.error('Arena email delivery failed');
+    return send(res,200,generic);
    }
    return send(res,200,generic);
   }
