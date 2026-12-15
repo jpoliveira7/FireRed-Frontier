@@ -1,0 +1,31 @@
+name: Arena 71.1 movement QA
+on:
+  push:
+    branches: [arena-71.1.0-dynamic-movement]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check pokemon-arena/battle/engine-v201.mjs
+          node --test qa/arena-hybrid-v71.test.mjs qa/arena-movement-v711.test.mjs qa/arena-competitive-v6900.test.mjs qa/arena-combat-balance-v606.test.mjs
+      - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
+      - run: |
+          for f in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+            [ -f "$f" ] || continue
+            if grep -q 'packages.microsoft.com/ubuntu/24.04/prod' "$f"; then sudo mv "$f" "$f.disabled"; fi
+          done
+          .arena-qa/node_modules/.bin/playwright install --with-deps webkit
+      - run: node qa/arena-hybrid-mobile-v711.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hybrid-movement-mobile
+          path: arena-mobile-smoke/

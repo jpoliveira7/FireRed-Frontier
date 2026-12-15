@@ -19,3 +19,14 @@ export function stickVector71(x,y,cx,cy,radius){
  return {x:dx*scale,y:dy*scale,active:d>=r*.18};
 }
 export function canQueueInput71(queue,id){return queue.length<2&&(id===-1||!queue.includes(id));}
+
+export function freeMovement711(active,lesson=false){
+ return !active||(!lesson&&['shot','bolt'].includes(active.kind)&&active.launched===true);
+}
+export function moveRate711(active,recovery=0){
+ return active?.launched===true?.76:recovery>0?.84:1;
+}
+export function dodgeHint711({attack,full,normal,perfect}){
+ if(!attack)return normal?'ESQUIVA PRONTA':'A RECUPERAR ESQUIVA';
+ return perfect?'ESQUIVA PERFEITA':full?'ESQUIVA AGORA':normal?'DESVIO DISPONÍVEL':'SEM ESQUIVA';
+}
