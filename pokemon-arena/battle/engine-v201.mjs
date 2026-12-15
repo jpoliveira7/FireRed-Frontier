@@ -49,7 +49,7 @@ import {roster,createFighter,createTeams,nextAlive,teamFraction,attackDamage as 
 import {basicAction,scaledDamage,isMelee,isRanged,createProjectile,stepProjectile,canVanish,canQueue,projectileClash69,repeatedAttack69} from './rules-v31.mjs?v=722000';
 import {advanceOpponent} from './opponent-v36.mjs?v=722000';
 import {ease,advanceMotion,separateFighters,meleePath603,attackDuration6801} from './dynamic-battle-v253.mjs?v=713000';
-import {rivalStep,captureFrame} from './tactics-v2182.mjs?v=710000';
+import {rivalStep,captureFrame} from './tactics-v2182.mjs?v=722000';
 import {createMind,observeMind,observeDefense,tacticalProfile,counterWindow,rivalChain} from './intelligent-combat-v252.mjs?v=710000';
 const staggers=new WeakMap();function staggerFor(mon){if(!staggers.has(mon))staggers.set(mon,createStagger());return staggers.get(mon)}
 const minds=new WeakMap();function mindFor(mon){if(!minds.has(mon))minds.set(mon,createMind());return minds.get(mon)}
