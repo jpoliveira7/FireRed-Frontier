@@ -45,7 +45,7 @@ jobs:
     timeout-minutes: 8
     services:
       postgres:
-        image: postgres:16
+        image: postgres:17
         env:
           POSTGRES_USER: arena_test
           POSTGRES_PASSWORD: local_test_only
@@ -68,3 +68,53 @@ jobs:
       - run: npm install --prefix pokemon-arena/league --ignore-scripts --no-audit --no-fund
       - run: node --check pokemon-arena/league/adventure-history.mjs
       - run: node --test pokemon-arena/league/adventure-history.postgres-qa.mjs
+      - name: Synthetic backup and restore verification (PostgreSQL 17)
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec -i "$PG_CONTAINER" bash -se <<'BASH'
+          set -euo pipefail
+          export PGUSER=arena_test
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          pg_dump -Fc -f "$work/arena.dump" arena_history_test
+          (cd "$work" && sha256sum arena.dump > arena.sha256 && sha256sum -c arena.sha256)
+          createdb arena_restore_test
+          pg_restore --exit-on-error -d arena_restore_test "$work/arena.dump"
+          for db in arena_history_test arena_restore_test; do
+            psql -X -At -v ON_ERROR_STOP=1 -d "$db" > "$work/$db.txt" <<'SQL'
+          SELECT format('SELECT %L, count(*), md5(coalesce(string_agg(to_jsonb(t)::text, E''\\n'' ORDER BY to_jsonb(t)::text), '''')) FROM %I.%I t;',tablename,schemaname,tablename)
+          FROM pg_tables WHERE schemaname='arena_league' ORDER BY tablename
+          \gexec
+          SELECT relname,relrowsecurity,relacl::text FROM pg_class WHERE relnamespace='arena_league'::regnamespace AND relkind='r' ORDER BY relname;
+          SQL
+          done
+          diff -u "$work/arena_history_test.txt" "$work/arena_restore_test.txt"
+          echo "Synthetic database restore: data digests, counts, RLS and table grants match."
+          BASH
+      - name: Concurrent synthetic database workload (not HTTP capacity)
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec -i "$PG_CONTAINER" bash -se <<'BASH'
+          set -euo pipefail
+          export PGUSER=arena_test
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          cd "$work"
+          cat > workload.sql <<'SQL'
+          \set uid random(3,27)
+          BEGIN;
+          SET LOCAL ROLE arena_league_app;
+          SELECT revision FROM arena_league.adventure WHERE uid=:uid;
+          SELECT revision FROM arena_league.adventure_history WHERE uid=:uid ORDER BY revision DESC LIMIT 10;
+          SELECT currency,balance FROM arena_league.secure_wallet WHERE uid=:uid;
+          COMMIT;
+          SQL
+          pgbench -n -c 10 -j 2 -t 50 --max-tries=1 -l -f workload.sql arena_restore_test
+          awk '{print $3}' pgbench_log.* | sort -n > latency.txt
+          test "$(wc -l < latency.txt)" -eq 500
+          awk 'NR==250 {printf "p50: %.3f ms\n",$1/1000} NR==475 {printf "p95: %.3f ms\n",$1/1000}' latency.txt
+          BASH
