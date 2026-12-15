@@ -14,7 +14,7 @@ test('email delivery fails closed without explicit provider configuration',async
 });
 test('delivery uses provider only and never returns confirmation code',async()=>{
  const code=createCode();let call;
- const result=await sendChallenge('a@b.com',code,'reset',{RESEND_API_KEY:'fake',ARENA_EMAIL_FROM:'test@example.com'},async(url,opts)=>{call={url,opts};return {ok:true}});
+ const result=await sendChallenge('a@b.com',code,'reset',{ARENA_EMAIL_ENABLED:'1',RESEND_API_KEY:'fake',ARENA_EMAIL_FROM:'test@example.com'},async(url,opts)=>{call={url,opts};return {ok:true}});
  assert.equal(result,undefined);assert.equal(call.url,'https://api.resend.com/emails');assert.deepEqual(JSON.parse(call.opts.body).to,['a@b.com']);assert.ok(JSON.parse(call.opts.body).text.includes(code));
- await assert.rejects(sendChallenge('a@b.com',code,'reset',{RESEND_API_KEY:'fake',ARENA_EMAIL_FROM:'test@example.com'},async()=>({ok:false})),/Email delivery failed/);
+ await assert.rejects(sendChallenge('a@b.com',code,'reset',{ARENA_EMAIL_ENABLED:'1',RESEND_API_KEY:'fake',ARENA_EMAIL_FROM:'test@example.com'},async()=>({ok:false})),/Email delivery failed/);
 });
