@@ -1,7 +1,7 @@
 name: Arena 73 security QA
 on:
   push:
-    branches: [dev/cloud56-security-73]
+    branches: [dev/cloud56-security-73, dev/arena-public-launch-qa]
   pull_request:
     branches: [dev/cloud56-pg]
 permissions:
@@ -119,6 +119,10 @@ jobs:
           awk 'NR==250 {printf "p50: %.3f ms\n",$1/1000} NR==475 {printf "p95: %.3f ms\n",$1/1000}' latency.txt
           BASH
   http-postgres:
+    strategy:
+      fail-fast: false
+      matrix:
+        clients: [50, 100, 250]
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     services:
@@ -142,6 +146,7 @@ jobs:
       ARENA_ADVENTURE_HISTORY_ENABLED: '1'
       ARENA_SECURE_WALLET_ENABLED: '1'
       ARENA_SECURE_WALLET_SINCE: '1700000000000'
+      QA_CLIENTS: ${{ matrix.clients }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -167,12 +172,14 @@ jobs:
           const db=new pg.Client({connectionString:process.env.TEST_ADMIN_URL});
           await db.connect();
           const tokens=[];
+          const clients=Number(process.env.QA_CLIENTS);
+          assert.ok([50,100,250].includes(clients));
           let child;
           try{
             await db.query('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;');
             for(const f of ['postgres-schema.sql','adventure.sql','legacy57.sql','email-auth.sql','secure-economy.sql','adventure-history.sql']) await db.query(readFileSync(f,'utf8'));
             await db.query("ALTER ROLE arena_league_app LOGIN PASSWORD 'local_test_only'");
-            for(let i=0;i<10;i++){
+            for(let i=0;i<clients;i++){
               const {rows:[{id}]}=await db.query("INSERT INTO arena_league.users(name,salt,hash) VALUES ($1,'synthetic','synthetic') RETURNING id",['HttpQA_'+i]);
               const token=randomBytes(32).toString('hex');
               tokens.push(token);
@@ -193,26 +200,38 @@ jobs:
               return data;
             }
             const snap=(i,n)=>({trainerProfile:{name:'HttpQA_'+i},owned:[25],party:[25],credits:n,xp:{25:100}});
-            await Promise.all(tokens.map(async(_,i)=>{
+            async function batches(fn){
+              for(let i=0;i<clients;i+=20)await Promise.all(Array.from({length:Math.min(20,clients-i)},(_,j)=>fn(i+j)));
+            }
+            // Bound write bursts independently of the read concurrency test.
+            await batches(async i=>{
               assert.equal((await req(i,'adventure',{revision:0,snapshot:snap(i,10)})).revision,1);
               assert.equal((await req(i,'adventure',{revision:1,snapshot:snap(i,20)})).revision,2);
+            });
+            const readStart=samples.length;
+            await Promise.all(tokens.map(async(_,i)=>{
               for(let j=0;j<8;j++){
                 assert.equal((await req(i,'secure-wallet')).balances.balls,i+1);
                 assert.equal((await req(i,'adventure')).snapshot.credits,20);
                 assert.equal((await req(i,'adventure/history')).versions[0].revision,1);
               }
+            }));
+            const reads=samples.slice(readStart).sort((a,b)=>a-b);
+            assert.equal(reads.length,24*clients);
+            console.log('Concurrent read phase: '+clients+' clients; '+reads.length+' requests; p95='+reads[Math.ceil(.95*reads.length)-1].toFixed(2)+'ms');
+            await batches(async i=>{
               assert.equal((await req(i,'adventure/restore',{revision:2,targetRevision:1})).revision,3);
               assert.equal((await req(i,'adventure')).snapshot.credits,10);
               assert.equal((await req(i,'secure-wallet')).balances.balls,i+1);
-            }));
-            assert.equal(samples.length,290);
+            });
+            assert.equal(samples.length,29*clients);
             samples.sort((a,b)=>a-b);
             const pct=p=>samples[Math.ceil(p*samples.length)-1].toFixed(2);
-            console.log('HTTP synthetic: '+samples.length+' requests, 10 clients, 0 unexpected statuses; p50='+pct(.5)+'ms p95='+pct(.95)+'ms');
+            console.log('HTTP synthetic: '+samples.length+' requests, '+clients+' clients, 0 unexpected statuses; p50='+pct(.5)+'ms p95='+pct(.95)+'ms');
             console.log('Server process CPU and RSS sample:',execFileSync('ps',['-p',String(child.pid),'-o','%cpu=,rss='],{encoding:'utf8'}).trim());
             assert.ok(Number(pct(.95))<2000,'CI p95 exceeds 2s');
             const r=await db.query("SELECT count(*)::int AS n FROM arena_league.adventure WHERE revision=3");
-            assert.equal(r.rows[0].n,10);
+            assert.equal(r.rows[0].n,clients);
           }finally{
             if(child&&child.exitCode===null&&child.signalCode===null){const exited=new Promise(r=>child.once('exit',r));child.kill();await exited;}
             await db.end();
