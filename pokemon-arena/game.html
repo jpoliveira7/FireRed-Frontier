@@ -28,7 +28,7 @@ body:has(#trainerGate:not([hidden])) #account54 header{flex:none!important;paddi
 body:has(#trainerGate:not([hidden])) #account54 header small{display:none!important}
 body:has(#trainerGate:not([hidden])) #account54 h2{font-size:15px!important;margin:0!important;color:white!important}
 body:has(#trainerGate:not([hidden])) #account54 section{flex:1!important;min-height:0!important;overflow:auto!important;padding:0!important;overscroll-behavior:contain}
-body:has(#trainerGate:not([hidden])) #account54 form{display:grid!important;gap:4px!important}
+body:has(#trainerGate:not([hidden])) #account54 form:not([hidden]){display:grid!important;gap:4px!important}
 body:has(#trainerGate:not([hidden])) #account54 label{font-size:10px!important;line-height:1.1!important;color:#fff!important}
 body:has(#trainerGate:not([hidden])) #account54 input{font-size:16px!important;min-height:34px!important;padding:4px 6px!important;background:#f9fbe8!important;color:#073e5a!important;border-radius:8px!important;box-sizing:border-box!important;width:100%!important}
 body:has(#trainerGate:not([hidden])) #account54 button{min-height:34px!important;padding:4px 5px!important;font-size:12px!important;line-height:1.2!important;border-radius:9px!important;box-shadow:none!important}
@@ -8596,6 +8596,13 @@ html,body,#app{height:100%!important;min-height:0!important}
 #app #modal.rankPremium581 .rpRewardGrid{min-height:120px}
 }
 </style><style id="emailAccountStyle72103">
+@layer snorlax {
+ body:has(#trainerGate:not([hidden])) #account54 [hidden]{display:none!important}
+ body:has(#trainerGate:not([hidden])) #account54[open]:has(#emailSwitch54:not([hidden])),body:has(#trainerGate:not([hidden])) #account54[open]:has(#emailCredentials54:not([hidden])){top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;width:min(92vw,420px)!important;height:auto!important;max-height:88dvh!important;padding:14px!important;border:1px solid #7db8d862!important;border-radius:20px!important;background:linear-gradient(155deg,#1d4058,#091728 60%)!important;box-shadow:0 12px 50px #0008!important}
+ body:has(#trainerGate:not([hidden])) #account54[open]:has(#emailCredentials54:not([hidden]))::backdrop{background:#031226aa!important;backdrop-filter:blur(4px)!important}
+ body:has(#trainerGate:not([hidden])) #account54 #emailCredentials54 :is(input,button),body:has(#trainerGate:not([hidden])) #account54 #emailSwitch54 button{min-height:44px!important}
+}
+
 #account54 #emailSwitch54:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:6px 0}
 #account54 #emailModes54:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 #account54 #emailModes54 button,#account54 #emailSwitch54 button{font-size:12px;min-height:44px}
