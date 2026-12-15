@@ -1,0 +1,27 @@
+[Unit]
+Description=Arena private commercial control
+After=network.target
+
+[Service]
+Type=simple
+User=arena-commercial
+Group=arena-commercial
+WorkingDirectory=/opt/arena
+EnvironmentFile=/etc/arena-commercial/secrets.env
+Environment=ARENA_SQLITE_FILE=/var/lib/arena-commercial/policy.db
+ExecStart=/usr/bin/node /opt/arena/server/arena-commercial/launch-private.mjs
+Restart=on-failure
+RestartSec=5
+StateDirectory=arena-commercial
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
