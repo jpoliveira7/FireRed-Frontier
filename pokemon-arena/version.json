@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "72.10.2",
+  "version": "72.10.3",
   "game": "game.html",
-  "gameBlob": "4e28178806bad84be1388836ab7f3a31ad2d41c2",
-  "gameVersion": "72.10.2",
-  "edition": "Snorlax Menu & Resource Shop Preview"
+  "gameBlob": "ab3134bd83090666adaec0e14b1346009d4cca7b",
+  "gameVersion": "72.10.3",
+  "edition": "Account System"
 }
