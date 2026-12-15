@@ -15,8 +15,14 @@ test('verified email lifecycle preserves account identity and saves in isolated 
  const pass=(p,s)=>derive(p,s,64);
  try{
   await admin.query('DROP SCHEMA IF EXISTS arena_league CASCADE; CREATE SCHEMA arena_league; SET search_path TO arena_league,pg_catalog; CREATE TABLE users(id SERIAL PRIMARY KEY,name TEXT NOT NULL,salt TEXT NOT NULL,hash TEXT NOT NULL,coins INTEGER DEFAULT 100); CREATE UNIQUE INDEX users_name_ci ON users(lower(name)); CREATE TABLE sessions(token TEXT PRIMARY KEY,uid INTEGER REFERENCES users(id),expires BIGINT); CREATE TABLE recovery_codes(uid INTEGER PRIMARY KEY REFERENCES users(id),digest TEXT NOT NULL); CREATE TABLE adventure(uid INTEGER PRIMARY KEY REFERENCES users(id),revision INTEGER NOT NULL,snapshot TEXT NOT NULL)');
+  // Match production roles in the disposable CI database, not in production.
+  await admin.query("CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE arena_league_app NOLOGIN; GRANT USAGE ON SCHEMA arena_league TO arena_league_app; GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA arena_league TO arena_league_app; GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA arena_league TO arena_league_app");
   const migration=await readFile(new URL('./email-auth.sql',import.meta.url),'utf8');await admin.query(migration);await admin.query(migration);
+  const permissions=await admin.query("SELECT relname,relrowsecurity,has_table_privilege('anon',oid,'SELECT') AS anon_read,has_table_privilege('authenticated',oid,'SELECT') AS auth_read,has_table_privilege('arena_league_app',oid,'SELECT') AS app_read FROM pg_class WHERE relnamespace='arena_league'::regnamespace AND relname IN ('account_emails','email_challenges') ORDER BY relname");
+  assert.equal(permissions.rows.length,2);
+  for(const row of permissions.rows){assert.equal(row.relrowsecurity,true);assert.equal(row.anon_read,false);assert.equal(row.auth_read,false);assert.equal(row.app_read,true)}
   db=await connectDatabase();
+  await db.exec('SET ROLE arena_league_app');
   const delivered=[];
   const auth=async req=>(await db.prepare('SELECT uid FROM sessions WHERE token=? AND expires>?').get(digestCode(req.token||''),Date.now()))?.uid;
   const handler=createEmailHandler({db,serial:fn=>fn(),auth,limit:()=>true,clientIp:()=> 'test',body:async req=>req.body,send:(_,status,body)=>({status,body}),derive:pass,validPassword:p=>typeof p==='string'&&p.length>=10&&p.length<=128,token,issueRecovery:async uid=>{const code=randomBytes(24).toString('hex');await db.prepare('INSERT INTO recovery_codes VALUES (?,?) ON CONFLICT(uid) DO UPDATE SET digest=excluded.digest').run(uid,digestCode(code));return code},state:async uid=>({profile:await db.prepare('SELECT id,name,coins FROM users WHERE id=?').get(uid)}),integrated:req=>req.approved!==false,cookie:()=>{},dummySalt:token(),deliver:async(email,code,purpose)=>delivered.push({email,code,purpose})});
