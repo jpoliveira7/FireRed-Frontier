@@ -1,15 +1,14 @@
 # Story portrait sources
 
-Official artwork by Pokémon / Nintendo / Creatures / GAME FREAK; archived at Bulbagarden. No license grant is implied. Original campaign characters retain their in-game illustrations.
+Character artwork belongs to the Pokémon rights holders; no license grant is implied. Local copies are sourced from Trainer Cards Studio. Eight characters use Pokémon Masters EX artwork; Birch and Rowan use the original game sprites (lower resolution). Original campaign characters use the in-game SVG designs. Mew and Mewtwo retain the existing PokeAPI artwork.
 
-- oak: https://archives.bulbagarden.net/wiki/File:FireRed_LeafGreen_Professor_Oak.png
-- birch: https://archives.bulbagarden.net/wiki/File:Omega_Ruby_Alpha_Sapphire_Professor_Birch.png
-- rowan: https://archives.bulbagarden.net/wiki/File:Diamond_Pearl_Rowan.png
-- maxie: https://archives.bulbagarden.net/wiki/File:Omega_Ruby_Alpha_Sapphire_Maxie.png
-- archie: https://archives.bulbagarden.net/wiki/File:Omega_Ruby_Alpha_Sapphire_Archie.png
-- cyrus: https://archives.bulbagarden.net/wiki/File:Diamond_Pearl_Cyrus.png
-- maylene: https://archives.bulbagarden.net/wiki/File:Diamond_Pearl_Maylene.png
-- saturn: https://archives.bulbagarden.net/wiki/File:Diamond_Pearl_Saturn.png
-- cynthia: https://archives.bulbagarden.net/wiki/File:Diamond_Pearl_Cynthia.png
-- dawn: https://archives.bulbagarden.net/wiki/File:Diamond_Pearl_Dawn.png
-- Mew and Mewtwo: existing PokeAPI official-artwork source.
+- oak: https://github.com/jonbarrow/trainercards.studio/blob/main/public/images/trainers/masters/oak.png
+- birch: https://github.com/jonbarrow/trainercards.studio/blob/main/public/images/trainers/ruby_sapphire/birch.png
+- rowan: https://github.com/jonbarrow/trainercards.studio/blob/main/public/images/trainers/diamond_pearl/rowan.png
+- maxie: https://github.com/jonbarrow/trainercards.studio/blob/main/public/images/trainers/masters/maxie.png
+- archie: https://github.com/jonbarrow/trainercards.studio/blob/main/public/images/trainers/masters/archie.png
+- cyrus: https://github.com/jonbarrow/trainercards.studio/blob/main/public/images/trainers/masters/cyrus.png
+- maylene: https://github.com/jonbarrow/trainercards.studio/blob/main/public/images/trainers/masters/maylene.png
+- saturn: https://github.com/jonbarrow/trainercards.studio/blob/main/public/images/trainers/masters/saturn.png
+- cynthia: https://github.com/jonbarrow/trainercards.studio/blob/main/public/images/trainers/masters/cynthia.png
+- dawn: https://github.com/jonbarrow/trainercards.studio/blob/main/public/images/trainers/masters/dawn.png

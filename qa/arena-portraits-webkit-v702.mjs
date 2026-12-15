@@ -7,8 +7,10 @@ try{
  await page.goto('http://127.0.0.1:8765/story/index.html',{waitUntil:'domcontentloaded'});
  await page.locator('button[data-act="c:0"]').first().click();
  await page.locator('.officialSpeaker701').waitFor();
+ await page.route('https://**/*',route=>route.abort());
  const oak=page.locator('.officialSpeaker701 img');
- await oak.evaluate(img=>img.decode()).catch(()=>{});
+ await oak.evaluate(img=>img.decode());
+ await page.waitForFunction(()=>document.querySelector('.officialSpeaker701 img')?.classList.contains('ok'));
  assert.ok(await oak.evaluate(img=>img.complete&&img.naturalWidth>0),'Oak image failed');
  await page.locator('button[data-act="next"]').first().click();
  await page.locator('.original702 svg').waitFor();
@@ -21,7 +23,7 @@ try{
  const source=await (await import('node:fs/promises')).readFile('pokemon-arena/story/index.html','utf8');
  const paths=JSON.parse(source.match(/const portraitSources701=(\{[^;]+\});/)[1]);
  for(const name of names){
-  const result=await page.evaluate(async url=>{const img=new Image();img.referrerPolicy='no-referrer';img.src=url;try{await Promise.race([img.decode(),new Promise((_,r)=>setTimeout(()=>r(Error('timeout')),12000))]);return img.naturalWidth>0}catch{return false}},'https://archives.bulbagarden.net/media/upload/'+paths[name]);
+  const result=await page.evaluate(async url=>{const img=new Image();img.referrerPolicy='no-referrer';img.src=url;try{await Promise.race([img.decode(),new Promise((_,r)=>setTimeout(()=>r(Error('timeout')),12000))]);return img.naturalWidth>0}catch{return false}},'http://127.0.0.1:8765/story/portraits/'+paths[name]);
   assert.ok(result,'Canonical image failed: '+name);
  }
 }finally{await browser.close()}
