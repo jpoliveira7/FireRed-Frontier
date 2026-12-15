@@ -1,4 +1,21 @@
-export function precise34(a,p,e){
+export function precise34(a,p,e,spacing=null){
+ if(spacing){
+  if(!a||a.hit||a.phase!=='strike')return false;
+  if(a.kind==='melee'){
+   const reach=spacing.contact+.35, speed=spacing.enemySlow?6.6*.65:6.6;
+   const travel=Math.max(0,Math.hypot(e.x-p.x,e.z-p.z)-reach)/speed;
+   const impact=Math.max(0,a.launch-a.t,travel);
+   return Number.isFinite(impact)&&impact<=.17&&a.t+impact<=.92;
+  }
+  const q=a.projectile;if(!q||q.life<=0)return false;
+  const radius=spacing.playerRadius+.13,x=p.x-q.x,z=p.z-q.z,v2=q.vx*q.vx+q.vz*q.vz;
+  if(!Number.isFinite(radius)||radius<=0||!Number.isFinite(x+z+v2))return false;
+  if(x*x+z*z<=radius*radius)return true;
+  if(v2<=0)return false;
+  const t=(x*q.vx+z*q.vz)/v2,miss2=(x-t*q.vx)**2+(z-t*q.vz)**2;
+  if(t<0||miss2>radius*radius)return false;
+  return t-Math.sqrt(Math.max(0,(radius*radius-miss2)/v2))<=Math.min(q.life,.17);
+ }
  if(!a||a.hit||a.phase!=='strike')return false;
  if(a.kind==='melee'){
   const left=a.launch-a.t;
