@@ -254,6 +254,17 @@ jobs:
             const denied=await fetch(base+'/api/secure-wallet/summon',{method:'POST',headers:{origin:'https://invalid.example','content-type':'application/json',authorization:'Bearer '+tokens[0]},body:JSON.stringify(request)});
             assert.equal(denied.status,403);
             await denied.arrayBuffer();
+            const inventory=await req(0,'secure-wallet/inventory');
+            assert.equal(inventory.items.length,1);
+            assert.equal(inventory.items[0].quantity,1);
+            assert.equal(inventory.recent[0].requestId,request.requestId);
+            const receipt=await req(0,'secure-wallet/receipt',{requestId:request.requestId});
+            assert.deepEqual(receipt.items,draw.items);
+            assert.equal(receipt.balanceAfter,20);
+            const otherInventory=await req(1,'secure-wallet/inventory');
+            assert.deepEqual(otherInventory,{pity:0,items:[],recent:[]});
+            await req(1,'secure-wallet/receipt',{requestId:request.requestId},404);
+            await req(0,'secure-wallet/receipt',{requestId:'bad'},400);
             console.log('Protected summon HTTP smoke passed: authenticated draw, retry, balance, origin and ownership.');
 
           }finally{
