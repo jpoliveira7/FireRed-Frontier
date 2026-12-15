@@ -49,7 +49,7 @@ import {rivalStep,captureFrame} from './tactics-v2182.mjs?v=710000';
 import {createMind,observeMind,observeDefense,tacticalProfile,counterWindow,rivalChain} from './intelligent-combat-v252.mjs?v=710000';
 const staggers=new WeakMap();function staggerFor(mon){if(!staggers.has(mon))staggers.set(mon,createStagger());return staggers.get(mon)}
 const minds=new WeakMap();function mindFor(mon){if(!minds.has(mon))minds.set(mon,createMind());return minds.get(mon)}
-import {competitiveProfile,canEvade,rivalGuard} from './difficulty-v36.mjs?v=710000';
+import {competitiveProfile,canEvade,rivalGuard} from './difficulty-v36.mjs?v=714000';
 import {mul,norm,sub,cross,dot,view,proj,transform,createWorld} from './world-v14.mjs';
 import {createDirector,directCamera} from './camera-v36.mjs?v=620003';
 import {createPacer346,canBuffer346} from './fluid-v346.mjs?v=346000';

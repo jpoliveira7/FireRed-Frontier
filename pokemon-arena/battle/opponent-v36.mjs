@@ -3,7 +3,7 @@ import {dodgeProtection712,guardResult712,feintPlan712,feintStep712} from './def
 import {rivalAttackCost,spendRivalEnergy,stepRivalEnergy} from './combat-balance-v606.mjs?v=610000';
 import {perfectGuard} from './combos-v413.mjs?v=413000';
 import {aim36} from './vision36.mjs';
-import {rivalChoice,difficulty} from './difficulty-v36.mjs?v=710000';
+import {rivalChoice,difficulty} from './difficulty-v36.mjs?v=714000';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const WIND=1.30,STRIKE=1.02,LAUNCH=.23;
 export function advanceOpponent({player,enemy,enemyAttack,nextEnemy,elapsed,eHP,pHP,active,charge,dodge,guard,superCharge,hitStop,fx,enemyStun,playerStun,counterReady,timedDefense712=false,playerMaxHP=pHP,enemyDamage=18,enemySlow=false,balancePriority=false,rivalEnergy=null,lesson=false,profile=difficulty('normal'),spacing405={contact:1.05,idle:1.75,playerRadius:.49,enemyRadius:.38}},dt,{notice,cue,beep,damage,onOutcome=()=>{}}){
