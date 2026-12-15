@@ -6,7 +6,7 @@ export function isAttackTap722(ms,lesson=false){
 export function keyboardAction722(key,playing){
  if(!playing||typeof key!=='string')return null;
  const direction={ArrowUp:[0,-50],ArrowDown:[0,50],ArrowLeft:[-50,0],ArrowRight:[50,0]}[key];
- if(direction)return {kind:'move',direction};
+ if(Array.isArray(direction))return {kind:'move',direction};
  if(key===' ')return {kind:'attack',id:-1};
  if(/^[1-4]$/.test(key))return {kind:'attack',id:Number(key)-1};
  switch(key.toLowerCase()){
