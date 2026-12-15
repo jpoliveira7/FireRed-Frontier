@@ -6827,12 +6827,12 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
  <label hidden id="reset54">Código de recuperação<input name="code" autocomplete="off"></label>
  <div><button value="login">Entrar</button><button value="register">Criar conta</button></div>
  <button type="button" id="recover54">Recuperar acesso</button></form>
- <div id="connected54" hidden><button id="sync54">Sincronizar agora</button><button id="previous54" hidden>Versão anterior</button><button id="history73" type="button" hidden>Histórico na nuvem</button><button id="wallet73" type="button" hidden>Carteira protegida</button><button id="legacy54" hidden>Importar Liga anterior</button><button id="exit54">Terminar sessão</button></div>
+ <div id="connected54" hidden><button id="sync54">Sincronizar agora</button><button id="previous54" hidden>Versão anterior</button><button id="history73" type="button" hidden>Histórico na nuvem</button><button id="wallet73" type="button" hidden>Carteira protegida</button><button id="summon74" type="button" hidden>Invocações protegidas</button><button id="legacy54" hidden>Importar Liga anterior</button><button id="exit54">Terminar sessão</button></div>
  <p id="status54" role="status"></p><output id="code54"></output><div id="choices54"></div></section>`;
  document.body.append(dialog);
  const el=k=>dialog.querySelector('#'+k+'54'),form=el('credentials'),fields=form.elements,emailForm=el('emailCredentials'),emailFields=emailForm.elements;
  let emailAvailable=false,emailView=false,emailMode='login',emailLinked=false,emailSent=false;
-  let cloudHistory73=false,cloudWallet73=false;
+  let cloudHistory73=false,cloudWallet73=false,cloudSummon74=false;
  let session,timer,busy=false,pending=false,launch,reset=false,blocked=false;
  const local=()=>JSON.parse(localStorage.getItem(key)||'null');
  const ready=record().then(v=>{session=v}).catch(()=>{blocked=true});
@@ -6841,6 +6841,7 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
   el('legacy').hidden=!cloud56||!session?.revision||!!session.conflict||!!session.imported57;el('sync').hidden=!!session?.demo;el('previous').hidden=!cloud56||!(session?.revision>1);form.hidden=!!session||emailView;el('connected').hidden=!session;renderEmail54();
    dialog.querySelector('#history73').hidden=!cloudHistory73||!session?.revision||!!session.demo;
    dialog.querySelector('#wallet73').hidden=!cloudWallet73||!session||!!session.demo;
+   dialog.querySelector('#summon74').hidden=!cloudSummon74||!session||!!session.demo;
   el('identity').textContent=session?'Ligado · '+session.name:cloud56?'Uma conta para a aventura e a Liga. Se já jogaste na versão 56 com nuvem, entra com essa conta. Para trazer a Liga antiga, usa Importar antes do primeiro combate.':'Battle League · Beta. As contas e classificações da beta podem desaparecer. Usa uma palavra-passe exclusiva. A aventura fica neste dispositivo.';
   el('choices').replaceChildren();
  }
@@ -6886,14 +6887,14 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
   try{
    const response=await fetch(base+'/health',{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)});
    const info=await response.json();const available=!!(response.ok&&info.ok&&info.cloud&&!info.demo);
-    cloudHistory73=available&&info.adventureHistory===true;cloudWallet73=available&&info.secureWallet===true;
+    cloudHistory73=available&&info.adventureHistory===true;cloudWallet73=available&&info.secureWallet===true;cloudSummon74=cloudWallet73&&info.secureSummon===true;
     emailAvailable=available&&!!info.emailAuth;
    emailLinked=false;
    if(emailAvailable&&session){
     const reply=await request('email/status',{},session);
     emailLinked=reply.linked===true;
    }
-  }catch{emailAvailable=false;emailLinked=false;cloudHistory73=false;cloudWallet73=false}
+  }catch{emailAvailable=false;emailLinked=false;cloudHistory73=false;cloudWallet73=false;cloudSummon74=false}
   emailView=emailAvailable&&(!session||!emailLinked);
   setEmailMode54(session?'link':'login');draw();
  }
@@ -7006,6 +7007,58 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
   });
   choose('Cancelar',compare);
  });
+ // The protected collection is separate from local adventure saves and never imports local currency.
+ async function protectedSummon74(){
+  if(!cloudSummon74||!session||session.demo)return;
+  const current=session.token,account=session.name.toLowerCase(),pendingKey='arenaProtectedDraw74:'+id+':'+account;
+  const same=()=>session?.token===current&&profiles.read().active===id;
+  const check=()=>{if(!same())throw Error('A conta mudou.');};
+  const getPending=()=>{const raw=localStorage.getItem(pendingKey);if(!raw)return null;const p=JSON.parse(raw);if(!p||![150,151,384].includes(p.banner)||![1,10].includes(p.count)||!(/^[a-f0-9]{32}$/).test(p.requestId))throw Error('Pedido pendente inválido.');return p};
+  const validItems=items=>Array.isArray(items)&&items.every(v=>Number.isSafeInteger(v.id)&&v.id>0&&['R','SR','SSR','LR','LEGEND'].includes(v.rank)&&typeof v.shiny==='boolean');
+  const label=v=>(globalThis.ArenaRoster316?.byId(v.id)&&typeof byId==='function'?byId(v.id)?.n:null)||'Pokémon #'+v.id;
+  const appendText=(tag,value,parent=el('choices'))=>{const n=document.createElement(tag);n.textContent=value;parent.append(n);return n};
+  const showReceipt=r=>{
+   check();if(!validItems(r.items)||![1,10].includes(r.items.length))throw Error('Recibo inválido.');
+   el('choices').replaceChildren();status('Invocação confirmada pelo servidor. A coleção protegida foi guardada na conta.');
+   const panel=document.createElement('div');panel.className='cloudWallet73';
+   for(const v of r.items){const n=document.createElement('div');appendText('small',v.rank+(v.shiny?' · Shiny':''),n);appendText('strong',label(v),n);panel.append(n)}
+   el('choices').append(panel);choose('Ver coleção protegida',protectedSummon74);
+  };
+  async function submit(p){
+   check();
+   // Save the request identifier before any spend. A lost response is retried using the same identifier.
+   const old=getPending();if(old&&old.requestId!==p.requestId)throw Error('Recupera primeiro o pedido pendente.');
+   localStorage.setItem(pendingKey,JSON.stringify(p));
+   const r=await request('secure-wallet/summon',p);check();showReceipt(r);
+   if(getPending()?.requestId===p.requestId)localStorage.removeItem(pendingKey);
+  }
+  async function recover(p){
+   check();
+   try{const r=await request('secure-wallet/receipt',{requestId:p.requestId});check();showReceipt(r);if(getPending()?.requestId===p.requestId)localStorage.removeItem(pendingKey)}
+   catch(e){if(e.status!==404)throw e;check();el('choices').replaceChildren();status('O pedido ainda não tem recibo. Podes repetir o mesmo pedido sem duplicar o desconto.');choose('Repetir pedido · '+p.count*20+' PB',()=>submit(p));choose('Voltar à conta',compare)}
+  }
+  const pending=getPending();
+  if(pending){el('choices').replaceChildren();status('Existe uma invocação pendente. Consulta o recibo antes de iniciar outra.');choose('Recuperar invocação',()=>recover(pending));choose('Voltar à conta',compare);return}
+  const [wallet,inventory]=await Promise.all([request('secure-wallet'),request('secure-wallet/inventory')]);check();
+  const balls=wallet.balances?.balls;
+  if(!Number.isSafeInteger(balls)||balls<0||!validItems(inventory.items)||!Number.isSafeInteger(inventory.pity)||inventory.pity<0||inventory.pity>99||!Array.isArray(inventory.recent))throw Error('Inventário indisponível.');
+  el('choices').replaceChildren();status('Pokébolas protegidas: '+balls+' · Garantia LEGEND: '+inventory.pity+'/100. Separadas dos recursos locais.');
+  for(const [banner,name] of [[150,'Mewtwo'],[151,'Mew'],[384,'Rayquaza']]){
+   for(const count of [1,10])if(balls>=count*20)choose(name+' · '+count+'× · '+count*20+' PB',async()=>{
+    check();el('choices').replaceChildren();status('Confirmas '+count+' invocação(ões) de '+name+' por '+count*20+' Pokébolas protegidas?');
+    choose('Confirmar invocação',()=>submit({requestId:crypto.randomUUID().replaceAll('-',''),banner,count}));choose('Cancelar',protectedSummon74);
+   });
+  }
+  appendText('h3','Coleção protegida');
+  const panel=document.createElement('div');panel.className='cloudWallet73';
+  for(const v of inventory.items){if(!Number.isSafeInteger(v.quantity)||v.quantity<1)throw Error('Inventário inválido.');const n=document.createElement('div');appendText('small',v.rank+(v.shiny?' · Shiny':''),n);appendText('strong',label(v)+' ×'+v.quantity,n);panel.append(n)}
+  if(!inventory.items.length)appendText('p','Ainda não existem Pokémon protegidos.');
+  el('choices').append(panel);
+  if(inventory.recent.length)appendText('h3','Últimas invocações');
+  for(const v of inventory.recent.slice(0,10)){if(!(/^[a-f0-9]{32}$/).test(v.requestId)||!Number.isSafeInteger(v.created))continue;choose('Recibo · '+new Date(v.created).toLocaleString('pt-PT'),async()=>{const r=await request('secure-wallet/receipt',{requestId:v.requestId});showReceipt(r)})}
+  choose('Voltar à conta',compare);
+ }
+ dialog.querySelector('#summon74').onclick=()=>run(protectedSummon74);
  dialog.querySelector('#wallet73').onclick=()=>run(async()=>{
    if(!cloudWallet73||!session||session.demo)return;
    const current=session.token,r=await request('secure-wallet');
