@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "72.10.5",
+  "version": "73.0.0",
   "game": "game.html",
-  "gameBlob": "67f89f5960b58a9631a7295742e847751eaf8901",
-  "gameVersion": "72.10.5",
-  "edition": "Classic Summoning"
+  "gameBlob": "4c004297677838eeeba9d74bdf1357bb2ca94ffa",
+  "gameVersion": "73.0.0",
+  "edition": "Security & Cloud"
 }
