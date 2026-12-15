@@ -56,6 +56,17 @@ test('history and restoration on disposable PostgreSQL',async()=>{
   assert.equal((await request(null,'/api/adventure/history','GET')).status,401);
   assert.equal((await request(1,'/api/adventure/history','GET',null,{limit:()=>false})).status,429);
   assert.equal((await request(1,'/api/adventure/restore','POST',{revision:19,targetRevision:18,uid:2})).status,400);
+  // Exercise repeated saves across isolated synthetic accounts and enforce storage bounds.
+  await admin.query("INSERT INTO arena_league.users SELECT generate_series(3,27)");
+  const started=performance.now();
+  for(let uid=3;uid<=27;uid++)for(let rev=0;rev<14;rev++){
+   assert.equal((await save(uid,rev,rev)).status,200);
+  }
+  const elapsed=performance.now()-started;
+  const summary=await db.prepare("SELECT COUNT(*) AS n,MAX(nrev) AS max_revisions FROM (SELECT uid,COUNT(*) AS nrev FROM adventure_history WHERE uid>=3 GROUP BY uid) grouped").get();
+  assert.equal(summary.n,25);assert.equal(summary.max_revisions,10);
+  assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM adventure_history WHERE uid>=3").get()).n,250);
+  console.log('Synthetic history workload: 350 sequential saves in '+Math.round(elapsed)+'ms (isolated CI, not production capacity)');
   // Failure while archiving must roll back the new adventure revision.
   await admin.query("REVOKE INSERT ON arena_league.adventure_history FROM arena_league_app");
   await assert.rejects(save(1,19,777),/permission denied/);
