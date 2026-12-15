@@ -1,7 +1,7 @@
 import {walletBalances} from './secure-economy.mjs';
 import {claimVerifiedRankedWin} from './secure-rewards.mjs';
-import {summonWithEarnedBalls} from './secure-summon.mjs';
-const paths=new Set(['/api/secure-wallet','/api/secure-wallet/claim-ranked','/api/secure-wallet/summon']);
+import {summonWithEarnedBalls,secureSummonInventory,secureSummonReceipt} from './secure-summon.mjs';
+const paths=new Set(['/api/secure-wallet','/api/secure-wallet/claim-ranked','/api/secure-wallet/summon','/api/secure-wallet/inventory','/api/secure-wallet/receipt']);
 export const isSecureWalletRoute=route=>paths.has(route);
 export function secureWalletCutoff(env=process.env,now=Date.now()){
  if(env.ARENA_SECURE_WALLET_ENABLED!=='1'||typeof env.ARENA_SECURE_WALLET_SINCE!=='string'||!/^\d{13}$/.test(env.ARENA_SECURE_WALLET_SINCE))return null;
@@ -21,6 +21,17 @@ export async function secureWalletHttp({db,uid,method,route,body,approved,demo,l
  if(!Number.isSafeInteger(uid)||uid<1)return reply(401,{error:'Inicia sessão'});
  if(!limit('secure-wallet:'+uid,20))return reply(429,{error:'Tenta mais tarde'});
  if(route==='/api/secure-wallet'&&method==='GET')return reply(200,{balances:await walletBalances(db,uid)});
+ if(route==='/api/secure-wallet/inventory'||route==='/api/secure-wallet/receipt'){
+  if(!secureSummonEnabled(env,now))return reply(503,{error:'Invocações protegidas indisponíveis'});
+  if(route.endsWith('/inventory')){
+   if(method!=='GET')return reply(405,{error:'Método inválido'});
+   return reply(200,await secureSummonInventory(db,uid));
+  }
+  if(method!=='POST')return reply(405,{error:'Método inválido'});
+  if(!body||Object.keys(body).length!==1||typeof body.requestId!=='string'||!/^[a-f0-9]{32}$/.test(body.requestId))return reply(400,{error:'Pedido inválido'});
+  const receipt=await secureSummonReceipt(db,uid,body.requestId);
+  return receipt?reply(200,receipt):reply(404,{error:'Invocação não encontrada'});
+ }
  if(route==='/api/secure-wallet/summon'){
   if(!secureSummonEnabled(env,now))return reply(503,{error:'Invocações protegidas indisponíveis'});
   if(method!=='POST')return reply(405,{error:'Método inválido'});
