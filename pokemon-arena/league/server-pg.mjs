@@ -1,5 +1,5 @@
 import {isAdventureHistoryRoute,adventureHistoryHttp,saveWithHistory} from './adventure-history.mjs';
-import {createIngressGuard,saveIntegritySignals} from './security-guard.mjs';
+import {createIngressGuard,createBodyGate,saveIntegritySignals} from './security-guard.mjs';
 import {isSecureWalletRoute,secureWalletHttp} from './secure-wallet-http.mjs';
 import {createEmailHandler,emailConfigured} from './email-auth.mjs';
 import {readBeta,importBeta,legacyHistory} from './legacy57.mjs';
@@ -30,6 +30,7 @@ const db=await connectDatabase(()=>{
 let tail=Promise.resolve(),pending=0;function serial(fn){if(pending>=256)return Promise.reject(Error('Servidor ocupado'));pending++;const job=tail.then(fn);tail=job.catch(()=>{});return job.finally(()=>pending--)}function serialEvent(fn,onError=()=>{}){void serial(fn).catch(onError)}function loop(fn,ms){let queued=false;const timer=setInterval(()=>{if(queued)return;queued=true;void serial(fn).catch(e=>console.error('League loop',e.code||'unknown')).finally(()=>queued=false)},ms);timer.unref();return timer}
 const requestBodies=new WeakMap();
 const ingressGuard=createIngressGuard();
+const bodyGate=createBodyGate(64);
 await db.exec('BEGIN');try{await db.exec('INSERT INTO interruptions SELECT id,a,b,(EXTRACT(EPOCH FROM clock_timestamp())*1000)::bigint FROM match_journal ON CONFLICT DO NOTHING');await db.exec('DELETE FROM match_journal');await db.exec('COMMIT')}catch(e){await db.exec('ROLLBACK');throw e}
 const now=()=>Date.now(),season=()=>new Date().toISOString().slice(0,7),hash=x=>createHash('sha256').update(x).digest('hex'),token=()=>randomBytes(32).toString('hex'),pass=(p,s)=>promisify(scrypt)(p,s,64);
 const dummySalt=token();let authJobs=0;async function derive(p,s){if(authJobs>=4)throw Error('Servidor ocupado');authJobs++;try{return await pass(p,s)}finally{authJobs--}}
@@ -120,7 +121,9 @@ async function migrate57(req,res){
 const emailAuth=createEmailHandler({db,serial,auth,limit,clientIp,body,send,derive,validPassword,token,issueRecovery,state,integrated,cookie,dummySalt});
 httpServer.removeListener('request',standby);httpServer.on('request',async(req,res)=>{try{const route=new URL(req.url,'http://localhost').pathname;if(arenaCors(req,res,route))return;if(req.method==='POST'&&route.startsWith('/api/')){
  if(!ingressGuard.allow('post:'+clientIp(req),900))return send(res,429,{error:'Limite de pedidos'});
- requestBodies.set(req,await body(req));
+ const release=bodyGate.acquire();
+ if(!release){res.setHeader('Connection','close');return send(res,503,{error:'Servidor ocupado. Tenta novamente.'})}
+ try{requestBodies.set(req,await body(req))}finally{release()}
 }if(route==='/api/legacy57')return await migrate57(req,res);if(emailAuth.paths.has(route)){if(demo)return send(res,503,{error:'Email indisponível na demonstração'});return await emailAuth.handle(req,res,route)}if(route.startsWith('/api/')||route==='/health')await serial(()=>handle(req,res));else await handle(req,res)}catch{if(!res.headersSent)send(res,503,{error:'Pedido indisponível'});else res.end()}});
 httpServer.maxHeadersCount=60;httpServer.keepAliveTimeout=5000;httpServer.requestTimeout=10000;httpServer.headersTimeout=8000;if(!httpServer.listening)httpServer.listen(port,'0.0.0.0');console.log('League database ready');
 
