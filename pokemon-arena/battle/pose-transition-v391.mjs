@@ -13,8 +13,8 @@ export function createPoseBlend391(bones){
 }
 export function blendPose391(s,key,mode,dt,m,body){
  const step=Math.max(0,Math.min(.1,Number.isFinite(dt)?dt:0));
- const phase=Number.isFinite(m.ap)?m.ap:0,attacking=['rush','attack','wind','strike'].includes(mode);
- const reset=m.reset||s.key===null,wrap=attacking&&s.phase>.68&&phase<.18;
+ const reaction=mode==='hit',phase=reaction?(Number.isFinite(m.hitProgress)?m.hitProgress:0):(Number.isFinite(m.ap)?m.ap:0),attacking=['rush','attack','wind','strike'].includes(mode);
+ const reset=m.reset||s.key===null,wrap=attacking&&s.phase>.68&&phase<.18||reaction&&s.key===key&&s.phase>.20&&phase<s.phase-.18;
  if(reset){s.age=s.duration=0;s.fromBody=null}
  else if(s.key!==key||wrap){
   for(const x of s.slots){x.fromQ.copy(x.lastQ);x.fromP.copy(x.lastP);x.fromS.copy(x.lastS)}
