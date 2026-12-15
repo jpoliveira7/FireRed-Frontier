@@ -194,7 +194,7 @@ function speakerArt70(who,text){
  const asset=portraitSources701[key];
  if(!asset)return fallback;
  const url='https://archives.bulbagarden.net/media/upload/'+asset;
- return '<div class="speakerArt70 officialSpeaker701 '+(/^(birch|maylene)$/.test(key)?'wide701':'tall701')+'" aria-hidden="true">'+fallback.replace('class="speakerArt70"','class="speakerFallback701"')+'<img alt="" decoding="async" referrerpolicy="no-referrer" src="'+url+'"></div>';
+ return '<div class="speakerArt70 officialSpeaker701 '+(/^(birch|maylene)$/.test(key)?'wide701':'tall701')+'" aria-hidden="true">'+fallback.replace('class="speakerArt70 original702"','class="speakerFallback701"')+'<img alt="" decoding="async" referrerpolicy="no-referrer" src="'+url+'"></div>';
 }
 // Distinct, offline vector character designs: face, silhouette, hairstyle, costume and role accessory.
 const cast702={
