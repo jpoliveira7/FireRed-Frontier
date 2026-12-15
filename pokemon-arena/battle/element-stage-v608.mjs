@@ -1,4 +1,4 @@
-import {projectilePieces62,shotList62} from './projectile-v62.mjs?v=620002';
+import {projectilePieces62,shotList62} from './projectile-v62.mjs?v=723000';
 import {createImpactMesh,forceScale} from './impact-v6084.mjs';
 import {createTrails} from './ribbons-v6082.mjs';
 import * as T from 'three';
