@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import pg from 'pg';
 import {connectDatabase} from './postgres.mjs';
 import {walletBalances,applyWalletEvent} from './secure-economy.mjs';
+import {claimVerifiedRankedWin,SECURE_RANKED_WIN_BALLS} from './secure-rewards.mjs';
 test('server-owned wallet ledger on disposable PostgreSQL',async()=>{
  const url=new URL(process.env.DATABASE_URL||'');
  assert.equal(process.env.NODE_ENV,'test');
@@ -38,5 +39,27 @@ test('server-owned wallet ledger on disposable PostgreSQL',async()=>{
   await assert.rejects(db.exec("UPDATE secure_wallet_ledger SET delta=1"),/permission denied/);
   await assert.rejects(db.exec("DELETE FROM secure_wallet_ledger"),/permission denied/);
   assert.equal((await admin.query('SELECT snapshot FROM arena_league.adventure WHERE uid=1')).rows[0].snapshot,'{"credits":999999999,"crystals":999999999}');
+  // Trusted match records mimic the existing League schema. No client victory report is accepted.
+  await admin.query("CREATE TABLE arena_league.results(id TEXT PRIMARY KEY,season TEXT,a INTEGER,b INTEGER,finished BIGINT,ranked INTEGER,winner INTEGER,eligible INTEGER); CREATE TABLE arena_league.reward_log(match_id TEXT,uid INTEGER,coins INTEGER,detail TEXT,PRIMARY KEY(match_id,uid)); GRANT SELECT ON arena_league.results,arena_league.reward_log TO arena_league_app");
+  const cutoff=1700000000000;
+  async function match(ch,{ranked=1,eligible=1,winner=0,finished=cutoff,logged=true}={}){
+   const id=ch.repeat(64);
+   await admin.query("INSERT INTO arena_league.results VALUES ($1,'2026-12',1,2,$2,$3,$4,$5)",[id,finished,ranked,winner,eligible]);
+   if(logged)await admin.query("INSERT INTO arena_league.reward_log VALUES ($1,1,100,'{}'),($1,2,0,'{}')",[id]);
+   return id;
+  }
+  const win=await match('a');
+  const second=await match('b',{winner:1});
+  const rejected=[await match('c',{ranked:0}),await match('d',{eligible:0}),await match('e',{winner:-1}),await match('f',{logged:false}),await match('1',{finished:cutoff-1}),'2'.repeat(64),'not-a-match'];
+  for(const id of rejected)assert.deepEqual(await claimVerifiedRankedWin(db,1,id,cutoff),{eligible:false});
+  assert.deepEqual(await claimVerifiedRankedWin(db,2,win,cutoff),{eligible:false});
+  assert.deepEqual(await claimVerifiedRankedWin(db,999,win,cutoff),{eligible:false});
+  await assert.rejects(claimVerifiedRankedWin(db,1,win,0),/activation date required/);
+  assert.deepEqual(await claimVerifiedRankedWin(db,1,win,cutoff),{eligible:true,applied:true,balanceAfter:SECURE_RANKED_WIN_BALLS});
+  assert.deepEqual(await claimVerifiedRankedWin(db,1,win,cutoff),{eligible:true,applied:false,balanceAfter:SECURE_RANKED_WIN_BALLS});
+  assert.deepEqual(await claimVerifiedRankedWin(db,2,second,cutoff),{eligible:true,applied:true,balanceAfter:SECURE_RANKED_WIN_BALLS});
+  assert.equal((await walletBalances(db,1)).balls,SECURE_RANKED_WIN_BALLS);
+  assert.equal((await walletBalances(db,2)).balls,SECURE_RANKED_WIN_BALLS);
+  assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM secure_wallet_ledger WHERE source='reward'").get()).n,2);
  }finally{if(db)await db.close();await admin.end()}
 });
