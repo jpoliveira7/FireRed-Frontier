@@ -44,3 +44,38 @@ test('rival still inflicts damage when contact occurs before expiry',()=>{
  const {result,outcomes}=rival(.3);
  assert.ok(result.pHP<100);assert.deepEqual(outcomes,['hit']);
 });
+
+import {chargeDelay722,isAttackTap722,keyboardAction722} from '../pokemon-arena/battle/input-v722.mjs';
+import {rivalStep} from '../pokemon-arena/battle/tactics-v2182.mjs';
+test('tap and charge share the same threshold with no dead zone',()=>{
+ assert.equal(chargeDelay722(false),400);assert.equal(chargeDelay722(true),250);
+ for(const ms of [0,249,250,251,350,400])assert.equal(isAttackTap722(ms),true);
+ assert.equal(isAttackTap722(401),false);assert.equal(isAttackTap722(251,true),false);
+ for(const ms of [NaN,Infinity,-1])assert.equal(isAttackTap722(ms),false);
+});
+test('keyboard commands use action-specific routing only during play',()=>{
+ assert.deepEqual(keyboardAction722('u',true),{kind:'super'});
+ assert.deepEqual(keyboardAction722('U',true),{kind:'super'});
+ assert.deepEqual(keyboardAction722('g',true),{kind:'guard'});
+ assert.deepEqual(keyboardAction722('d',true),{kind:'dodge'});
+ assert.deepEqual(keyboardAction722('ArrowUp',true),{kind:'move',direction:[0,-50]});
+ assert.deepEqual(keyboardAction722('4',true),{kind:'attack',id:3});
+ for(const key of ['u','ArrowUp',' '])assert.equal(keyboardAction722(key,false),null);
+ for(const key of ['constructor','toString','Tab','5',null])assert.equal(keyboardAction722(key,true),null);
+});
+const tactical722={label:'Desafio',range:3,move:1.88,flow71:true,evadeChance:1,evadeCD:2.8};
+test('AI cannot start another dodge or spend a second dodge cost mid-evasion',()=>{
+ const old={x:1.5,z:0,left:.5};
+ const enemy={x:0,z:0,evade:old,evadeAfter:0};
+ const active={kind:'shot',t:.3,dur:1};
+ assert.equal(rivalStep(enemy,{x:0,z:4},active,.02,5,tactical722,{random:()=>0}),false);
+ assert.equal(enemy.evade,old);assert.ok(enemy.x>0);assert.ok(old.left<.5);
+ assert.equal(enemy.seenAttack,undefined);
+});
+test('paralysis reduces rival ordinary movement by 35 percent',()=>{
+ const p={x:0,z:5},a={x:0,z:0},b={x:0,z:0};
+ rivalStep(a,p,null,.05,1,tactical722);
+ rivalStep(b,p,null,.05,1,tactical722,{slow:true});
+ assert.ok(Math.hypot(a.x,a.z)>0);
+ assert.ok(Math.abs(Math.hypot(b.x,b.z)/Math.hypot(a.x,a.z)-.65)<1e-9);
+});
