@@ -35,3 +35,21 @@ export async function summonWithEarnedBalls(db,uid,request){
   await db.exec('COMMIT');return result;
  }catch(e){await db.exec('ROLLBACK');throw e}
 }
+
+function requireAccount(uid){
+ if(!Number.isSafeInteger(uid)||uid<1)throw Error('Invalid account');
+}
+export async function secureSummonInventory(db,uid){
+ requireAccount(uid);
+ const state=await db.prepare('SELECT pity FROM secure_summon_state WHERE uid=?').get(uid);
+ const items=await db.prepare('SELECT species AS id,rank,shiny,COUNT(*) AS quantity FROM secure_summon_specimens WHERE uid=? GROUP BY species,rank,shiny ORDER BY species,rank,shiny LIMIT 1000').all(uid);
+ const recent=await db.prepare('SELECT request_id AS "requestId",banner,quantity,cost,created FROM secure_summon_receipts WHERE uid=? ORDER BY created DESC,request_id DESC LIMIT 10').all(uid);
+ return {pity:state?.pity??0,items,recent};
+}
+export async function secureSummonReceipt(db,uid,requestId){
+ requireAccount(uid);
+ if(typeof requestId!=='string'||!/^[a-f0-9]{32}$/.test(requestId))throw Error('Invalid summon request');
+ const row=await db.prepare('SELECT banner,quantity,cost,balance_after,pity,rules_version,created FROM secure_summon_receipts WHERE uid=? AND request_id=?').get(uid,requestId);
+ if(!row)return null;
+ return {requestId,banner:row.banner,created:row.created,...await resultFor(db,uid,requestId,row,false)};
+}
