@@ -15,6 +15,12 @@ CREATE TABLE IF NOT EXISTS arena_league.email_challenges (
  CHECK((purpose='register' AND uid IS NULL) OR (purpose<>'register' AND uid IS NOT NULL))
 );
 CREATE INDEX IF NOT EXISTS email_challenges_expiry ON arena_league.email_challenges(expires);
+ALTER TABLE arena_league.account_emails ENABLE ROW LEVEL SECURITY;
+ALTER TABLE arena_league.email_challenges ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON arena_league.account_emails, arena_league.email_challenges FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON arena_league.account_emails, arena_league.email_challenges TO arena_league_app;
+DROP POLICY IF EXISTS server_access ON arena_league.account_emails;
+DROP POLICY IF EXISTS server_access ON arena_league.email_challenges;
+CREATE POLICY server_access ON arena_league.account_emails FOR ALL TO arena_league_app USING (true) WITH CHECK (true);
+CREATE POLICY server_access ON arena_league.email_challenges FOR ALL TO arena_league_app USING (true) WITH CHECK (true);
 COMMIT;
--- Grant SELECT, INSERT, UPDATE, DELETE on these two tables to the existing
--- restricted application database role, if not already granted.
