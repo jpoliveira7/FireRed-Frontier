@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [pokemon-arena-legends]
   push:
-    branches: [dev/arena-72104-cinematic-summoning]
+    branches: [dev/arena-72104-cinematic-summoning, pokemon-arena-legends]
 permissions:
   contents: read
 jobs:

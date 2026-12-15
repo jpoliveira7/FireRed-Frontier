@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "72.10.4",
+  "version": "72.10.5",
   "game": "game.html",
-  "gameBlob": "dd4ebcb9cadff7c21c7fd02b9050faa56cda2217",
-  "gameVersion": "72.10.4",
-  "edition": "Cinematic Summoning"
+  "gameBlob": "67f89f5960b58a9631a7295742e847751eaf8901",
+  "gameVersion": "72.10.5",
+  "edition": "Classic Summoning"
 }
