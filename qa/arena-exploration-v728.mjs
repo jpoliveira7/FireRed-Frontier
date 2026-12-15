@@ -9,7 +9,7 @@ const browser=await webkit.launch();
 try{
  for(const [w,h] of [[393,852],[375,667],[852,393]]){
   const c=await browser.newContext({viewport:{width:w,height:h},hasTouch:true,serviceWorkers:'block',reducedMotion:'reduce'});
-  const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  const p=await c.newPage(),errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error('Story page error:',e.stack||e.message)});p.on('requestfailed',r=>{if(r.resourceType()==='script')console.error('Script request failed:',r.url(),r.failure()?.errorText)});
   await c.route('**/*',async r=>{const u=new URL(r.request().url());if(r.request().resourceType()==='image'&&u.origin!==origin)return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"/>'});if(u.origin!==origin)return r.abort();try{const file=resolve(root,'.'+decodeURIComponent(u.pathname));assert.ok(file.startsWith(root+'/'));return await r.fulfill({contentType:types[extname(file)]||'application/octet-stream',body:await readFile(file)})}catch{return r.fulfill({status:404,body:'Not found'})}});
   const seed={next:43,stars:{0:3,42:2}};
   await p.addInitScript(s=>localStorage.setItem('arena.story460.dev.v1',JSON.stringify(s)),seed);
