@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createIngressGuard,saveIntegritySignals} from './security-guard.mjs';
+import {createIngressGuard,createBodyGate,saveIntegritySignals} from './security-guard.mjs';
 test('rate limiter isolates keys and bounds memory even under rotating identities',()=>{
  let now=1000;
  const g=createIngressGuard({windowMs:100,maxKeys:2,clock:()=>now});
@@ -20,4 +20,16 @@ test('integrity signals detect suspicious structures without judging offline pro
  assert.deepEqual(saveIntegritySignals({balls:'10'}),['resource_out_of_bounds:balls']);
  assert.deepEqual(saveIntegritySignals(null),['invalid_snapshot']);
  assert.equal(suspect.balls,-1);
+});
+
+test('concurrent ingress gate is bounded and recovers after failures',async()=>{
+ const gate=createBodyGate(64);
+ const slots=Array.from({length:64},()=>gate.acquire());
+ assert.equal(gate.active(),64);assert.ok(slots.every(Boolean));assert.equal(gate.acquire(),null);
+ slots[0]();slots[0]();assert.equal(gate.active(),63);
+ const next=gate.acquire();assert.ok(next);next();
+ for(const release of slots)release();
+ assert.equal(gate.active(),0);assert.equal(gate.peak(),64);
+ for(let i=0;i<10000;i++){const release=gate.acquire();assert.ok(release);try{if(i%2===0)throw Error('test')}catch{}finally{release()}}
+ assert.equal(gate.active(),0);
 });
