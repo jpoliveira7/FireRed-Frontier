@@ -79,3 +79,14 @@ test('paralysis reduces rival ordinary movement by 35 percent',()=>{
  assert.ok(Math.hypot(a.x,a.z)>0);
  assert.ok(Math.abs(Math.hypot(b.x,b.z)/Math.hypot(a.x,a.z)-.65)<1e-9);
 });
+
+import {earlyAim722} from '../pokemon-arena/battle/rules-v31.mjs';
+test('ordinary target tracking is limited to the first fifth of ranged preparation',()=>{
+ const target={x:1.5,z:2},a={kind:'shot',t:.16,dur:1};
+ assert.deepEqual(earlyAim722(a,target),[1.5,2]);
+ assert.deepEqual(earlyAim722({...a,kind:'bolt',t:.20},target),[1.5,2]);
+ for(const attack of [{...a,t:.201},{...a,launched:true},{...a,hit:true},{...a,kind:'super'},{...a,kind:'rush'},{...a,dur:0}])assert.equal(earlyAim722(attack,target),null);
+ assert.equal(earlyAim722(a,target,{evading:true}),null);
+ assert.equal(earlyAim722(a,target,{lesson:true}),null);
+ assert.equal(earlyAim722(a,{x:NaN,z:0}),null);
+});
