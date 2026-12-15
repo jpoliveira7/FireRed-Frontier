@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="72.10.2"><style id="partyDrag5802">#app #modal.party371 .partyDragging5802{opacity:.42!important;transform:scale(.97)!important}#app #modal.party371 .partyDrop5802{outline:2px solid #9ff0e2!important;outline-offset:-3px!important;box-shadow:0 0 16px #84ebd870!important}#app #modal.party371 .partyIdentity371{ -webkit-user-drag:none; -webkit-touch-callout:none } .partyGhost5802{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:flex!important;align-items:center!important;gap:8px;padding:8px 12px;border:1px solid #a2f5e5;border-radius:14px;background:#142b40ee;color:#f5fff9;box-shadow:0 12px 30px #0009;transform:translate(-50%,-55%) rotate(-3deg);font:700 14px system-ui;max-width:180px}.partyGhost5802 img{width:48px;height:48px;object-fit:contain;pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer snorlax,menu726,ui54,mode481,fixed48,lobby420,aurora;
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="72.10.3"><style id="partyDrag5802">#app #modal.party371 .partyDragging5802{opacity:.42!important;transform:scale(.97)!important}#app #modal.party371 .partyDrop5802{outline:2px solid #9ff0e2!important;outline-offset:-3px!important;box-shadow:0 0 16px #84ebd870!important}#app #modal.party371 .partyIdentity371{ -webkit-user-drag:none; -webkit-touch-callout:none } .partyGhost5802{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:flex!important;align-items:center!important;gap:8px;padding:8px 12px;border:1px solid #a2f5e5;border-radius:14px;background:#142b40ee;color:#f5fff9;box-shadow:0 12px 30px #0009;transform:translate(-50%,-55%) rotate(-3deg);font:700 14px system-ui;max-width:180px}.partyGhost5802 img{width:48px;height:48px;object-fit:contain;pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer snorlax,menu726,ui54,mode481,fixed48,lobby420,aurora;
 @layer snorlax {
 #trainerGate:not([hidden]){display:block!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#fafbe8 url('./snorlax-menu.webp') center / min(100vw,46dvh) 100% no-repeat!important;padding:0!important;color:#fff!important;isolation:isolate}
 #trainerGate[hidden],#trainerGate [hidden]{display:none!important}
@@ -6810,6 +6810,18 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
  const dialog=document.createElement('dialog');dialog.id='account54';
  dialog.innerHTML=`<header><div><small>ARENA LEGENDS / 57</small><h2>Conta de treinador</h2></div><button aria-label="Fechar" id="dismiss54">×</button></header>
  <section><p id="identity54"></p>
+ <div id="emailSwitch54" hidden><button type="button" id="emailMode54">Iniciar sessão com email</button><button type="button" id="legacyMode54">Conta por identificador</button></div>
+ <form id="emailCredentials54" hidden>
+ <p id="emailIntro54">Inicia sessão com o teu email ou cria uma conta verificada.</p>
+ <div id="emailModes54"><button type="button" data-email-mode="login">Entrar</button><button type="button" data-email-mode="register">Criar conta</button><button type="button" data-email-mode="reset">Recuperar acesso</button></div>
+ <label>Email<input name="email" type="email" maxlength="254" autocomplete="email" placeholder="nome@exemplo.pt" required></label>
+ <label id="emailNameLabel54" hidden>Identificador do treinador<input name="name" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}"></label>
+ <label id="emailOldLabel54" hidden>Palavra-passe atual<input name="oldPassword" type="password" maxlength="128" autocomplete="current-password"></label>
+ <label id="emailCodeLabel54" hidden>Código recebido por email<input name="code" autocomplete="one-time-code" spellcheck="false" maxlength="64"></label>
+ <label id="emailPasswordLabel54">Palavra-passe<input name="password" type="password" minlength="10" maxlength="128" autocomplete="current-password"></label>
+ <button type="button" id="emailSend54" hidden>Enviar código por email</button>
+ <button type="submit" id="emailSubmit54" value="login">Entrar</button>
+ </form>
  <form id="credentials54"><label>Identificador da conta<input name="name" autocomplete="username" required title="Usa 3 a 20 letras sem acentos, números ou _" pattern="[A-Za-z0-9_]{3,20}" placeholder="3 a 20 letras, números ou _"></label>
  <label>Palavra-passe<input name="password" type="password" minlength="10" required autocomplete="current-password" placeholder="Mínimo de 10 caracteres"></label>
  <label hidden id="reset54">Código de recuperação<input name="code" autocomplete="off"></label>
@@ -6818,13 +6830,14 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
  <div id="connected54" hidden><button id="sync54">Sincronizar agora</button><button id="previous54" hidden>Versão anterior</button><button id="legacy54" hidden>Importar Liga anterior</button><button id="exit54">Terminar sessão</button></div>
  <p id="status54" role="status"></p><output id="code54"></output><div id="choices54"></div></section>`;
  document.body.append(dialog);
- const el=k=>dialog.querySelector('#'+k+'54'),form=el('credentials'),fields=form.elements;
+ const el=k=>dialog.querySelector('#'+k+'54'),form=el('credentials'),fields=form.elements,emailForm=el('emailCredentials'),emailFields=emailForm.elements;
+ let emailAvailable=false,emailView=false,emailMode='login',emailLinked=false,emailSent=false;
  let session,timer,busy=false,pending=false,launch,reset=false,blocked=false;
  const local=()=>JSON.parse(localStorage.getItem(key)||'null');
  const ready=record().then(v=>{session=v}).catch(()=>{blocked=true});
  function status(s){el('status').textContent=s;window.dispatchEvent(new CustomEvent('cloud54',{detail:session?.conflict?'Conflito':s.startsWith('Sincronizado')?'Ligado':s.includes('…')?'A ligar':session?'Ver conta':'Conta'}))}
  function draw(){
-  el('legacy').hidden=!cloud56||!session?.revision||!!session.conflict||!!session.imported57;el('sync').hidden=!!session?.demo;el('previous').hidden=!cloud56||!(session?.revision>1);form.hidden=!!session;el('connected').hidden=!session;
+  el('legacy').hidden=!cloud56||!session?.revision||!!session.conflict||!!session.imported57;el('sync').hidden=!!session?.demo;el('previous').hidden=!cloud56||!(session?.revision>1);form.hidden=!!session||emailView;el('connected').hidden=!session;renderEmail54();
   el('identity').textContent=session?'Ligado · '+session.name:cloud56?'Uma conta para a aventura e a Liga. Se já jogaste na versão 56 com nuvem, entra com essa conta. Para trazer a Liga antiga, usa Importar antes do primeiro combate.':'Battle League · Beta. As contas e classificações da beta podem desaparecer. Usa uma palavra-passe exclusiva. A aventura fica neste dispositivo.';
   el('choices').replaceChildren();
  }
@@ -6845,6 +6858,79 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
   try{await fn()}catch(e){status(e.message||'Sem ligação. Progresso local preservado.')}
   finally{busy=false;dialog.removeAttribute('aria-busy');if(pending){pending=false;schedule()}}
  }
+ function renderEmail54(){
+  const allowed=cloud56&&emailAvailable,canLink=!!session&&!emailLinked;
+  el('emailSwitch').hidden=!allowed||!!session;
+  emailForm.hidden=!allowed||!emailView||(!!session&&!canLink);
+  el('emailMode').setAttribute('aria-pressed',String(emailView));
+  el('legacyMode').setAttribute('aria-pressed',String(!emailView));
+  el('emailModes').hidden=!!session;
+  emailForm.querySelectorAll('[data-email-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.emailMode===emailMode)));
+  const link=emailMode==='link',login=emailMode==='login',register=emailMode==='register';
+  el('emailIntro').textContent=link?'Associa um email a esta conta. O teu treinador, Pokémon e progresso mantêm-se. Define uma nova palavra-passe para os outros dispositivos.':register?'Cria a tua conta e confirma o código enviado por email.':login?'Entra com o teu email verificado.':'Recebe um código por email e escolhe uma nova palavra-passe.';
+  el('emailNameLabel').hidden=!register;emailFields.name.required=register;
+  el('emailOldLabel').hidden=!link||!!session?.automatic;emailFields.oldPassword.required=link&&!session?.automatic&&!emailSent;
+  el('emailCodeLabel').hidden=login||!emailSent;emailFields.code.required=!login&&emailSent;
+  el('emailPasswordLabel').hidden=!login&&!emailSent;emailFields.password.required=login||emailSent;emailFields.password.autocomplete=login?'current-password':'new-password';
+  el('emailSend').hidden=login;el('emailSend').textContent=emailSent?'Reenviar código':'Enviar código por email';
+  el('emailSubmit').hidden=!login&&!emailSent;el('emailSubmit').textContent=login?'Iniciar sessão':link?'Confirmar e associar email':register?'Confirmar e criar conta':'Alterar palavra-passe';
+ }
+ function setEmailMode54(mode){
+  emailMode=mode;emailSent=false;emailFields.code.value=emailFields.password.value=emailFields.oldPassword.value='';renderEmail54();
+ }
+ async function refreshEmail54(){
+  if(!cloud56)return;
+  try{
+   const response=await fetch(base+'/health',{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)});
+   const info=await response.json();emailAvailable=!!(response.ok&&info.ok&&info.cloud&&!info.demo&&info.emailAuth);
+   emailLinked=false;
+   if(emailAvailable&&session){
+    const reply=await request('email/status',{},session);
+    emailLinked=reply.linked===true;
+   }
+  }catch{emailAvailable=false;emailLinked=false}
+  emailView=emailAvailable&&(!session||!emailLinked);
+  setEmailMode54(session?'link':'login');draw();
+ }
+ el('emailMode').onclick=()=>{emailView=true;setEmailMode54('login');draw()};
+ el('legacyMode').onclick=()=>{emailView=false;draw()};
+ emailForm.querySelectorAll('[data-email-mode]').forEach(b=>b.onclick=()=>setEmailMode54(b.dataset.emailMode));
+ emailFields.email.addEventListener('input',()=>{if(emailSent){emailSent=false;emailFields.code.value=emailFields.password.value='';renderEmail54()}});
+ el('emailSend').onclick=()=>run(async()=>{
+  if(!emailAvailable||emailMode==='login'||!emailFields.email.reportValidity())return;
+  const purpose=emailMode,email=emailFields.email.value.trim();
+  const current=session;let oldPassword;
+  if(purpose==='link'){
+   if(!current)throw Error('Inicia sessão antes de associar um email.');
+   if(current.automatic){
+    const device=await record(undefined,cloudSlot);
+    if(device?.name!==current.name||!device.password)throw Error('Não foi possível confirmar a conta deste dispositivo.');
+    oldPassword=device.password;
+   }else{oldPassword=emailFields.oldPassword.value;if(oldPassword.length<10)throw Error('Introduz a palavra-passe atual.')}
+  }
+  emailFields.oldPassword.value='';
+  await request('email/request',{purpose,email,...(purpose==='link'?{password:oldPassword}:{})},purpose==='link'?current:null);
+  emailSent=true;renderEmail54();status('Se o pedido for elegível, receberás um código por email. Válido por 15 minutos.');emailFields.code.focus();
+ });
+ emailForm.onsubmit=e=>{e.preventDefault();run(async()=>{
+  if(blocked)throw Error('Ativa o armazenamento do dispositivo antes de continuar.');
+  if(!emailAvailable)throw Error('O acesso por email está indisponível.');
+  const purpose=emailMode,email=emailFields.email.value.trim(),password=emailFields.password.value,code=emailFields.code.value.trim().toLowerCase(),name=emailFields.name.value.trim(),current=session;
+  emailFields.password.value=emailFields.code.value='';
+  if(purpose==='link'&&!current)throw Error('Inicia sessão antes de associar um email.');
+  if(purpose!=='login'&&!emailSent)throw Error('Pede primeiro um código.');
+  if(connecting)await connecting;
+  if(profiles.read().active!==id||session!==current)throw Error('A conta mudou. Reabre o menu antes de continuar.');
+  const r=await request(purpose==='login'?'email/login':'email/confirm',purpose==='login'?{email,password}:{purpose,email,password,code,...(purpose==='register'?{name}:{})},purpose==='link'?current:null);
+  if(purpose==='reset'){setEmailMode54('login');status('Palavra-passe alterada. Volta a entrar.');if(r.recoveryCode)el('code').textContent='Guarda em segurança o código de recuperação: '+r.recoveryCode;return}
+  if(!/^[a-f0-9]{64}$/.test(r.arenaToken)||!r.profile?.name)throw Error('Sessão inválida.');
+  if(purpose==='link'&&r.profile.name!==current.name)throw Error('Identidade incompatível. O progresso local foi mantido.');
+  const nextSession={...(purpose==='link'?current:{}),name:r.profile.name,token:r.arenaToken,demo:false,automatic:false};
+  await record({name:r.profile.name},'cloud-manual:'+id);await record(nextSession);session=nextSession;signedOut=false;
+  emailLinked=true;emailView=false;emailForm.reset();draw();
+  if(r.recoveryCode)el('code').textContent='Guarda em segurança o código de recuperação: '+r.recoveryCode;
+  ensureLocal(session.name);await compare();
+ })};
  function schedule(){
   clearTimeout(timer);
   timer=setTimeout(async()=>{await ready;if(session?.conflict)return;
@@ -6916,7 +7002,7 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
   choose('Cancelar',compare);
  });
  dialog.oncancel=e=>{if(busy)e.preventDefault()};el('dismiss').onclick=()=>{if(!busy)dialog.close()};
- dialog.onclose=()=>{fields.password.value=fields.code.value='';el('code').textContent='';if(session&&launch&&!busy){const fn=launch;launch=null;fn()}};
+ dialog.onclose=()=>{emailForm.reset();emailSent=false;fields.password.value=fields.code.value='';el('code').textContent='';if(session&&launch&&!busy){const fn=launch;launch=null;fn()}};
  el('recover').onclick=()=>{
   reset=!reset;el('reset').hidden=!reset;fields.code.required=reset;
   form.querySelector('[value=register]').hidden=reset;
@@ -6937,16 +7023,17 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
   if(reset){el('recover').click();status('Palavra-passe alterada. Volta a entrar.');return}
   if(!/^[a-f0-9]{64}$/.test(r.arenaToken)||!r.profile?.name)throw Error('Sessão inválida.');
   const nextSession={name:r.profile.name,token:r.arenaToken,demo:!!info.demo};if(cloud56)await record({name:r.profile.name},'cloud-manual:'+id);await record(nextSession);session=nextSession;
-  ensureLocal(session.name);draw();await compare();
+  ensureLocal(session.name);await refreshEmail54();draw();await compare();
   if(launch&&!r.recoveryCode&&!el('choices').children.length){const next=launch;launch=null;dialog.close();next()}
  })};
  el('sync').onclick=()=>run(compare);
- el('exit').onclick=()=>run(async()=>{signedOut=true;try{await request('logout',{})}finally{await record(null);session=null;launch=null;draw();status('Sessão terminada neste dispositivo.')}});
+ el('exit').onclick=()=>run(async()=>{signedOut=true;try{await request('logout',{})}finally{await record(null);session=null;launch=null;emailLinked=false;emailView=emailAvailable;setEmailMode54('login');draw();status('Sessão terminada neste dispositivo.')}});
  async function open(next){
   await ready;launch=next;draw();status(blocked?'Armazenamento indisponível.':'');
   if(!session){const nick=local()?.trainerProfile?.name||'';fields.name.value=/^[A-Za-z0-9_]{3,20}$/.test(nick)?nick:'';}
   if(!dialog.open)dialog.showModal();
-  if(session)await run(async()=>{if(session.demo)await request('state');await compare()});
+  if(connecting)await connecting.catch(()=>{});
+  await run(async()=>{await refreshEmail54();if(session){if(session.demo)await request('state');await compare()}});
  }
  // An existing linked account takes priority. A device identity is private to one local profile.
 const slot='league-device:'+id;
@@ -7073,7 +7160,7 @@ async function expireLeague(token){
   choose('Abrir Liga anterior',()=>{parent.location.assign('/?legacy=1')});
   choose('Cancelar',compare);
  });
- if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 72.10.2'}
+ if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 72.10.3'}
  window.Arena54={open,changed:schedule,league:async next=>{await ready;next()},credentials:connectLeague,expired:expireLeague};
  ready.then(()=>{if(cloud56&&local()?.trainerProfile&&!blocked){void connectLeague().catch(e=>status(e.message||'Progresso local preservado.'))}else if(session)run(compare)});
 }
@@ -7261,7 +7348,7 @@ nav button svg{width:21px;height:21px}
   }
   body.append(error);if(mode!=='list')body.append(btn('Voltar às contas',()=>showAccounts52('list')));accounts.append(body);if(!accounts.open)accounts.showModal();
  }
- openArenaAccounts52=showAccounts52;if(new URLSearchParams(parent.location.search).get('legacy')!=='1')el('acNew52').textContent='Entrar / criar conta';el('acNew52').onclick=()=>window.Arena54.open();el('acManage52').onclick=()=>showAccounts52('list');
+ openArenaAccounts52=showAccounts52;if(new URLSearchParams(parent.location.search).get('legacy')!=='1')el('acNew52').textContent='Entrar / email';el('acNew52').onclick=()=>window.Arena54.open();el('acManage52').onclick=()=>showAccounts52('list');
 
  const profileEl=$('profile');profileEl.tabIndex=0;profileEl.setAttribute('role','button');profileEl.setAttribute('aria-label','Abrir perfil de treinador');const openProfile386=()=>existing()?teOpen('overview',()=>{show();editing=true;update();el('tgName').focus()}):show();profileEl.onclick=openProfile386;profileEl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProfile386()}};
  show();
@@ -8508,6 +8595,17 @@ html,body,#app{height:100%!important;min-height:0!important}
 #app #modal.rankPremium581 .rpResultHero{min-height:180px}
 #app #modal.rankPremium581 .rpRewardGrid{min-height:120px}
 }
+</style><style id="emailAccountStyle72103">
+#account54 #emailSwitch54:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:6px 0}
+#account54 #emailModes54:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#account54 #emailModes54 button,#account54 #emailSwitch54 button{font-size:12px;min-height:44px}
+#account54 #emailSwitch54 button[aria-pressed=true],#account54 #emailModes54 button[aria-pressed=true]{border:1px solid #ffdc7f!important;color:#ffdc7f!important}
+#account54 #emailCredentials54:not([hidden]){display:grid!important;gap:10px}
+#account54 #emailCredentials54 input{min-height:44px!important;font-size:16px!important}
+#account54 #emailIntro54{font-size:12px;line-height:1.4;margin:0}
+#account54 #emailSubmit54{background:linear-gradient(120deg,#ffe999,#ffa947);color:#132133;font-weight:800;min-height:44px!important}
+body:has(#trainerGate:not([hidden])) #account54[open]:has(#emailSwitch54:not([hidden])),body:has(#trainerGate:not([hidden])) #account54[open]:has(#emailCredentials54:not([hidden])){top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;width:min(92vw,420px)!important;height:auto!important;max-height:88dvh!important;padding:14px!important;border:1px solid #7db8d862!important;border-radius:20px!important;background:linear-gradient(155deg,#1d4058,#091728 60%)!important;box-shadow:0 12px 50px #0008!important}
+body:has(#trainerGate:not([hidden])) #account54[open]:has(#emailCredentials54:not([hidden]))::backdrop{background:#031226aa!important;backdrop-filter:blur(4px)!important}
 </style><style id="resourceShopStyle387">
 #app #modal.resourceShop387{display:flex;flex-direction:column;max-height:calc(100dvh - 24px);width:min(94%,560px);padding:12px;gap:9px;background:linear-gradient(145deg,#243d55,#0c1729);border:1px solid #e1cc9660;overflow:hidden;text-align:left}
 .resourceShop387 .resourceBody387{flex:1;min-height:0;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px}
