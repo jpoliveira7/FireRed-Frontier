@@ -115,7 +115,7 @@ try{
     await p.screenshot({path:out+'/team-'+w+'x'+h+'.png'});
     await team.locator('#partyClose').click();
     await p.locator('#overlay').waitFor({state:'hidden'});
-    await host.locator('[data-go="bagBtn"]').click();
+    await host.locator('[data-go="shop54"]').click();
     const shop=p.locator('#modal.shop230');
     await shop.waitFor();
     await checkControl(shop.locator('#shopClose'),'Shop close');

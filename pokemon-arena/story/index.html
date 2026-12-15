@@ -329,7 +329,7 @@ function atmosphere728(bg,animated){
  return '<div class="atmos728" data-biome="'+biome+'" aria-hidden="true"><i class="depth728"></i><i class="mist728"></i>'+range(n,i=>'<i class="mot728" style="--x:'+(7+i*37%88)+'%;--y:'+(12+i*23%65)+'%;--s:'+(2+i%3)+'px;--d:'+(6+i%5)+'s;--delay:-'+i+'s;--dx:'+((i%3-1)*21)+'px;--dy:'+(biome==='ocean'?-36:biome==='ice'?28:-18)+'px"></i>')+'</div>'
 }
 function syncAtmosphere728(){document.body.classList.toggle('worldPaused728',document.hidden)}
-document.addEventListener('visibilitychange',syncAtmosphere728);window.addEventListener('pageshow',syncAtmosphere728);
+
 function explore728(p){
  if(!Number.isInteger(p)||p<0||p>=9||p*40>progress)return;
  part=p;const locations=new Map();
@@ -523,5 +523,5 @@ $('back').onclick=()=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&auto){stopAuto();paintScene()}})
 window.addEventListener('pagehide',e=>{stopAuto();if(!e.persisted)cleanup();else if(launching)cancelLaunch()});
  let energyTimer63;function watchEnergy63(){clearInterval(energyTimer63);refreshEnergy63();if(!document.hidden)energyTimer63=setInterval(()=>refreshEnergy63(),1000)}
- document.addEventListener('visibilitychange',watchEnergy63);window.addEventListener('pageshow',watchEnergy63);parts();watchEnergy63()
+ document.addEventListener('visibilitychange',syncAtmosphere728);window.addEventListener('pageshow',syncAtmosphere728);syncAtmosphere728();document.addEventListener('visibilitychange',watchEnergy63);window.addEventListener('pageshow',watchEnergy63);parts();watchEnergy63()
 </script></body></html>
