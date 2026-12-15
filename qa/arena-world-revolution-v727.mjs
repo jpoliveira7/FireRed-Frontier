@@ -15,7 +15,7 @@ try{
   await p.addInitScript(s=>localStorage.setItem('arena.story460.dev.v1',JSON.stringify(s)),seed);
   await p.goto(origin+'/story/index.html');
   const atlas=p.locator('.world727');await atlas.waitFor();
-  assert.equal(await atlas.locator('button').count(),9);
+  assert.equal(await atlas.locator('.worldGrid727 button').count(),9);
   assert.equal(await atlas.locator('[data-world-state="done"]').count(),1);
   assert.equal(await atlas.locator('[data-world-state="current"]').count(),1);
   assert.equal(await atlas.locator('[data-world-state="locked"]').count(),7);
