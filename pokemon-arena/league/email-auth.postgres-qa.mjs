@@ -58,10 +58,17 @@ test('verified email lifecycle preserves account identity and saves in isolated 
   await call('request',{purpose:'link',email:guestEmail,password:'wrong-password'},guestToken);assert.equal(delivered.length,n);
   await call('request',{purpose:'link',email:guestEmail,password:old},guestToken);assert.equal(delivered.length,n+1);
   const linkCode=delivered.at(-1).code;
+  const alternateEmail='alternate@example.com';
+  await call('request',{purpose:'link',email:alternateEmail,password:old},guestToken);
+  const alternateCode=delivered.at(-1).code;
   assert.equal((await call('confirm',{purpose:'link',email:guestEmail,password:updated,code:linkCode},'')).status,409);
+  const otherSession=(await call('login',{email,password:updated})).body.arenaToken;
+  assert.equal((await call('confirm',{purpose:'link',email:guestEmail,password:updated,code:linkCode},otherSession)).status,409);
   const link=await call('confirm',{purpose:'link',email:guestEmail,password:updated,code:linkCode},guestToken);assert.equal(link.status,200);assert.equal(link.body.profile.id,guest);
   assert.equal(await auth({token:guestToken}),undefined);assert.equal((await call('login',{email:guestEmail,password:updated})).body.profile.id,guest);
   assert.deepEqual(await db.prepare('SELECT revision,snapshot FROM adventure WHERE uid=?').get(guest),{revision:11,snapshot:'guest progress'});
+  assert.equal((await call('confirm',{purpose:'link',email:alternateEmail,password:updated,code:alternateCode},link.body.arenaToken)).status,401);
+  assert.equal(await db.prepare('SELECT digest FROM email_challenges WHERE uid=?').get(guest),undefined);
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM users').get()).n,2);
  }finally{if(db)await db.close();await admin.query('DROP SCHEMA IF EXISTS arena_league CASCADE');await admin.end()}
 });
