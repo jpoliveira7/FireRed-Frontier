@@ -1,0 +1,71 @@
+name: Arena 71 hybrid combat QA
+on:
+  push:
+    branches: [arena-71.0.0-hybrid-combat]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node scripts/arena-release.mjs --write 71.0.0
+          node --check pokemon-arena/battle/engine-v201.mjs
+          node --test qa/arena-hybrid-v71.test.mjs qa/arena-competitive-v6900.test.mjs qa/arena-combat-balance-v606.test.mjs qa/arena-physics-v6030.test.mjs qa/arena-animation-v607.test.mjs
+      - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
+      - run: |
+          for f in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+            [ -f "$f" ] || continue
+            if grep -q 'packages.microsoft.com/ubuntu/24.04/prod' "$f"; then sudo mv "$f" "$f.disabled"; fi
+          done
+          .arena-qa/node_modules/.bin/playwright install --with-deps webkit
+      - run: node qa/arena-mobile-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hybrid-mobile-test
+          path: arena-mobile-smoke/
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          git fetch origin pokemon-arena-legends
+          test "$(git rev-parse origin/pokemon-arena-legends)" = "5be3a5924ca930a6a489c05274d52fd254b20b54"
+          node scripts/arena-release.mjs --write 71.0.0
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const p='pokemon-arena/offline-v593.mjs';
+          let s=fs.readFileSync(p,'utf8').replace(/REL='[^']+'/,"REL='71.0.0'");
+          s=s.replace(/const FILES=(\[[^\n]+\]);/,(_,json)=>{
+            const files=JSON.parse(json);
+            if(!files.some(a=>a[0]==='battle/hybrid-combat-v71.mjs'))files.push(['battle/hybrid-combat-v71.mjs',0,'']);
+            return 'const FILES='+JSON.stringify(files.map(([name,size,sha])=>{
+              const path='pokemon-arena/'+name;
+              if(!fs.existsSync(path))return [name,size,sha];
+              const b=fs.readFileSync(path);
+              return [name,b.length,createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')];
+            }))+';';
+          });
+          fs.writeFileSync(p,s);
+          JS
+          node scripts/arena-release.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pokemon-arena
+          git commit -m "Release Arena 71.0.0 — Hybrid Combat"
+          git push origin HEAD:refs/heads/pokemon-arena-legends

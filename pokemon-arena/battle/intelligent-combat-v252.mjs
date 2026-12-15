@@ -20,13 +20,13 @@ export function tacticalProfile(base,mon,hp,m,lesson=false){
  range:cap(base.range+(close?-1.35:far?.45:0)+(melee?.55*scale:0)-(ranged?.45*scale:0),2.65,5.5),
  pressure:cap(base.pressure+(close?.05:0)+(charging?.20*scale:0)+(guarding?.04:0)+phase*.035,0,.68),
  guard:cap(base.guard+(tank?.045:0)+(melee?.09*scale:0)+(ranged?.035:0),0,hard?.42:.28),
- rest:cap(base.rest-(charging?.30*scale:0)-(m.followUp?.24:0)-phase*.10,1.35,3.8),
+ rest:cap(base.rest-(charging?.30*scale:0)-(m.followUp?.24:0)-phase*.10,base.flow71?.68:1.35,3.8),
  aim:cap(base.aim+(ranged?.025:0),0,.22),
  evadeChance:cap((hard?.58:.36)+(speed?.07:0)+(ranged?.14*scale:0)+(m.repeat>=3&&ready?.05:0),.15,hard?.75:.56),
  evadeCD:cap((hard?2.8:3.7)-(speed?.25:0),2.5,4.2),
  quickBias:charging?.20*scale:guarding?.12*scale:0,
  powerBias:evading?-.16:guarding?-.08:0,
- move:cap(base.move*(speed?1.12:tank?.90:1),.85,1.85),
+ move:cap(base.move*(speed?1.12:tank?.90:1),.85,base.flow71?2.15:1.85),
  adaptation:m.adaptation};
 }
 export function counterWindow(m,active,elapsed,next,stun,attack,enabled){if(!enabled||!active||!active.hit||active.kind==='guard'||m.checked===active)return next;m.checked=active;if(stun>0||attack||elapsed<m.counterAt)return next;m.counterAt=elapsed+4.5;return Math.min(next,elapsed+.42)}
