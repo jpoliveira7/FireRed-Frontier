@@ -12,14 +12,14 @@ export function contactFX723(f,{height=1,width=1,low=false,reduced=false}={}){
  if(reduced||!f?.actual||f.blocked||f.evade715||f.clash715||![f.x,f.z,f.t,f.loss].every(Number.isFinite)||f.loss<=0||f.t<0)return {particles,rings};
  const superHit=f.kind==='super',duration=superHit?.54:.38,u=f.t/duration;
  if(u>=1)return {particles,rings};
- const [spread,lift,weight]=profiles[f.type]||profiles.normal;
+ const [spread,lift,weight]=Object.hasOwn(profiles,f.type)?profiles[f.type]:profiles.normal;
  const ratio=cap(f.loss/Math.max(1,f.maxHP||100),0,1),force=cap(.56+Math.sqrt(ratio)*1.5+(superHit?.35:0),.56,1.65);
  const size=cap(Math.sqrt(cap(height,.08,8)*cap(width,.08,8))*.65,.22,1.8);
  const dx=f.x-f.fromX,dz=f.z-f.fromZ,dir=Number.isFinite(dx+dz)&&Math.hypot(dx,dz)>.001?Math.atan2(dz,dx):0;
  const n=low?4:superHit?10:7,fade=(1-u)**1.5;
  for(let i=0;i<n;i++){
   const q=dir+(i/(n-1)-.5)*Math.PI*1.4, dust=i%3===0,dist=size*force*(.16+u*spread*(.7+.3*(i%3)));
-  const y=dust?.045+Math.sin(Math.PI*u)*.12*size:Math.max(.055,height*.40+size*lift*(u*1.35-u*u*1.1)*(1+i%3*.15));
+  const y=dust?.045+Math.sin(Math.PI*u)*.12*size:Math.max(.055,cap(height,.08,8)*.40+size*lift*(u*1.35-u*u*1.1)*(1+i%3*.15));
   const r=size*force*(dust?.095:.055)*fade;
   particles.push({x:f.x+Math.cos(q)*dist,y,z:f.z+Math.sin(q)*dist,size:r,stretch:dust?.55:weight*1.55,dust,alpha:fade*(dust?.4:.8)});
  }
