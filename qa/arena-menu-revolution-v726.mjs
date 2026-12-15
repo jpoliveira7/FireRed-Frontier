@@ -56,6 +56,20 @@ try{
     }
     await p.screenshot({path:out+'/modes-'+w+'x'+h+'.png'});
     await p.locator('#arenaModesClose240').click();
+    await host.locator('[data-go="arenaPlay240"]').click();
+    await p.locator('#modes button[data-mode="daily64"]').click();
+    const daily=p.frameLocator('#dailyFrame64');
+    await daily.locator('#dailyEnergy726').waitFor();
+    await daily.locator('#player option').first().waitFor({state:'attached'});
+    assert.match(await daily.locator('#dailyEnergy726').innerText(),/^[0-5] \/ 5$/);
+    for(const id of ['back','play']){
+      const r=await daily.locator('#'+id).boundingBox();
+      assert.ok(r&&r.height>=43&&r.width>=43&&r.x>=-1&&r.y>=-1&&r.x+r.width<=w+1&&r.y+r.height<=h+1,'Daily control '+id+': '+JSON.stringify(r));
+    }
+    await p.screenshot({path:out+'/daily-'+w+'x'+h+'.png'});
+    await daily.locator('#back').click();
+    await p.locator('#dailyFrame64').waitFor({state:'detached'});
+    await host.locator('[data-go="arenaPlay240"]').waitFor();
     await host.locator('[data-go="dexBtn"]').click();
     await p.locator('#roster button[data-id]').first().waitFor();
     await p.locator('#select.on #back').click();
