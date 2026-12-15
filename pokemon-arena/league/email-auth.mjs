@@ -113,7 +113,8 @@ export function createEmailHandler({db,serial,auth,limit,clientIp,body,send,deri
      await db.prepare('DELETE FROM sessions WHERE uid=?').run(uid);
      recoveryCode=await issueRecovery(uid);
     }
-    await db.prepare('DELETE FROM email_challenges WHERE email=?').run(email);
+    // Consuming a verification or changing credentials invalidates all outstanding challenges for this address and account.
+    await db.prepare('DELETE FROM email_challenges WHERE email=? OR uid=?').run(email,uid);
     await db.exec('COMMIT');
    }catch(e){await db.exec('ROLLBACK');throw e}
    if(b.purpose==='reset')return send(res,200,{ok:true,recoveryCode});
