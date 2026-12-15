@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "72.0.0",
+  "version": "72.1.0",
   "game": "game.html",
-  "gameBlob": "e805460dd0c97fe643a0329fd1339133ab994daf",
-  "gameVersion": "72.0.0",
-  "edition": "Definitive Battle Experience"
+  "gameBlob": "7577d4f1254a0882d39c2428cef5446e3e4f3824",
+  "gameVersion": "72.1.0",
+  "edition": "Combat Perfection"
 }
