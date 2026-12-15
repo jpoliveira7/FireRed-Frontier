@@ -9,7 +9,7 @@ import {createScenery6085} from './scenery-v6085.mjs?v=620004';
 import {shockAt} from './impact-v6084.mjs';
 import {accentPose} from './choreography-v6082.mjs?v=620001';
 import {terrain6081} from './terrain-v6081.mjs?v=608004';
-import {createElementStage} from './element-stage-v608.mjs?v=620002';
+import {createElementStage} from './element-stage-v608.mjs?v=723000';
 import {root607,facing607,locomotion607} from './animation-engine-v607.mjs?v=607001';
 import {beginPose} from './entry-v428.mjs?v=599000';
 
