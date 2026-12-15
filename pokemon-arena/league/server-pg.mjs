@@ -1,3 +1,4 @@
+import {createEmailHandler} from './email-auth.mjs';
 import {readBeta,importBeta,legacyHistory} from './legacy57.mjs';
 import {adventure,schema} from './adventure.mjs';
 import {integrated,sessionToken,arenaCors,arenaProtocol} from './arena-transport.mjs';
@@ -92,7 +93,8 @@ async function migrate57(req,res){
   catch(e){return send(res,409,{error:/^(Esta conta|Já tens)/.test(e.message)?e.message:'Importação interrompida. Nenhum saldo foi substituído.'})}
  })
 }
-httpServer.removeListener('request',standby);httpServer.on('request',async(req,res)=>{try{const route=new URL(req.url,'http://localhost').pathname;if(arenaCors(req,res,route))return;if(req.method==='POST'&&route.startsWith('/api/'))requestBodies.set(req,await body(req));if(route==='/api/legacy57')return await migrate57(req,res);if(route.startsWith('/api/')||route==='/health')await serial(()=>handle(req,res));else await handle(req,res)}catch{if(!res.headersSent)send(res,503,{error:'Pedido indisponível'});else res.end()}});
+const emailAuth=createEmailHandler({db,serial,auth,limit,clientIp,body,send,derive,validPassword,token,issueRecovery,state,integrated,cookie,dummySalt});
+httpServer.removeListener('request',standby);httpServer.on('request',async(req,res)=>{try{const route=new URL(req.url,'http://localhost').pathname;if(arenaCors(req,res,route))return;if(req.method==='POST'&&route.startsWith('/api/'))requestBodies.set(req,await body(req));if(route==='/api/legacy57')return await migrate57(req,res);if(emailAuth.paths.has(route)){if(demo)return send(res,503,{error:'Email indisponível na demonstração'});return await emailAuth.handle(req,res,route)}if(route.startsWith('/api/')||route==='/health')await serial(()=>handle(req,res));else await handle(req,res)}catch{if(!res.headersSent)send(res,503,{error:'Pedido indisponível'});else res.end()}});
 httpServer.maxHeadersCount=60;httpServer.keepAliveTimeout=5000;httpServer.requestTimeout=10000;httpServer.headersTimeout=8000;if(!httpServer.listening)httpServer.listen(port,'0.0.0.0');console.log('League database ready');
 
 const wsServer=new WebSocketServer({noServer:true,maxPayload:1024,perMessageDeflate:false,handleProtocols:arenaProtocol});
