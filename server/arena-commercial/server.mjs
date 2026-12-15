@@ -57,8 +57,9 @@ export function createCommercialServer({store,token,clock=Date.now}={}){
  return server;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const token=process.env.ARENA_ADMIN_TOKEN,file=process.env.ARENA_POLICY_FILE;
- if(!file)throw Error('ARENA_POLICY_FILE required outside public web root');
- const server=createCommercialServer({store:createFileStore(file),token});
+ const token=process.env.ARENA_ADMIN_TOKEN,file=process.env.ARENA_POLICY_FILE,db=process.env.ARENA_SQLITE_FILE;
+ if(!file&&!db)throw Error('Private ARENA_SQLITE_FILE or ARENA_POLICY_FILE required');
+ const store=db?(await import('./sqlite-store.mjs')).createSQLiteStore(db):createFileStore(file);
+ const server=createCommercialServer({store,token});
  server.listen(Number(process.env.PORT||8787),'127.0.0.1',()=>console.log('Arena commercial preview listening on loopback'));
 }
