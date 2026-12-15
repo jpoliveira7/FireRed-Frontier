@@ -5,6 +5,7 @@ import pg from 'pg';
 import {connectDatabase} from './postgres.mjs';
 import {walletBalances,applyWalletEvent} from './secure-economy.mjs';
 import {claimVerifiedRankedWin,SECURE_RANKED_WIN_BALLS} from './secure-rewards.mjs';
+import {secureWalletHttp,secureWalletCutoff,isSecureWalletRoute} from './secure-wallet-http.mjs';
 test('server-owned wallet ledger on disposable PostgreSQL',async()=>{
  const url=new URL(process.env.DATABASE_URL||'');
  assert.equal(process.env.NODE_ENV,'test');
@@ -61,5 +62,17 @@ test('server-owned wallet ledger on disposable PostgreSQL',async()=>{
   assert.equal((await walletBalances(db,1)).balls,SECURE_RANKED_WIN_BALLS);
   assert.equal((await walletBalances(db,2)).balls,SECURE_RANKED_WIN_BALLS);
   assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM secure_wallet_ledger WHERE source='reward'").get()).n,2);
+  const fresh=await match('3');
+  const env={ARENA_SECURE_WALLET_ENABLED:'1',ARENA_SECURE_WALLET_SINCE:String(cutoff)};
+  const options={db,uid:1,method:'POST',route:'/api/secure-wallet/claim-ranked',body:{matchId:fresh},approved:true,demo:false,limit:()=>true,env,now:cutoff+1};
+  assert.equal(secureWalletCutoff({},cutoff),null);
+  assert.equal(secureWalletCutoff({...env,ARENA_SECURE_WALLET_SINCE:String(cutoff+10)},cutoff),null);
+  assert.equal(isSecureWalletRoute(options.route),true);
+  assert.equal(isSecureWalletRoute('/api/secure-wallet/admin'),false);
+  for(const [changes,status] of [[{env:{}},503],[{demo:true},503],[{approved:false},403],[{uid:null},401],[{limit:()=>false},429],[{method:'GET'},405],[{body:{matchId:fresh,amount:999999}},400],[{body:{matchId:fresh,uid:2}},400],[{uid:2},409]])assert.equal((await secureWalletHttp({...options,...changes})).status,status);
+  assert.deepEqual((await secureWalletHttp({...options,method:'GET',route:'/api/secure-wallet'})).value,{balances:{crystals:70,credits:0,balls:1,energy:0}});
+  assert.equal((await secureWalletHttp(options)).value.applied,true);
+  assert.equal((await secureWalletHttp(options)).value.applied,false);
+  assert.equal((await secureWalletHttp({...options,method:'GET',route:'/api/secure-wallet'})).value.balances.balls,2);
  }finally{if(db)await db.close();await admin.end()}
 });
