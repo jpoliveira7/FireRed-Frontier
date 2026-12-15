@@ -1,0 +1,54 @@
+name: Arena 72.1 combat perfection release
+on:
+  push:
+    branches: [arena-72.1.0-combat-perfection]
+permissions:
+  contents: write
+concurrency:
+  group: arena-721-release
+  cancel-in-progress: true
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Merge verified production ancestry and prepare exact release
+        run: |
+          git fetch origin pokemon-arena-legends
+          test "$(git rev-parse origin/pokemon-arena-legends)" = "a9fc7e9191755a2620aeff9de3969c914484a3c9"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge-base --is-ancestor origin/pokemon-arena-legends HEAD
+          node scripts/arena-release-v721.mjs
+          git add pokemon-arena
+          git commit -m "Release Arena 72.1.0 — Combat Perfection"
+      - name: Cumulative combat and regression tests
+        run: |
+          node --check pokemon-arena/battle/engine-v201.mjs
+          node --check pokemon-arena/battle/opponent-v36.mjs
+          node --test qa/arena-hybrid-v71.test.mjs qa/arena-movement-v711.test.mjs qa/arena-defense-v712.test.mjs qa/arena-combo-v713.test.mjs qa/arena-rivals-v714.test.mjs qa/arena-cinematic-v715.test.mjs qa/arena-identity-v716.test.mjs qa/arena-definitive-v720.test.mjs qa/arena-competitive-v6900.test.mjs qa/arena-combat-balance-v606.test.mjs qa/arena-physics-v6030.test.mjs qa/arena-animation-v607.test.mjs qa/arena-tactical-v610.test.mjs qa/arena-nextgen-v62.test.mjs qa/arena-portraits-v702.test.mjs qa/arena-combat-perfection-v721.test.mjs
+      - run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
+      - run: |
+          for f in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+            [ -f "$f" ] || continue
+            if grep -q 'packages.microsoft.com/ubuntu/24.04/prod' "$f"; then sudo mv "$f" "$f.disabled"; fi
+          done
+          .arena-qa/node_modules/.bin/playwright install --with-deps webkit
+      - name: Verify iPhone controls and full-health duel
+        run: node qa/arena-combat-perfection-mobile-v721.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combat-perfection-mobile-test
+          path: arena-mobile-smoke/
+      - name: Publish only the tested commit
+        run: |
+          git fetch origin pokemon-arena-legends
+          test "$(git rev-parse origin/pokemon-arena-legends)" = "a9fc7e9191755a2620aeff9de3969c914484a3c9"
+          git push origin HEAD:refs/heads/pokemon-arena-legends
