@@ -56,5 +56,5 @@ $('login').addEventListener('submit',e=>{e.preventDefault();authenticate(false)}
 $('register').addEventListener('click',()=>authenticate(true));
 $('refresh').addEventListener('click',refresh);
 $('logout').addEventListener('click',async()=>{const old=token;clearSession();status('Sessão terminada neste dispositivo.');if(old)try{await request('/auth/v1/logout?scope=local',{method:'POST',bearer:old})}catch{status('Sessão local encerrada; não foi possível revogar a sessão no servidor.')}});
-window.addEventListener('pagehide',()=>{token=null;uid=null;epoch++});
+window.addEventListener('pagehide',()=>{clearSession();status('Sessão encerrada ao sair da página.');});
 signedIn(false);
