@@ -1,0 +1,25 @@
+name: Arena live email smoke
+on:
+  push:
+    branches: [qa/arena-email-live-smoke-72103]
+permissions: {}
+jobs:
+  provider-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check Cloud56 and request one synthetic Resend delivery
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://pokemon-arena-cloud56.onrender.com
+          for i in $(seq 1 24); do
+            if curl -fsS --max-time 10 "$base/health" | jq -e '.ok == true and .cloud == true and .demo == false and .emailAuth == true' >/dev/null; then
+              echo "Email capability available"
+              break
+            fi
+            if [ "$i" = 24 ]; then exit 1; fi
+            sleep 5
+          done
+          curl -fsS --max-time 30 -X POST "$base/api/email/request" -H 'Origin: https://pokemon-arena-legends.onrender.com' -H 'Content-Type: application/json' --data '{"purpose":"register","email":"delivered@resend.dev"}' | jq -e '.ok == true' >/dev/null
+          echo "Synthetic challenge requested; verify provider acceptance separately. No account created."
