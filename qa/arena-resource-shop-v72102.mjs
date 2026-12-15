@@ -22,6 +22,10 @@ try{
   await p.locator('#acManage52').click();await p.locator('#arenaAccounts52[open]').waitFor();await p.locator('#arenaAccounts52 .acClose52').click();
   await p.locator('#tgEdit').click();assert.ok(await p.locator('#tgName').isVisible());assert.equal(await p.locator('#tgName').inputValue(),'QA');
   await p.locator('#tgSubmit').click();
+  // The returning trainer flow opens the daily/welcome rewards modal. Dismiss it via the real UI, without claiming or altering rewards.
+  await p.locator('#modal.prizes541 #rewardClose28').waitFor({state:'visible'});
+  await p.locator('#modal.prizes541 #rewardClose28').click();
+  await p.locator('#overlay').waitFor({state:'hidden'});
   await p.locator('[data-go="shop54"]').click();
   await p.locator('#resourcePreview72101').click();
   const modal=p.locator('#modal.resourceShop387');await modal.waitFor();
