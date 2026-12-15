@@ -70,6 +70,27 @@ try{
     await daily.locator('#back').click();
     await p.locator('#dailyFrame64').waitFor({state:'detached'});
     await host.locator('[data-go="arenaPlay240"]').waitFor();
+    await host.locator('[data-go="arenaPlay240"]').click();
+    await p.locator('#modes button[data-mode="ranked339"]').click();
+    const ranked=p.locator('#modal.rankPremium581');
+    await ranked.waitFor();
+    assert.equal(await ranked.locator('.rpRanks > div').count(),7);
+    for(const id of ['rankClose339','rpPrev581','rpNext581','rpRules581','rankStart339']){
+      const button=ranked.locator('#'+id);
+      await button.scrollIntoViewIfNeeded();
+      const r=await button.boundingBox();
+      assert.ok(r&&r.width>=43&&r.height>=43&&r.x>=-1&&r.y>=-1&&r.x+r.width<=w+1&&r.y+r.height<=h+1,'Ranked control '+id+': '+JSON.stringify(r));
+    }
+    await ranked.locator('#rpRules581').click();
+    await ranked.locator('#rpRulesPanel581').waitFor();
+    await p.screenshot({path:out+'/ranked-rules-'+w+'x'+h+'.png'});
+    await ranked.locator('#rpRulesClose581').click();
+    await ranked.locator('#rpRulesPanel581').waitFor({state:'hidden'});
+    await ranked.locator('#rankClose339').scrollIntoViewIfNeeded();
+    await p.screenshot({path:out+'/ranked-'+w+'x'+h+'.png'});
+    await ranked.locator('#rankClose339').click();
+    await p.locator('#overlay').waitFor({state:'hidden'});
+    await host.locator('[data-go="arenaPlay240"]').waitFor();
     await host.locator('[data-go="dexBtn"]').click();
     await p.locator('#roster button[data-id]').first().waitFor();
     await p.locator('#select.on #back').click();
