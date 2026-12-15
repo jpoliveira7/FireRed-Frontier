@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test qa/arena-sponsor-v735.test.mjs qa/arena-sponsor-ledger-v736.test.mjs qa/arena-sponsor-gateway-v737.test.mjs qa/arena-google-rewarded-v738.test.mjs qa/arena-sponsor-wallet-v739.test.mjs qa/arena-direct-sponsors-v7310.test.mjs qa/arena-commercial-v7311.test.mjs qa/arena-acquisition-v7312.test.mjs qa/arena-commercial-security-v7313.test.mjs qa/arena-commercial-launch-v7314.test.mjs qa/arena-commercial-backend-v7315.test.mjs qa/arena-commercial-control-v7316.test.mjs qa/arena-commercial-dashboard-v7317.test.mjs qa/arena-commercial-final-v7318.test.mjs
+      - run: node --test qa/arena-sponsor-v735.test.mjs qa/arena-sponsor-ledger-v736.test.mjs qa/arena-sponsor-gateway-v737.test.mjs qa/arena-google-rewarded-v738.test.mjs qa/arena-sponsor-wallet-v739.test.mjs qa/arena-direct-sponsors-v7310.test.mjs qa/arena-commercial-v7311.test.mjs qa/arena-acquisition-v7312.test.mjs qa/arena-commercial-security-v7313.test.mjs qa/arena-commercial-launch-v7314.test.mjs qa/arena-commercial-backend-v7315.test.mjs qa/arena-commercial-control-v7316.test.mjs qa/arena-commercial-dashboard-v7317.test.mjs qa/arena-commercial-final-v7318.test.mjs qa/arena-commercial-cloud-store.test.mjs
       - run: npm install --prefix .arena-qa --no-save playwright@1.56.1 three@0.160.1
       - run: .arena-qa/node_modules/.bin/playwright install --with-deps chromium webkit
       - name: Mobile dashboard smoke
