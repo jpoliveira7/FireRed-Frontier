@@ -1,0 +1,9 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {selectSponsor,DISABLED_CONFIG,mountSponsor} from '../pokemon-arena/ads/direct-sponsors-v7310.mjs';
+const campaign={id:'a',name:'Test',title:'Title',description:'Description',destination:'https://example.com/info',start:10,end:20};
+const config={enabled:true,rightsApproved:true,contractApproved:true,allowedHosts:['example.com'],campaigns:[campaign]};
+test('commercial default and approval gates fail closed',()=>{assert.equal(selectSponsor(DISABLED_CONFIG,15),null);for(const key of ['enabled','rightsApproved','contractApproved'])assert.equal(selectSponsor({...config,[key]:false},15),null);assert.equal(selectSponsor(config,9),null);assert.equal(selectSponsor(config,20),null);assert.equal(selectSponsor(config,15).id,'a')});
+test('reject tracking parameters, insecure URLs and unauthorized hosts',()=>{for(const destination of ['javascript:alert(1)','http://example.com','https://other.example','https://example.com/?uid=1','https://user@example.com','https://example.com:444/','https://example.com/#test'])assert.equal(selectSponsor({...config,campaigns:[{...campaign,destination}]},15),null)});
+function mock(){const doc={createElement:tag=>({tag})};return {ownerDocument:doc,hidden:false,children:[],replaceChildren(){this.children=[]},append(...nodes){this.children.push(...nodes)}}}
+test('fictional preview has no link or external requests; live content is text only',()=>{const el=mock();assert.equal(mountSponsor(el),false);assert.equal(el.hidden,true);assert.equal(mountSponsor(el,{preview:true}),true);assert.ok(el.children[0].textContent.includes('DEMONSTRAÇÃO'));assert.ok(!el.children.some(n=>n.tag==='a'));assert.equal(mountSponsor(el,{config,now:15}),true);const link=el.children.find(n=>n.tag==='a');assert.equal(link.href,campaign.destination);assert.match(link.rel,/noopener/);assert.equal(link.referrerPolicy,'no-referrer');});
