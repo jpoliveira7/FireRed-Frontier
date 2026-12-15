@@ -1,0 +1,9 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {emptyLedger,validateCampaign,normalizeLedger,summarize,upsert,remove} from '../tools/arena-commercial/ledger.mjs';
+import {DISABLED_CONFIG,selectSponsor} from '../pokemon-arena/ads/direct-sponsors-v7310.mjs';
+const row={id:'a',sponsor:'Fictício',title:'Teste',stage:'proposal',start:'2026-12-15',end:'2026-12-20',quoted:12345,received:0};
+test('empty ledger and ad runtime remain disabled',()=>{assert.equal(summarize(emptyLedger()).received,0);assert.equal(summarize(emptyLedger()).activeInGame,false);assert.equal(selectSponsor(DISABLED_CONFIG),null)});
+test('proposal, contracted and received totals are separate',()=>{let d=upsert(emptyLedger(),row);d=upsert(d,{...row,id:'b',stage:'contract',quoted:10000,received:2500});d=upsert(d,{...row,id:'c',stage:'cancelled',quoted:5000});assert.deepEqual(summarize(d,'2026-12-16'),{campaigns:3,prospects:1,pipeline:12345,contracted:10000,received:2500,outstanding:7500,scheduled:1,activeInGame:false});assert.equal(remove(d,'a').campaigns.length,2)});
+test('invalid money, dates, status and duplicate ids rejected',()=>{for(const p of [{received:1},{quoted:-1},{quoted:0.1},{stage:'live'},{start:'2026-02-30'},{end:'2026-01-01'},{stage:'contract',received:99999}])assert.throws(()=>validateCampaign({...row,...p}));assert.throws(()=>normalizeLedger({schema:1,campaigns:[row,row]}));assert.throws(()=>normalizeLedger({schema:2,campaigns:[]}))});
+test('import strips activation flags and arbitrary fields',()=>{const d=normalizeLedger({schema:1,enabled:true,campaigns:[{...row,rightsApproved:true,destination:'https://example.com'}]});assert.equal(d.enabled,undefined);assert.equal(d.campaigns[0].destination,undefined);assert.equal(d.campaigns[0].rightsApproved,undefined);assert.equal(upsert(d,{...row,title:'Edited'}).campaigns.length,1)});
