@@ -1,3 +1,4 @@
+import {exchange715} from './cinematic-v715.mjs?v=715000';
 import {ultimateDirection62} from './ultimate-cinema-v62.mjs?v=620003';
 import {shotProfile} from './choreography-v6082.mjs';
 import {flightHeight} from './trajectory-v427.mjs?v=427000';
@@ -14,7 +15,7 @@ export function compactComposition62(ph,eh,d,aspect){
  return {shoulder:small*(portrait?.30:.20)*Math.min(d,4),lift:small*.18*Math.min(1,Math.max(ph,eh)),aim:small*.10*(eh<ph?1:-1)};
 }
 export function createDirector(){return {camera:null,target:null,axis:null,shot:'',age:0,shake:0};}
-export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,enemyHeight=1.85,playerWidth=1.3,enemyWidth=1.3,active,aspect=1,projectiles=[],fx=[],dodge=0,enemyAttack,sceneShot=null,sequence=null},axis){
+export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,enemyHeight=1.85,playerWidth=1.3,enemyWidth=1.3,active,aspect=1,projectiles=[],fx=[],dodge=0,enemyAttack,enemyEvade=null,sceneShot=null,sequence=null},axis){
  const [ux,uz]=axis,rx=-uz,rz=ux,d=Math.hypot(enemy.x-player.x,enemy.z-player.z),close=clamp((4-d)/3,0,1);
  let shot='battle',radius=3.7+.55*close,side=2.65+.65*close,height=2.65+.35*close,focus=.50,weight=0,phase='';
  const u=active?clamp(active.t/active.dur,0,1):0,hit=reduceMotion||sequence?undefined:latestContact(fx,null,.46);
@@ -55,6 +56,7 @@ export function cameraIntent({reduceMotion=false,player,enemy,playerHeight=1.85,
    side+=(active.chainStep%2?-.32:.32)*beat;radius-=.08*active.chainStep*beat;
   }
  }
+ const exchange=exchange715({active,enemyAttack,dodge,enemyEvade,fx,reduceMotion,sequence});if(exchange.shot&&!hit&&active?.kind!=='super'){shot=exchange.shot;radius+=exchange.back;height+=exchange.lift;focus=clamp(focus+exchange.focus,.25,.65);}
  let camera=[player.x-ux*radius+rx*side,height,player.z-uz*radius+rz*side],target=[mix(player.x,enemy.x,focus),aspect<.85&&!sequence?Math.max(.34,(height395(playerHeight)+height395(enemyHeight))*.18-.16*smooth((d-2)/6)):.94,mix(player.z,enemy.z,focus)],subjects=[player,enemy];
  if(!sequence||sequence.kind==='start'&&sceneShot?.u>=.74){
   const ph=actualHeight405(playerHeight),eh=actualHeight405(enemyHeight),wide=aspect>.9;
@@ -130,11 +132,11 @@ export function frameSubjects(camera,target,subjects,aspect,sequence=false){
 }
 export function directCamera(d,frame,dt){dt=clamp(dt,0,.1);const dx=frame.enemy.x-frame.player.x,dz=frame.enemy.z-frame.player.z,len=Math.hypot(dx,dz);const next=len>(d.axis?.18:.001)?[dx/len,dz/len]:d.axis||[0,-1];
  if(!d.axis)d.axis=next;else{const old=Math.atan2(d.axis[0],d.axis[1]),a=Math.atan2(next[0],next[1]),delta=Math.atan2(Math.sin(a-old),Math.cos(a-old)),step=clamp(delta*(1-Math.exp(-dt*12)),-dt*2.6,dt*2.6);d.axis=[Math.sin(old+step),Math.cos(old+step)];}
- const intent=cameraIntent(frame.reduceMotion&&!frame.sequence?{...frame,active:null,enemyAttack:null,projectiles:[],dodge:0}:frame,d.axis),leavingWide=d.shot==='sequence-start-wide'&&intent.shot==='battle',cut=d.shot!==intent.shot&&!leavingWide&&(d.shot.startsWith('detail-')||intent.shot.startsWith('detail-')||d.shot.startsWith('sequence-')||intent.shot.startsWith('sequence-'));if(d.shot!==intent.shot){d.shot=intent.shot;d.age=0;}d.age+=dt;
+ const intent=cameraIntent(frame.reduceMotion&&!frame.sequence?{...frame,active:null,enemyAttack:null,projectiles:[],dodge:0,enemyEvade:null}:frame,d.axis),leavingWide=d.shot==='sequence-start-wide'&&intent.shot==='battle',cut=d.shot!==intent.shot&&!leavingWide&&(d.shot.startsWith('detail-')||intent.shot.startsWith('detail-')||d.shot.startsWith('sequence-')||intent.shot.startsWith('sequence-'));if(d.shot!==intent.shot){d.shot=intent.shot;d.age=0;}d.age+=dt;
  const travel=intent.shot==='detail-flight';
  if(!d.camera||travel||cut&&(frame.sequence||frame.reduceMotion||intent.shot.startsWith('detail-')||d.lastDetail608)){
   d.fit48=undefined; d.camera=intent.camera.slice();d.target=intent.target.slice();d.shake=0;}
- else{const k=1-Math.exp(-dt*(frame.sequence?5.8:frame.reduceMotion?4.5:intent.shot==="approach"?8.2:intent.shot==="retreat"?6.2:intent.shot.startsWith('detail-')?6.8:intent.shot==="impact"?6.5:5.5));const old=sub(d.camera,d.target),want=sub(intent.camera,intent.target);
+ else{const k=1-Math.exp(-dt*(frame.sequence?5.8:frame.reduceMotion?4.5:intent.shot==="approach"?8.2:intent.shot==="retreat"?6.2:intent.shot.startsWith('detail-')?6.8:intent.shot==="impact"?6.5:intent.shot==='exchange715'||intent.shot==='clash715'?8:5.5));const old=sub(d.camera,d.target),want=sub(intent.camera,intent.target);
  const oldAngle=Math.atan2(old[0],old[2]),newAngle=Math.atan2(want[0],want[2]),delta=Math.atan2(Math.sin(newAngle-oldAngle),Math.cos(newAngle-oldAngle));
  const angle=oldAngle+clamp(delta*k,-dt*2.7,dt*2.7),radius=mix(Math.max(.35,Math.hypot(old[0],old[2])),Math.max(.35,Math.hypot(want[0],want[2])),k);
  d.target=blend(d.target,intent.target,1-Math.exp(-dt*(frame.sequence?5.8:6.5)));d.camera=[d.target[0]+Math.sin(angle)*radius,d.target[1]+mix(old[1],want[1],k),d.target[2]+Math.cos(angle)*radius];}
