@@ -24,19 +24,25 @@ test('exact HTTPS origins only',()=>{
  for(const v of ['*','null','http://example.com','https://example.com/path','https://example.com/'])assert.equal(gameOrigin(v),null);
 });
 
+import {request} from 'node:http';
 import {createDashboard} from '../server/arena-commercial/dashboard.mjs';
 test('public route uses exact origin and contains no admin state',async()=>{
  const panel=createDashboard({client:async()=>{throw Error('not called')},password:'x'.repeat(40),publicOrigin:'https://preview.example.com',allowedGameOrigin:'https://game.example.com',delivery:()=>run(policy)});
  await new Promise(r=>panel.listen(0,'127.0.0.1',r));
  try{
-  const url='http://127.0.0.1:'+panel.address().port+'/api/sponsor';
   const headers={host:'preview.example.com','x-forwarded-proto':'https'};
-  let response=await fetch(url,{headers:{...headers,origin:'https://other.example.com'}});
-  assert.equal((await response.json()).enabled,false);assert.equal(response.headers.get('access-control-allow-origin'),null);
-  response=await fetch(url,{headers:{...headers,origin:'https://game.example.com'}});
-  assert.equal(response.headers.get('access-control-allow-origin'),'https://game.example.com');
-  assert.equal((await response.json()).enabled,true);
-  response=await fetch(url,{headers:{...headers,origin:'https://game.example.com','x-forwarded-proto':'http'}});
+  const get=extra=>new Promise((resolve,reject)=>{
+   const req=request({hostname:'127.0.0.1',port:panel.address().port,path:'/api/sponsor',headers:{...headers,...extra}},res=>{
+    let body='';res.setEncoding('utf8');res.on('data',x=>body+=x);res.on('end',()=>{try{resolve({status:res.statusCode,headers:res.headers,body:JSON.parse(body)})}catch(e){reject(e)}})
+   });req.on('error',reject);req.end();
+  });
+  let response=await get({origin:'https://other.example.com'});
+  assert.equal(response.body.enabled,false);assert.equal(response.headers['access-control-allow-origin'],undefined);
+  response=await get({origin:'https://game.example.com'});
+  assert.equal(response.status,200);
+  assert.equal(response.headers['access-control-allow-origin'],'https://game.example.com');
+  assert.equal(response.body.enabled,true);
+  response=await get({origin:'https://game.example.com','x-forwarded-proto':'http'});
   assert.equal(response.status,403);
  }finally{await new Promise(r=>panel.close(r))}
 });
