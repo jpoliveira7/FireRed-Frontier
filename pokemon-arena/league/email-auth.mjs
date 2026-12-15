@@ -17,7 +17,7 @@ export async function sendChallenge(email,code,purpose,env=process.env,fetcher=f
  if(!response.ok)throw Error('Email delivery failed');
 }
 const generic={ok:true,message:'Se o pedido for elegível, receberás um email com instruções.'};
-export function createEmailHandler({db,serial,auth,limit,clientIp,body,send,derive,validPassword,token,issueRecovery,state,integrated,cookie,dummySalt}){
+export function createEmailHandler({db,serial,auth,limit,clientIp,body,send,derive,validPassword,token,issueRecovery,state,integrated,cookie,dummySalt,deliver=sendChallenge}){
  const getEmail=e=>db.prepare('SELECT uid FROM account_emails WHERE email=?').get(e);
  const paths=new Set(['/api/email/request','/api/email/confirm','/api/email/login','/api/email/status']);
  const passwordMatches=async(u,p)=>{
@@ -64,7 +64,7 @@ export function createEmailHandler({db,serial,auth,limit,clientIp,body,send,deri
     await db.prepare('INSERT INTO email_challenges(digest,email,purpose,uid,expires) VALUES (?,?,?,?,?)').run(digest,email,purpose,uid,challengeExpiry(Date.now()));
     return true;
    });
-   if(eligible)try{await sendChallenge(email,code,purpose)}catch{
+   if(eligible)try{await deliver(email,code,purpose)}catch{
     await serial(()=>db.prepare('DELETE FROM email_challenges WHERE digest=?').run(digest));
     console.error('Arena email delivery failed');
     return send(res,200,generic);
