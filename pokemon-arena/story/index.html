@@ -338,14 +338,14 @@ function explore728(p){
   if(!locations.has(bg))locations.set(bg,[]);
   locations.get(bg).push(id)
  }
- const rows=[...locations].map(([bg,ids])=>{const id=ids.includes(progress)?progress:ids[ids.length-1],label=cinemaLocations[bg]||places[p],done=ids.filter(i=>i<progress).length;return btn('c:'+id,'<span class="thumb728">'+cinemaLand(p,id,true)+'</span><span><b>'+esc(label)+'</b><small>'+done+' capítulos concluídos · '+(id===progress?'Capítulo atual':'Rever capítulo '+pad(id+1))+'</small></span>'+I('go'),'location728')}).join('');
+ const rows=[...locations].map(([bg,ids])=>{const id=ids.includes(progress)?progress:ids[ids.length-1],label=cinemaLocations[bg]||places[p],done=ids.filter(i=>i<progress).length;return btn('c:'+id,'<span class="thumb728">'+cinemaLand(p,id,true,false)+'</span><span><b>'+esc(label)+'</b><small>'+done+' capítulos concluídos · '+(id===progress?'Capítulo atual':'Rever capítulo '+pad(id+1))+'</small></span>'+I('go'),'location728')}).join('');
  show('explore728','Explorar · '+places[p],'<main class="scroll"><h2 class="exploreTitle728">Locais da jornada</h2><p class="exploreHint728">Visita os cenários já acessíveis da história. Abrir um local é gratuito. As regras habituais de conclusão e recompensas mantêm-se.</p><nav class="regionNav728" aria-label="Regiões">'+range(9,i=>'<button data-act="explore728:'+i+'" aria-pressed="'+(i===p)+'" '+(i*40>progress?'disabled':'')+'>'+esc(places[i])+'</button>').join('')+'</nav><div class="row"><small>'+locations.size+' locais acessíveis</small><small>'+count(p*40,40)+'/40 capítulos</small></div>'+rows+'</main><div class="dock">'+btn('p:'+p,'Voltar ao percurso '+I('go'),'cta')+'</div>')
 }
-function cinemaLand(p,seed=0,sceneMode=false){
+function cinemaLand(p,seed=0,sceneMode=false,particles=true){
  const bg=cinemaSetting(p,seed,sceneMode),mon=cinemaCovers[p][1],colors=themes[p],shot=35+(seed*13%31);
  const local=false;
- if(bg==='bg-library.jpg')return '<div class="land cinema" aria-hidden="true">'+lab70()+atmosphere728(bg,sceneMode)+'</div><div class="shade"></div>';
- return '<div class="land cinema" aria-hidden="true" style="--sky:'+colors[0]+';--wash:'+colors[3]+'77;--shot:'+shot+'%"><img class="backdrop'+(local?' local':'')+'" alt="" decoding="async" src="'+(cinemaBg+bg)+'"><span class="grade"></span><span class="glint"></span>'+atmosphere728(bg,sceneMode)+(!sceneMode?'<img class="covermon" alt="" decoding="async" src="'+cinemaArtwork(mon)+'">':'')+'</div><div class="shade"></div>';
+ if(bg==='bg-library.jpg')return '<div class="land cinema" aria-hidden="true">'+lab70()+atmosphere728(bg,sceneMode&&particles)+'</div><div class="shade"></div>';
+ return '<div class="land cinema" aria-hidden="true" style="--sky:'+colors[0]+';--wash:'+colors[3]+'77;--shot:'+shot+'%"><img class="backdrop'+(local?' local':'')+'" alt="" decoding="async" src="'+(cinemaBg+bg)+'"><span class="grade"></span><span class="glint"></span>'+atmosphere728(bg,sceneMode&&particles)+(!sceneMode?'<img class="covermon" alt="" decoding="async" src="'+cinemaArtwork(mon)+'">':'')+'</div><div class="shade"></div>';
 }
 
 function relic(signal=false){
@@ -493,7 +493,7 @@ $('view').onclick=e=>{
  if(a==='trials')trials48(v)
  else if(a==='duel'&&page==='trials'&&n>=0&&n<progress&&chapters[n]?.foe){current=n;book=chapters[n].book;part=Math.floor(n/40);prepare(chapters[n])}
  else if(a==='atlas')parts()
- else if(a==='explore728')explore728(n)
+ else if(a==='explore728'&&(page==='parts'||page==='explore728'))explore728(n)
  else if(a==='journal')journal(Math.floor((progress-1)/8))
  else if(a==='j')journal(n)
  else if(a==='p')route(n*5+Math.min(4,Math.floor(count(n*40,40)/8)))

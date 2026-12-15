@@ -1,0 +1,60 @@
+name: Arena 72.9 quality assurance validation
+on:
+  push:
+    branches: [arena-72.9.0-quality-assurance]
+permissions:
+  contents: read
+concurrency:
+  group: arena-729-validation
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Cumulative combat and regression tests
+        run: |
+          node --check pokemon-arena/battle/engine-v201.mjs
+          node --check pokemon-arena/battle/rules-v31.mjs
+          node --check pokemon-arena/battle/opponent-v36.mjs
+          node --test qa/arena-hybrid-v71.test.mjs qa/arena-movement-v711.test.mjs qa/arena-defense-v712.test.mjs qa/arena-combo-v713.test.mjs qa/arena-rivals-v714.test.mjs qa/arena-cinematic-v715.test.mjs qa/arena-identity-v716.test.mjs qa/arena-definitive-v720.test.mjs qa/arena-competitive-v6900.test.mjs qa/arena-combat-balance-v606.test.mjs qa/arena-physics-v6030.test.mjs qa/arena-animation-v607.test.mjs qa/arena-tactical-v610.test.mjs qa/arena-nextgen-v62.test.mjs qa/arena-portraits-v702.test.mjs qa/arena-combat-perfection-v721.test.mjs qa/arena-combat-balance-v722.test.mjs qa/arena-cinematic-fx-v723.test.mjs qa/arena-animation-revolution-v724.test.mjs qa/arena-audio-experience-v725.test.mjs
+      - if: ${{ !cancelled() }}
+        run: npm install --prefix .arena-qa --no-save three@0.160.1 playwright@1.56.1
+      - name: Install WebKit
+        id: webkit
+        if: ${{ !cancelled() }}
+        run: |
+          for f in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+            [ -f "$f" ] || continue
+            if grep -q 'packages.microsoft.com/ubuntu/24.04/prod' "$f"; then sudo mv "$f" "$f.disabled"; fi
+          done
+          .arena-qa/node_modules/.bin/playwright install --with-deps webkit
+      - name: Verify active lobby, modes and navigation on WebKit
+        if: ${{ !cancelled() && steps.webkit.outcome == 'success' }}
+        run: node qa/arena-menu-revolution-v726.mjs
+      - name: Verify campaign atlas on WebKit
+        if: ${{ !cancelled() && steps.webkit.outcome == 'success' }}
+        run: node qa/arena-world-revolution-v727.mjs
+      - name: Verify exploration and atmosphere on WebKit
+        if: ${{ !cancelled() && steps.webkit.outcome == 'success' }}
+        run: node qa/arena-exploration-v728.mjs
+      - name: Verify iPhone controls and full-health duel
+        if: ${{ !cancelled() && steps.webkit.outcome == 'success' }}
+        run: node qa/arena-combat-perfection-mobile-v721.mjs
+      - name: Verify campaign boundary states on WebKit
+        if: ${{ !cancelled() && steps.webkit.outcome == 'success' }}
+        run: node qa/arena-quality-v729.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-assurance-mobile-test
+          path: |
+            arena-mobile-smoke/
+            arena-menu-726-smoke/
+            arena-world-727-smoke/
+            arena-exploration-728-smoke/
+            arena-quality-729-smoke/
