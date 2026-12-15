@@ -14,7 +14,7 @@ export const projectileProfiles62=Object.freeze({
 });
 for(const p of Object.values(projectileProfiles62))Object.freeze(p);
 export function projectilePieces62(shot,origin,target,originHeight,targetHeight,time=0,low=false){
- if(!shot||shot.dead||!origin||!target||![shot.x,shot.z,shot.vx,shot.vz,origin.x,origin.z,target.x,target.z].every(Number.isFinite))return [];
+ if(!shot||shot.dead||(shot.life!=null&&(!Number.isFinite(shot.life)||shot.life<=0))||!origin||!target||![shot.x,shot.z,shot.vx,shot.vz,origin.x,origin.z,target.x,target.z].every(Number.isFinite))return [];
  const speed=Math.hypot(shot.vx,shot.vz);if(speed<.0001)return [];
  const type=Object.hasOwn(projectileProfiles62,shot.type)?shot.type:'normal',p=projectileProfiles62[type];
  const [w,h,depth,tail,spread,spin,lift,glow]=p,ux=shot.vx/speed,uz=shot.vz/speed,angle=Math.atan2(ux,uz);
@@ -33,7 +33,7 @@ export function projectilePieces62(shot,origin,target,originHeight,targetHeight,
  return out;
 }
 export function shotList62(s){
- const result=[];for(const p of s?.projectiles||[]){if(!p||p.dead)continue;result.push({shot:{...p,type:p.type||s.active?.type||s.playerType||'normal'},rival:false});if(result.length===2)break;}
- const e=s?.enemyAttack;if(e?.projectile&&!e.hit&&!e.projectile.dead)result.push({shot:{...e.projectile,type:e.projectile.type||s.enemyType||'normal',kind:e.kind==='power'?'super':'bolt'},rival:true});
+ const result=[];for(const p of s?.projectiles||[]){if(!p||p.dead||(p.life!=null&&(!Number.isFinite(p.life)||p.life<=0)))continue;result.push({shot:{...p,type:p.type||s.active?.type||s.playerType||'normal'},rival:false});if(result.length===2)break;}
+ const e=s?.enemyAttack;if(e?.projectile&&!e.hit&&!e.projectile.dead&&(e.projectile.life==null||Number.isFinite(e.projectile.life)&&e.projectile.life>0))result.push({shot:{...e.projectile,type:e.projectile.type||s.enemyType||'normal',kind:e.kind==='power'?'super':'bolt'},rival:true});
  return result;
 }
