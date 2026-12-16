@@ -3,11 +3,11 @@ export function createSessions({clock=Date.now,capacity=500,idle=30*60000,absolu
  const entries=new Map();
  const valid=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{43}$/.test(x);
  function sweep(){const now=clock();for(const [id,s] of entries)if(now>=s.deadline||now>=s.touched+idle)entries.delete(id)}
- function create(auth){
+ function create(auth,{rememberUntil=0}={}){
   sweep();if(entries.size>=capacity)return null;
   if(typeof auth.access_token!=='string'||typeof auth.refresh_token!=='string')return null;
   const now=clock(),id=randomBytes(32).toString('base64url');
-  entries.set(id,{access:auth.access_token,refresh:auth.refresh_token,expires:now+Math.min(3600,Math.max(1,Number(auth.expires_in)||3600))*1000,touched:now,deadline:now+absolute,pending:null});return id;
+  entries.set(id,{access:auth.access_token,refresh:auth.refresh_token,expires:now+Math.min(3600,Math.max(1,Number(auth.expires_in)||3600))*1000,touched:now,deadline:rememberUntil?Math.min(now+absolute,rememberUntil):now+absolute,rememberUntil,pending:null,rememberValue:null,rememberRefresh:null});return id;
  }
  function get(id){if(!valid(id))return null;sweep();return entries.get(id)||null}
  async function access(id,renew){
