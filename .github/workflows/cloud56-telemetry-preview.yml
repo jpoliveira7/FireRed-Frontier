@@ -40,3 +40,17 @@ jobs:
           psql -v ON_ERROR_STOP=1 -c "create role anon; create role authenticated; create role service_role bypassrls; create schema arena_league; create table arena_league.users(id integer primary key); insert into arena_league.users values(1),(2);"
           psql -v ON_ERROR_STOP=1 -f telemetry-v6.sql
           psql -v ON_ERROR_STOP=1 -f telemetry-v6.qa.sql
+      - name: Checkout exact live game baseline for isolated build
+        uses: actions/checkout@v4
+        with:
+          ref: 035c11c906b7af2cf6db01636a83dab945011921
+          path: qa-game-baseline
+          persist-credentials: false
+      - name: Build and syntax-check actual game hooks
+        run: node build-telemetry-preview-v6.mjs ../../qa-game-baseline/pokemon-arena/game.html ../../qa-telemetry-output/game.html https://cloud56-qa.invalid
+      - name: Retain isolated build for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: telemetry-v6-isolated-game
+          path: qa-telemetry-output/game.html
+          retention-days: 7
