@@ -6,3 +6,10 @@
 - Event names: session_start/end, onboarding_step, battle_start/end, summon_result, ad_request/impression/completed, client_error. Battle result, rarity, resource quantity, mode and duration are allow-listed attributes; payments and ad revenue must be verified server-side.
 - Consent/privacy review, retention, deduplication, sampling and server-side validation are prerequisites to enabling collection. No telemetry events emitted by this preview; production game unchanged.
 - Production promotion: validate actual login and recovery in Safari, test with a real account and source access, test all modules, then deploy the compatible server/build configuration. Keep v1 rollback.
+
+## 2.2 RC
+- Database telemetry migration applied; the table and aggregate RPC are service-role-only. The admin API verifies the caller before requesting aggregated statistics.
+- The collector is intentionally **not enabled**. No production game code changed. UI distinguishes uninstrumented, unavailable, and empty datasets; there are no seeded or synthetic records in production.
+- DAU means observed account session starts on the UTC day; WAU/MAU are rolling 7/30 UTC calendar days. Retention cohorts use the first observed session, not signup. Battle results and session durations, when collected, are client-reported and are not authoritative payment or reward records.
+- Before enabling: implement explicit opt-in and withdrawal, apply a defined retention limit and scheduled deletion, enforce per-account ingestion rate limits and event-specific allowlists, verify game authentication and update manifest/hash together in a separate game preview branch. Test session lifecycle and reconnects. Never include administrative accounts or preview traffic in production analytics unless explicitly tagged and filtered.
+- Security advisor: intentional RLS with no public policies on service-only table. Existing leaked-password protection warning remains separate from this migration.
