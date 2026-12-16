@@ -40,3 +40,32 @@ test('database failure returns controlled 503',async()=>{
  const r=await telemetryHttp({db:{prepare(){throw Error('offline')}},uid:4,method:'GET',route:'/api/telemetry/consent',approved:true,enabled:true,limit:()=>true});
  assert.equal(r.status,503);
 });
+
+import {createTelemetryClient} from './telemetry-client-v6.mjs';
+test('collector stays off by default, batches only allowed events, clears on withdrawal',async()=>{
+ let consent=false,n=0,now=1000;const batches=[];
+ const client=createTelemetryClient({version:'73.0.1',uuid:()=>('00000000-0000-4000-8000-'+String(++n).padStart(12,'0')),clock:()=>now,request:async(path,{method,body})=>{
+  if(path.endsWith('/consent')){if(method==='POST')consent=body.enabled;return {enabled:consent}}
+  batches.push(body.events);return {accepted:body.events.length};
+ }});
+ assert.equal(client.startSession(),false);
+ assert.equal(await client.loadConsent(),false);
+ assert.equal(await client.setConsent(true),true);
+ assert.equal(client.startSession(),true);
+ assert.equal(client.battle('ranked','win'),false);
+ assert.equal(client.battle('campaign','win',100),true);
+ assert.equal(client.summon('rare'),true);
+ now+=2000;assert.equal(client.endSession(),true);
+ assert.equal(await client.flush(),true);
+ assert.equal(validateBatch({events:batches[0]}).length,4);
+ assert.equal(client.pending,0);
+ client.startSession();assert.equal(await client.setConsent(false),true);
+ assert.equal(client.pending,0);assert.equal(client.startSession(),false);
+});
+test('collector discards stale response after clearing session',async()=>{
+ let resolveRequest;
+ const client=createTelemetryClient({version:'1.0.0',uuid:()=>e.id,request:async(path)=>path.endsWith('/consent')?{enabled:true}:new Promise(resolve=>{resolveRequest=resolve})});
+ await client.loadConsent();client.startSession();const flushing=client.flush();
+ client.clear();resolveRequest({accepted:1});
+ assert.equal(await flushing,false);assert.equal(client.pending,0);assert.equal(client.enabled,false);
+});
