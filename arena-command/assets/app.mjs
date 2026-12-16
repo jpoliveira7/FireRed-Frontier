@@ -46,7 +46,7 @@ function render(){
  if(failed.length)msg+='<div class="notice">Fontes indisponíveis: '+esc(failed.join(', '))+'. Restantes dados continuam disponíveis.</div>';
  if(data?.partial?.length)msg+='<div class="notice">Agregados parciais: '+esc(data.partial.join(', '))+'.</div>';
  const v=createViews({page,data,authed,search});
- $('content').innerHTML=msg+v.view()+'<div class="subtle">Arena Command 6.2 RC2 · Dados em UTC · Horas de Lisboa.</div>';
+ $('content').innerHTML=msg+v.view()+'<div class="subtle">Arena Command 6.3 RC1 · Dados em UTC · Horas de Lisboa.</div>';
  const er=$('economyResource');if(er)er.addEventListener('change',()=>{$('economyDaily').innerHTML=createViews({page,data,authed,search}).economyDaily(er.value)});
  const lr=$('ledgerResource'),ld=$('ledgerDirection');if(lr&&ld){const update=()=>{$('ledgerRows').innerHTML=createViews({page,data,authed,search}).ledgerRows(lr.value,ld.value)};lr.addEventListener('change',update);ld.addEventListener('change',update);}
  const fs=$('financeSearch'),ft=$('financeStatus');if(fs&&ft){const update=()=>{$('financeRows').innerHTML=createViews({page,data,authed,search}).financeRows(fs.value,ft.value)};fs.addEventListener('input',update);ft.addEventListener('change',update);}
@@ -130,6 +130,16 @@ document.addEventListener('submit',async ev=>{
  reviewBusy=true;b.disabled=true;s.textContent='A registar…';
  try{const r=await api('business',{action:'review_add',id:f.dataset.recordId,uid,decision,category});if(!r.ok){s.textContent=r.d.error||'Falha no registo.';return}cache.clear();if(authed)await refresh(false)}
  catch{s.textContent='Registo não confirmado. Atualize antes de repetir.'}finally{reviewBusy=false;b.disabled=false}
+});
+let adBusy=false;
+document.addEventListener('submit',async ev=>{
+ const f=ev.target.closest('[data-ad-report]');if(!f)return;ev.preventDefault();if(!authed||adBusy)return;
+ const fd=new FormData(f),s=f.querySelector('.form-status'),b=f.querySelector('button'),v=k=>String(fd.get(k)||'').trim(),opt=k=>v(k)===''?null:Number(v(k));
+ const amount=v('revenue');if(!/^\d+(?:\.\d{1,2})?$/.test(amount)){s.textContent='Receita inválida.';return}
+ const [w,c='']=amount.split('.'),payload={action:'ad_report_add',report_date:v('report_date'),provider:v('provider'),placement:v('placement'),impressions:Number(v('impressions')),clicks:Number(v('clicks')),requests:opt('requests'),filled:opt('filled'),completed:opt('completed'),revenue_cents:Number(w)*100+Number(c.padEnd(2,'0'))};
+ if(!confirm('Guardar relatório manual? Confirme que não duplica outros relatórios.'))return;
+ const signature=JSON.stringify(payload);if(f.dataset.signature!==signature){f.dataset.recordId=crypto.randomUUID();f.dataset.signature=signature;}
+ adBusy=true;b.disabled=true;s.textContent='A guardar…';try{const r=await api('business',{...payload,id:f.dataset.recordId});if(!r.ok){s.textContent=r.d.error||'Falha no relatório.';return}cache.clear();if(authed)await refresh(false)}catch{s.textContent='Não confirmado. Atualize antes de repetir.'}finally{adBusy=false;b.disabled=false}
 });
 async function refresh(silent=false,force=true){
  if(signingOut||loginBusy||logoutPending)return;readController?.abort();const controller=new AbortController();readController=controller;

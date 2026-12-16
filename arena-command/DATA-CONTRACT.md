@@ -63,3 +63,6 @@
 
 ## 6.2 RC2 — Economic health
 - Adds wallet distribution counts, average and maximum balances, resource consumption ratio, daily issuance/spending/net movement and local ledger filters. These measure only Supabase resource wallets/ledger, not local or League economies. Zero denominator yields no ratio. No automatic changes to balances, resource supply or pricing. CSV continues to export the resource summary. Daily series includes zeros for missing movement days. Earlier-period net comparison uses UTC calendar-day intervals; today's period is partial.
+
+## 6.3 RC1 — Advertising Intelligence / manual reporting
+- Administrator-entered daily EUR reports, explicitly unverified by ad networks. Unique date/provider/placement, idempotent retry, immutable records, no player identifiers or ad delivery changes. Optional fill/completion fields remain unavailable unless supplied across all rows; no ratio for zero denominator. Avoid overlapping report dimensions. No automatic provider API, campaign attribution, verified payout or correction workflow yet. Existing commercial gates unchanged.
