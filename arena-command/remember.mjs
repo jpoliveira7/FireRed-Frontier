@@ -16,15 +16,23 @@ export function createRememberCodec(secret,clock=Date.now){
  return {seal,open};
 }
 export function createRestorer({codec,sessions,renew,clock=Date.now}){
- const recent=new Map();
+ const recent=new Map(),revoked=new Map();
+ function prune(){const now=clock();for(const [k,v] of recent)if(v.until<=now&&!v.pending)recent.delete(k);for(const [k,until] of revoked)if(until<=now)revoked.delete(k)}
  async function restore(value){
   if(!codec)return null;const p=codec.open(value);if(!p)return null;
-  const now=clock();for(const [k,v] of recent)if(v.until<=now)recent.delete(k);
-  if(recent.has(value))return recent.get(value).job;
-  if(recent.size>=100)return null;
-  const entry={until:now+60000,job:null};
-  entry.job=(async()=>{try{const auth=await renew(p.refresh);if(!auth)return null;const id=sessions.create(auth,{rememberUntil:p.deadline});if(!id)return null;return id}catch(e){recent.delete(value);throw e}})();
-  recent.set(value,entry);return entry.job;
+  prune();if(revoked.has(value))return null;
+  const old=recent.get(value);
+  if(old){const id=await old.job;return !revoked.has(value)&&sessions.get(id)?id:null;}
+  if(recent.size>=100||revoked.size>=500)return null;
+  const entry={until:clock()+60000,job:null,pending:true};
+  entry.job=(async()=>{try{const auth=await renew(p.refresh);if(!auth||revoked.has(value))return null;const id=sessions.create(auth,{rememberUntil:p.deadline});return id||null}catch(e){recent.delete(value);throw e}finally{entry.pending=false}})();
+  recent.set(value,entry);const id=await entry.job;return !revoked.has(value)&&sessions.get(id)?id:null;
  }
- return {restore,forget(){recent.clear()}};
+ function forget(value){
+  prune();if(typeof value!=='string'||!codec)return;
+  const p=codec.open(value);if(!p)return;
+  revoked.set(value,p.deadline);
+  const old=recent.get(value);if(old){recent.delete(value);old.job.then(id=>{if(id)sessions.remove(id)}).catch(()=>{})}
+ }
+ return {restore,forget};
 }
