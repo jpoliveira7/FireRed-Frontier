@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "73.0.6",
+  "version": "74.8.0",
   "game": "game.html",
-  "gameBlob": "39eeab84d3d982580201c763f540c6b5c82adbc3",
-  "gameVersion": "73.0.6",
-  "edition": "Nightfall · Clean startup"
+  "gameBlob": "38e59a59d9f5e1df2c816b2bb12f0138c769512a",
+  "gameVersion": "74.2.0",
+  "edition": "Beta · Cloud Stability & Recovery"
 }
