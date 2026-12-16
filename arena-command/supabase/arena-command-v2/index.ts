@@ -106,6 +106,14 @@ Deno.serve(async(req)=>{
   if(!r.ok)return response(503,{error:"Auditoria indisponível"});
   return await r.json()===true?response(200,{ok:true}):response(409,{error:"Conta inexistente ou registo em conflito"});
  }
+ if(body.action==="ad_report_correct"){
+ const int=(v:any,max:number)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
+ const opt=(v:any,max:number)=>v===null||int(v,max);
+ if(!uuid(body.id)||!uuid(body.report_id)||!int(body.revision,999999)||!["transcription","provider_revision","other"].includes(body.reason)||!int(body.impressions,1e9)||!int(body.clicks,body.impressions)||!int(body.revenue_cents,1e11)||!opt(body.requests,1e9)||!opt(body.filled,body.requests??0)||(body.requests===null)!==(body.filled===null)||!opt(body.completed,body.impressions))return response(400,{error:"Correção inválida"});
+ const r=await fetch(URL+"/rest/v1/rpc/arena_command_ad_correct_v1",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_id:body.id,p_report:body.report_id,p_revision:body.revision,p_reason:body.reason,p_impressions:body.impressions,p_clicks:body.clicks,p_requests:body.requests,p_filled:body.filled,p_completed:body.completed,p_revenue:body.revenue_cents,p_actor:user.id}),signal:AbortSignal.timeout(10000),redirect:"error"});
+ if(!r.ok)return response(503,{error:"Correção não confirmada."});
+ return await r.json()===true?response(200,{ok:true}):response(409,{error:"Relatório alterado ou inexistente. Atualize os dados."});
+ }
  if(body.action==="ad_report_add"){
  const int=(v:any,max:number)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
  const opt=(v:any,max:number)=>v===null||int(v,max);

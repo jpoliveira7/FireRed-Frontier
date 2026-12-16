@@ -66,3 +66,6 @@
 
 ## 6.3 RC1 — Advertising Intelligence / manual reporting
 - Administrator-entered daily EUR reports, explicitly unverified by ad networks. Unique date/provider/placement, idempotent retry, immutable records, no player identifiers or ad delivery changes. Optional fill/completion fields remain unavailable unless supplied across all rows; no ratio for zero denominator. Avoid overlapping report dimensions. No automatic provider API, campaign attribution, verified payout or correction workflow yet. Existing commercial gates unchanged.
+
+## 6.3 RC2 — Ad trends and audited corrections
+- Daily revenue and provider totals derive from the newest effective revision of each manual report; missing report days stay null. Numeric corrections preserve originals and append an immutable event with expected revision, actor, timestamp and reason. Retry is idempotent and conflicts reject stale versions. Provider/date/placement cannot be changed in RC2. Up to five recent corrections shown per loaded report. Network verification and automatic ingestion remain unavailable.
