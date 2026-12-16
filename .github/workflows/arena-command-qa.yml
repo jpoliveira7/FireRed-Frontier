@@ -1,0 +1,20 @@
+name: Arena Command QA
+on:
+  push:
+    branches: [arena-command-v2]
+    paths: ['arena-command/**', '.github/workflows/arena-command-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  command:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: arena-command
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check server.mjs && node --check assets/app.mjs && node --check assets/ui.mjs && node --check assets/views.mjs && node qa.mjs
