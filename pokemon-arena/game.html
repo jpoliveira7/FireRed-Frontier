@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="73.0.2"><style id="partyDrag5802">#app #modal.party371 .partyDragging5802{opacity:.42!important;transform:scale(.97)!important}#app #modal.party371 .partyDrop5802{outline:2px solid #9ff0e2!important;outline-offset:-3px!important;box-shadow:0 0 16px #84ebd870!important}#app #modal.party371 .partyIdentity371{ -webkit-user-drag:none; -webkit-touch-callout:none } .partyGhost5802{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:flex!important;align-items:center!important;gap:8px;padding:8px 12px;border:1px solid #a2f5e5;border-radius:14px;background:#142b40ee;color:#f5fff9;box-shadow:0 12px 30px #0009;transform:translate(-50%,-55%) rotate(-3deg);font:700 14px system-ui;max-width:180px}.partyGhost5802 img{width:48px;height:48px;object-fit:contain;pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer snorlax,menu726,ui54,mode481,fixed48,lobby420,aurora;
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="73.0.3"><style id="partyDrag5802">#app #modal.party371 .partyDragging5802{opacity:.42!important;transform:scale(.97)!important}#app #modal.party371 .partyDrop5802{outline:2px solid #9ff0e2!important;outline-offset:-3px!important;box-shadow:0 0 16px #84ebd870!important}#app #modal.party371 .partyIdentity371{ -webkit-user-drag:none; -webkit-touch-callout:none } .partyGhost5802{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:flex!important;align-items:center!important;gap:8px;padding:8px 12px;border:1px solid #a2f5e5;border-radius:14px;background:#142b40ee;color:#f5fff9;box-shadow:0 12px 30px #0009;transform:translate(-50%,-55%) rotate(-3deg);font:700 14px system-ui;max-width:180px}.partyGhost5802 img{width:48px;height:48px;object-fit:contain;pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer snorlax,menu726,ui54,mode481,fixed48,lobby420,aurora;
 @layer snorlax {
 #trainerGate:not([hidden]){display:block!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#fafbe8 url('./snorlax-menu.webp') center / min(100vw,46dvh) 100% no-repeat!important;padding:0!important;color:#fff!important;isolation:isolate}
 #trainerGate[hidden],#trainerGate [hidden]{display:none!important}
@@ -6821,12 +6821,12 @@ function createTelemetryClient({request,version,uuid=()=>crypto.randomUUID(),clo
 
 // Optional Cloud56 statistics, inside the authenticated account closure.
 function installTelemetryPreviewV6({getSession,base,dialog,cloud56}){
- const host=document.createElement('div'),label=document.createElement('label'),check=document.createElement('input'),status=document.createElement('p'),revoke=document.createElement('button');
+ const host=document.createElement('div'),label=document.createElement('label'),check=document.createElement('input'),status=document.createElement('p'),revoke=document.createElement('button'),retry=document.createElement('button'),description=document.createElement('p'),caption=document.createElement('span');host.className='accountTelemetry7303';host.setAttribute('aria-label','Privacidade e estatísticas');caption.textContent='Partilhar estatísticas de utilização (opcional)';retry.type='button';retry.className='telemetryRetry7303';retry.textContent='Tentar novamente';retry.hidden=true;revoke.className='telemetryRevoke7303';description.className='telemetryDetails7303';description.textContent='Sessões, duração aproximada, resultados PvE e raridade das invocações associados ao ID da conta. Retenção de 90 dias. Sem mensagens, palavras-passe ou gravações.';
  revoke.type='button';revoke.textContent='Desativar e eliminar estatísticas';revoke.hidden=true;
- check.type='checkbox';check.disabled=true;label.append(check,document.createTextNode(' Partilhar estatísticas de utilização (opcional)'));status.textContent='Opcional. Associa ao ID Cloud56 sessões, duração aproximada, resultados PvE e raridade das invocações. Retenção de 90 dias. Pode retirar o consentimento e eliminar os eventos anteriores. Não recolhe mensagens, palavras-passe nem gravações.';
- status.setAttribute('role','status');host.append(label,status,revoke);host.hidden=true;dialog.querySelector('#connected54').append(host);
+ check.type='checkbox';check.disabled=true;label.className='telemetrySwitch7303';label.append(caption,check);status.textContent='A consultar preferência…';
+ status.setAttribute('role','status');status.className='telemetryState7303';host.append(label,description,status,retry,revoke);host.hidden=true;dialog.querySelector('#connected54').append(host);
  let token=null,collector=null,generation=0,changing=false,checking=false,loaded=false;
- function dispose(){generation++;collector?.clear();collector=null;token=null;loaded=false;changing=false;checking=false;check.checked=false;check.indeterminate=false;check.disabled=true;revoke.hidden=true;host.hidden=true;}
+ function dispose(){generation++;collector?.clear();collector=null;token=null;loaded=false;changing=false;checking=false;check.checked=false;check.indeterminate=false;check.disabled=true;revoke.hidden=true;retry.hidden=true;host.hidden=true;}
  async function sync(){
   const s=getSession();
   if(!cloud56||!s||s.demo||!s.token){dispose();return;}
@@ -6834,30 +6834,30 @@ function installTelemetryPreviewV6({getSession,base,dialog,cloud56}){
   else{
    dispose();token=s.token;
    const bound=token;
-   collector=createTelemetryClient({version:'73.0.2',request:async(path,{method,body})=>{
+   collector=createTelemetryClient({version:'73.0.3',request:async(path,{method,body})=>{
     if(getSession()?.token!==bound)throw Error('Conta alterada');
     const r=await fetch(base+path,{method,credentials:'omit',cache:'no-store',redirect:'error',headers:{Authorization:'Bearer '+bound,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,keepalive:method==='POST'&&!!body,signal:AbortSignal.timeout(8000)});
     if(!r.ok)throw Error('Estatísticas indisponíveis');
     return r.json();
    }});
   }
-  const gen=generation,c=collector;checking=true;host.hidden=false;check.disabled=true;
+  const gen=generation,c=collector;checking=true;host.hidden=false;check.disabled=true;retry.hidden=true;revoke.hidden=true;status.textContent='A consultar preferência…';
   const enabled=await c.loadConsent();
   if(gen!==generation)return;
-  checking=false;loaded=true;check.checked=enabled;check.indeterminate=!c.consentKnown;check.disabled=!c.consentKnown;revoke.hidden=c.consentKnown;
+  checking=false;loaded=true;check.checked=enabled;check.indeterminate=!c.consentKnown;check.disabled=!c.consentKnown;revoke.hidden=c.consentKnown&&!enabled;retry.hidden=c.consentKnown;host.dataset.state=c.consentKnown?(enabled?'on':'off'):'error';
   status.textContent=!c.consentKnown?'Preferência não confirmada; recolha local parada. Tenta novamente ou desativa a partilha.':enabled?'Partilha ativa neste perfil. Podes retirar o consentimento.':'Partilha desativada. Podes ativá-la ou mantê-la desligada.';
   if(enabled&&!document.hidden)c.startSession();
  }
  async function change(desired){
   if(changing||checking||!collector)return;
-  const c=collector,gen=generation;changing=true;check.disabled=true;
+  const c=collector,gen=generation;changing=true;check.disabled=true;retry.hidden=true;revoke.hidden=true;status.textContent='A guardar preferência…';
   const ok=await c.setConsent(desired);
   if(gen!==generation)return;
-  changing=false;check.disabled=!c.consentKnown;check.indeterminate=!c.consentKnown;check.checked=c.enabled;revoke.hidden=c.consentKnown;
+  changing=false;check.disabled=!c.consentKnown;check.indeterminate=!c.consentKnown;check.checked=c.enabled;revoke.hidden=c.consentKnown&&!c.enabled;retry.hidden=c.consentKnown;host.dataset.state=c.consentKnown?(c.enabled?'on':'off'):'error';
   status.textContent=ok?(desired?'Partilha ativa.':'Partilha desativada e eventos anteriores removidos.'):'Alteração não confirmada. A recolha local está parada; tenta novamente.';
   if(ok&&desired&&!document.hidden)c.startSession();
  }
- check.onchange=()=>{void change(check.checked)};revoke.onclick=()=>{void change(false)};
+ check.onchange=()=>{void change(check.checked)};revoke.onclick=()=>{void change(false)};retry.onclick=()=>{loaded=false;void sync()};
  function current(){if(!collector||getSession()?.token!==token){dispose();return null;}return collector;}
  const modeOf=m=>m==='training'?'training':m==='survival'?'infinite':['story','gym','liga','route','masterstory'].includes(m)?'campaign':['ranked339','tournament','bossrush','elite','master'].includes(m)?'challenge':['daily64','weekly'].includes(m)?'event':'pve';
  const api={sync,dispose,battle(m,outcome,seconds){try{const c=current();if(c)c.battle(modeOf(m),outcome,Math.min(14400000,Math.max(0,Math.round(Number(seconds)*1000))))}catch{}},summons(items){try{const c=current();if(c&&Array.isArray(items))for(const item of items){const rank=String(item.rank||'').toLowerCase();if(['r','sr','ssr','lr','legend'].includes(rank))c.summon(rank)}}catch{}},step(name){try{current()?.step(name)}catch{}}};
@@ -6897,8 +6897,8 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
   const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(slot)},key,new TextEncoder().encode(JSON.stringify(value)));
   return storage({iv,key,cipher},slot,old);
  }
- const dialog=document.createElement('dialog');dialog.id='account54';
- dialog.innerHTML=`<header><div><small>ARENA LEGENDS / 57</small><h2>Conta de treinador</h2></div><button aria-label="Fechar" id="dismiss54">×</button></header>
+ const dialog=document.createElement('dialog');dialog.id='account54';dialog.setAttribute('aria-labelledby','accountTitle7303');
+ dialog.innerHTML=`<header><div><small>ARENA LEGENDS / 57</small><h2 id="accountTitle7303">Conta de treinador</h2></div><button aria-label="Fechar" id="dismiss54">×</button></header>
  <section><p id="identity54"></p>
  <div id="emailSwitch54" hidden><button type="button" id="emailMode54">Iniciar sessão com email</button><button type="button" id="legacyMode54">Conta por identificador</button></div>
  <form id="emailCredentials54" hidden>
@@ -7294,7 +7294,7 @@ async function expireLeague(token){
   choose('Abrir Liga anterior',()=>{parent.location.assign('/?legacy=1')});
   choose('Cancelar',compare);
  });
- if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 73.0.2'}
+ if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 73.0.3'}
  window.Arena54={open,changed:schedule,league:async next=>{await ready;next()},credentials:connectLeague,expired:expireLeague};
  ready.then(()=>{if(cloud56&&local()?.trainerProfile&&!blocked){void connectLeague().catch(e=>status(e.message||'Progresso local preservado.'))}else if(session)run(compare)});
 }
@@ -8757,4 +8757,45 @@ body:has(#trainerGate:not([hidden])) #account54[open]:has(#emailCredentials54:no
 .resourceGrid387{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:none}.resourceGrid387 button{display:grid;justify-items:center;gap:4px;padding:12px 7px;background:radial-gradient(ellipse at 50% 10%,#39536d,#182a42 66%);border:1px solid #9db8d14d;border-radius:15px;min-height:120px}.resourceGrid387 button[aria-pressed=true]{border-color:#ffe0a0;box-shadow:inset 0 0 0 1px #ffe0a0}.resourceGrid387 svg{width:40px;height:40px;filter:drop-shadow(0 4px 5px #0008)}.resourceGrid387 strong{font-size:21px}.resourceGrid387 small{color:#bed1e5;font-size:11px}.resourceGrid387 b{width:100%;background:#102037;color:#ffe0a0;padding:7px;border-radius:9px;font-size:14px}
 .resourceNotice387,#resourceConfirmation387{font-size:11px;line-height:1.4;margin:0;padding:9px;border-radius:9px;background:#0d192a;color:#c4d5e5}.resourceFoot387{display:grid;grid-template-columns:1fr 2fr;gap:7px;flex:none}.resourceFoot387 button{min-height:44px;font-size:12px}
 @media(orientation:landscape) and (max-height:520px){.resourceGrid387{grid-template-columns:repeat(4,minmax(0,1fr))}.resourceHero387{min-height:70px;padding:8px 90px 8px 12px}.resourceHero387>svg{width:48px;height:48px;top:10px}.resourceGrid387 button{min-height:100px;padding:6px}.resourceGrid387 svg{width:27px;height:27px}}
+</style><style id="accountPremium7303">
+#account54[open]:has(#connected54:not([hidden])),body:has(#trainerGate:not([hidden])) #account54[open]:has(#connected54:not([hidden])){position:fixed!important;inset:0!important;margin:auto!important;transform:none!important;box-sizing:border-box!important;width:min(94vw,420px)!important;height:auto!important;max-height:calc(100dvh - max(24px,env(safe-area-inset-top)) - max(24px,env(safe-area-inset-bottom)))!important;padding:0!important;gap:0!important;overflow:hidden!important;border:1px solid #65bcea80!important;border-radius:23px!important;background:radial-gradient(ellipse at 85% 0,#1b496b 0,transparent 48%),linear-gradient(155deg,#102c44,#071727 68%)!important;box-shadow:0 20px 70px #0009,inset 0 1px 0 #b0e8ff40!important;font:500 13px/1.4 system-ui!important;color:#edf7ff!important;animation:accountEnter7303 .2s ease-out}
+@keyframes accountEnter7303{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+#account54::backdrop{background:#031226a6!important;backdrop-filter:blur(5px)!important}
+#account54:has(#connected54:not([hidden]))>header{display:flex!important;gap:10px!important;align-items:center!important;padding:14px 14px 10px!important;border-bottom:1px solid #73c5ee35!important;background:linear-gradient(110deg,#1d4b68a6,#10294222)!important;flex:none!important;margin:0!important}
+#account54:has(#connected54:not([hidden]))>header:before{content:'';flex:0 0 34px;height:34px;border-radius:50%;border:2px solid #a2dcff;background:radial-gradient(circle,#fff 0 13%,#192e42 14% 25%,transparent 26%),linear-gradient(#fb6270 0 43%,#192e42 44% 56%,#f0f7ff 57%);box-shadow:0 0 14px #4fc4fa66}
+#account54:has(#connected54:not([hidden]))>header>div{flex:1;min-width:0}
+#account54:has(#connected54:not([hidden]))>header small{display:none!important}
+#account54:has(#connected54:not([hidden])) h2{font:800 clamp(18px,5vw,23px)/1.15 system-ui!important;color:#fff!important}
+#account54:has(#connected54:not([hidden])) #dismiss54{flex:0 0 44px;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;font-size:23px!important;border-radius:12px!important}
+#account54:has(#connected54:not([hidden]))>section{min-height:0!important;overflow:auto!important;overscroll-behavior:contain!important;padding:12px 14px 14px!important;display:flex!important;flex-direction:column!important;gap:10px!important;scrollbar-width:thin}
+#account54:has(#connected54:not([hidden])) #identity54{margin:0!important;color:#97e9d8!important;font:650 13px/1.3 system-ui!important;overflow-wrap:anywhere}
+#account54:has(#connected54:not([hidden])) #emailCredentials54:not([hidden]){padding:10px!important;border-radius:14px!important;border:1px solid #6ab3e23d!important;background:#14324b88!important;gap:8px!important;margin:0!important}
+#account54:has(#connected54:not([hidden])) #emailIntro54{font:500 12px/1.45 system-ui!important;color:#c6dcec!important;margin:0!important}
+#account54:has(#connected54:not([hidden])) #emailCredentials54 label{display:grid!important;gap:4px!important;font:650 12px/1.25 system-ui!important;color:#e3eff8!important}
+#account54:has(#connected54:not([hidden])) #emailCredentials54 label[hidden]{display:none!important}
+#account54:has(#connected54:not([hidden])) #emailCredentials54 input{box-sizing:border-box!important;width:100%!important;min-height:44px!important;border:1px solid #b3d2e4!important;background:#f2f5e9!important;color:#152e43!important;border-radius:10px!important;padding:9px!important;font:500 16px system-ui!important}
+#account54:has(#connected54:not([hidden])) #emailSend54,#account54:has(#connected54:not([hidden])) #emailSubmit54{background:linear-gradient(160deg,#fff1ad,#eeb84d)!important;color:#132739!important;border:1px solid #ffe6a1!important;font-weight:800!important;box-shadow:0 2px 0 #a77928!important}
+#account54 #connected54:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:0!important}
+#account54 #connected54:not([hidden]):before{content:'AÇÕES DA CONTA';grid-column:1/-1;color:#93bad4;font:750 10px/1.25 system-ui;letter-spacing:1.2px;margin:2px 0 0}
+#account54:has(#connected54:not([hidden])) button{min-width:0!important;min-height:44px!important;box-sizing:border-box!important;padding:9px 7px!important;border:1px solid #81b9df55!important;border-radius:11px!important;background:linear-gradient(155deg,#284963,#142a41)!important;color:#eef8ff!important;font:650 12px/1.25 system-ui!important;overflow-wrap:normal;white-space:normal!important}
+#account54 #connected54 #sync54{color:#8ce5f8!important;border-color:#65c7e888!important}
+#account54 #connected54 #exit54{color:#c3d6e4!important}
+#account54 #connected54>.accountTelemetry7303:not([hidden]){grid-column:1/-1!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;display:grid!important;gap:7px!important;padding:12px!important;margin-top:3px!important;border:1px solid #73bee56b!important;border-radius:15px!important;background:linear-gradient(155deg,#20445e99,#10273c)!important}
+#account54 #connected54 .telemetrySwitch7303{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;font:750 13px/1.3 system-ui!important;color:#f2f8ff!important;min-height:44px!important;margin:0!important}
+#account54 #connected54 .telemetrySwitch7303 span{flex:1;min-width:0}
+#account54 #connected54 .telemetrySwitch7303 input[type=checkbox]{appearance:none!important;-webkit-appearance:none!important;display:block!important;position:relative!important;flex:0 0 46px!important;box-sizing:border-box!important;width:46px!important;height:27px!important;min-height:27px!important;min-width:46px!important;padding:0!important;margin:0!important;border-radius:99px!important;background:#40576c!important;border:1px solid #8aacc4!important;cursor:pointer!important}
+#account54 #connected54 .telemetrySwitch7303 input:before{content:'';position:absolute;left:3px;top:3px;width:19px;height:19px;background:#fff;border-radius:50%;transition:transform .18s ease;box-shadow:0 2px 4px #0004}
+#account54 #connected54 .telemetrySwitch7303 input:checked{background:#209e85!important;border-color:#86e9d3!important}
+#account54 #connected54 .telemetrySwitch7303 input:checked:before{transform:translateX(19px)}
+#account54 #connected54 .telemetrySwitch7303 input:indeterminate{background:#735b35!important;border-color:#e4b66c!important}
+#account54 #connected54 .telemetrySwitch7303 input:indeterminate:before{left:14px;background:#f3d9a7}
+#account54 #connected54 .telemetrySwitch7303 input:disabled{opacity:.72!important;cursor:default!important}
+#account54 #connected54 .telemetryDetails7303,#account54 #connected54 .telemetryState7303{margin:0!important;font:500 11.5px/1.4 system-ui!important;color:#bdd1e0!important}
+#account54 #connected54 .telemetryState7303{font-weight:650!important;color:#9be2d3!important}
+#account54 #connected54 .accountTelemetry7303[data-state=error] .telemetryState7303{color:#ffdc91!important}
+#account54 #connected54 .telemetryRetry7303{width:100%!important;background:#20465e!important;border-color:#75c5eb88!important;color:#c8f2ff!important}
+#account54 #connected54 .telemetryRevoke7303{width:100%!important;background:#382b3a!important;border-color:#e68f9377!important;color:#ffb5b3!important}
+#account54:has(#connected54:not([hidden])) #status54{margin:0!important;padding:9px 0 0!important;text-align:center!important;border-top:1px solid #6aa2c333!important;color:#9dd8df!important;font:650 11.5px/1.35 system-ui!important}
+#account54 #status54:empty,#account54 #code54:empty,#account54 #choices54:empty{display:none!important}
+@media (prefers-reduced-motion:reduce){#account54,.telemetrySwitch7303 input:before{animation:none!important;transition:none!important}}
 </style></body></html>
