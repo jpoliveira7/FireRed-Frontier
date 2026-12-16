@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "73.0.3",
+  "version": "73.0.4",
   "game": "game.html",
-  "gameBlob": "f9638cb3090b15b827c225f6ae2106335fe10ead",
-  "gameVersion": "73.0.3",
-  "edition": "Trainer Account · Privacy UI"
+  "gameBlob": "2d22649461612e5ec597323aa5ab2713417099fe",
+  "gameVersion": "73.0.4",
+  "edition": "Nightfall · Trainer Gate"
 }
