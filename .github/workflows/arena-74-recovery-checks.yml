@@ -1,0 +1,22 @@
+name: Arena recovery checks
+on:
+  push:
+    branches: [dev/cloud56-pg]
+    paths:
+      - 'pokemon-arena/league/ops/**'
+      - '.github/workflows/arena-74-recovery-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Validate script syntax and run offline regression suite
+        run: |
+          cd pokemon-arena/league/ops
+          bash -n backup-encrypted.sh
+          bash -n restore-rehearsal.sh
+          bash backup-encrypted.test.sh
