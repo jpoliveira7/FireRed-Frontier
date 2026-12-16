@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="73.0.7"><style id="partyDrag5802">#app #modal.party371 .partyDragging5802{opacity:.42!important;transform:scale(.97)!important}#app #modal.party371 .partyDrop5802{outline:2px solid #9ff0e2!important;outline-offset:-3px!important;box-shadow:0 0 16px #84ebd870!important}#app #modal.party371 .partyIdentity371{ -webkit-user-drag:none; -webkit-touch-callout:none } .partyGhost5802{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:flex!important;align-items:center!important;gap:8px;padding:8px 12px;border:1px solid #a2f5e5;border-radius:14px;background:#142b40ee;color:#f5fff9;box-shadow:0 12px 30px #0009;transform:translate(-50%,-55%) rotate(-3deg);font:700 14px system-ui;max-width:180px}.partyGhost5802 img{width:48px;height:48px;object-fit:contain;pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer startupGate,menu726,ui54,mode481,fixed48,lobby420,aurora;
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="74.0.0"><style id="partyDrag5802">#app #modal.party371 .partyDragging5802{opacity:.42!important;transform:scale(.97)!important}#app #modal.party371 .partyDrop5802{outline:2px solid #9ff0e2!important;outline-offset:-3px!important;box-shadow:0 0 16px #84ebd870!important}#app #modal.party371 .partyIdentity371{ -webkit-user-drag:none; -webkit-touch-callout:none } .partyGhost5802{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:flex!important;align-items:center!important;gap:8px;padding:8px 12px;border:1px solid #a2f5e5;border-radius:14px;background:#142b40ee;color:#f5fff9;box-shadow:0 12px 30px #0009;transform:translate(-50%,-55%) rotate(-3deg);font:700 14px system-ui;max-width:180px}.partyGhost5802 img{width:48px;height:48px;object-fit:contain;pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer startupGate,menu726,ui54,mode481,fixed48,lobby420,aurora;
 @layer startupGate {
 #trainerGate:not([hidden]){display:block!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#081625 url('./trainer-charmander.webp') center 43% / cover no-repeat!important;padding:0!important;color:#fff!important;isolation:isolate}
 #trainerGate[hidden],#trainerGate [hidden]{display:none!important}
@@ -6834,7 +6834,7 @@ function installTelemetryPreviewV6({getSession,base,dialog,cloud56}){
   else{
    dispose();token=s.token;
    const bound=token;
-   collector=createTelemetryClient({version:'73.0.7',request:async(path,{method,body})=>{
+   collector=createTelemetryClient({version:'74.0.0',request:async(path,{method,body})=>{
     if(getSession()?.token!==bound)throw Error('Conta alterada');
     const r=await fetch(base+path,{method,credentials:'omit',cache:'no-store',redirect:'error',headers:{Authorization:'Bearer '+bound,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,keepalive:method==='POST'&&!!body,signal:AbortSignal.timeout(8000)});
     if(!r.ok)throw Error('Estatísticas indisponíveis');
@@ -7113,7 +7113,14 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
    el('choices').replaceChildren();
    const panel=document.createElement('div');panel.className='cloudWallet73';
    keys.forEach((k,i)=>{const item=document.createElement('div'),label=document.createElement('small'),amount=document.createElement('strong');label.textContent=labels[i];amount.textContent=b[k].toLocaleString('pt-PT');item.append(label,amount);panel.append(item)});
-   el('choices').append(panel);status('Carteira protegida pelo servidor. Separada dos recursos da aventura.');choose('Voltar à conta',compare);
+   el('choices').append(panel);status('Carteira protegida pelo servidor. Separada dos recursos da aventura.');choose('Receber recompensas PvP verificadas',async()=>{
+    if(session?.token!==current||profiles.read().active!==id)throw Error('A conta mudou.');
+    const reply=await request('secure-wallet/claim-pending',{});
+    if(session?.token!==current||profiles.read().active!==id)throw Error('A conta mudou.');
+    if(!Number.isSafeInteger(reply.claimed)||reply.claimed<0||reply.claimed>10||!reply.balances||keys.some(k=>!Number.isSafeInteger(reply.balances[k])||reply.balances[k]<0))throw Error('Resposta da carteira inválida.');
+    keys.forEach((k,i)=>panel.children[i].querySelector('strong').textContent=reply.balances[k].toLocaleString('pt-PT'));
+    status(reply.claimed?reply.claimed+' Pokébola(s) protegida(s) recebida(s). Podes verificar se existem mais recompensas.':'Sem recompensas pendentes.');
+   });choose('Voltar à conta',compare);
   });
   dialog.querySelector('#history73').onclick=()=>run(async()=>{
    if(!cloudHistory73||!session?.revision||session.demo)return;
@@ -7317,7 +7324,7 @@ async function expireLeague(token){
   choose('Abrir Liga anterior',()=>{parent.location.assign('/?legacy=1')});
   choose('Cancelar',compare);
  });
- if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 73.0.7'}
+ if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 74.0.0'}
  window.Arena54={open,changed:schedule,league:async next=>{await ready;next()},credentials:connectLeague,expired:expireLeague};
  ready.then(()=>{if(!onlineAllowed())return;if(cloud56&&local()?.trainerProfile&&!blocked&&(session||opted())){void connectLeague().catch(e=>status(e.message||'Progresso local preservado.'))}else if(session)run(compare)});
 }
