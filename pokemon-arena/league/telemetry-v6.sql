@@ -12,7 +12,7 @@ create table arena_league.telemetry_events_v6 (
  version text not null check(version ~ '^[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}$'),
  name text not null check(name in ('session_start','session_end','battle_end','summon_result','onboarding_step')),
  detail text not null default '' check(detail ~ '^[A-Za-z0-9_-]{0,32}$'),
- outcome text not null default '' check(outcome in ('','win','loss','draw','quit','common','uncommon','rare','epic','legendary','mythic','other')),
+ outcome text not null default '' check(outcome in ('','win','loss','draw','quit','common','uncommon','rare','epic','legendary','mythic','other','r','sr','ssr','lr','legend')),
  duration_ms integer check(duration_ms between 0 and 14400000)
 );
 create index telemetry_events_v6_time on arena_league.telemetry_events_v6(received_at);
