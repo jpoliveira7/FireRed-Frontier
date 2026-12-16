@@ -4,6 +4,8 @@ on:
     branches: [dev/cloud56-pg]
     paths:
       - 'pokemon-arena/league/ops/**'
+      - 'pokemon-arena/league/ops-monitor*.mjs'
+      - 'pokemon-arena/league/server-pg.mjs'
       - '.github/workflows/arena-74-recovery-checks.yml'
   workflow_dispatch:
 permissions:
@@ -20,6 +22,8 @@ jobs:
           bash -n backup-encrypted.sh
           bash -n restore-rehearsal.sh
           bash backup-encrypted.test.sh
+          node --check ../server-pg.mjs
+          node --test ../ops-monitor.test.mjs
 
   integration:
     runs-on: ubuntu-latest
