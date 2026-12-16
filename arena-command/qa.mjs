@@ -120,7 +120,7 @@ assert.ok(createViews({page:'game',data:{...sample,nativeTelemetryState:'unavail
 assert.equal(esc('<script>'),'&lt;script&gt;');assert.ok(money(null)==='—');assert.ok(chart({series:[{date:'2026-01-01',revenue:null}]},'revenue','Receita').includes('indisponível'));assert.ok(tab(['A'],null,true).includes('indisponíveis'));assert.ok(tab(['A'],[],true).includes('Sem registos'));
 const port=18734, origin='http://127.0.0.1:'+port, child=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),RENDER_EXTERNAL_URL:origin,ARENA_REMEMBER_KEY:testKey},stdio:['ignore','pipe','pipe']});
 try {
- let ready=false;for(let i=0;i<60;i++){try{const r=await fetch(origin+'/healthz');if(r.ok){ready=true;assert.equal((await r.json()).version,'6.1.0-rc.4');break}}catch{}await new Promise(r=>setTimeout(r,100))}
+ let ready=false;for(let i=0;i<60;i++){try{const r=await fetch(origin+'/healthz');if(r.ok){ready=true;assert.equal((await r.json()).version,'6.2.0-rc.1');break}}catch{}await new Promise(r=>setTimeout(r,100))}
  assert.ok(ready,'server ready');
  const html=await fetch(origin+'/');assert.equal(html.status,200);assert.ok(html.headers.get('content-security-policy').includes("script-src 'self'"));const body=await html.text();assert.ok(body.includes('/assets/app.mjs'));assert.ok(body.includes('id="subnav"'));assert.ok(body.includes('id="menuSearch"'));assert.ok(body.includes('id="openSearch"'));assert.ok(body.includes('id="rememberSession"'));assert.equal((await (await fetch(origin+'/healthz')).json()).rememberAvailable,true);
  for(const path of ['/assets/theme.css','/assets/ui.mjs','/assets/views.mjs','/assets/app.mjs','/assets/workspace.mjs'])assert.equal((await fetch(origin+path)).status,200,path);
@@ -142,3 +142,6 @@ try {
  assert.equal((await fetch(origin+'/api/business',{method:'POST',headers:{Origin:'https://example.invalid','Content-Type':'application/json'},body:'{}'})).status,403);
 }finally{child.kill();await once(child,'exit').catch(()=>{});}
 console.log('PASS: 90 menu renders, missing data, charts, static assets, session renewal, remembered session encryption and restart simulation, navigation, exports and access checks');
+
+const financeTest=createViews({page:'finance',data:{...sample,finance:{...sample.finance,previousRevenue:50,previousOrders:1,deliveredBuyers:1,pendingOver24h:0,products:[{resource:'credits',deliveries:1,quantity:10,buyers:1,revenue:100}],rows:[{id:'qa-order-1',resource:'credits',quantity:10,price_cents:100,currency:'eur',status:'delivered',created_at:'2026-01-01T00:00:00Z'},{id:'qa-order-2',resource:'balls',quantity:2,price_cents:100,currency:'eur',status:'pending',created_at:'2026-01-01T00:00:00Z'}]}},authed:true,search:''});
+assert.ok(financeTest.view().includes('Vendas por recurso'));assert.ok(financeTest.financeRows('créditos','delivered').includes('Créditos'));assert.ok(!financeTest.financeRows('créditos','delivered').includes('Pokébolas'));assert.ok(financeTest.financeRows('','pending').includes('Pokébolas'));assert.ok(!financeTest.financeRows('','pending').includes('Créditos'));

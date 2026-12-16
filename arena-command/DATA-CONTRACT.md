@@ -57,3 +57,6 @@
 
 ## 6.1 RC4 — Internal account review
 - Append-only administrator review decisions, preset categories, server-derived actor and timestamp, request UUID for idempotent retry. Up to 10 latest events per loaded Cloud56 profile. RLS with no public policies, service-role SELECT/INSERT only and restricted RPCs. No free text, no bans or game writes; the latest decision is an internal workflow label, not account status. Full authenticated browser and production enforcement are separate gates.
+
+## 6.2 RC1 — Financial comparison and transaction discovery
+- Same elapsed UTC interval shifted by the selected number of days, comparing current order creation and currently-delivered EUR orders. Current refund status may change historical comparisons; this is not settlement or historical accounting. No percentage is calculated for a zero or missing baseline. Product breakdown uses all currently-delivered EUR orders in the delivery interval, not the 100 displayed orders. Pending over 24h counts only orders created in the selected interval. Local transaction filters search ID/resource/status over the loaded list; CSV exports that full list. No payments, balances or game data changed.

@@ -46,7 +46,8 @@ function render(){
  if(failed.length)msg+='<div class="notice">Fontes indisponíveis: '+esc(failed.join(', '))+'. Restantes dados continuam disponíveis.</div>';
  if(data?.partial?.length)msg+='<div class="notice">Agregados parciais: '+esc(data.partial.join(', '))+'.</div>';
  const v=createViews({page,data,authed,search});
- $('content').innerHTML=msg+v.view()+'<div class="subtle">Arena Command 6.1 RC4 · Dados em UTC · Horas de Lisboa.</div>';
+ $('content').innerHTML=msg+v.view()+'<div class="subtle">Arena Command 6.2 RC1 · Dados em UTC · Horas de Lisboa.</div>';
+ const fs=$('financeSearch'),ft=$('financeStatus');if(fs&&ft){const update=()=>{$('financeRows').innerHTML=createViews({page,data,authed,search}).financeRows(fs.value,ft.value)};fs.addEventListener('input',update);ft.addEventListener('change',update);}
  const cloudSearch=$('cloudPlayerSearch'),cloudSort=$('cloudPlayerSort');if(cloudSearch&&cloudSort){const update=()=>{$('cloudPlayerRows').innerHTML=createViews({page,data,authed,search}).cloudPlayerRows(cloudSearch.value,cloudSort.value)};cloudSearch.addEventListener('input',update);cloudSort.addEventListener('change',update);}
  const el=$('playerSearch');if(el)el.addEventListener('input',()=>{search=el.value;$('playerRows').innerHTML=createViews({page,data,authed,search}).playerRows()});
  document.querySelectorAll('[data-export]').forEach(b=>b.disabled=!reportRows(page,data)?.length);
