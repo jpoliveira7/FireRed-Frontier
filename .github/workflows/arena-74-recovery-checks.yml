@@ -95,6 +95,7 @@ jobs:
           bash "$ops/restore-rehearsal.sh" "$archive" "$root/test-identity"
           # Independently validate the exact fixture values in another temporary database.
           docker exec "$source_id" createdb -U postgres arena_fixture_verify
+          docker exec "$source_id" psql -X -v ON_ERROR_STOP=1 -U postgres -d arena_fixture_verify -c 'DROP SCHEMA public RESTRICT;'
           age --decrypt -i "$root/test-identity" "$archive" | docker exec -i "$source_id" pg_restore --exit-on-error --single-transaction --no-owner --no-privileges -U postgres -d arena_fixture_verify
           actual="$(docker exec "$source_id" psql -X -At -U postgres -d arena_fixture_verify -c "SELECT (SELECT snapshot::jsonb->>'level' FROM arena_league.adventure WHERE uid=1)||':'||(SELECT balance FROM arena_league.secure_wallet WHERE uid=1)||':'||(SELECT sum(delta) FROM arena_league.secure_wallet_ledger)||':'||(SELECT count(*) FROM arena_league.sessions)||':'||(SELECT count(*) FROM arena_league.email_challenges)||':'||(SELECT count(*) FROM arena_league.recovery_codes)||':'||(SELECT count(*) FROM public.arena_fixture)")"
           [[ "$actual" = '7:100:100:0:0:0:1' ]]
