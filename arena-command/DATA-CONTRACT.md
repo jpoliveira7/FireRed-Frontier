@@ -51,3 +51,6 @@
 ## 6.1 RC2 — Detailed Cloud56 profiles candidate
 - Add a service-role-only read-only RPC for coins, tickets, verified-email boolean (not addresses), saved revisions and official PvP counts / 10 latest dates and ranked flags for the selected period. No opponent identities or raw saves. Null wallet means unavailable, not zero. No win/loss inference. Source failure does not invalidate the directory.
 - SQL query checked against the existing schema; migration and Edge deployment are separate release steps. Browser/build validation and telemetry retention/activation remain outstanding. Inventory, actual level, write actions and moderation are not implemented.
+
+## 6.1 RC3 — League inventory and progression
+- Individual profiles include up to 100 acquired League items, equipped cosmetics and 12 recorded competitive seasons. Match outcomes use the documented server encoding: 0 = side a, 1 = side b, -1 = draw. No raw saves, credentials or email addresses are exposed. These are League items and ranking progress, not the PvE Pokémon roster or experience. The game code remains unchanged.
