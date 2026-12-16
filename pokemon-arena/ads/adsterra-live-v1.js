@@ -14,6 +14,16 @@ function attach(){
  const active=()=>!disposed&&menu.classList.contains('on')&&!frame.inert&&!d.querySelector('#app')?.inert&&!document.hidden&&!d.hidden&&!d.querySelector('#arenaModes240:not([hidden]),#overlay.on,#overlay.show');
  const btn=el('button','Patrocinadores');btn.type='button';btn.id='arenaAdsterraEntry';btn.hidden=true;btn.style.cssText='display:none;min-height:44px;width:100%;margin:8px 0';dock.append(btn);
  const showButton=on=>{btn.hidden=!on;btn.style.display=on?'block':'none'};
+ // Actual first-party promotion, not a third-party impression. No network or tracking.
+ const house=el('section');house.id='arenaHousePromotion';house.setAttribute('aria-label','Publicidade própria');house.style.cssText='box-sizing:border-box;display:grid;gap:4px;max-width:100%;margin:8px 0;padding:10px 12px;border:1px solid #5b88aa;border-radius:12px;background:linear-gradient(115deg,#112c46,#1d4152);color:#eaf6ff';
+ const houseLabel=el('small','PUBLICIDADE PRÓPRIA · POKÉMON ARENA');houseLabel.style.cssText='font-size:10px;letter-spacing:.08em;color:#bed3e5';
+ const houseTitle=el('strong','BATTLE LEAGUE · PvP Online');houseTitle.style.cssText='font-size:14px';
+ const houseCopy=el('small','Desafia outros jogadores em batalhas online.');houseCopy.style.cssText='font-size:12px;color:#d0dfef';
+ const houseCTA=el('button','Descobrir Battle League');houseCTA.type='button';houseCTA.style.cssText='min-height:44px;width:100%;margin-top:4px';
+ houseCTA.addEventListener('click',()=>{if(!active())return;const target=d.getElementById('arenaPvpOnline');if(target&&!target.disabled){target.click()}else{const alternative=d.getElementById('arenaPlay240');if(alternative&&!alternative.disabled)alternative.click()}});
+ house.append(houseLabel,houseTitle,houseCopy,houseCTA);dock.append(house);
+ function syncHouse(){house.hidden=!active();house.style.display=house.hidden?'none':'grid';}
+ syncHouse();
  function close(){opening++;clearTimeout(leaseTimer);clearInterval(timer);timer=leaseTimer=null;consent=false;mounted=false;loading=false;if(dialog){try{if(dialog.open)dialog.close()}catch{}dialog.remove();dialog=null}}
  async function checkGate(){if(!active()||!dialog?.open){close();return}const stamp=opening,p=await status();if(stamp!==opening)return;if(!p){close();showButton(false);return}clearTimeout(leaseTimer);leaseTimer=setTimeout(()=>{close();showButton(false)},Math.max(1,p.expiresAt-Date.now()));}
  function makeAd(name){const s=slots[name],a=d.createElement('iframe');a.title='Publicidade Adsterra '+name;a.setAttribute('sandbox','allow-scripts');a.setAttribute('referrerpolicy','no-referrer');a.style.cssText='display:block;border:0;margin:8px auto;width:'+s.width+'px;height:'+s.height+'px;max-width:100%;background:#102030';const opt=JSON.stringify({key:s.key,format:'iframe',height:s.height,width:s.width,params:{}});a.srcdoc='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' https:; frame-src https:; img-src https: data:; style-src \'unsafe-inline\' https:; connect-src https:; font-src https:; base-uri \'none\'; form-action \'none\'"><body style="margin:0;overflow:hidden"><script>var atOptions='+opt+';<\/script><script data-cfasync="false" src="https://bauval.org/22/'+s.key+'"><\/script></body>';return a}
@@ -32,10 +42,10 @@ function attach(){
   dialog.append(h,info,link,label,label2,note,controls,ad,back);d.body.append(dialog);dialog.addEventListener('cancel',e=>{e.preventDefault();close()});try{dialog.showModal()}catch{close()}
  }
  btn.addEventListener('click',open);
- const checkVisibility=()=>{if(!active())close();};
+ const checkVisibility=()=>{if(!active())close();syncHouse();};
  const obs=new w.MutationObserver(checkVisibility);for(const n of [menu,d.querySelector('#app'),d.querySelector('#overlay'),d.querySelector('#arenaModes240')].filter(Boolean))obs.observe(n,{attributes:true,attributeFilter:['class','inert','hidden','style']});
  const fo=new MutationObserver(checkVisibility);fo.observe(frame,{attributes:true,attributeFilter:['inert','style']});document.addEventListener('visibilitychange',checkVisibility);d.addEventListener('visibilitychange',checkVisibility);
- detach=()=>{disposed=true;close();obs.disconnect();fo.disconnect();document.removeEventListener('visibilitychange',checkVisibility);d.removeEventListener('visibilitychange',checkVisibility);btn.remove()};
+ detach=()=>{disposed=true;close();obs.disconnect();fo.disconnect();document.removeEventListener('visibilitychange',checkVisibility);d.removeEventListener('visibilitychange',checkVisibility);btn.remove();house.remove()};
  status().then(p=>{if(!disposed)showButton(!!p)});
 }
 frame.addEventListener('load',attach);if(frame.contentDocument?.readyState==='complete')attach();
