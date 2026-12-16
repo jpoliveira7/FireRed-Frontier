@@ -1,9 +1,7 @@
 import {ico,esc,date,money} from './ui.mjs';
 import {createViews} from './views.mjs';
 const $=id=>document.getElementById(id);
-const groups=[["home","Início","home",["home"]],["users","Jogadores","users",["users"]],["business","Negócio","money",["finance","expenses","ads","drafts"]],["gameGroup","Jogo","game",["game","characters","summons","progression","economy"]],["more","Mais","more",["liveops","events","rewards","promos","remote","diagnostics","security"]]];
-const menus=[["home","Visão geral","home"],["users","Jogadores","users"],["finance","Financeiro","money"],["ads","Publicidade","ads"],["expenses","Despesas","wallet"],["drafts","Campanhas","calendar"],["economy","Economia","wallet"],["summons","Invocações","spark"],["game","Jogabilidade","game"],["characters","Personagens","users"],["progression","Progressão","chart"],["liveops","LiveOps","calendar"],["events","Eventos","calendar"],["rewards","Recompensas","wallet"],["promos","Promoções","spark"],["remote","Configuração","shield"],["diagnostics","Diagnóstico","health"],["security","Segurança","shield"]];
-const moduleFor=p=>({home:'home',users:'users',finance:'finance',expenses:'finance',ads:'commercial',drafts:'commercial',economy:'economy',game:'game',characters:'game',progression:'game',summons:'game',liveops:'liveops',events:'liveops',rewards:'liveops',promos:'liveops',remote:'liveops',diagnostics:'diagnostics',security:'commercial'}[p]||'home');
+import {groups,menus,moduleFor,findMenus,reportRows,csvText} from './workspace.mjs';
 let page='home',data=null,loading=false,error='',authed=false,request=0,search='';
 const cache=new Map();
 let readController=null,lastVerified=0,signingOut=false,hiddenAt=0;
@@ -19,16 +17,17 @@ function nav(){
  $('headname').textContent=menus.find(m=>m[0]===page)[1];
  $('subnav').innerHTML=g[3].length>1?g[3].map(p=>'<button type="button" class="'+(p===page?'active':'')+'" data-page="'+p+'" '+(p===page?'aria-current="page"':'')+'>'+esc(menus.find(m=>m[0]===p)[1])+'</button>').join(''):'';
  $('subnav').hidden=g[3].length===1;
+ const active=$('subnav').querySelector('.active');if(active&&!$('subnav').hidden){const l=active.offsetLeft-$('subnav').offsetLeft;if(l<$('subnav').scrollLeft||l+active.offsetWidth>$('subnav').scrollLeft+$('subnav').clientWidth)$('subnav').scrollLeft=Math.max(0,l-8);}
 }
 function selectPage(next){
  if(!menus.some(m=>m[0]===next)||next===page)return;
  const old=moduleFor(page);page=next;search='';$('main').scrollTop=0;error='';
  if(old===moduleFor(page)){render();return}
- ++request;readController?.abort();loading=false;data=null;render();if(authed)refresh(true,false);
+ const checking=loading;++request;readController?.abort();loading=false;data=null;render();if(authed||checking)refresh(true,false);
 }
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('[data-page],[data-group]');
- if(b){if(b.dataset.group){const g=groups.find(g=>g[0]===b.dataset.group);if(g&&!g[3].includes(page))selectPage(g[3][0]);}else selectPage(b.dataset.page);return}
+ if(b){if($('menuSearch').open)$('menuSearch').close();if(b.dataset.group){const g=groups.find(g=>g[0]===b.dataset.group);if(g&&!g[3].includes(page))selectPage(g[3][0]);}else selectPage(b.dataset.page);return}
  if(ev.target.closest('[data-export]'))exportCSV();
  if(ev.target.closest('[data-login]'))$('sessionBtn').click();
  const ops=ev.target.closest('[data-ops-id]');if(ops){changeOps(ops);return;}
@@ -38,7 +37,7 @@ document.addEventListener('click',ev=>{
 function render(){
  nav();$('statusDot').classList.toggle('online',!!data);$('statusText').textContent=loading?'A consultar…':data?'Dados ligados':authed?'Sessão ativa':'Acesso reservado';
  $('sessionBtn').textContent=authed?'Sair':'Entrar';$('refresh').disabled=loading;
- $('exportTop').disabled=!data||!['home','users','finance','expenses','ads','drafts','economy','liveops','events','rewards','promos','remote','security'].includes(page);
+ $('exportTop').disabled=!reportRows(page,data)?.length;
  const status=loading?'A carregar dados…':data?'Atualizado '+date(data.at):authed?'Sem dados nesta secção':'Sessão necessária para dados reais';
  let msg='<div class="account-state"><i class="dot '+(data?'online':'')+'"></i><span class="state-text">'+esc(status)+'</span>'+(!authed?'<button data-login type="button">Entrar</button>':'')+'</div>';
  if(error)msg+='<div class="notice" role="status">'+esc(error)+'</div>';
@@ -46,9 +45,9 @@ function render(){
  if(failed.length)msg+='<div class="notice">Fontes indisponíveis: '+esc(failed.join(', '))+'. Restantes dados continuam disponíveis.</div>';
  if(data?.partial?.length)msg+='<div class="notice">Agregados parciais: '+esc(data.partial.join(', '))+'.</div>';
  const v=createViews({page,data,authed,search});
- $('content').innerHTML=msg+v.view()+'<div class="subtle">Arena Command 4.1 RC · Dados em UTC · Horas de Lisboa.</div>';
+ $('content').innerHTML=msg+v.view()+'<div class="subtle">Arena Command 5.0 RC · Dados em UTC · Horas de Lisboa.</div>';
  const el=$('playerSearch');if(el)el.addEventListener('input',()=>{search=el.value;$('playerRows').innerHTML=createViews({page,data,authed,search}).playerRows()});
- document.querySelectorAll('[data-export]').forEach(b=>b.disabled=!data);
+ document.querySelectorAll('[data-export]').forEach(b=>b.disabled=!reportRows(page,data)?.length);
 }
 async function api(path,body={},signal){const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'same-origin',cache:'no-store',signal});let d;try{d=await r.json()}catch{d={error:'Resposta inválida'}}if(path==='business'&&(r.status===401||r.status===403))clearSession('Sessão terminada. Inicie sessão novamente.');return {ok:r.ok,status:r.status,d}}
 
@@ -119,26 +118,33 @@ async function refresh(silent=false,force=true){
  if(signingOut)return;readController?.abort();const controller=new AbortController();readController=controller;
  const seq=++request,mod=moduleFor(page),days=Number($('period').value),key=mod+':'+days;
  const saved=cache.get(key);if(authed&&saved&&Date.now()-saved.time<60000&&Date.now()-lastVerified<60000&&!force){data=saved.data;loading=false;error='';render();return}
- if(!saved)data=null;else data=saved.data;
+ const usable=saved&&Date.now()-saved.time<60000&&Date.now()-lastVerified<60000;
+ data=usable?saved.data:null;
  loading=true;if(!silent)error='';render();
  try{const r=await api('snapshot',{days,module:mod},controller.signal);if(seq!==request)return;
  if(r.ok){data=r.d;authed=true;lastVerified=Date.now();cache.set(key,{data,time:lastVerified});error=''}
  else if(r.status===401||r.status===403){clearSession(silent&&r.status===401?'':r.d.error||'Sessão indisponível')}
- else{error=r.d.error||'Falha na ligação';if(saved)error+=' · A mostrar a última leitura deste período.'}
- }catch{if(seq===request)error='Ligação indisponível.'+(saved?' A mostrar a última leitura.':'')}
+ else{error=r.d.error||'Falha na ligação';if(usable)error+=' · A mostrar a última leitura deste período.'}
+ }catch{if(seq===request)error='Ligação indisponível.'+(usable?' A mostrar a última leitura.':'')}
  finally{if(seq===request){loading=false;render()}}
 }
 $('period').addEventListener('change',()=>{if(authed)refresh();else render()});$('refresh').addEventListener('click',()=>refresh());$('sessionBtn').addEventListener('click',async()=>{if(signingOut)return;if(!authed){$('loginError').textContent='';$('login').showModal();return}signingOut=true;clearSession();try{const r=await api('logout');if(!r.ok)throw Error('logout')}catch{error='Não foi possível confirmar o fim da sessão no servidor. Tente novamente antes de fechar.';render()}finally{signingOut=false}});
 $('cancelLogin').addEventListener('click',()=>$('login').close());$('login').addEventListener('close',()=>{$('password').value='';$('loginError').textContent=''});$('loginForm').addEventListener('submit',async ev=>{ev.preventDefault();$('submitLogin').disabled=true;$('loginError').textContent='A validar…';try{const r=await api('login',{email:$('email').value.trim(),password:$('password').value});if(!r.ok){$('loginError').textContent=r.d.error;return}authed=true;$('login').close();await refresh()}catch{$('loginError').textContent='Ligação indisponível.'}finally{$('password').value='';$('submitLogin').disabled=false}});
 $('recoverPassword').addEventListener('click',async()=>{const email=$('email').value.trim();if(!$('email').checkValidity()||!email){$('email').reportValidity();return}$('recoverPassword').disabled=true;$('loginError').textContent='A solicitar recuperação…';try{const r=await api('recover',{email});$('loginError').textContent=r.ok?'Pedido enviado. Consulte o e-mail e o spam.':r.d.error||'Não foi possível enviar o pedido.'}catch{$('loginError').textContent='Ligação indisponível.'}finally{$('recoverPassword').disabled=false}});
-function exportCSV(){if(!data)return;const x=page==='users'?data.accounts?.rows:page==='finance'?data.finance?.rows:page==='expenses'?data.business?.expenses:page==='drafts'?data.business?.drafts:['liveops','events','rewards','promos','remote'].includes(page)?data.liveops?.items?.filter(x=>page==='liveops'||x.kind===({events:'event',rewards:'reward',promos:'promo',remote:'config'}[page])).map(({id,kind,title,starts_on,ends_on,state,revision,payload})=>({id,kind,title,starts_on,ends_on,state,revision,payload:JSON.stringify(payload)})):page==='economy'?data.economy?.resources:page==='ads'?data.commercial?.campaigns:page==='security'?data.commercial?.history:data.series;if(!x?.length){error='Não existem registos para exportar.';render();return}const cols=Object.keys(x[0]);const val=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};const csv='\ufeff'+cols.map(val).join(';')+'\r\n'+x.map(r=>cols.map(k=>val(r[k])).join(';')).join('\r\n');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=u;link.download='arena-command-'+page+'-'+new Date().toISOString().slice(0,10)+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function exportCSV(){const csv=csvText(reportRows(page,data));if(!csv){error='Não existem registos para exportar.';render();return}const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=u;link.download='arena-command-'+page+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
+function showMenuResults(){const results=findMenus($('menuQuery').value);$('menuResults').innerHTML=results.length?results.map(m=>'<button type="button" class="menu-result" data-page="'+m[0]+'">'+ico(m[2])+'<span>'+esc(m[1])+'<small>'+esc(groupFor(m[0])[1])+'</small></span></button>').join(''):'<p class="empty">Nenhum menu encontrado.</p>'}
+function openMenuSearch(){if($('login').open||$('setupPassword').open||$('menuSearch').open)return;$('menuQuery').value='';showMenuResults();$('menuSearch').showModal();$('menuQuery').focus()}
+$('openSearch').addEventListener('click',openMenuSearch);
+$('closeSearch').addEventListener('click',()=>$('menuSearch').close());
+$('menuQuery').addEventListener('input',showMenuResults);
+document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'){ev.preventDefault();openMenuSearch()}});
 $('exportTop').addEventListener('click',exportCSV);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){hiddenAt=Date.now();return;}
- if(authed&&Date.now()-hiddenAt>=30*60000){clearSession('Sessão bloqueada por inatividade. Inicie sessão novamente.');api('logout').catch(()=>{});}
+ if(authed&&Date.now()-hiddenAt>=30*60000){signingOut=true;clearSession('Sessão bloqueada por inatividade. Inicie sessão novamente.');api('logout').catch(()=>{}).finally(()=>{signingOut=false;});}
  else if(authed&&Date.now()-lastVerified>=60000&&!document.querySelector('dialog[open],form:focus-within')&&!opsBusy&&!businessBusy)refresh(true);
 });
-window.addEventListener('pagehide',()=>{readController?.abort();cache.clear();data=null;});
+window.addEventListener('pagehide',()=>{++request;readController?.abort();cache.clear();data=null;authed=false;loading=false;lastVerified=0;render();});
 window.addEventListener('pageshow',ev=>{if(ev.persisted){clearSession();refresh(true);}});
 render();
 const hashParams=new URLSearchParams(location.hash.slice(1));let setupToken=hashParams.get('access_token');const authType=hashParams.get('type');
