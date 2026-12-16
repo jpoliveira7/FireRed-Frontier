@@ -43,3 +43,7 @@
 - Finance summaries run as a service-role-only security-invoker SQL function over all orders in the period. Transaction detail remains capped at 100; totals are independent of that cap. Refund value is an order-status measure, not Stripe settlement. Partial Auth counts and wallet sums are suppressed rather than presented as exact.
 - Login and logout requests are serialized in the UI; failed logout can be retried. Private dashboard data is hidden after 30 minutes without a verified read. Password setup validates the administrative role; recovery stays on the configured origin. Remembered-cookie revocation is isolated per cookie during the server process lifetime; concurrent restores are discarded on revocation. Durable server-side device revocation, MFA and authenticated Safari tests are not yet implemented.
 - Invalid Cloud56 dates no longer crash CSV generation. Tests cover encryption, concurrency and per-device revocation, all 18 menus and HTTP controls. The original game is unchanged.
+
+## 6.1 RC1 — Player Control, read-only directory
+- Search by Cloud56 ID and sort recent save metadata by date, ID or revision. Expand individual records without additional data requests. CSV remains the full loaded list, up to 100 recent saves, not all game accounts.
+- No game changes, account mutations, identity joins, inventory or individual battle results. Unavailable data is explicitly labelled. Native telemetry remains off pending consent/browser validation, retention scheduling and an isolated rollout.

@@ -85,6 +85,15 @@ assert.ok(createViews({page:'promos',data:sample,authed:true,search:''}).view().
 assert.ok(createViews({page:'remote',data:sample,authed:true,search:''}).view().includes('data-liveops-form'));
 assert.ok(createViews({page:'liveops',data:sample,authed:true,search:''}).view().includes('QA LiveOps'));
 assert.ok(createViews({page:'home',data:sample,authed:true,search:''}).view().includes('Contas do jogo'));
+const playerFixture={...sample,cloud:{...sampleCloud,saveRows:[{uid:1,revision:1,updated:1767225600000},{uid:42,revision:3,updated:1767225601000},{uid:9,revision:2,updated:1767225602000}]}};
+const playerView=createViews({page:'users',data:playerFixture,authed:true,search:''});
+assert.ok(playerView.view().includes('Player Control'));
+assert.ok(playerView.cloudPlayerRows('42').includes('Cloud56 #42'));
+assert.ok(!playerView.cloudPlayerRows('42').includes('Cloud56 #1'));
+assert.ok(playerView.cloudPlayerRows('777').includes('Nenhum jogador encontrado'));
+assert.ok(playerView.cloudPlayerRows('','id').indexOf('Cloud56 #1')<playerView.cloudPlayerRows('','id').indexOf('Cloud56 #42'));
+assert.ok(playerView.cloudPlayerRows('','revision').indexOf('Cloud56 #42')<playerView.cloudPlayerRows('','revision').indexOf('Cloud56 #9'));
+assert.ok(!createViews({page:'users',data:playerFixture,authed:false,search:''}).cloudPlayerRows().includes('Cloud56 #42'));
 assert.ok(createViews({page:'users',data:sample,authed:true,search:''}).view().includes('Arena Cloud56 · jogadores reais'));
 assert.equal(reportRows('users',sample)[0].cloud_id,1);
 assert.equal(reportRows('game',sample)[0].matches,0);
@@ -99,7 +108,7 @@ assert.ok(createViews({page:'game',data:{...sample,nativeTelemetryState:'unavail
 assert.equal(esc('<script>'),'&lt;script&gt;');assert.ok(money(null)==='—');assert.ok(chart({series:[{date:'2026-01-01',revenue:null}]},'revenue','Receita').includes('indisponível'));assert.ok(tab(['A'],null,true).includes('indisponíveis'));assert.ok(tab(['A'],[],true).includes('Sem registos'));
 const port=18734, origin='http://127.0.0.1:'+port, child=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),RENDER_EXTERNAL_URL:origin,ARENA_REMEMBER_KEY:testKey},stdio:['ignore','pipe','pipe']});
 try {
- let ready=false;for(let i=0;i<60;i++){try{const r=await fetch(origin+'/healthz');if(r.ok){ready=true;assert.equal((await r.json()).version,'6.0.0-rc.1');break}}catch{}await new Promise(r=>setTimeout(r,100))}
+ let ready=false;for(let i=0;i<60;i++){try{const r=await fetch(origin+'/healthz');if(r.ok){ready=true;assert.equal((await r.json()).version,'6.1.0-rc.1');break}}catch{}await new Promise(r=>setTimeout(r,100))}
  assert.ok(ready,'server ready');
  const html=await fetch(origin+'/');assert.equal(html.status,200);assert.ok(html.headers.get('content-security-policy').includes("script-src 'self'"));const body=await html.text();assert.ok(body.includes('/assets/app.mjs'));assert.ok(body.includes('id="subnav"'));assert.ok(body.includes('id="menuSearch"'));assert.ok(body.includes('id="openSearch"'));assert.ok(body.includes('id="rememberSession"'));assert.equal((await (await fetch(origin+'/healthz')).json()).rememberAvailable,true);
  for(const path of ['/assets/theme.css','/assets/ui.mjs','/assets/views.mjs','/assets/app.mjs','/assets/workspace.mjs'])assert.equal((await fetch(origin+path)).status,200,path);
