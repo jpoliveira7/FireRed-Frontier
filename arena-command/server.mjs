@@ -7,7 +7,7 @@ const base='https://zwjlhjawzzptszuirdqg.supabase.co',key='sb_publishable_HbEZ6H
 const html=await readFile(new URL('./index.html',import.meta.url),'utf8'),port=Number(process.env.PORT||10000),origin=process.env.RENDER_EXTERNAL_URL||'http://localhost:'+port;
 const cookieName='__Host-arena_command_session';
 const expiredCookie=cookie('',0);
-const assets=new Map();for(const [file,type] of [['theme.css','text/css; charset=utf-8'],['ui.mjs','text/javascript; charset=utf-8'],['views.mjs','text/javascript; charset=utf-8'],['app.mjs','text/javascript; charset=utf-8']]){const body=await readFile(new URL('./assets/'+file,import.meta.url),'utf8');assets.set('/assets/'+file,{type,body,etag:'"'+createHash('sha256').update(body).digest('hex')+'"'});}const attempts=new Map();const recovery=new Map();let recoveryCount=0,recoveryStart=Date.now();let total=0,windowStart=Date.now();
+const assets=new Map();for(const [file,type] of [['theme.css','text/css; charset=utf-8'],['ui.mjs','text/javascript; charset=utf-8'],['views.mjs','text/javascript; charset=utf-8'],['app.mjs','text/javascript; charset=utf-8'],['workspace.mjs','text/javascript; charset=utf-8']]){const body=await readFile(new URL('./assets/'+file,import.meta.url),'utf8');assets.set('/assets/'+file,{type,body,etag:'"'+createHash('sha256').update(body).digest('hex')+'"'});}const attempts=new Map();const recovery=new Map();let recoveryCount=0,recoveryStart=Date.now();let total=0,windowStart=Date.now();
 const icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#121b2c"/><path d="M96 26 156 60v72l-60 34-60-34V60z" fill="#1e3347" stroke="#62e5cb" stroke-width="5"/><path d="M58 127 96 53l38 74h-15l-9-19H82l-9 19zm30-32h16L96 78z" fill="#62e5cb"/></svg>';
 function token(req){return (req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(cookieName+'='))?.slice(cookieName.length+1)||''}
 function cookie(v,max){return cookieName+'='+v+'; Path=/; Max-Age='+max+'; HttpOnly; Secure; SameSite=Strict'}
@@ -19,7 +19,7 @@ const server=http.createServer(async(req,res)=>{
  const send=(n,b,type='application/json; charset=utf-8',extra={})=>{res.writeHead(n,{...headers,'Content-Type':type,...extra});res.end(type.startsWith('application/json')?JSON.stringify(b):b)};
  try{
  if(req.method==='GET'&&assets.has(req.url)){const a=assets.get(req.url),extra={'Cache-Control':'public, max-age=0, must-revalidate','ETag':a.etag};if(req.headers['if-none-match']===a.etag)return send(304,'',a.type,extra);return send(200,a.body,a.type,extra);}
- if(req.method==='GET'&&req.url==='/healthz')return send(200,{status:'ok',app:'arena-command',version:'4.1.0-rc.1'});
+ if(req.method==='GET'&&req.url==='/healthz')return send(200,{status:'ok',app:'arena-command',version:'5.0.0-rc.1'});
  if(req.method==='GET'&&req.url==='/manifest.webmanifest')return send(200,JSON.stringify({name:'Arena Command',short_name:'Command',start_url:'/',display:'standalone',background_color:'#0a101d',theme_color:'#0a101d',icons:[{src:'/icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any maskable'}]}),'application/manifest+json');
  if(req.method==='GET'&&req.url==='/icon.svg')return send(200,icon,'image/svg+xml');
  if(req.method==='GET'&&(req.url==='/'||req.url.startsWith('/?')))return send(200,html.replaceAll('__NONCE__',nonce),'text/html; charset=utf-8');
