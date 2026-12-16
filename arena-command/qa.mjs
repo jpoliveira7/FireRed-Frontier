@@ -90,6 +90,7 @@ assert.equal(reportRows('users',sample)[0].cloud_id,1);
 assert.equal(reportRows('game',sample)[0].matches,0);
 assert.equal(reportRows('users',{cloud:{saveRows:[{uid:1,revision:1,updated:'invalid'}]}})[0].updated_utc,null);
 const nativeData={...sample,nativeTelemetryState:'available',nativeTelemetry:sampleNative};
+assert.equal(reportRows('summons',nativeData)[0].rarity,'ssr');assert.equal(reportRows('progression',nativeData)[0].step,'first_summon');assert.equal(reportRows('summons',{...nativeData,nativeTelemetryState:'unavailable',nativeTelemetry:null}),null);
 for(const page of ['home','users','game','summons','progression','diagnostics']){const out=createViews({page,data:nativeData,authed:true,search:''}).view();assert.ok(!out.includes('NaN'));assert.ok(!out.includes('undefined'));}
 assert.ok(createViews({page:'summons',data:nativeData,authed:true,search:''}).view().includes('SSR'));
 assert.ok(createViews({page:'progression',data:nativeData,authed:true,search:''}).view().includes('first_summon'));
@@ -98,7 +99,7 @@ assert.ok(createViews({page:'game',data:{...sample,nativeTelemetryState:'unavail
 assert.equal(esc('<script>'),'&lt;script&gt;');assert.ok(money(null)==='—');assert.ok(chart({series:[{date:'2026-01-01',revenue:null}]},'revenue','Receita').includes('indisponível'));assert.ok(tab(['A'],null,true).includes('indisponíveis'));assert.ok(tab(['A'],[],true).includes('Sem registos'));
 const port=18734, origin='http://127.0.0.1:'+port, child=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),RENDER_EXTERNAL_URL:origin,ARENA_REMEMBER_KEY:testKey},stdio:['ignore','pipe','pipe']});
 try {
- let ready=false;for(let i=0;i<60;i++){try{const r=await fetch(origin+'/healthz');if(r.ok){ready=true;assert.equal((await r.json()).version,'5.3.0-rc.1');break}}catch{}await new Promise(r=>setTimeout(r,100))}
+ let ready=false;for(let i=0;i<60;i++){try{const r=await fetch(origin+'/healthz');if(r.ok){ready=true;assert.equal((await r.json()).version,'6.0.0-rc.1');break}}catch{}await new Promise(r=>setTimeout(r,100))}
  assert.ok(ready,'server ready');
  const html=await fetch(origin+'/');assert.equal(html.status,200);assert.ok(html.headers.get('content-security-policy').includes("script-src 'self'"));const body=await html.text();assert.ok(body.includes('/assets/app.mjs'));assert.ok(body.includes('id="subnav"'));assert.ok(body.includes('id="menuSearch"'));assert.ok(body.includes('id="openSearch"'));assert.ok(body.includes('id="rememberSession"'));assert.equal((await (await fetch(origin+'/healthz')).json()).rememberAvailable,true);
  for(const path of ['/assets/theme.css','/assets/ui.mjs','/assets/views.mjs','/assets/app.mjs','/assets/workspace.mjs'])assert.equal((await fetch(origin+path)).status,200,path);
