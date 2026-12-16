@@ -1,0 +1,27 @@
+name: Nightfall asset import and release QA
+on:
+  push:
+    branches: [dev/arena-nightfall-7304]
+    paths: ['.github/workflows/nightfall-asset-import.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Import exact supplied wallpaper
+        run: |
+          curl --silent --show-error --fail --location --retry 2 --max-time 60 'https://d2jqrm6oza8nb6.cloudfront.net/datasets/2c4a77bb-b87d-4ead-8d24-b9e6a15f8a0d.webp?_jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXlIYXNoIjoiNzczYWVlNTFiMTc0NmVlYyIsImJ1Y2tldCI6InJ1bndheS1kYXRhc2V0cyIsInN0YWdlIjoicHJvZCIsImV4cCI6MTc5NzU3MDAwMX0.gaWAl6yBwlNXEVcm739tDB4yop-0v1l9OX21da9AtlE' -o pokemon-arena/trainer-charmander.webp
+          echo '6d223796d8f855a3f8df67e5ed1d09fd504c7fa5359b781d5003efcfa13eae54  pokemon-arena/trainer-charmander.webp' | sha256sum -c -
+      - run: node scripts/arena-release.mjs
+      - name: Save verified asset on development branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add pokemon-arena/trainer-charmander.webp
+          if ! git diff --cached --quiet; then git commit -m 'Add verified original Nightfall wallpaper'; git push origin HEAD:dev/arena-nightfall-7304; fi
