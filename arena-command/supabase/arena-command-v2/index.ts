@@ -2,7 +2,7 @@ const URL=Deno.env.get("SUPABASE_URL")!, KEY=Deno.env.get("SUPABASE_SERVICE_ROLE
 const headers={"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
 const response=(n:number,v:unknown)=>new Response(JSON.stringify(v),{status:n,headers});
 const fail=(s:string)=>{throw new Error(s)};
-const call=async(path:string,token=KEY,api=KEY,extra:Record<string,string>={})=>{const r=await fetch(URL+path,{headers:{apikey:api,Authorization:"Bearer "+token,...extra}});if(!r.ok)fail("upstream "+r.status);return {data:await r.json(),headers:r.headers}};
+const call=async(path:string,token=KEY,api=KEY,extra:Record<string,string>={})=>{const r=await fetch(URL+path,{headers:{apikey:api,Authorization:"Bearer "+token,...extra},signal:AbortSignal.timeout(10000),redirect:"error"});if(!r.ok)fail("upstream "+r.status);return {data:await r.json(),headers:r.headers}};
 const LIMIT=10000;
 async function table(name:string,query:string){const rows:any[]=[];let total:number|null=null;for(let i=0;i<LIMIT;i+=1000){const r=await call("/rest/v1/"+name+"?"+query,KEY,KEY,{Range:i+"-"+(i+999),Prefer:"count=exact","Range-Unit":"items"});const m=r.headers.get("content-range")?.match(/\/(\d+)$/);if(m)total=Number(m[1]);if(!Array.isArray(r.data))fail("invalid response");rows.push(...r.data);if(r.data.length<1000||total!==null&&rows.length>=total)break;}return {rows,total:total??rows.length,partial:total===null?rows.length>=LIMIT:total>rows.length}}
 async function accounts(){const rows:any[]=[];let total:number|null=null;for(let page=1;page<=10;page++){const r=await call("/auth/v1/admin/users?page="+page+"&per_page=1000");const a=r.data.users;if(!Array.isArray(a))fail("invalid users");rows.push(...a);if(Number.isInteger(r.data.total))total=r.data.total;const h=r.headers.get("x-total-count");if(h&&/^\d+$/.test(h))total=Number(h);if(a.length<1000||total!==null&&rows.length>=total)break;}return {rows,total:total??rows.length,partial:total===null?rows.length>=LIMIT:total>rows.length}}
@@ -90,14 +90,19 @@ Deno.serve(async(req)=>{
  try{
  const auth=req.headers.get("Authorization")||"";
  if(!auth.startsWith("Bearer ")||auth.length>8192)return response(401,{error:"Sessão necessária"});
- const verify=await fetch(URL+"/auth/v1/user",{headers:{apikey:ANON,Authorization:auth}});
- if(!verify.ok)return response(401,{error:"Sessão inválida"});
+ const verify=await fetch(URL+"/auth/v1/user",{headers:{apikey:ANON,Authorization:auth},signal:AbortSignal.timeout(10000),redirect:"error"});
+ if(!verify.ok)return response(verify.status===401||verify.status===403?401:503,{error:verify.status===401||verify.status===403?"Sessão inválida":"Autenticação indisponível"});
  const user=await verify.json();
  if(user.app_metadata?.arena_command_admin!==true||!user.email_confirmed_at)return response(403,{error:"Conta sem permissão administrativa"});
- const body=await req.json().catch(()=>({}));if(body.action==="verify")return response(200,{authorized:true});
+ if(!/^application\/json(?:\s*;|$)/i.test(req.headers.get("content-type")||""))return response(415,{error:"JSON necessário"});
+ const reader=req.body?.getReader();let size=0;const chunks:Uint8Array[]=[];
+ if(reader)try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>16384){await reader.cancel();return response(413,{error:"Pedido demasiado grande"})}chunks.push(value)}}finally{reader.releaseLock()}
+ const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.byteLength}
+ let body:any;try{body=JSON.parse(new TextDecoder().decode(bytes));if(!body||typeof body!=="object"||Array.isArray(body))throw Error()}catch{return response(400,{error:"JSON inválido"})};if(body.action==="verify")return response(200,{authorized:true});
  if(["business_create","business_archive"].includes(body.action))return await businessMutation(body,user);
  if(body.action==="stripe_reconcile")return await reconcile(body);
  if(["liveops_create","liveops_state"].includes(body.action))return await liveopsMutation(body,user);
+ if(body.action!==undefined)return response(400,{error:"Ação inválida"});
  const days=[7,30,90].includes(body.days)?body.days:30;
  const now=new Date(),start=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()-days+1)).toISOString();
  const dates=Array.from({length:days},(_,i)=>new Date(Date.parse(start)+i*86400000).toISOString().slice(0,10));
