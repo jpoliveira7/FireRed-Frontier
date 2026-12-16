@@ -1,0 +1,8 @@
+# Arena Command 2.1 RC — data contract and next integration
+- Data in this preview: existing Supabase accounts, order deliveries, wallet ledger, backups, commercial policy. Source failure is isolated, not converted to zero. No write permission added.
+- Orders created in the period are distinct from orders delivered in the period. Delivery value is not bank settlement. Refund value uses the current refunded status of orders created in the period; refund timestamps and processor reconciliation are not yet integrated.
+- The API currently caps source reads at 10,000 rows and lists at 100. Partial results are flagged. Next: SQL aggregates, indexes, cursor pagination, comparison periods, exports.
+- Proposed telemetry envelope: schema version, event UUID, server-validated actor pseudonym, UTC timestamp, game version, session identifier and enumerated event name. No email, password, chat text, fingerprint or payment details.
+- Event names: session_start/end, onboarding_step, battle_start/end, summon_result, ad_request/impression/completed, client_error. Battle result, rarity, resource quantity, mode and duration are allow-listed attributes; payments and ad revenue must be verified server-side.
+- Consent/privacy review, retention, deduplication, sampling and server-side validation are prerequisites to enabling collection. No telemetry events emitted by this preview; production game unchanged.
+- Production promotion: validate actual login and recovery in Safari, test with a real account and source access, test all modules, then deploy the compatible server/build configuration. Keep v1 rollback.
