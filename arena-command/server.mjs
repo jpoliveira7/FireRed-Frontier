@@ -1,19 +1,21 @@
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {randomBytes} from 'node:crypto';
-const base='https://zwjlhjawzzptszuirdqg.supabase.co',key='sb_publishable_HbEZ6HvH1-v4IpWPQ7x2Qg_TkIJwX2F',edge=base+'/functions/v1/arena-command-v1';
+const base='https://zwjlhjawzzptszuirdqg.supabase.co',key='sb_publishable_HbEZ6HvH1-v4IpWPQ7x2Qg_TkIJwX2F',edge=base+'/functions/v1/arena-command-v2';
 const html=await readFile(new URL('./index.html',import.meta.url),'utf8'),port=Number(process.env.PORT||10000),origin=process.env.RENDER_EXTERNAL_URL||'http://localhost:'+port;
-const cookieName='__Host-arena_command';const attempts=new Map();const recovery=new Map();let recoveryCount=0,recoveryStart=Date.now();let total=0,windowStart=Date.now();
+const cookieName='__Host-arena_command';
+const assets=new Map();for(const [file,type] of [['theme.css','text/css; charset=utf-8'],['ui.mjs','text/javascript; charset=utf-8'],['views.mjs','text/javascript; charset=utf-8'],['app.mjs','text/javascript; charset=utf-8']])assets.set('/assets/'+file,{type,body:await readFile(new URL('./assets/'+file,import.meta.url),'utf8')});const attempts=new Map();const recovery=new Map();let recoveryCount=0,recoveryStart=Date.now();let total=0,windowStart=Date.now();
 const icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#121b2c"/><path d="M96 26 156 60v72l-60 34-60-34V60z" fill="#1e3347" stroke="#62e5cb" stroke-width="5"/><path d="M58 127 96 53l38 74h-15l-9-19H82l-9 19zm30-32h16L96 78z" fill="#62e5cb"/></svg>';
 function token(req){return (req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(cookieName+'='))?.slice(cookieName.length+1)||''}
 function cookie(v,max){return cookieName+'='+v+'; Path=/; Max-Age='+max+'; HttpOnly; Secure; SameSite=Strict'}
 async function read(req){let n=0,s='';for await(const chunk of req){n+=chunk.length;if(n>8192)throw Error('body');s+=chunk}return JSON.parse(s||'{}')}
 async function call(url,body,t){return fetch(url,{method:'POST',headers:{apikey:key,'Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(45000)})}
 const server=http.createServer(async(req,res)=>{
- const nonce=randomBytes(18).toString('base64');const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'nonce-"+nonce+"'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
+ const nonce=randomBytes(18).toString('base64');const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy':"default-src 'none'; script-src 'self' 'nonce-"+nonce+"'; style-src 'self' 'nonce-"+nonce+"'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
  const send=(n,b,type='application/json; charset=utf-8',extra={})=>{res.writeHead(n,{...headers,'Content-Type':type,...extra});res.end(type.startsWith('application/json')?JSON.stringify(b):b)};
  try{
- if(req.method==='GET'&&req.url==='/healthz')return send(200,{status:'ok',app:'arena-command',version:'1.0.0'});
+ if(req.method==='GET'&&assets.has(req.url)){const a=assets.get(req.url);return send(200,a.body,a.type);}
+ if(req.method==='GET'&&req.url==='/healthz')return send(200,{status:'ok',app:'arena-command',version:'2.1.0-rc.1'});
  if(req.method==='GET'&&req.url==='/manifest.webmanifest')return send(200,JSON.stringify({name:'Arena Command',short_name:'Command',start_url:'/',display:'standalone',background_color:'#0a101d',theme_color:'#0a101d',icons:[{src:'/icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any maskable'}]}),'application/manifest+json');
  if(req.method==='GET'&&req.url==='/icon.svg')return send(200,icon,'image/svg+xml');
  if(req.method==='GET'&&(req.url==='/'||req.url.startsWith('/?')))return send(200,html.replaceAll('__NONCE__',nonce),'text/html; charset=utf-8');
@@ -29,7 +31,7 @@ const server=http.createServer(async(req,res)=>{
  const k='ip:'+ip,m='email:'+email;
  if(recoveryCount>=30||(recovery.get(k)||0)>=5||(recovery.get(m)||0)>=2)return send(429,{error:'Demasiados pedidos. Tente novamente mais tarde.'});
  recoveryCount++;recovery.set(k,(recovery.get(k)||0)+1);recovery.set(m,(recovery.get(m)||0)+1);
- const r=await call(base+'/auth/v1/recover?redirect_to='+encodeURIComponent(origin+'/'),{email});
+ const r=await call(base+'/auth/v1/recover?redirect_to='+encodeURIComponent((process.env.ARENA_RECOVERY_ORIGIN||origin).replace(/\/$/,'')+'/'),{email});
  if(!r.ok)return send(r.status===429?429:503,{error:r.status===429?'Limite de envio atingido. Tente mais tarde.':'Não foi possível solicitar a recuperação. Tente mais tarde.'});
  return send(200,{ok:true,message:'Se a conta existir, receberá um e-mail de recuperação.'});
  }
@@ -55,7 +57,8 @@ const server=http.createServer(async(req,res)=>{
  attempts.delete(ip);return send(200,{ok:true},undefined,{'Set-Cookie':cookie(data.access_token,Math.max(1,Math.min(3600,Number(data.expires_in)||3600)))});
  }
  const t=token(req);if(!t)return send(401,{error:'Inicie sessão para consultar dados reais.'});
- const r=await call(edge,{days:[7,30,90].includes(body.days)?body.days:30},t);const d=await r.json();return send(r.status,d,undefined,r.status===401||r.status===403?{'Set-Cookie':cookie('',0)}:{});
+ const mod=['home','users','finance','commercial','economy','game','diagnostics'].includes(body.module)?body.module:'home';
+ const r=await call(edge,{days:[7,30,90].includes(body.days)?body.days:30,module:mod},t);const d=await r.json();return send(r.status,d,undefined,r.status===401||r.status===403?{'Set-Cookie':cookie('',0)}:{});
  }catch(e){console.error('command request failed',e?.name);return send(503,{error:'Serviço temporariamente indisponível.'})}
 });
 server.requestTimeout=55000;server.headersTimeout=10000;server.listen(port,'0.0.0.0',()=>console.log('Arena Command listening'));
