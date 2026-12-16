@@ -22,3 +22,46 @@ alter table arena_league.telemetry_events_v6 enable row level security;
 revoke all on arena_league.telemetry_consent_v6,arena_league.telemetry_events_v6 from public,anon,authenticated;
 -- The existing private Cloud56 database writer must own these tables or receive narrowly scoped grants in isolated QA.
 -- No public RPC and no browser-facing database access.
+
+-- Admin read-only aggregate. The game writer and Command reader remain separate.
+grant usage on schema arena_league to service_role;
+grant select (uid,session_id,received_at,version,name,detail,outcome,duration_ms) on arena_league.telemetry_events_v6 to service_role;
+create function public.arena_command_native_telemetry_v6(p_days integer) returns jsonb
+language sql stable security invoker set search_path='' as $$
+with b as (
+ select (now() at time zone 'UTC')::date as today, greatest(1,least(coalesce(p_days,30),90)) as days
+), ev as (
+ select e.*, (e.received_at at time zone 'UTC')::date as day
+ from arena_league.telemetry_events_v6 e,b
+ where e.received_at>=((b.today-b.days+1)::timestamp at time zone 'UTC') and e.received_at<=now()
+), daily as (
+ select d::date as day from b cross join lateral generate_series(b.today-b.days+1,b.today,interval '1 day') d
+), modes as (
+ select detail as mode,count(*) as battles,count(*) filter(where outcome='win') as wins,count(*) filter(where outcome='quit') as quits
+ from ev where name='battle_end' group by detail
+), rarities as (
+ select outcome as rarity,count(*) as total from ev where name='summon_result' group by outcome
+), steps as (
+ select detail as step,count(distinct uid) as players,count(*) as events from ev where name='onboarding_step' group by detail
+)
+select jsonb_build_object(
+ 'source','Cloud56 native telemetry v6','events',(select count(*) from ev),
+ 'active',(select count(distinct uid) from ev where name='session_start'),
+ 'dau',(select count(distinct uid) from ev,b where name='session_start' and day=b.today),
+ 'wau',(select count(distinct uid) from arena_league.telemetry_events_v6 e,b where name='session_start' and received_at>=((b.today-6)::timestamp at time zone 'UTC') and received_at<=now()),
+ 'mau',(select count(distinct uid) from arena_league.telemetry_events_v6 e,b where name='session_start' and received_at>=((b.today-29)::timestamp at time zone 'UTC') and received_at<=now()),
+ 'battles',(select count(*) from ev where name='battle_end'),
+ 'wins',(select count(*) from ev where name='battle_end' and outcome='win'),
+ 'losses',(select count(*) from ev where name='battle_end' and outcome='loss'),
+ 'quits',(select count(*) from ev where name='battle_end' and outcome='quit'),
+ 'summons',(select count(*) from ev where name='summon_result'),
+ 'avgSessionMs',(select round(avg(duration_ms)) from ev where name='session_end'),
+ 'daily',coalesce((select jsonb_agg(jsonb_build_object('date',d.day,'active',(select count(distinct uid) from ev where name='session_start' and day=d.day)) order by d.day) from daily d),'[]'::jsonb),
+ 'modes',coalesce((select jsonb_agg(to_jsonb(m) order by battles desc,mode) from modes m),'[]'::jsonb),
+ 'rarities',coalesce((select jsonb_agg(to_jsonb(r) order by total desc,rarity) from rarities r),'[]'::jsonb),
+ 'progression',coalesce((select jsonb_agg(to_jsonb(s) order by players desc,step) from steps s),'[]'::jsonb)
+);
+$$;
+revoke all on function public.arena_command_native_telemetry_v6(integer) from public,anon,authenticated;
+grant execute on function public.arena_command_native_telemetry_v6(integer) to service_role;
+-- Operational gate: configure a daily privileged cleanup of events older than 90 days before collection.
