@@ -42,6 +42,14 @@ export function createDashboard({client,password,ledgerFile,publicOrigin,deliver
   const send=(status,body,type='text/plain; charset=utf-8',extra={})=>{res.writeHead(status,{...headers,'Content-Type':type,...extra});res.end(body)};
   const port=server.address()?.port,host=cloud?cloud.host:'127.0.0.1:'+port,origin=cloud?cloud.origin:'http://'+host;
   if(cloud&&req.method==='GET'&&req.url==='/healthz')return send(200,JSON.stringify({status:'ok',deliveryEnabled:false}),'application/json');
+  // Public, read-only ad specifications for the isolated top-level sponsor page.
+  // Opaque Origin is not authentication; no account or private information is exposed.
+  if(cloud&&req.method==='GET'&&req.url==='/api/adsterra-standalone'){
+   const disabled={enabled:false,banners:[]},cors={'Access-Control-Allow-Origin':'*'};
+   if(req.headers.host!==host||req.headers['x-forwarded-proto']!=='https')return send(403,JSON.stringify(disabled),'application/json',cors);
+   if(req.headers.origin!=='null'||typeof adsterraDelivery!=='function')return send(200,JSON.stringify(disabled),'application/json',cors);
+   try{return send(200,JSON.stringify(await adsterraDelivery()),'application/json',cors)}catch{return send(200,JSON.stringify(disabled),'application/json',cors)}
+  }
   if(cloud&&req.method==='GET'&&req.url==='/api/adsterra'){
    const disabled={enabled:false,banners:[]},cors=allowedGameOrigin&&req.headers.origin===allowedGameOrigin?{'Access-Control-Allow-Origin':allowedGameOrigin,'Vary':'Origin'}:{'Vary':'Origin'};
    if(!cors['Access-Control-Allow-Origin']||typeof adsterraDelivery!=='function')return send(200,JSON.stringify(disabled),'application/json',cors);
