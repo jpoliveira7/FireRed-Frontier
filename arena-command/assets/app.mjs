@@ -4,8 +4,9 @@ const $=id=>document.getElementById(id);
 import {groups,menus,moduleFor,findMenus,reportRows,csvText} from './workspace.mjs';
 let page='home',data=null,loading=false,error='',authed=false,request=0,search='';
 const cache=new Map();
-let readController=null,lastVerified=0,signingOut=false,hiddenAt=0;
-function clearSession(message=''){++request;readController?.abort();readController=null;cache.clear();data=null;authed=false;loading=false;lastVerified=0;error=message;render();}
+let readController=null,lastVerified=0,signingOut=false,hiddenAt=0,loginBusy=false,logoutPending=false,idleTimer=null;
+function armPrivacyTimer(){clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(!authed)return;++request;readController?.abort();cache.clear();data=null;loading=false;lastVerified=0;error='Dados ocultados por inatividade. Atualize para revalidar a sessão.';render()},30*60000);}
+function clearSession(message=''){clearTimeout(idleTimer);++request;readController?.abort();readController=null;cache.clear();data=null;authed=false;loading=false;lastVerified=0;error=message;render();}
 const groupFor=p=>groups.find(g=>g[3].includes(p))||groups[0];
 const button=(m,attr='page')=>'<button type="button" data-'+attr+'="'+m[0]+'">'+ico(m[2])+'<span>'+m[1]+'</span></button>';
 $('desktopNav').innerHTML=groups.map(g=>'<div class="nav-label">'+esc(g[1].toUpperCase())+'</div>'+g[3].map(p=>button(menus.find(m=>m[0]===p))).join('')).join('');
@@ -36,7 +37,7 @@ document.addEventListener('click',ev=>{
 });
 function render(){
  nav();$('statusDot').classList.toggle('online',!!data);$('statusText').textContent=loading?'A consultar…':data?'Dados ligados':authed?'Sessão ativa':'Acesso reservado';
- $('sessionBtn').textContent=authed?'Sair':'Entrar';$('refresh').disabled=loading;
+ $('sessionBtn').textContent=logoutPending?'Terminar sessão':authed?'Sair':'Entrar';$('sessionBtn').disabled=signingOut||loginBusy;$('refresh').disabled=loading;
  $('exportTop').disabled=!reportRows(page,data)?.length;
  const status=loading?'A carregar dados…':data?'Atualizado '+date(data.at):authed?'Sem dados nesta secção':'Sessão necessária para dados reais';
  let msg='<div class="account-state"><i class="dot '+(data?'online':'')+'"></i><span class="state-text">'+esc(status)+'</span>'+(!authed?'<button data-login type="button">Entrar</button>':'')+'</div>';
@@ -45,7 +46,7 @@ function render(){
  if(failed.length)msg+='<div class="notice">Fontes indisponíveis: '+esc(failed.join(', '))+'. Restantes dados continuam disponíveis.</div>';
  if(data?.partial?.length)msg+='<div class="notice">Agregados parciais: '+esc(data.partial.join(', '))+'.</div>';
  const v=createViews({page,data,authed,search});
- $('content').innerHTML=msg+v.view()+'<div class="subtle">Arena Command 5.2 RC · Dados em UTC · Horas de Lisboa.</div>';
+ $('content').innerHTML=msg+v.view()+'<div class="subtle">Arena Command 5.3 RC · Dados em UTC · Horas de Lisboa.</div>';
  const el=$('playerSearch');if(el)el.addEventListener('input',()=>{search=el.value;$('playerRows').innerHTML=createViews({page,data,authed,search}).playerRows()});
  document.querySelectorAll('[data-export]').forEach(b=>b.disabled=!reportRows(page,data)?.length);
 }
@@ -115,22 +116,22 @@ async function reconcileOrder(btn){
 }
 
 async function refresh(silent=false,force=true){
- if(signingOut)return;readController?.abort();const controller=new AbortController();readController=controller;
+ if(signingOut||loginBusy||logoutPending)return;readController?.abort();const controller=new AbortController();readController=controller;
  const seq=++request,mod=moduleFor(page),days=Number($('period').value),key=mod+':'+days;
  const saved=cache.get(key);if(authed&&saved&&Date.now()-saved.time<60000&&Date.now()-lastVerified<60000&&!force){data=saved.data;loading=false;error='';render();return}
  const usable=saved&&Date.now()-saved.time<60000&&Date.now()-lastVerified<60000;
  data=usable?saved.data:null;
  loading=true;if(!silent)error='';render();
  try{const r=await api('snapshot',{days,module:mod},controller.signal);if(seq!==request)return;
- if(r.ok){data=r.d;authed=true;lastVerified=Date.now();cache.set(key,{data,time:lastVerified});error=''}
+ if(r.ok){data=r.d;authed=true;lastVerified=Date.now();armPrivacyTimer();cache.set(key,{data,time:lastVerified});error=''}
  else if(r.status===401||r.status===403){clearSession(silent&&r.status===401?'':r.d.error||'Sessão indisponível')}
  else{error=r.d.error||'Falha na ligação';if(usable)error+=' · A mostrar a última leitura deste período.'}
  }catch{if(seq===request)error='Ligação indisponível.'+(usable?' A mostrar a última leitura.':'')}
  finally{if(seq===request){loading=false;render()}}
 }
-$('period').addEventListener('change',()=>{if(authed)refresh();else render()});$('refresh').addEventListener('click',()=>refresh());$('sessionBtn').addEventListener('click',async()=>{if(signingOut)return;if(!authed){$('loginError').textContent='';$('login').showModal();return}signingOut=true;clearSession();try{const r=await api('logout');if(!r.ok)throw Error('logout')}catch{error='Não foi possível confirmar o fim da sessão no servidor. Tente novamente antes de fechar.';render()}finally{signingOut=false}});
-$('cancelLogin').addEventListener('click',()=>$('login').close());$('login').addEventListener('close',()=>{$('password').value='';$('rememberSession').checked=false;$('loginError').textContent=''});$('loginForm').addEventListener('submit',async ev=>{ev.preventDefault();$('submitLogin').disabled=true;$('loginError').textContent='A validar…';try{const r=await api('login',{email:$('email').value.trim(),password:$('password').value,remember:$('rememberSession').checked});if(!r.ok){$('loginError').textContent=r.d.error;return}authed=true;$('login').close();await refresh()}catch{$('loginError').textContent='Ligação indisponível.'}finally{$('password').value='';$('submitLogin').disabled=false}});
-$('recoverPassword').addEventListener('click',async()=>{const email=$('email').value.trim();if(!$('email').checkValidity()||!email){$('email').reportValidity();return}$('recoverPassword').disabled=true;$('loginError').textContent='A solicitar recuperação…';try{const r=await api('recover',{email});$('loginError').textContent=r.ok?'Pedido enviado. Consulte o e-mail e o spam.':r.d.error||'Não foi possível enviar o pedido.'}catch{$('loginError').textContent='Ligação indisponível.'}finally{$('recoverPassword').disabled=false}});
+$('period').addEventListener('change',()=>{if(authed)refresh();else render()});$('refresh').addEventListener('click',()=>refresh());$('sessionBtn').addEventListener('click',async()=>{if(signingOut||loginBusy)return;if(!authed&&!logoutPending){$('loginError').textContent='';$('login').showModal();return}signingOut=true;logoutPending=true;clearSession();try{const r=await api('logout');if(!r.ok)throw Error('logout');logoutPending=false}catch{error='Não foi possível confirmar o fim da sessão. Carregue novamente em Terminar sessão.';}finally{signingOut=false;render()}});
+$('cancelLogin').addEventListener('click',()=>{if(!loginBusy)$('login').close()});$('login').addEventListener('cancel',ev=>{if(loginBusy)ev.preventDefault()});$('login').addEventListener('close',()=>{$('password').value='';$('rememberSession').checked=false;$('loginError').textContent=''});$('loginForm').addEventListener('submit',async ev=>{ev.preventDefault();if(loginBusy||signingOut||logoutPending)return;loginBusy=true;++request;readController?.abort();loading=false;for(const k of ['submitLogin','cancelLogin','recoverPassword'])$(k).disabled=true;$('loginError').textContent='A validar…';try{const r=await api('login',{email:$('email').value.trim(),password:$('password').value,remember:$('rememberSession').checked});if(!r.ok){$('loginError').textContent=r.d.error;return}authed=true;loginBusy=false;$('login').close();await refresh()}catch{$('loginError').textContent='Ligação indisponível.'}finally{loginBusy=false;$('password').value='';for(const k of ['submitLogin','cancelLogin','recoverPassword'])$(k).disabled=false;render()}});
+$('recoverPassword').addEventListener('click',async()=>{if(loginBusy)return;const email=$('email').value.trim();if(!$('email').checkValidity()||!email){$('email').reportValidity();return}$('recoverPassword').disabled=true;$('loginError').textContent='A solicitar recuperação…';try{const r=await api('recover',{email});$('loginError').textContent=r.ok?'Pedido enviado. Consulte o e-mail e o spam.':r.d.error||'Não foi possível enviar o pedido.'}catch{$('loginError').textContent='Ligação indisponível.'}finally{$('recoverPassword').disabled=false}});
 function exportCSV(){const csv=csvText(reportRows(page,data));if(!csv){error='Não existem registos para exportar.';render();return}const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=u;link.download='arena-command-'+page+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
 function showMenuResults(){const results=findMenus($('menuQuery').value);$('menuResults').innerHTML=results.length?results.map(m=>'<button type="button" class="menu-result" data-page="'+m[0]+'">'+ico(m[2])+'<span>'+esc(m[1])+'<small>'+esc(groupFor(m[0])[1])+'</small></span></button>').join(''):'<p class="empty">Nenhum menu encontrado.</p>'}
 function openMenuSearch(){if($('login').open||$('setupPassword').open||$('menuSearch').open)return;$('menuQuery').value='';showMenuResults();$('menuSearch').showModal();$('menuQuery').focus()}
@@ -141,10 +142,10 @@ document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&ev.key.toL
 $('exportTop').addEventListener('click',exportCSV);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){hiddenAt=Date.now();return;}
- if(authed&&Date.now()-hiddenAt>=30*60000){cache.clear();data=null;refresh(true);}
+ if(authed&&hiddenAt&&Date.now()-hiddenAt>=30*60000){cache.clear();data=null;refresh(true);}
  else if(authed&&Date.now()-lastVerified>=60000&&!document.querySelector('dialog[open],form:focus-within')&&!opsBusy&&!businessBusy)refresh(true);
 });
-window.addEventListener('pagehide',()=>{++request;readController?.abort();cache.clear();data=null;authed=false;loading=false;lastVerified=0;render();});
+window.addEventListener('pagehide',()=>{clearTimeout(idleTimer);++request;readController?.abort();cache.clear();data=null;authed=false;loading=false;lastVerified=0;render();});
 window.addEventListener('pageshow',ev=>{if(ev.persisted){clearSession();refresh(true);}});
 render();
 const hashParams=new URLSearchParams(location.hash.slice(1));let setupToken=hashParams.get('access_token');const authType=hashParams.get('type');
