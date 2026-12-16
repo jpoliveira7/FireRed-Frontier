@@ -21,7 +21,7 @@ export function createTelemetryClient({request,version,uuid=()=>crypto.randomUUI
  function startSession(){if(!enabled||session)return false;session=uuid();started=clock();return push('session_start')}
  function endSession(){if(!session)return false;const result=push('session_end',{durationMs:Math.min(14400000,Math.max(0,Math.round(clock()-started)))});session=null;started=0;return result}
  function battle(mode,outcome,durationMs){if(!['campaign','pve','training','infinite','challenge','event','other'].includes(mode)||!['win','loss','draw','quit'].includes(outcome))return false;return push('battle_end',{detail:mode,outcome,...(Number.isInteger(durationMs)&&durationMs>=0&&durationMs<=14400000?{durationMs}:{})})}
- function summon(rarity){return ['common','uncommon','rare','epic','legendary','mythic','other'].includes(rarity)&&push('summon_result',{outcome:rarity})}
+ function summon(rarity){return ['common','uncommon','rare','epic','legendary','mythic','other','r','sr','ssr','lr','legend'].includes(rarity)&&push('summon_result',{outcome:rarity})}
  function step(detail){return ['start','tutorial','first_battle','first_summon','complete'].includes(detail)&&push('onboarding_step',{detail})}
  async function flush(){
   if(!enabled||!queue.length)return false;
