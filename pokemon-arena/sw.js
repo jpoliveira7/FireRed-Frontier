@@ -23,6 +23,14 @@ self.addEventListener('fetch',e=>{
  }
  if(!u.pathname.startsWith(base.pathname))return;
  const p=u.pathname.slice(base.pathname.length);
+ // Nightfall HD: refresh the published artwork online and retain it for offline use.
+ if(p==='trainer-charmander.webp'){
+  e.respondWith((async()=>{
+   const key=new URL(p,root).href;
+   try{const response=await fetch(e.request,{cache:'no-cache'});if(response.ok){try{await (await caches.open(CACHE)).put(key,response.clone())}catch{}return response}}catch{}
+   return await cacheHit(CACHE,key)||await cacheHit(localCache,key)||unavailable();
+  })());return;
+ }
  // Version-specific static modules and media; never substitute cached API or profile data.
  if(/^(?:battle\/|story\/|daily\/|studio\/|[^/]+\.(?:mjs|js|css|mp4|webp|jpg|png|svg|webmanifest)$)/.test(p)&&p!=='sw.js'&&p!=='battle/roster-v316.js'&&p!=='intro-poster-4730.webp'&&p!=='intro-mobile.mp4'){
   e.respondWith((async()=>{
