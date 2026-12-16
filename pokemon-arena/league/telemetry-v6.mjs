@@ -2,7 +2,7 @@ const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VERSION=/^[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}$/;
 const modes=new Set(['campaign','pve','training','infinite','challenge','event','other']);
 const outcomes=new Set(['win','loss','draw','quit']);
-const rarities=new Set(['common','uncommon','rare','epic','legendary','mythic','other']);
+const rarities=new Set(['common','uncommon','rare','epic','legendary','mythic','other','r','sr','ssr','lr','legend']);
 const keys=new Set(['id','session','version','name','detail','outcome','durationMs']);
 const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 export function validateBatch(body){
