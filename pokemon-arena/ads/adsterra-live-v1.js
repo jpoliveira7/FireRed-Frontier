@@ -1,28 +1,13 @@
 (()=>{'use strict';
 const frame=document.getElementById('game');if(!frame)return;let detach=()=>{};
-function attach(){detach();let d;try{d=frame.contentDocument}catch{return}const menu=d?.querySelector('#menu'),dock=menu?.querySelector('.arena259Scroll');if(!dock)return;
-const w=d.defaultView;if(!w||d.getElementById('arenaAdsterraEntry'))return;
-let disposed=false;
-const el=(tag,txt)=>{const a=d.createElement(tag);if(txt)a.textContent=txt;return a};
-const active=()=>!disposed&&menu.classList.contains('on')&&!frame.inert&&!d.querySelector('#app')?.inert&&!document.hidden&&!d.hidden&&!d.querySelector('#arenaModes240:not([hidden]),#overlay.on,#overlay.show');
-const btn=el('button','Patrocinadores');btn.type='button';btn.id='arenaAdsterraEntry';btn.style.cssText='display:block;min-height:44px;width:100%;margin:8px 0';dock.append(btn);
-btn.addEventListener('click',()=>{if(!active())return;window.open(new URL('./ads/standalone.html',location.href).href,'_blank','noopener,noreferrer')});
- // Actual first-party promotion, not a third-party impression. No network or tracking.
- const house=el('section');house.id='arenaHousePromotion';house.setAttribute('aria-label','Publicidade própria');house.style.cssText='box-sizing:border-box;display:grid;gap:4px;max-width:100%;margin:8px 0;padding:10px 12px;border:1px solid #5b88aa;border-radius:12px;background:linear-gradient(115deg,#112c46,#1d4152);color:#eaf6ff';
- const houseLabel=el('small','PUBLICIDADE PRÓPRIA · POKÉMON ARENA');houseLabel.style.cssText='font-size:10px;letter-spacing:.08em;color:#bed3e5';
- const houseTitle=el('strong','BATTLE LEAGUE · PvP Online');houseTitle.style.cssText='font-size:14px';
- const houseCopy=el('small','Desafia outros jogadores em batalhas online.');houseCopy.style.cssText='font-size:12px;color:#d0dfef';
- const houseCTA=el('button','Descobrir Battle League');houseCTA.type='button';houseCTA.style.cssText='min-height:44px;width:100%;margin-top:4px';
- houseCTA.addEventListener('click',()=>{if(!active())return;const target=d.getElementById('arenaPvpOnline');if(target&&!target.disabled){target.click()}else{const alternative=d.getElementById('arenaPlay240');if(alternative&&!alternative.disabled)alternative.click()}});
- house.append(houseLabel,houseTitle,houseCopy,houseCTA);dock.append(house);
- function syncHouse(){house.hidden=!active();house.style.display=house.hidden?'none':'grid';}
- syncHouse();
- function syncEntry(){btn.hidden=!active();btn.style.display=btn.hidden?'none':'block';}syncEntry();
-
-const sync=()=>{syncHouse();syncEntry()};
-const obs=new w.MutationObserver(sync);for(const n of [menu,d.querySelector('#app'),d.querySelector('#overlay'),d.querySelector('#arenaModes240')].filter(Boolean))obs.observe(n,{attributes:true,attributeFilter:['class','inert','hidden','style']});
-const fo=new MutationObserver(sync);fo.observe(frame,{attributes:true,attributeFilter:['inert','style']});document.addEventListener('visibilitychange',sync);d.addEventListener('visibilitychange',sync);
-detach=()=>{disposed=true;obs.disconnect();fo.disconnect();document.removeEventListener('visibilitychange',sync);d.removeEventListener('visibilitychange',sync);btn.remove();house.remove()};sync();
+const url=new URL('./ads/standalone.html',location.href).href;
+function attach(){detach();let d;try{d=frame.contentDocument}catch{return}const menu=d?.querySelector('#menu'),dock=menu?.querySelector('.arena259Scroll');if(!dock||d.getElementById('arenaBetaEntry'))return;const w=d.defaultView;if(!w)return;
+const added=[];const make=(tag,value)=>{const e=d.createElement(tag);if(value)e.textContent=value;return e};
+function link(label){const a=make('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.style.cssText='display:block;text-align:center;color:#d6ebff;padding:10px;min-height:44px;line-height:1.45;font-size:13px;text-decoration:underline';added.push(a);return a}
+const card=make('section');card.id='arenaBetaEntry';card.style.cssText='box-sizing:border-box;display:grid;gap:4px;margin:8px 0;padding:12px;border:1px solid #5b88aa;border-radius:12px;background:#142a42;color:#eaf6ff';const title=make('strong','BETA PÚBLICA · VERSÃO DE TESTE');const info=make('small','Gratuito · publicidade paga suspensa · progresso sujeito a alterações.');card.append(title,info,link('Informação e privacidade'));dock.append(card);added.push(card);
+const gate=d.querySelector('#trainerGate .tgPanel');if(gate)gate.append(link('Beta pública · informação e privacidade'));
+const account=d.querySelector('#account54 section');if(account){const note=make('p','Beta: recomendamos jogar como convidado. A eliminação definitiva da conta ainda não está confirmada.');note.style.cssText='font-size:12px;color:#d6ebff';account.prepend(note,link('Informação sobre dados e contas'));added.push(note)}
+detach=()=>added.forEach(e=>e.remove());
 }
-frame.addEventListener('load',attach);if(frame.contentDocument?.readyState==='complete')attach();
+frame.addEventListener('load',attach);try{if(frame.contentDocument?.readyState==='complete')attach()}catch{}
 })();
