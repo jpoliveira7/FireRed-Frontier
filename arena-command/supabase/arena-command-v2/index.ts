@@ -142,7 +142,8 @@ Deno.serve(async(req)=>{
  const dates=Array.from({length:days},(_,i)=>new Date(Date.parse(start)+i*86400000).toISOString().slice(0,10));
  const filter="&created_at=gte."+encodeURIComponent(start);
  const modules:Record<string,string[]>={home:["accounts","orders","backups","commercial","telemetry","cloud"],users:["accounts","backups","telemetry","cloud","cloudPlayers","reviews"],finance:["orders","business"],businessReport:["orders","business","adReports"],commercial:["commercial","business","adReports"],liveops:["liveops","commercial"],notifications:["liveops","commercial","orders","cloud","playerAnalytics"],economy:["economySummary","ledger","cloud"],game:["telemetry","gameSummary","cloud","playerAnalytics"],security:["commercial","securityAudit"],diagnostics:["accounts","orders","wallet","ledger","backups","commercial","telemetry","cloud"]};
- const nativeEnabled=Deno.env.get("ARENA_NATIVE_TELEMETRY_V6")==="1";
+ // Production aggregate installed; explicit 0 disables the admin reader without changing consent or ingestion.
+ const nativeEnabled=Deno.env.get("ARENA_NATIVE_TELEMETRY_V6")!=="0";
  if(nativeEnabled)for(const m of ["home","users","game","diagnostics"])modules[m].push("nativeTelemetry");
  const mod=typeof body.module==="string"&&Object.hasOwn(modules,body.module)?body.module:"home",requested=modules[mod];
  const status:Record<string,string>={};

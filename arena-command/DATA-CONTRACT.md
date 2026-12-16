@@ -84,3 +84,6 @@
 
 ## 7.0 RC1 — Premium interface and navigation polish
 - Shared static area-specific accent system for all 21 menus, redesigned metric cards, forms (including notification textarea), scrollable tables, safe-area mobile chrome, six home shortcuts and accessible navigation labels. Navigation no longer recreates submenus on every data refresh, preserving their scroll position. Audit-write warnings propagated on login/business results and retained in the visible session; no audit retry or payment retry is performed. Existing data sources, authentication, game and advertising gates remain unchanged. Authenticated browser/device testing and real provider integration are still separate release gates.
+
+## 7.0 RC2 — Native Cloud56 aggregate enabled
+- Production native telemetry RPC installed, service-role read-only aggregate. Reader default enabled; explicit ARENA_NATIVE_TELEMETRY_V6=0 disables it. This switch does not enable game collection. Native source only reflects authenticated consenting Cloud56 users; no observed events means unknown activity coverage, not zero total players. Analytics displays approximate mean duration only for reported session-end events. No financial or game changes by Command.
