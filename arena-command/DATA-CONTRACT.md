@@ -54,3 +54,6 @@
 
 ## 6.1 RC3 — League inventory and progression
 - Individual profiles include up to 100 acquired League items, equipped cosmetics and 12 recorded competitive seasons. Match outcomes use the documented server encoding: 0 = side a, 1 = side b, -1 = draw. No raw saves, credentials or email addresses are exposed. These are League items and ranking progress, not the PvE Pokémon roster or experience. The game code remains unchanged.
+
+## 6.1 RC4 — Internal account review
+- Append-only administrator review decisions, preset categories, server-derived actor and timestamp, request UUID for idempotent retry. Up to 10 latest events per loaded Cloud56 profile. RLS with no public policies, service-role SELECT/INSERT only and restricted RPCs. No free text, no bans or game writes; the latest decision is an internal workflow label, not account status. Full authenticated browser and production enforcement are separate gates.

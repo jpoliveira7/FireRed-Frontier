@@ -42,11 +42,11 @@ function render(){
  const status=loading?'A carregar dados…':data?'Atualizado '+date(data.at):authed?'Sem dados nesta secção':'Sessão necessária para dados reais';
  let msg='<div class="account-state"><i class="dot '+(data?'online':'')+'"></i><span class="state-text">'+esc(status)+'</span>'+(!authed?'<button data-login type="button">Entrar</button>':'')+'</div>';
  if(error)msg+='<div class="notice" role="status">'+esc(error)+'</div>';
- const failed=Object.entries(data?.sourceStatus||{}).filter(([,v])=>v==='error').map(([k])=>({accounts:'Contas',orders:'Compras',wallet:'Carteiras',ledger:'Movimentos',backups:'Backups',commercial:'Publicidade',telemetry:'Telemetria',business:'Negócio',gameSummary:'Análise de jogo',economySummary:'Economia agregada',liveops:'LiveOps',cloud:'Arena Cloud56',nativeTelemetry:'Telemetria nativa Cloud56'}[k]||k));
+ const failed=Object.entries(data?.sourceStatus||{}).filter(([,v])=>v==='error').map(([k])=>({accounts:'Contas',orders:'Compras',wallet:'Carteiras',ledger:'Movimentos',backups:'Backups',commercial:'Publicidade',telemetry:'Telemetria',business:'Negócio',gameSummary:'Análise de jogo',economySummary:'Economia agregada',liveops:'LiveOps',cloud:'Arena Cloud56',nativeTelemetry:'Telemetria nativa Cloud56',reviews:'Auditoria de contas',cloudPlayers:'Perfis detalhados'}[k]||k));
  if(failed.length)msg+='<div class="notice">Fontes indisponíveis: '+esc(failed.join(', '))+'. Restantes dados continuam disponíveis.</div>';
  if(data?.partial?.length)msg+='<div class="notice">Agregados parciais: '+esc(data.partial.join(', '))+'.</div>';
  const v=createViews({page,data,authed,search});
- $('content').innerHTML=msg+v.view()+'<div class="subtle">Arena Command 6.1 RC3 · Dados em UTC · Horas de Lisboa.</div>';
+ $('content').innerHTML=msg+v.view()+'<div class="subtle">Arena Command 6.1 RC4 · Dados em UTC · Horas de Lisboa.</div>';
  const cloudSearch=$('cloudPlayerSearch'),cloudSort=$('cloudPlayerSort');if(cloudSearch&&cloudSort){const update=()=>{$('cloudPlayerRows').innerHTML=createViews({page,data,authed,search}).cloudPlayerRows(cloudSearch.value,cloudSort.value)};cloudSearch.addEventListener('input',update);cloudSort.addEventListener('change',update);}
  const el=$('playerSearch');if(el)el.addEventListener('input',()=>{search=el.value;$('playerRows').innerHTML=createViews({page,data,authed,search}).playerRows()});
  document.querySelectorAll('[data-export]').forEach(b=>b.disabled=!reportRows(page,data)?.length);
@@ -116,6 +116,18 @@ async function reconcileOrder(btn){
  }catch{result.textContent='Não foi possível consultar o Stripe.'}finally{businessBusy=false;btn.disabled=false}
 }
 
+let reviewBusy=false;
+document.addEventListener('submit',async ev=>{
+ const f=ev.target.closest('[data-review-uid]');if(!f)return;ev.preventDefault();
+ if(!authed||reviewBusy)return;
+ const uid=Number(f.dataset.reviewUid),fd=new FormData(f),decision=String(fd.get('decision')),category=String(fd.get('category')),s=f.querySelector('.form-status'),b=f.querySelector('button');
+ if(!confirm('Registar esta decisão interna? Não altera a conta no jogo.'))return;
+ const signature=decision+':'+category;
+ if(f.dataset.signature!==signature){f.dataset.recordId=crypto.randomUUID();f.dataset.signature=signature;}
+ reviewBusy=true;b.disabled=true;s.textContent='A registar…';
+ try{const r=await api('business',{action:'review_add',id:f.dataset.recordId,uid,decision,category});if(!r.ok){s.textContent=r.d.error||'Falha no registo.';return}cache.clear();if(authed)await refresh(false)}
+ catch{s.textContent='Registo não confirmado. Atualize antes de repetir.'}finally{reviewBusy=false;b.disabled=false}
+});
 async function refresh(silent=false,force=true){
  if(signingOut||loginBusy||logoutPending)return;readController?.abort();const controller=new AbortController();readController=controller;
  const seq=++request,mod=moduleFor(page),days=Number($('period').value),key=mod+':'+days;
