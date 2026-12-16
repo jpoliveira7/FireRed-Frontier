@@ -144,4 +144,4 @@ const mean=fpsHistory.length?Math.round(fpsHistory.reduce((a,b)=>a+b,0)/fpsHisto
 const v=window.visualViewport;const report=['Diagnóstico '+m.version,m.source+' · '+m.screen,'FPS renderizados: '+(fps===null?'a medir':fps),'Média (até 10 s): '+(mean===null?'a medir':mean),'Viewport: '+Math.round(v?.width||innerWidth)+' × '+Math.round(v?.height||innerHeight)+' CSS px','DPR: '+devicePixelRatio,'Rede: '+(navigator.onLine?'online':'offline'),'Heap JS: '+(Number.isFinite(m.heapBytes)?(m.heapBytes/1048576).toFixed(1)+' MiB':'não disponível neste navegador'),...(m.gpu?['WebGL: '+m.gpu.geometries+' geometrias · '+m.gpu.textures+' texturas','Draw calls: '+m.gpu.calls+' · triângulos: '+m.gpu.triangles,'Modelos: '+m.gpu.models+' · DPR: '+m.gpu.ratio]:[]),'Contagens WebGL não equivalem a memória em bytes.'].join('\n');
 if(report!==lastReport){output.textContent=report;lastReport=report}toggle.textContent=fps===null?'QA · …':'QA · '+fps+' FPS'}
 sample();setInterval(sample,1000);document.addEventListener('visibilitychange',()=>{prev=null;fpsHistory=[]});
-})();</script></body></html>
+})();</script><script src="./ads/adsterra-live-v1.js" defer></script></body></html>
