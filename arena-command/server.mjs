@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {randomBytes} from 'node:crypto';
 const base='https://zwjlhjawzzptszuirdqg.supabase.co',key='sb_publishable_HbEZ6HvH1-v4IpWPQ7x2Qg_TkIJwX2F',edge=base+'/functions/v1/arena-command-v1';
 const html=await readFile(new URL('./index.html',import.meta.url),'utf8'),port=Number(process.env.PORT||10000),origin=process.env.RENDER_EXTERNAL_URL||'http://localhost:'+port;
-const cookieName='__Host-arena_command';const attempts=new Map();let total=0,windowStart=Date.now();
+const cookieName='__Host-arena_command';const attempts=new Map();const recovery=new Map();let recoveryCount=0,recoveryStart=Date.now();let total=0,windowStart=Date.now();
 const icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#121b2c"/><path d="M96 26 156 60v72l-60 34-60-34V60z" fill="#1e3347" stroke="#62e5cb" stroke-width="5"/><path d="M58 127 96 53l38 74h-15l-9-19H82l-9 19zm30-32h16L96 78z" fill="#62e5cb"/></svg>';
 function token(req){return (req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(cookieName+'='))?.slice(cookieName.length+1)||''}
 function cookie(v,max){return cookieName+'='+v+'; Path=/; Max-Age='+max+'; HttpOnly; Secure; SameSite=Strict'}
@@ -17,10 +17,22 @@ const server=http.createServer(async(req,res)=>{
  if(req.method==='GET'&&req.url==='/manifest.webmanifest')return send(200,JSON.stringify({name:'Arena Command',short_name:'Command',start_url:'/',display:'standalone',background_color:'#0a101d',theme_color:'#0a101d',icons:[{src:'/icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any maskable'}]}),'application/manifest+json');
  if(req.method==='GET'&&req.url==='/icon.svg')return send(200,icon,'image/svg+xml');
  if(req.method==='GET'&&(req.url==='/'||req.url.startsWith('/?')))return send(200,html.replaceAll('__NONCE__',nonce),'text/html; charset=utf-8');
- if(req.method!=='POST'||!['/api/login','/api/snapshot','/api/logout','/api/set-password'].includes(req.url))return send(404,{error:'Não encontrado'});
+ if(req.method!=='POST'||!['/api/login','/api/snapshot','/api/logout','/api/set-password','/api/recover'].includes(req.url))return send(404,{error:'Não encontrado'});
  if(req.headers.origin!==origin||!String(req.headers['content-type']||'').startsWith('application/json'))return send(403,{error:'Origem inválida'});
  if(req.url==='/api/logout'){const t=token(req);if(t)try{await call(base+'/auth/v1/logout?scope=local',{},t)}catch{}return send(200,{ok:true},undefined,{'Set-Cookie':cookie('',0)})}
  const body=await read(req);
+ if(req.url==='/api/recover'){
+ const email=typeof body.email==='string'?body.email.trim().toLowerCase():'';
+ if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return send(400,{error:'Introduza um e-mail válido.'});
+ const now=Date.now();if(now-recoveryStart>600000){recovery.clear();recoveryCount=0;recoveryStart=now;}
+ const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'').split(',').pop().trim();
+ const k='ip:'+ip,m='email:'+email;
+ if(recoveryCount>=30||(recovery.get(k)||0)>=5||(recovery.get(m)||0)>=2)return send(429,{error:'Demasiados pedidos. Tente novamente mais tarde.'});
+ recoveryCount++;recovery.set(k,(recovery.get(k)||0)+1);recovery.set(m,(recovery.get(m)||0)+1);
+ const r=await call(base+'/auth/v1/recover?redirect_to='+encodeURIComponent(origin+'/'),{email});
+ if(!r.ok)return send(r.status===429?429:503,{error:r.status===429?'Limite de envio atingido. Tente mais tarde.':'Não foi possível solicitar a recuperação. Tente mais tarde.'});
+ return send(200,{ok:true,message:'Se a conta existir, receberá um e-mail de recuperação.'});
+ }
  if(req.url==='/api/set-password'){
  const t=body.accessToken,p=body.password;
  if(typeof t!=='string'||t.length>8192||typeof p!=='string'||p.length<12||p.length>128)return send(400,{error:'Utilize uma palavra-passe de 12 a 128 caracteres.'});
