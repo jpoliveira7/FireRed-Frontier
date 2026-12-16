@@ -1,11 +1,11 @@
 'use strict';
-const VERSION='73.0.4',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
-const RELEASE_BLOB='2d22649461612e5ec597323aa5ab2713417099fe';
-const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','arena-icon-mewtwo-pikachu-180.png','arena-icon-v2-192.png','arena-icon-v2-512.png','forest-223.jpg','intro-poster-4730.webp','snorlax-menu.webp','trainer-charmander.webp','offline-v593.mjs','battle/roster-v316.js?v=680000','story/index.html','story/portraits/oak.png','story/portraits/birch.png','story/portraits/rowan.png','story/portraits/maxie.png','story/portraits/archie.png','story/portraits/cyrus.png','story/portraits/maylene.png','story/portraits/saturn.png','story/portraits/cynthia.png','story/portraits/dawn.png','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs','story/adventure-energy-v63.mjs','daily/index.html','daily/daily-v64.mjs'];
+const VERSION='73.0.5',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
+const RELEASE_BLOB='dc052a6beca2230be74c137524205e5c910b9ab4';
+const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','arena-icon-mewtwo-pikachu-180.png','arena-icon-v2-192.png','arena-icon-v2-512.png','forest-223.jpg','intro-poster-4730.webp','trainer-charmander.webp','offline-v593.mjs','battle/roster-v316.js?v=680000','story/index.html','story/portraits/oak.png','story/portraits/birch.png','story/portraits/rowan.png','story/portraits/maxie.png','story/portraits/archie.png','story/portraits/cyrus.png','story/portraits/maylene.png','story/portraits/saturn.png','story/portraits/cynthia.png','story/portraits/dawn.png','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs','story/adventure-energy-v63.mjs','daily/index.html','daily/daily-v64.mjs'];
 const urls=resources.map(p=>new URL(p,root).href);
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);
 function compareVersions(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]<y[i]?-1:1}return 0}
-function staleCaches(keys){return keys.filter(k=>k.startsWith(PREFIX)&&validVersion(k.slice(PREFIX.length))&&compareVersions(k.slice(PREFIX.length),VERSION)<0).sort((a,b)=>compareVersions(b.slice(PREFIX.length),a.slice(PREFIX.length))).slice(1)}
+function staleCaches(keys){return keys.filter(k=>k.startsWith(PREFIX)&&validVersion(k.slice(PREFIX.length))&&compareVersions(k.slice(PREFIX.length),VERSION)<0)}
 function gameRequestKind(v){return v===null||v===VERSION?'current':!validVersion(v)?'invalid':compareVersions(v,VERSION)<0?'older':'newer'}
 const unavailable=()=>new Response('Versão não disponível offline. Liga-te à internet.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
 async function cachedGame(v){const name=PREFIX+v;if(!(await caches.keys()).includes(name))return undefined;return (await caches.open(name)).match(new URL('game.html?v='+v,root).href)}

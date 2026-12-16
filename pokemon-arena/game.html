@@ -1,6 +1,6 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="73.0.4"><style id="partyDrag5802">#app #modal.party371 .partyDragging5802{opacity:.42!important;transform:scale(.97)!important}#app #modal.party371 .partyDrop5802{outline:2px solid #9ff0e2!important;outline-offset:-3px!important;box-shadow:0 0 16px #84ebd870!important}#app #modal.party371 .partyIdentity371{ -webkit-user-drag:none; -webkit-touch-callout:none } .partyGhost5802{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:flex!important;align-items:center!important;gap:8px;padding:8px 12px;border:1px solid #a2f5e5;border-radius:14px;background:#142b40ee;color:#f5fff9;box-shadow:0 12px 30px #0009;transform:translate(-50%,-55%) rotate(-3deg);font:700 14px system-ui;max-width:180px}.partyGhost5802 img{width:48px;height:48px;object-fit:contain;pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer snorlax,menu726,ui54,mode481,fixed48,lobby420,aurora;
-@layer snorlax {
-#trainerGate:not([hidden]){display:block!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#fafbe8 url('./snorlax-menu.webp') center / min(100vw,46dvh) 100% no-repeat!important;padding:0!important;color:#fff!important;isolation:isolate}
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="73.0.5"><style id="partyDrag5802">#app #modal.party371 .partyDragging5802{opacity:.42!important;transform:scale(.97)!important}#app #modal.party371 .partyDrop5802{outline:2px solid #9ff0e2!important;outline-offset:-3px!important;box-shadow:0 0 16px #84ebd870!important}#app #modal.party371 .partyIdentity371{ -webkit-user-drag:none; -webkit-touch-callout:none } .partyGhost5802{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:flex!important;align-items:center!important;gap:8px;padding:8px 12px;border:1px solid #a2f5e5;border-radius:14px;background:#142b40ee;color:#f5fff9;box-shadow:0 12px 30px #0009;transform:translate(-50%,-55%) rotate(-3deg);font:700 14px system-ui;max-width:180px}.partyGhost5802 img{width:48px;height:48px;object-fit:contain;pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer startupGate,menu726,ui54,mode481,fixed48,lobby420,aurora;
+@layer startupGate {
+#trainerGate:not([hidden]){display:block!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#081625 url('./trainer-charmander.webp') center 43% / cover no-repeat!important;padding:0!important;color:#fff!important;isolation:isolate}
 #trainerGate[hidden],#trainerGate [hidden]{display:none!important}
 #trainerGate::before,#trainerGate::after,#trainerGate .tgShade425,#trainerGate .tgHeader425,#trainerGate .tgScene212,#trainerGate .tgIdentity212,#trainerGate .tgStats,#trainerGate .tgProgress425,#trainerGate #tgCopy{display:none!important;content:none!important}
 #trainerGate .tgPanel{position:absolute!important;inset:auto!important;top:6.1dvh!important;left:50%!important;transform:translateX(-50%)!important;width:min(78vw,35.88dvh)!important;max-width:none!important;height:27dvh!important;max-height:none!important;min-height:0!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;gap:4px!important;overflow:auto!important;overscroll-behavior:contain;scrollbar-width:thin;padding:2px!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
@@ -6834,7 +6834,7 @@ function installTelemetryPreviewV6({getSession,base,dialog,cloud56}){
   else{
    dispose();token=s.token;
    const bound=token;
-   collector=createTelemetryClient({version:'73.0.4',request:async(path,{method,body})=>{
+   collector=createTelemetryClient({version:'73.0.5',request:async(path,{method,body})=>{
     if(getSession()?.token!==bound)throw Error('Conta alterada');
     const r=await fetch(base+path,{method,credentials:'omit',cache:'no-store',redirect:'error',headers:{Authorization:'Bearer '+bound,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,keepalive:method==='POST'&&!!body,signal:AbortSignal.timeout(8000)});
     if(!r.ok)throw Error('Estatísticas indisponíveis');
@@ -7294,7 +7294,7 @@ async function expireLeague(token){
   choose('Abrir Liga anterior',()=>{parent.location.assign('/?legacy=1')});
   choose('Cancelar',compare);
  });
- if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 73.0.4'}
+ if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 73.0.5'}
  window.Arena54={open,changed:schedule,league:async next=>{await ready;next()},credentials:connectLeague,expired:expireLeague};
  ready.then(()=>{if(cloud56&&local()?.trainerProfile&&!blocked){void connectLeague().catch(e=>status(e.message||'Progresso local preservado.'))}else if(session)run(compare)});
 }
@@ -8734,7 +8734,7 @@ html,body,#app{height:100%!important;min-height:0!important}
 #app #modal.rankPremium581 .rpRewardGrid{min-height:120px}
 }
 </style><style id="emailAccountStyle72103">
-@layer snorlax {
+@layer startupGate {
  body:has(#trainerGate:not([hidden])) #account54 [hidden]{display:none!important}
  body:has(#trainerGate:not([hidden])) #account54[open]:has(#emailSwitch54:not([hidden])),body:has(#trainerGate:not([hidden])) #account54[open]:has(#emailCredentials54:not([hidden])){top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;width:min(92vw,420px)!important;height:auto!important;max-height:88dvh!important;padding:14px!important;border:1px solid #7db8d862!important;border-radius:20px!important;background:linear-gradient(155deg,#1d4058,#091728 60%)!important;box-shadow:0 12px 50px #0008!important}
  body:has(#trainerGate:not([hidden])) #account54[open]:has(#emailCredentials54:not([hidden]))::backdrop{background:#031226aa!important;backdrop-filter:blur(4px)!important}
@@ -8803,7 +8803,7 @@ body:has(#trainerGate:not([hidden])) #account54[open]:has(#emailCredentials54:no
 #account54 #status54:empty,#account54 #code54:empty,#account54 #choices54:empty{display:none!important}
 @media (prefers-reduced-motion:reduce){#account54,.telemetrySwitch7303 input:before{animation:none!important;transition:none!important}}
 </style><style id="trainerNightfall7304">
-@layer snorlax {
+@layer startupGate {
 #app #trainerGate:not([hidden]){
  --nightGold:#ffe2a0;--nightText:#f3f8ff;--nightGlass:#0b1c2b;
  display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto!important;
