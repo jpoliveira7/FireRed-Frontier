@@ -34,6 +34,16 @@ async function resolveSession(req){
 }
 async function read(req){let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>16384)throw Object.assign(Error('body'),{status:413});chunks.push(chunk)}try{const b=JSON.parse(Buffer.concat(chunks).toString('utf8')||'{}');if(!b||typeof b!=='object'||Array.isArray(b))throw Error();return b}catch{throw Object.assign(Error('json'),{status:400})}}
 async function call(url,body,t){return fetch(url,{method:'POST',headers:{apikey:key,'Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(45000)})}
+// Fixed destination; no user-controlled URL, credentials or upstream response exposed.
+let cloudProbeCache=null, cloudProbePending=null;
+async function cloudProbe(){
+ if(cloudProbeCache&&Date.now()-cloudProbeCache.checkedAt<30000)return cloudProbeCache;
+ if(cloudProbePending)return cloudProbePending;
+ cloudProbePending=(async()=>{const start=Date.now();let status='unavailable';
+  try{const r=await fetch('https://pokemon-arena-cloud56.onrender.com/health',{redirect:'error',signal:AbortSignal.timeout(6000),headers:{Accept:'application/json'}});if(r.ok){const v=await r.json();if(v?.ok===true&&v?.storage==='postgresql'&&v?.cloud===true)status='ok';else status='degraded'}else if(r.status===503)status='degraded'}catch{}
+  return cloudProbeCache={status,latencyMs:Date.now()-start,checkedAt:Date.now()};
+ })();try{return await cloudProbePending}finally{cloudProbePending=null}
+}
 async function renew(refresh){const r=await call(base+'/auth/v1/token?grant_type=refresh_token',{refresh_token:refresh});if(r.status===400||r.status===401||r.status===403)return null;if(!r.ok)throw Error('refresh unavailable');return r.json()}
 const server=http.createServer(async(req,res)=>{
  const nonce=randomBytes(18).toString('base64');const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Strict-Transport-Security':'max-age=31536000','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy':"default-src 'none'; script-src 'self' 'nonce-"+nonce+"'; style-src 'self' 'nonce-"+nonce+"'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
@@ -86,7 +96,7 @@ const server=http.createServer(async(req,res)=>{
  const sess=sessions.get(id);if(!sess)return send(401,{error:'Sessão terminada'},undefined,{'Set-Cookie':clearCookies});
  if(req.url==='/api/business'){if(!['business_create','business_archive','stripe_reconcile','liveops_create','liveops_state','review_add','ad_report_add','ad_report_correct'].includes(body.action))return send(400,{error:'Ação inválida'});const r=await call(edge,body,t);if(r.status===401||r.status===403){invalidate(req,id);return send(r.status,await r.json(),undefined,{'Set-Cookie':clearCookies})}if(sessions.get(id)!==sess)return send(401,{error:'Sessão terminada'},undefined,{'Set-Cookie':clearCookies});const result=await r.json();return send(r.status,r.headers.get('X-Command-Audit')==='unavailable'?{...result,auditWarning:true}:result,undefined,sessionCookies(req,id,sess));}
  const mod=['home','users','finance','businessReport','commercial','economy','game','liveops','notifications','security','diagnostics'].includes(body.module)?body.module:'home';
- const r=await call(edge,{days:[7,30,90].includes(body.days)?body.days:30,module:mod},t);const d=await r.json();if(r.status===401||r.status===403)invalidate(req,id);else if(sessions.get(id)!==sess)return send(401,{error:'Sessão terminada'},undefined,{'Set-Cookie':clearCookies});return send(r.status,r.ok?{...d,remember:!!sess.rememberUntil}:d,undefined,r.status===401||r.status===403?{'Set-Cookie':clearCookies}:sessionCookies(req,id,sess));
+ const r=await call(edge,{days:[7,30,90].includes(body.days)?body.days:30,module:mod},t);const d=await r.json();if(r.status===401||r.status===403)invalidate(req,id);else if(sessions.get(id)!==sess)return send(401,{error:'Sessão terminada'},undefined,{'Set-Cookie':clearCookies});const probe=r.ok&&mod==='diagnostics'?await cloudProbe():null;if(r.ok&&sessions.get(id)!==sess)return send(401,{error:'Sessão terminada'},undefined,{'Set-Cookie':clearCookies});return send(r.status,r.ok?{...d,...(probe?{cloudProbe:probe}:{}),remember:!!sess.rememberUntil}:d,undefined,r.status===401||r.status===403?{'Set-Cookie':clearCookies}:sessionCookies(req,id,sess));
  }catch(e){if(e?.status===413||e?.status===400)return send(e.status,{error:e.status===413?'Pedido demasiado grande':'JSON inválido'});console.error('command request failed',e?.name);return send(503,{error:'Serviço temporariamente indisponível.'})}
 });
 server.requestTimeout=55000;server.headersTimeout=10000;server.listen(port,'0.0.0.0',()=>console.log('Arena Command listening'));
