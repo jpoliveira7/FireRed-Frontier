@@ -2,11 +2,11 @@ import {ico,esc,date,money} from './ui.mjs';
 import {createViews} from './views.mjs';
 const $=id=>document.getElementById(id);
 import {groups,menus,moduleFor,findMenus,reportRows,csvText} from './workspace.mjs';
-let page='home',data=null,loading=false,error='',authed=false,request=0,search='';
+let page='home',data=null,loading=false,error='',authed=false,request=0,search='',navPage='',auditWarning=false;
 const cache=new Map();
 let readController=null,lastVerified=0,signingOut=false,hiddenAt=0,loginBusy=false,logoutPending=false,idleTimer=null;
 function armPrivacyTimer(){clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(!authed)return;++request;readController?.abort();cache.clear();data=null;loading=false;lastVerified=0;error='Dados ocultados por inatividade. Atualize para revalidar a sessão.';render()},30*60000);}
-function clearSession(message=''){clearTimeout(idleTimer);++request;readController?.abort();readController=null;cache.clear();data=null;authed=false;loading=false;lastVerified=0;error=message;render();}
+function clearSession(message=''){auditWarning=false;clearTimeout(idleTimer);++request;readController?.abort();readController=null;cache.clear();data=null;authed=false;loading=false;lastVerified=0;error=message;render();}
 const groupFor=p=>groups.find(g=>g[3].includes(p))||groups[0];
 const button=(m,attr='page')=>'<button type="button" data-'+attr+'="'+m[0]+'">'+ico(m[2])+'<span>'+m[1]+'</span></button>';
 $('desktopNav').innerHTML=groups.map(g=>'<div class="nav-label">'+esc(g[1].toUpperCase())+'</div>'+g[3].map(p=>button(menus.find(m=>m[0]===p))).join('')).join('');
@@ -14,8 +14,9 @@ $('mobileNav').innerHTML=groups.map(g=>button(g,'group')).join('');
 $('refresh').innerHTML=ico('refresh');
 function nav(){
  const g=groupFor(page);
+ if(navPage===page)return;navPage=page;document.querySelector('.shell').dataset.area=g[0];
  document.querySelectorAll('[data-page],[data-group]').forEach(x=>{const active=x.dataset.page===page||x.dataset.group===g[0];x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
- $('headname').textContent=menus.find(m=>m[0]===page)[1];
+ $('headname').textContent=menus.find(m=>m[0]===page)[1];document.querySelector('.breadcrumb').textContent='ARENA / '+g[1].toUpperCase();
  $('subnav').innerHTML=g[3].length>1?g[3].map(p=>'<button type="button" class="'+(p===page?'active':'')+'" data-page="'+p+'" '+(p===page?'aria-current="page"':'')+'>'+esc(menus.find(m=>m[0]===p)[1])+'</button>').join(''):'';
  $('subnav').hidden=g[3].length===1;
  const active=$('subnav').querySelector('.active');if(active&&!$('subnav').hidden){const l=active.offsetLeft-$('subnav').offsetLeft;if(l<$('subnav').scrollLeft||l+active.offsetWidth>$('subnav').scrollLeft+$('subnav').clientWidth)$('subnav').scrollLeft=Math.max(0,l-8);}
@@ -42,11 +43,12 @@ function render(){
  const status=loading?'A carregar dados…':data?'Atualizado '+date(data.at):authed?'Sem dados nesta secção':'Sessão necessária para dados reais';
  let msg='<div class="account-state"><i class="dot '+(data?'online':'')+'"></i><span class="state-text">'+esc(status)+'</span>'+(!authed?'<button data-login type="button">Entrar</button>':'')+'</div>';
  if(error)msg+='<div class="notice" role="status">'+esc(error)+'</div>';
- const failed=Object.entries(data?.sourceStatus||{}).filter(([,v])=>v==='error').map(([k])=>({accounts:'Contas',orders:'Compras',wallet:'Carteiras',ledger:'Movimentos',backups:'Backups',commercial:'Publicidade',telemetry:'Telemetria',business:'Negócio',gameSummary:'Análise de jogo',economySummary:'Economia agregada',liveops:'LiveOps',cloud:'Arena Cloud56',nativeTelemetry:'Telemetria nativa Cloud56',reviews:'Auditoria de contas',cloudPlayers:'Perfis detalhados'}[k]||k));
+ if(authed&&auditWarning)msg+='<div class="notice" role="status">Uma operação pode ter sido concluída sem registo de auditoria. Confirme o resultado no histórico antes de repetir.</div>';
+ const failed=Object.entries(data?.sourceStatus||{}).filter(([,v])=>v==='error').map(([k])=>({accounts:'Contas',orders:'Compras',wallet:'Carteiras',ledger:'Movimentos',backups:'Backups',commercial:'Publicidade',telemetry:'Telemetria',business:'Negócio',gameSummary:'Análise de jogo',economySummary:'Economia agregada',liveops:'LiveOps',cloud:'Arena Cloud56',nativeTelemetry:'Telemetria nativa Cloud56',reviews:'Auditoria de contas',cloudPlayers:'Perfis detalhados',adReports:'Relatórios publicitários',playerAnalytics:'Atividade e retenção',securityAudit:'Auditoria de segurança'}[k]||k));
  if(failed.length)msg+='<div class="notice">Fontes indisponíveis: '+esc(failed.join(', '))+'. Restantes dados continuam disponíveis.</div>';
  if(data?.partial?.length)msg+='<div class="notice">Agregados parciais: '+esc(data.partial.join(', '))+'.</div>';
  const v=createViews({page,data,authed,search});
- $('content').innerHTML=msg+v.view()+'<div class="subtle">Arena Command 6.7 RC1 · Dados em UTC · Horas de Lisboa.</div>';
+ $('content').innerHTML=msg+v.view()+'<div class="subtle">Arena Command 7.0 RC1 · Dados em UTC · Horas de Lisboa.</div>';
  const er=$('economyResource');if(er)er.addEventListener('change',()=>{$('economyDaily').innerHTML=createViews({page,data,authed,search}).economyDaily(er.value)});
  const lr=$('ledgerResource'),ld=$('ledgerDirection');if(lr&&ld){const update=()=>{$('ledgerRows').innerHTML=createViews({page,data,authed,search}).ledgerRows(lr.value,ld.value)};lr.addEventListener('change',update);ld.addEventListener('change',update);}
  const fs=$('financeSearch'),ft=$('financeStatus');if(fs&&ft){const update=()=>{$('financeRows').innerHTML=createViews({page,data,authed,search}).financeRows(fs.value,ft.value)};fs.addEventListener('input',update);ft.addEventListener('change',update);}
@@ -54,7 +56,7 @@ function render(){
  const el=$('playerSearch');if(el)el.addEventListener('input',()=>{search=el.value;$('playerRows').innerHTML=createViews({page,data,authed,search}).playerRows()});
  document.querySelectorAll('[data-export]').forEach(b=>b.disabled=!reportRows(page,data)?.length);
 }
-async function api(path,body={},signal){const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'same-origin',cache:'no-store',signal});let d;try{d=await r.json()}catch{d={error:'Resposta inválida'}}if(path==='business'&&(r.status===401||r.status===403))clearSession('Sessão terminada. Inicie sessão novamente.');return {ok:r.ok,status:r.status,d}}
+async function api(path,body={},signal){const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'same-origin',cache:'no-store',signal});let d;try{d=await r.json()}catch{d={error:'Resposta inválida'}}if(path==='business'&&(r.status===401||r.status===403))clearSession('Sessão terminada. Inicie sessão novamente.');else if((path==='business'||path==='login')&&d.auditWarning===true){auditWarning=true;}return {ok:r.ok,status:r.status,d}}
 
 
 let opsBusy=false;

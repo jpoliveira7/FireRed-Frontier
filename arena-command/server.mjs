@@ -40,7 +40,7 @@ const server=http.createServer(async(req,res)=>{
  const send=(n,b,type='application/json; charset=utf-8',extra={})=>{res.writeHead(n,{...headers,'Content-Type':type,...extra});res.end(type.startsWith('application/json')?JSON.stringify(b):b)};
  try{
  if(req.method==='GET'&&assets.has(req.url)){const a=assets.get(req.url),extra={'Cache-Control':'public, max-age=0, must-revalidate','ETag':a.etag};if(req.headers['if-none-match']===a.etag)return send(304,'',a.type,extra);return send(200,a.body,a.type,extra);}
- if(req.method==='GET'&&req.url==='/healthz')return send(200,{status:'ok',app:'arena-command',version:'6.7.0-rc.1',rememberAvailable:!!codec});
+ if(req.method==='GET'&&req.url==='/healthz')return send(200,{status:'ok',app:'arena-command',version:'7.0.0-rc.1',rememberAvailable:!!codec});
  if(req.method==='GET'&&req.url==='/manifest.webmanifest')return send(200,JSON.stringify({name:'Arena Command',short_name:'Command',start_url:'/',display:'standalone',background_color:'#0a101d',theme_color:'#0a101d',icons:[{src:'/icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any maskable'}]}),'application/manifest+json');
  if(req.method==='GET'&&req.url==='/icon.svg')return send(200,icon,'image/svg+xml');
  if(req.method==='GET'&&(req.url==='/'||req.url.startsWith('/?')))return send(200,html.replaceAll('__NONCE__',nonce),'text/html; charset=utf-8');
@@ -80,7 +80,7 @@ const server=http.createServer(async(req,res)=>{
  const r=await call(base+'/auth/v1/token?grant_type=password',{email:body.email,password:body.password});if(!r.ok)return send(r.status===429?429:r.status>=500?503:401,{error:r.status===429?'Demasiadas tentativas. Tente mais tarde.':r.status>=500?'Autenticação temporariamente indisponível.':'Credenciais inválidas ou conta não confirmada'});
  const data=await r.json();if(typeof data.access_token!=='string')return send(502,{error:'Sessão indisponível'});
  const v=await call(edge,{action:'verify'},data.access_token);if(!v.ok)return send(v.status===403?403:503,{error:v.status===403?'Esta conta não tem autorização administrativa.':'Não foi possível validar a sessão.'});
- invalidate(req,token(req));const rememberUntil=body.remember===true?Date.now()+REMEMBER_SECONDS*1000:0;const id=sessions.create(data,{rememberUntil});if(!id)return send(503,{error:'Sessão indisponível'});const sess=sessions.get(id);const cookies=sessionCookies(req,id,sess,true);if(rememberUntil&&!sess.rememberValue){sessions.remove(id);return send(503,{error:'Não foi possível guardar a sessão. Desmarque a opção para entrar.'},undefined,{'Set-Cookie':clearCookies})}attempts.delete(ip);return send(200,{ok:true,remember:!!rememberUntil},undefined,cookies);
+ invalidate(req,token(req));const rememberUntil=body.remember===true?Date.now()+REMEMBER_SECONDS*1000:0;const id=sessions.create(data,{rememberUntil});if(!id)return send(503,{error:'Sessão indisponível'});const sess=sessions.get(id);const cookies=sessionCookies(req,id,sess,true);if(rememberUntil&&!sess.rememberValue){sessions.remove(id);return send(503,{error:'Não foi possível guardar a sessão. Desmarque a opção para entrar.'},undefined,{'Set-Cookie':clearCookies})}attempts.delete(ip);return send(200,{ok:true,remember:!!rememberUntil,auditWarning:v.headers.get('X-Command-Audit')==='unavailable'},undefined,cookies);
  }
  const {id,t}=await resolveSession(req);if(!t)return send(401,{error:'Inicie sessão para consultar dados reais.'},undefined,{'Set-Cookie':clearCookies});
  const sess=sessions.get(id);if(!sess)return send(401,{error:'Sessão terminada'},undefined,{'Set-Cookie':clearCookies});
