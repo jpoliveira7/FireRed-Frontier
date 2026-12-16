@@ -12,4 +12,13 @@ do $$ declare j jsonb; begin
  j:=public.arena_command_native_telemetry_v6(7);
  if (j->>'events')::integer<>2 or (j->>'active')::integer<>1 or (j->>'wins')::integer<>1 then raise exception 'incorrect summary: %',j; end if;
 end $$;
+reset role;
+insert into arena_league.telemetry_events_v6(event_id,uid,session_id,received_at,version,name)
+values ('44444444-4444-4444-8444-444444444444',1,'22222222-2222-4222-8222-222222222222',now()-interval '91 days','73.0.1','session_start');
+do $ declare removed bigint; begin
+ if has_function_privilege('anon','arena_league.telemetry_cleanup_v6()','execute') or has_function_privilege('authenticated','arena_league.telemetry_cleanup_v6()','execute') or has_function_privilege('service_role','arena_league.telemetry_cleanup_v6()','execute') then raise exception 'cleanup permissions too broad'; end if;
+ removed:=arena_league.telemetry_cleanup_v6();
+ if removed<>1 or (select count(*) from arena_league.telemetry_events_v6)<>2 then raise exception 'incorrect 90-day cleanup'; end if;
+ if arena_league.telemetry_cleanup_v6()<>0 then raise exception 'cleanup is not idempotent'; end if;
+end $;
 rollback;
