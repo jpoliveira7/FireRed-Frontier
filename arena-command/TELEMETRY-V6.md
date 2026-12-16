@@ -15,3 +15,7 @@ The game authenticates integer Cloud56 users through server-issued League sessio
 - Validate error, replay, concurrency, unauthorized/foreign actor and stale session scenarios.
 - Test game speed and save/PvP regression; collector failure must not block gameplay.
 - Approve explicit production rollout separately from the admin UI.
+
+## Preview implementation
+Branch: dev/cloud56-telemetry-v6, based on the native Cloud56 server. Added private SQL schema, consent/withdrawal, authenticated event intake, strict event-specific validation, deduplication, bounded batches and a standalone optional browser collector. The server routes use the native authenticated uid and require the approved game origin. ARENA_TELEMETRY_V6 must be explicitly enabled; default is off. The aggregate RPC is restricted to service_role. The PostgreSQL migration has only been exercised on an isolated CI database, not production.
+The collector is not yet attached to the live game lifecycle or settings UI. The admin API still uses its existing sources. Before activation: wire the consent UI and authenticated request adapter, implement and validate retention cleanup, integrate native aggregates into the admin API, and run browser/game regression tests. No production deployment of the Cloud56 preview has been made.
