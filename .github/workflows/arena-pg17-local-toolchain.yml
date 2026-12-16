@@ -1,0 +1,24 @@
+name: Arena PostgreSQL 17 local test runtime
+on:
+  push:
+    branches: ['qa/arena-73-restore-rehearsal']
+    paths: ['.github/workflows/arena-pg17-local-toolchain.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download Debian 13 PostgreSQL 17 packages
+        run: |
+          set -euo pipefail
+          mkdir -p packages
+          docker run --rm -v "$PWD/packages:/out" debian:trixie-slim sh -ec 'apt-get update && apt-get install -y --download-only --no-install-recommends postgresql-17 postgresql-client-17 && cp /var/cache/apt/archives/*.deb /out/'
+          ls -lh packages
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pg17-debian13-amd64
+          path: packages/*.deb
+          retention-days: 1
+          compression-level: 0
