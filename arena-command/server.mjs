@@ -15,11 +15,11 @@ const server=http.createServer(async(req,res)=>{
  const send=(n,b,type='application/json; charset=utf-8',extra={})=>{res.writeHead(n,{...headers,'Content-Type':type,...extra});res.end(type.startsWith('application/json')?JSON.stringify(b):b)};
  try{
  if(req.method==='GET'&&assets.has(req.url)){const a=assets.get(req.url);return send(200,a.body,a.type);}
- if(req.method==='GET'&&req.url==='/healthz')return send(200,{status:'ok',app:'arena-command',version:'2.2.0-rc.1'});
+ if(req.method==='GET'&&req.url==='/healthz')return send(200,{status:'ok',app:'arena-command',version:'3.0.0-rc.1'});
  if(req.method==='GET'&&req.url==='/manifest.webmanifest')return send(200,JSON.stringify({name:'Arena Command',short_name:'Command',start_url:'/',display:'standalone',background_color:'#0a101d',theme_color:'#0a101d',icons:[{src:'/icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any maskable'}]}),'application/manifest+json');
  if(req.method==='GET'&&req.url==='/icon.svg')return send(200,icon,'image/svg+xml');
  if(req.method==='GET'&&(req.url==='/'||req.url.startsWith('/?')))return send(200,html.replaceAll('__NONCE__',nonce),'text/html; charset=utf-8');
- if(req.method!=='POST'||!['/api/login','/api/snapshot','/api/logout','/api/set-password','/api/recover'].includes(req.url))return send(404,{error:'Não encontrado'});
+ if(req.method!=='POST'||!['/api/login','/api/snapshot','/api/logout','/api/set-password','/api/recover','/api/business'].includes(req.url))return send(404,{error:'Não encontrado'});
  if(req.headers.origin!==origin||!String(req.headers['content-type']||'').startsWith('application/json'))return send(403,{error:'Origem inválida'});
  if(req.url==='/api/logout'){const t=token(req);if(t)try{await call(base+'/auth/v1/logout?scope=local',{},t)}catch{}return send(200,{ok:true},undefined,{'Set-Cookie':cookie('',0)})}
  const body=await read(req);
@@ -57,6 +57,7 @@ const server=http.createServer(async(req,res)=>{
  attempts.delete(ip);return send(200,{ok:true},undefined,{'Set-Cookie':cookie(data.access_token,Math.max(1,Math.min(3600,Number(data.expires_in)||3600)))});
  }
  const t=token(req);if(!t)return send(401,{error:'Inicie sessão para consultar dados reais.'});
+ if(req.url==='/api/business'){if(!['business_create','business_archive','stripe_reconcile'].includes(body.action))return send(400,{error:'Ação inválida'});const r=await call(edge,body,t);return send(r.status,await r.json());}
  const mod=['home','users','finance','commercial','economy','game','diagnostics'].includes(body.module)?body.module:'home';
  const r=await call(edge,{days:[7,30,90].includes(body.days)?body.days:30,module:mod},t);const d=await r.json();return send(r.status,d,undefined,r.status===401||r.status===403?{'Set-Cookie':cookie('',0)}:{});
  }catch(e){console.error('command request failed',e?.name);return send(503,{error:'Serviço temporariamente indisponível.'})}
