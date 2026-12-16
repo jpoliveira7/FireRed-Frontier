@@ -1,0 +1,58 @@
+name: Cloud56 telemetry release candidate
+on:
+  push:
+    branches: [dev/cloud56-telemetry-release-v6]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  telemetry:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: qa-local-only
+          POSTGRES_DB: telemetry_qa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d telemetry_qa"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: qa-local-only
+      PGDATABASE: telemetry_qa
+    defaults:
+      run:
+        working-directory: pokemon-arena/league
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check server-pg.mjs && node --test telemetry-v6.test.mjs arena-transport.test.mjs security-guard.test.mjs
+      - name: Validate isolated PostgreSQL migration and privileges
+        run: |
+          psql -v ON_ERROR_STOP=1 -c "create role anon; create role authenticated; create role service_role bypassrls; create schema arena_league; create table arena_league.users(id integer primary key); insert into arena_league.users values(1),(2);"
+          psql -v ON_ERROR_STOP=1 -f telemetry-v6.sql
+          psql -v ON_ERROR_STOP=1 -f telemetry-v6.qa.sql
+      - name: Checkout exact live game baseline for isolated build
+        uses: actions/checkout@v4
+        with:
+          ref: 035c11c906b7af2cf6db01636a83dab945011921
+          path: qa-game-baseline
+          persist-credentials: false
+      - name: Build and syntax-check actual game hooks
+        run: node build-telemetry-preview-v6.mjs ../../qa-game-baseline/pokemon-arena/game.html ../../qa-telemetry-output/game.html https://cloud56-qa.invalid
+      - name: Check release candidate without connecting to production
+        run: node build-telemetry-release-v6.mjs ../../qa-game-baseline/pokemon-arena/game.html ../../qa-telemetry-release/game.html --candidate
+      - name: Retain isolated build for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: telemetry-v6-isolated-game
+          path: qa-telemetry-output/game.html
+          retention-days: 7
