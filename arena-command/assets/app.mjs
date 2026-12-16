@@ -45,7 +45,7 @@ function render(){
  if(failed.length)msg+='<div class="notice">Fontes indisponíveis: '+esc(failed.join(', '))+'. Restantes dados continuam disponíveis.</div>';
  if(data?.partial?.length)msg+='<div class="notice">Agregados parciais: '+esc(data.partial.join(', '))+'.</div>';
  const v=createViews({page,data,authed,search});
- $('content').innerHTML=msg+v.view()+'<div class="subtle">Arena Command 5.1 RC · Dados em UTC · Horas de Lisboa.</div>';
+ $('content').innerHTML=msg+v.view()+'<div class="subtle">Arena Command 5.2 RC · Dados em UTC · Horas de Lisboa.</div>';
  const el=$('playerSearch');if(el)el.addEventListener('input',()=>{search=el.value;$('playerRows').innerHTML=createViews({page,data,authed,search}).playerRows()});
  document.querySelectorAll('[data-export]').forEach(b=>b.disabled=!reportRows(page,data)?.length);
 }
@@ -129,7 +129,7 @@ async function refresh(silent=false,force=true){
  finally{if(seq===request){loading=false;render()}}
 }
 $('period').addEventListener('change',()=>{if(authed)refresh();else render()});$('refresh').addEventListener('click',()=>refresh());$('sessionBtn').addEventListener('click',async()=>{if(signingOut)return;if(!authed){$('loginError').textContent='';$('login').showModal();return}signingOut=true;clearSession();try{const r=await api('logout');if(!r.ok)throw Error('logout')}catch{error='Não foi possível confirmar o fim da sessão no servidor. Tente novamente antes de fechar.';render()}finally{signingOut=false}});
-$('cancelLogin').addEventListener('click',()=>$('login').close());$('login').addEventListener('close',()=>{$('password').value='';$('loginError').textContent=''});$('loginForm').addEventListener('submit',async ev=>{ev.preventDefault();$('submitLogin').disabled=true;$('loginError').textContent='A validar…';try{const r=await api('login',{email:$('email').value.trim(),password:$('password').value});if(!r.ok){$('loginError').textContent=r.d.error;return}authed=true;$('login').close();await refresh()}catch{$('loginError').textContent='Ligação indisponível.'}finally{$('password').value='';$('submitLogin').disabled=false}});
+$('cancelLogin').addEventListener('click',()=>$('login').close());$('login').addEventListener('close',()=>{$('password').value='';$('rememberSession').checked=false;$('loginError').textContent=''});$('loginForm').addEventListener('submit',async ev=>{ev.preventDefault();$('submitLogin').disabled=true;$('loginError').textContent='A validar…';try{const r=await api('login',{email:$('email').value.trim(),password:$('password').value,remember:$('rememberSession').checked});if(!r.ok){$('loginError').textContent=r.d.error;return}authed=true;$('login').close();await refresh()}catch{$('loginError').textContent='Ligação indisponível.'}finally{$('password').value='';$('submitLogin').disabled=false}});
 $('recoverPassword').addEventListener('click',async()=>{const email=$('email').value.trim();if(!$('email').checkValidity()||!email){$('email').reportValidity();return}$('recoverPassword').disabled=true;$('loginError').textContent='A solicitar recuperação…';try{const r=await api('recover',{email});$('loginError').textContent=r.ok?'Pedido enviado. Consulte o e-mail e o spam.':r.d.error||'Não foi possível enviar o pedido.'}catch{$('loginError').textContent='Ligação indisponível.'}finally{$('recoverPassword').disabled=false}});
 function exportCSV(){const csv=csvText(reportRows(page,data));if(!csv){error='Não existem registos para exportar.';render();return}const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=u;link.download='arena-command-'+page+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
 function showMenuResults(){const results=findMenus($('menuQuery').value);$('menuResults').innerHTML=results.length?results.map(m=>'<button type="button" class="menu-result" data-page="'+m[0]+'">'+ico(m[2])+'<span>'+esc(m[1])+'<small>'+esc(groupFor(m[0])[1])+'</small></span></button>').join(''):'<p class="empty">Nenhum menu encontrado.</p>'}
@@ -141,7 +141,7 @@ document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&ev.key.toL
 $('exportTop').addEventListener('click',exportCSV);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){hiddenAt=Date.now();return;}
- if(authed&&Date.now()-hiddenAt>=30*60000){signingOut=true;clearSession('Sessão bloqueada por inatividade. Inicie sessão novamente.');api('logout').catch(()=>{}).finally(()=>{signingOut=false;});}
+ if(authed&&Date.now()-hiddenAt>=30*60000){cache.clear();data=null;refresh(true);}
  else if(authed&&Date.now()-lastVerified>=60000&&!document.querySelector('dialog[open],form:focus-within')&&!opsBusy&&!businessBusy)refresh(true);
 });
 window.addEventListener('pagehide',()=>{++request;readController?.abort();cache.clear();data=null;authed=false;loading=false;lastVerified=0;render();});
