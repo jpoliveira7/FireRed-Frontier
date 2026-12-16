@@ -15,11 +15,11 @@ const assets=new Map();for(const [file,type] of [['theme.css','text/css; charset
 const icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#121b2c"/><path d="M96 26 156 60v72l-60 34-60-34V60z" fill="#1e3347" stroke="#62e5cb" stroke-width="5"/><path d="M58 127 96 53l38 74h-15l-9-19H82l-9 19zm30-32h16L96 78z" fill="#62e5cb"/></svg>';
 function readCookie(req,name){return (req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(name+'='))?.slice(name.length+1)||''}
 function token(req){return readCookie(req,cookieName)}
-function namedCookie(name,v,max){return name+'='+v+'; Path=/; Max-Age='+max+'; HttpOnly; Secure; SameSite=Strict'}
+function namedCookie(name,v,max){return name+'='+v+'; Path=/'+(max==null?'':'; Max-Age='+max)+'; HttpOnly; Secure; SameSite=Strict'}
 function cookie(v,max){return namedCookie(cookieName,v,max)}
 function sessionCookies(req,id,s,force=false){
  const out=[];
- if(force||token(req)!==id)out.push(cookie(id,28800));
+ if(force||token(req)!==id)out.push(cookie(id,null));
  if(s?.rememberUntil>Date.now()&&codec){
   if(s.rememberRefresh!==s.refresh||!s.rememberValue){s.rememberValue=codec.seal(s.refresh,s.rememberUntil);s.rememberRefresh=s.refresh}
   if(s.rememberValue&&readCookie(req,rememberName)!==s.rememberValue)out.push(namedCookie(rememberName,s.rememberValue,Math.max(1,Math.floor((s.rememberUntil-Date.now())/1000))));
@@ -83,9 +83,9 @@ const server=http.createServer(async(req,res)=>{
  }
  const {id,t}=await resolveSession(req);if(!t)return send(401,{error:'Inicie sessão para consultar dados reais.'},undefined,{'Set-Cookie':clearCookies});
  const sess=sessions.get(id);if(!sess)return send(401,{error:'Sessão terminada'},undefined,{'Set-Cookie':clearCookies});
- if(req.url==='/api/business'){if(!['business_create','business_archive','stripe_reconcile','liveops_create','liveops_state'].includes(body.action))return send(400,{error:'Ação inválida'});const r=await call(edge,body,t);if(r.status===401||r.status===403){sessions.remove(id);return send(r.status,await r.json(),undefined,{'Set-Cookie':clearCookies})}return send(r.status,await r.json(),undefined,sessionCookies(req,id,sess));}
+ if(req.url==='/api/business'){if(!['business_create','business_archive','stripe_reconcile','liveops_create','liveops_state'].includes(body.action))return send(400,{error:'Ação inválida'});const r=await call(edge,body,t);if(r.status===401||r.status===403){sessions.remove(id);return send(r.status,await r.json(),undefined,{'Set-Cookie':clearCookies})}if(sessions.get(id)!==sess)return send(401,{error:'Sessão terminada'},undefined,{'Set-Cookie':clearCookies});return send(r.status,await r.json(),undefined,sessionCookies(req,id,sess));}
  const mod=['home','users','finance','commercial','economy','game','liveops','diagnostics'].includes(body.module)?body.module:'home';
- const r=await call(edge,{days:[7,30,90].includes(body.days)?body.days:30,module:mod},t);const d=await r.json();if(r.status===401||r.status===403)sessions.remove(id);return send(r.status,r.ok?{...d,remember:!!sess.rememberUntil}:d,undefined,r.status===401||r.status===403?{'Set-Cookie':clearCookies}:sessionCookies(req,id,sess));
+ const r=await call(edge,{days:[7,30,90].includes(body.days)?body.days:30,module:mod},t);const d=await r.json();if(r.status===401||r.status===403)sessions.remove(id);else if(sessions.get(id)!==sess)return send(401,{error:'Sessão terminada'},undefined,{'Set-Cookie':clearCookies});return send(r.status,r.ok?{...d,remember:!!sess.rememberUntil}:d,undefined,r.status===401||r.status===403?{'Set-Cookie':clearCookies}:sessionCookies(req,id,sess));
  }catch(e){if(e?.status===413||e?.status===400)return send(e.status,{error:e.status===413?'Pedido demasiado grande':'JSON inválido'});console.error('command request failed',e?.name);return send(503,{error:'Serviço temporariamente indisponível.'})}
 });
 server.requestTimeout=55000;server.headersTimeout=10000;server.listen(port,'0.0.0.0',()=>console.log('Arena Command listening'));
