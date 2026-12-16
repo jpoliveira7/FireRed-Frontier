@@ -55,9 +55,18 @@ for(const engine of [webkit,chromium]){
     await host.locator('#done').click();assert.equal((await page.evaluate(()=>statusQA())).pending,0);
    }
    await page.evaluate(r=>fixture([...r,...r]),ranks);
-   await host.locator('#skip').click();await host.locator('#skip').click();
+   await host.locator('#skip').click();
    await host.locator('#done:not([disabled])').waitFor();assert.equal(await host.locator('article.visible').count(),10);
    await host.locator('#done').click();
+   await page.evaluate(()=>fixture(['LR']));
+   await host.locator('video').evaluate(v=>v.dispatchEvent(new Event('error')));
+   await host.locator('#done:not([disabled])').waitFor();
+   assert.equal(await host.locator('article.visible').count(),1);
+   await host.locator('#done').click();assert.equal((await page.evaluate(()=>statusQA())).pending,0);
+   await page.evaluate(()=>fixture(['LR'],true,false));
+   await host.locator('#skip').click();
+   await host.locator('#done:not([disabled])').waitFor();
+   await host.locator('#done').click();assert.equal((await page.evaluate(()=>statusQA())).closed,true);
    await page.evaluate(()=>fixture(['LR'],true,true));
    await host.locator('#done:not([disabled])').waitFor();assert.equal(await host.locator('#again').isVisible(),false);
    await host.locator('#done').click();const status=await page.evaluate(()=>statusQA());assert.equal(status.pending,0);assert.equal(status.closed,true);assert.equal(status.balls,220);
