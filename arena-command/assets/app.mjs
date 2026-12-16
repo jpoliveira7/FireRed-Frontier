@@ -46,7 +46,7 @@ function render(){
  if(failed.length)msg+='<div class="notice">Fontes indisponíveis: '+esc(failed.join(', '))+'. Restantes dados continuam disponíveis.</div>';
  if(data?.partial?.length)msg+='<div class="notice">Agregados parciais: '+esc(data.partial.join(', '))+'.</div>';
  const v=createViews({page,data,authed,search});
- $('content').innerHTML=msg+v.view()+'<div class="subtle">Arena Command 6.4 RC1 · Dados em UTC · Horas de Lisboa.</div>';
+ $('content').innerHTML=msg+v.view()+'<div class="subtle">Arena Command 6.5 RC1 · Dados em UTC · Horas de Lisboa.</div>';
  const er=$('economyResource');if(er)er.addEventListener('change',()=>{$('economyDaily').innerHTML=createViews({page,data,authed,search}).economyDaily(er.value)});
  const lr=$('ledgerResource'),ld=$('ledgerDirection');if(lr&&ld){const update=()=>{$('ledgerRows').innerHTML=createViews({page,data,authed,search}).ledgerRows(lr.value,ld.value)};lr.addEventListener('change',update);ld.addEventListener('change',update);}
  const fs=$('financeSearch'),ft=$('financeStatus');if(fs&&ft){const update=()=>{$('financeRows').innerHTML=createViews({page,data,authed,search}).financeRows(fs.value,ft.value)};fs.addEventListener('input',update);ft.addEventListener('change',update);}
@@ -64,6 +64,7 @@ async function saveOps(form){
  const get=k=>String(fd.get(k)||'');
  let payload={};
  if(kind==='event')payload={type:get('type')};
+ if(kind==='notification')payload={segment:get('segment'),channel:get('channel'),message:get('message').trim()};
  if(kind==='reward'||kind==='promo')payload={resource:get('resource'),quantity:Number(get('quantity')),limit:Number(get('limit')),...(kind==='promo'?{code:get('code').trim().toUpperCase()}:{})};
  if(kind==='config')payload={key:get('key'),value:get('value')==='true'};
  const start=get('start'),end=get('end');

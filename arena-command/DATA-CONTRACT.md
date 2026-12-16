@@ -72,3 +72,6 @@
 
 ## 6.4 RC1 — Player analytics from retained Cloud56 records
 - Separate analytics menu. Deduplicated player-days use latest saves, retained save revisions and server-recorded PvP results for existing Cloud56 accounts. A 180-day bounded history is not account creation or comprehensive session history. D1/D7/D30 measure exact-day observed return for first-observed cohorts in the selected window, excluding today's incomplete return day. Period comparison includes today's partial day, so absence does not prove churn. No synthetic data, new telemetry collection, session duration claims or public game changes. CSV exports daily aggregate rows.
+
+## 6.5 RC1 — Administrative notifications and message planning
+- Notification menu shows snapshot-derived alerts (source failure, pending orders >24h created within period, policy emergency stop, LiveOps drafts). No continuous alerts. Cloud56 audience sizes are aggregate estimates only and are not contact or marketing-consent lists. Notification drafts use existing LiveOps revision checks, preset segment/channel, 300-character text, dates, and forced delivery=not_connected. Review/archive does not send anything. No external recipients, push tokens, emails, public game changes or scheduled delivery. CSV only exports loaded notification drafts.

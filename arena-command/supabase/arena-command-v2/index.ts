@@ -58,7 +58,7 @@ async function liveopsMutation(body:any,user:any){
  const h={apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json",Prefer:"return=representation"};
  if(body.action==="liveops_create"){
   const kind=body.kind,title=typeof body.title==="string"?body.title.trim():"",starts_on=body.starts_on,ends_on=body.ends_on;
-  if(!["event","reward","promo","config"].includes(kind)||!title||title.length>120||!validDay(starts_on)||!validDay(ends_on)||ends_on<starts_on)return response(400,{error:"Dados ou datas inválidos"});
+  if(!["event","reward","promo","config","notification"].includes(kind)||!title||title.length>120||!validDay(starts_on)||!validDay(ends_on)||ends_on<starts_on)return response(400,{error:"Dados ou datas inválidos"});
   const p=body.payload||{};let payload:any={};
   if(kind==="event"){if(!["campaign","challenge","summon","community"].includes(p.type))return response(400,{error:"Tipo de evento inválido"});payload={type:p.type}}
   if(kind==="reward"||kind==="promo"){
@@ -67,6 +67,10 @@ async function liveopsMutation(body:any,user:any){
    if(kind==="promo"){if(typeof p.code!=="string"||!/^[A-Z0-9_-]{4,24}$/.test(p.code))return response(400,{error:"Código inválido"});payload.code=p.code}
   }
   if(kind==="config"){if(!["daily_bonus_enabled","event_banner_enabled","maintenance_notice"].includes(p.key)||typeof p.value!=="boolean")return response(400,{error:"Configuração inválida"});payload={key:p.key,value:p.value}}
+  if(kind==="notification"){
+   if(!["all","observed7","observed30","not_observed30"].includes(p.segment)||!["in_game","push","email"].includes(p.channel)||typeof p.message!=="string"||!p.message.trim()||p.message.trim().length>300)return response(400,{error:"Notificação inválida"});
+   payload={segment:p.segment,channel:p.channel,message:p.message.trim(),delivery:"not_connected"};
+  }
   const rec={id:body.id,kind,title,starts_on,ends_on,payload,created_by:user.id,history:[{revision:1,action:"create",at:new Date().toISOString(),actor:user.id}]};
   const res=await fetch(url,{method:"POST",headers:h,body:JSON.stringify(rec),signal:AbortSignal.timeout(10000)});
   if(res.status===409)return response(409,{error:"Identificador ou código já existente"});
@@ -130,7 +134,7 @@ Deno.serve(async(req)=>{
  const now=new Date(),start=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()-days+1)).toISOString();
  const dates=Array.from({length:days},(_,i)=>new Date(Date.parse(start)+i*86400000).toISOString().slice(0,10));
  const filter="&created_at=gte."+encodeURIComponent(start);
- const modules:Record<string,string[]>={home:["accounts","orders","backups","commercial","telemetry","cloud"],users:["accounts","backups","telemetry","cloud","cloudPlayers","reviews"],finance:["orders","business"],commercial:["commercial","business","adReports"],liveops:["liveops","commercial"],economy:["economySummary","ledger","cloud"],game:["telemetry","gameSummary","cloud","playerAnalytics"],diagnostics:["accounts","orders","wallet","ledger","backups","commercial","telemetry","cloud"]};
+ const modules:Record<string,string[]>={home:["accounts","orders","backups","commercial","telemetry","cloud"],users:["accounts","backups","telemetry","cloud","cloudPlayers","reviews"],finance:["orders","business"],commercial:["commercial","business","adReports"],liveops:["liveops","commercial"],notifications:["liveops","commercial","orders","cloud","playerAnalytics"],economy:["economySummary","ledger","cloud"],game:["telemetry","gameSummary","cloud","playerAnalytics"],diagnostics:["accounts","orders","wallet","ledger","backups","commercial","telemetry","cloud"]};
  const nativeEnabled=Deno.env.get("ARENA_NATIVE_TELEMETRY_V6")==="1";
  if(nativeEnabled)for(const m of ["home","users","game","diagnostics"])modules[m].push("nativeTelemetry");
  const mod=typeof body.module==="string"&&Object.hasOwn(modules,body.module)?body.module:"home",requested=modules[mod];
