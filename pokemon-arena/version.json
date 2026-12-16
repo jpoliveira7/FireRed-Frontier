@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "73.0.5",
+  "version": "73.0.6",
   "game": "game.html",
-  "gameBlob": "dc052a6beca2230be74c137524205e5c910b9ab4",
-  "gameVersion": "73.0.5",
+  "gameBlob": "39eeab84d3d982580201c763f540c6b5c82adbc3",
+  "gameVersion": "73.0.6",
   "edition": "Nightfall · Clean startup"
 }
