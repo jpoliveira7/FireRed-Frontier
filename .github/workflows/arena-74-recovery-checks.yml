@@ -9,6 +9,7 @@ on:
       - 'pokemon-arena/league/postgres.mjs'
       - 'pokemon-arena/league/connection-retry*.mjs'
       - 'pokemon-arena/league/adventure*.mjs'
+      - 'pokemon-arena/league/static-assets*.mjs'
       - '.github/workflows/arena-74-recovery-checks.yml'
   workflow_dispatch:
 permissions:
@@ -27,7 +28,7 @@ jobs:
           bash backup-encrypted.test.sh
           node --check ../server-pg.mjs
           node --check ../postgres.mjs
-          node --test ../ops-monitor.test.mjs ../connection-retry.test.mjs ../adventure-retry.test.mjs
+          node --test ../ops-monitor.test.mjs ../connection-retry.test.mjs ../adventure-retry.test.mjs ../static-assets.test.mjs
 
   integration:
     runs-on: ubuntu-latest
