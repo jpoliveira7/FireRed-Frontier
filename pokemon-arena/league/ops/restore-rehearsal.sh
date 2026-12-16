@@ -26,6 +26,8 @@ done
 # Supabase policy role names only; no real authentication identities are copied.
 docker exec "$cid" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres -c 'CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN;'
 docker exec "$cid" createdb -U postgres arena_restore_rehearsal
+# Fresh disposable database only: remove its empty default schema before archive recreates it.
+docker exec "$cid" psql -X -v ON_ERROR_STOP=1 -U postgres -d arena_restore_rehearsal -c 'DROP SCHEMA public RESTRICT;'
 # Pipe directly: no decrypted archive written to disk and no player records printed.
 # Full Supabase-specific dependencies may require an isolated Supabase stack instead.
 age --decrypt -i "$identity" "$archive" | docker exec -i "$cid" pg_restore --exit-on-error --single-transaction --no-owner --no-privileges -U postgres -d arena_restore_rehearsal
