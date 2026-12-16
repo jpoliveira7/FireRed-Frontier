@@ -19,7 +19,7 @@ cid="$(docker run -d --pull=never --network=none --label arena.restore-rehearsal
 [[ "$cid" =~ ^[a-f0-9]{64}$ ]] || { cid=''; echo 'Invalid container identifier' >&2; exit 1; }
 ready=0
 for attempt in {1..60}; do
-  if docker exec "$cid" pg_isready -q -U postgres -h /var/run/postgresql; then ready=1; break; fi
+  if docker exec "$cid" pg_isready -q -U postgres -h 127.0.0.1; then ready=1; break; fi
   sleep 1
 done
 [[ "$ready" = 1 ]] || { echo 'Isolated PostgreSQL failed to start' >&2; exit 1; }
