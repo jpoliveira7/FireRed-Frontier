@@ -27,14 +27,20 @@ export async function adventure(db,uid,method,body,send){
   return send(200,row?{...row,snapshot:JSON.parse(row.snapshot)}:{revision:0,snapshot:null});
  }
  if(method!=='POST')return send(405,{error:'Método inválido'});
- if(!body||typeof body!=='object')return send(400,{error:'Gravação incompleta'});
+ if(!body||typeof body!=='object'||Array.isArray(body))return send(400,{error:'Gravação incompleta'});
  const {revision,snapshot}=body;
- if(Object.keys(body).length!==2||!Number.isSafeInteger(revision)||revision<0||!valid(snapshot))return send(400,{error:'Gravação incompatível. Os dados locais foram mantidos.'});
+ if(Object.keys(body).length!==2||!Number.isSafeInteger(revision)||revision<0||revision>=2147483647||!valid(snapshot))return send(400,{error:'Gravação incompatível. Os dados locais foram mantidos.'});
  const raw=JSON.stringify(snapshot),updated=Date.now();
  if(Buffer.byteLength(raw)>256*1024)return send(413,{error:'Gravação demasiado grande'});
  const write=revision===0
  ?await db.prepare('INSERT INTO adventure(uid,revision,snapshot,updated) VALUES (?,1,?,?) ON CONFLICT(uid) DO NOTHING').run(uid,raw,updated)
  :await db.prepare('UPDATE adventure SET previous=snapshot,snapshot=?,updated=?,revision=revision+1 WHERE uid=? AND revision=?').run(raw,updated,uid,revision);
- if(!write.changes)return send(409,{error:'A gravação mudou noutro dispositivo. Compara as versões antes de continuar.'});
+ if(!write.changes){
+  // A response can be lost after a successful commit. A retry of the exact last
+  // snapshot acknowledges the committed revision without touching the database.
+  const current=await db.prepare('SELECT revision,snapshot,updated FROM adventure WHERE uid=?').get(uid);
+  if(current?.revision===revision+1&&current.snapshot===raw)return send(200,{revision:current.revision,updated:current.updated});
+  return send(409,{error:'A gravação mudou noutro dispositivo. Compara as versões antes de continuar.'});
+ }
  return send(200,{revision:revision+1,updated});
 }
