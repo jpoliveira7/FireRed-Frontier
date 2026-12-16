@@ -47,3 +47,7 @@
 ## 6.1 RC1 — Player Control, read-only directory
 - Search by Cloud56 ID and sort recent save metadata by date, ID or revision. Expand individual records without additional data requests. CSV remains the full loaded list, up to 100 recent saves, not all game accounts.
 - No game changes, account mutations, identity joins, inventory or individual battle results. Unavailable data is explicitly labelled. Native telemetry remains off pending consent/browser validation, retention scheduling and an isolated rollout.
+
+## 6.1 RC2 — Detailed Cloud56 profiles candidate
+- Add a service-role-only read-only RPC for coins, tickets, verified-email boolean (not addresses), saved revisions and official PvP counts / 10 latest dates and ranked flags for the selected period. No opponent identities or raw saves. Null wallet means unavailable, not zero. No win/loss inference. Source failure does not invalidate the directory.
+- SQL query checked against the existing schema; migration and Edge deployment are separate release steps. Browser/build validation and telemetry retention/activation remain outstanding. Inventory, actual level, write actions and moderation are not implemented.
