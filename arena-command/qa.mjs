@@ -5,9 +5,9 @@ import {once} from 'node:events';
 import {createViews} from './assets/views.mjs';
 import {esc,chart,tab,money,num,pct} from './assets/ui.mjs';
 import {groups,menus,moduleFor,findMenus,csvText,reportRows} from './assets/workspace.mjs';
-assert.equal(menus.length,18);
-assert.equal(new Set(menus.map(m=>m[0])).size,18);
-assert.equal(new Set(groups.flatMap(g=>g[3])).size,18);
+assert.equal(menus.length,19);
+assert.equal(new Set(menus.map(m=>m[0])).size,19);
+assert.equal(new Set(groups.flatMap(g=>g[3])).size,19);
 assert.equal(findMenus('configuracao')[0][0],'remote');
 assert.equal(findMenus('negocio').length,4);
 assert.equal(findMenus('impossivel___').length,0);
@@ -69,7 +69,7 @@ otherRestorer.forget(two);await Promise.resolve();assert.equal(await otherRestor
 clockNow=deadline;assert.equal(codec.open(sealed),null);assert.equal(await restorer.restore(sealed),null);
 const sampleNative={...sampleTelemetry,source:'Cloud56 native telemetry v6',completed:1,avgBattleMs:2000,progression:[{step:'first_summon',players:1,events:1}],rarities:[{rarity:'ssr',total:1}],daily:[{date:'2026-01-01',active:1,battles:2,summons:1}]};
 delete sampleNative.retention;
-const pages=['home','users','finance','ads','expenses','drafts','economy','summons','game','characters','progression','liveops','events','rewards','promos','remote','diagnostics','security'];
+const pages=['home','users','analytics','finance','ads','expenses','drafts','economy','summons','game','characters','progression','liveops','events','rewards','promos','remote','diagnostics','security'];
 const sampleCloud={source:'QA only',accounts:4,linkedEmails:0,saves:4,observedPlayers:4,recentSaves:4,savedRevisions:0,matches:0,ranked:0,eligibleRanked:0,draws:0,interruptions:0,leagueCoins:0,leagueTickets:0,shopMovements:0,saveRows:[{uid:1,revision:1,updated:1767225600000}],daily:[{date:'2026-01-01',matches:0,latestSaves:1}]};
 const sample={cloud:sampleCloud,liveops:{delivery:'not_connected',counts:{draft:1,reviewed:0,archived:0,upcoming:1},items:[{id:'00000000-0000-0000-0000-000000000003',kind:'promo',title:'QA LiveOps',starts_on:'2026-12-16',ends_on:'2026-12-20',state:'draft',revision:1,payload:{code:'QA2026',resource:'credits',quantity:1,limit:10},history:[{revision:1,action:'create',at:'2026-12-16T00:00:00Z'}]}]},business:{expenseTotal:1234,expenseCount:1,campaignCount:1,expenses:[{id:'00000000-0000-0000-0000-000000000001',title:'QA expense',category:'hosting',amount_cents:1234,start_date:'2026-01-01'}],drafts:[{id:'00000000-0000-0000-0000-000000000002',title:'QA draft',amount_cents:0,start_date:'2026-01-01',end_date:'2026-01-02'}],categories:[{category:'hosting',total:1234}]},at:'2026-01-01T12:00:00Z',source:'QA fixture',sourceStatus:{cloud:'ok',accounts:'ok',orders:'ok',commercial:'ok',backups:'ok',wallet:'ok',ledger:'ok'},accounts:{total:1,new:1,confirmed:1,backups:0,rows:[]},finance:{orders:1,delivered:1,deliveredInPeriod:1,pending:0,refunded:0,cancelled:0,revenue:100,refundValue:0,buyers:1,rows:[]},commercial:{revision:1,mode:'disabled',emergencyStop:true,approvals:[],campaigns:[],history:[]},economy:{resources:[],wallets:0,ledger:0,rows:[]},series:[{date:'2026-01-01',newUsers:1,revenue:100,orders:1}],backups:[],partial:[]};
 assert.deepEqual(pages.slice().sort(),menus.map(m=>m[0]).sort());
@@ -120,7 +120,7 @@ assert.ok(createViews({page:'game',data:{...sample,nativeTelemetryState:'unavail
 assert.equal(esc('<script>'),'&lt;script&gt;');assert.ok(money(null)==='—');assert.ok(chart({series:[{date:'2026-01-01',revenue:null}]},'revenue','Receita').includes('indisponível'));assert.ok(tab(['A'],null,true).includes('indisponíveis'));assert.ok(tab(['A'],[],true).includes('Sem registos'));
 const port=18734, origin='http://127.0.0.1:'+port, child=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),RENDER_EXTERNAL_URL:origin,ARENA_REMEMBER_KEY:testKey},stdio:['ignore','pipe','pipe']});
 try {
- let ready=false;for(let i=0;i<60;i++){try{const r=await fetch(origin+'/healthz');if(r.ok){ready=true;assert.equal((await r.json()).version,'6.3.0-rc.2');break}}catch{}await new Promise(r=>setTimeout(r,100))}
+ let ready=false;for(let i=0;i<60;i++){try{const r=await fetch(origin+'/healthz');if(r.ok){ready=true;assert.equal((await r.json()).version,'6.4.0-rc.1');break}}catch{}await new Promise(r=>setTimeout(r,100))}
  assert.ok(ready,'server ready');
  const html=await fetch(origin+'/');assert.equal(html.status,200);assert.ok(html.headers.get('content-security-policy').includes("script-src 'self'"));const body=await html.text();assert.ok(body.includes('/assets/app.mjs'));assert.ok(body.includes('id="subnav"'));assert.ok(body.includes('id="menuSearch"'));assert.ok(body.includes('id="openSearch"'));assert.ok(body.includes('id="rememberSession"'));assert.equal((await (await fetch(origin+'/healthz')).json()).rememberAvailable,true);
  for(const path of ['/assets/theme.css','/assets/ui.mjs','/assets/views.mjs','/assets/app.mjs','/assets/workspace.mjs'])assert.equal((await fetch(origin+path)).status,200,path);
@@ -152,3 +152,5 @@ assert.ok(econTest.view().includes('Saúde económica'));assert.ok(econTest.econ
 const adTest=createViews({page:'ads',data:{...sample,adReports:{reports:1,impressions:1000,clicks:20,revenue_cents:200,requests:1200,filled:1000,completed:100,groups:[{provider:'qa-network',placement:'rewarded',impressions:1000,clicks:20,revenue_cents:200}],rows:[]}},authed:true,search:''});assert.ok(adTest.view().includes('qa-network'));assert.ok(adTest.view().includes('data-ad-report'));assert.ok(adTest.view().includes('Relatórios manuais'));assert.ok(!createViews({page:'ads',data:sample,authed:false,search:''}).view().includes('data-ad-report'));
 
 const adRev=createViews({page:'ads',data:{...sample,adReports:{reports:1,impressions:100,clicks:2,revenue_cents:50,groups:[],providers:[{provider:'qa-provider',reports:1,impressions:100,clicks:2,revenue_cents:50}],daily:[{date:'2026-01-01',revenue:50}],rows:[{id:'00000000-0000-0000-0000-000000000001',revision:1,report_date:'2026-01-01',provider:'qa-provider',placement:'rewarded',impressions:100,clicks:2,revenue_cents:50,history:[]}]}},authed:true,search:''});assert.ok(adRev.view().includes('Guardar correção'));assert.ok(adRev.view().includes('Comparação de fornecedores'));assert.ok(adRev.view().includes('Evolução diária da receita'));
+
+const playerAnalyticsQA=createViews({page:'analytics',data:{...sample,playerAnalytics:{todayObserved:2,observed7:3,observed30:4,current:4,previous:3,retained:2,notObservedAgain:1,firstObserved:1,reactivated:1,daily:[{date:'2026-01-01',observed:2,first_observed:1}],cohorts:[{day:7,eligible:2,returned:1}]}},authed:true,search:''});assert.ok(playerAnalyticsQA.view().includes('Retorno observado D1 / D7 / D30'));assert.ok(playerAnalyticsQA.view().includes('Regressos observados'));assert.equal(moduleFor('analytics'),'game');assert.equal(reportRows('analytics',{playerAnalytics:{daily:[{date:'2026-01-01',observed:2}]}}).length,1);

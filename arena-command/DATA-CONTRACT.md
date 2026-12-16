@@ -69,3 +69,6 @@
 
 ## 6.3 RC2 — Ad trends and audited corrections
 - Daily revenue and provider totals derive from the newest effective revision of each manual report; missing report days stay null. Numeric corrections preserve originals and append an immutable event with expected revision, actor, timestamp and reason. Retry is idempotent and conflicts reject stale versions. Provider/date/placement cannot be changed in RC2. Up to five recent corrections shown per loaded report. Network verification and automatic ingestion remain unavailable.
+
+## 6.4 RC1 — Player analytics from retained Cloud56 records
+- Separate analytics menu. Deduplicated player-days use latest saves, retained save revisions and server-recorded PvP results for existing Cloud56 accounts. A 180-day bounded history is not account creation or comprehensive session history. D1/D7/D30 measure exact-day observed return for first-observed cohorts in the selected window, excluding today's incomplete return day. Period comparison includes today's partial day, so absence does not prove churn. No synthetic data, new telemetry collection, session duration claims or public game changes. CSV exports daily aggregate rows.
