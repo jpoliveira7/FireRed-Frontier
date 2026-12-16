@@ -10,9 +10,10 @@ export function csvText(rows){
  const val=v=>{let s=v==null?'':typeof v==='object'?JSON.stringify(v):String(v);if(typeof v!=='number'&&/^[\s\u0000-\u001f]*[=+\-@]|^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
  return '\ufeff'+columns.map(val).join(';')+'\r\n'+rows.map(r=>columns.map(k=>val(r[k])).join(';')).join('\r\n');
 }
+export function safeIsoDate(value){if(value==null||value==='')return null;const d=new Date(value);return Number.isFinite(d.getTime())?d.toISOString():null}
 export function reportRows(page,data){
  if(!data)return null;
  const kind={events:'event',rewards:'reward',promos:'promo',remote:'config'}[page];
  if(page==='liveops'||kind)return data.liveops?.items?.filter(x=>!kind||x.kind===kind).map(({id,kind,title,starts_on,ends_on,state,revision,payload})=>({id,kind,title,starts_on,ends_on,state,revision,payload}));
- return ({home:data.cloud?.daily,users:data.cloud?.saveRows?.map(({uid,revision,updated})=>({cloud_id:uid,revision,updated_utc:new Date(updated).toISOString()})),finance:data.finance?.rows,expenses:data.business?.expenses,drafts:data.business?.drafts,economy:data.economy?.resources,ads:data.commercial?.campaigns,security:data.commercial?.history,game:data.cloud?.daily,characters:data.gameSummary?.collection==='enabled'?data.gameSummary.characters:null,progression:data.gameSummary?.collection==='enabled'?data.gameSummary.progression:null,summons:data.telemetry?.collection==='enabled'?data.telemetry.rarities:null,diagnostics:data.sourceStatus?Object.entries(data.sourceStatus).map(([source,status])=>({source,status})):null})[page]??null;
+ return ({home:data.cloud?.daily,users:data.cloud?.saveRows?.map(({uid,revision,updated})=>({cloud_id:uid,revision,updated_utc:safeIsoDate(updated)})),finance:data.finance?.rows,expenses:data.business?.expenses,drafts:data.business?.drafts,economy:data.economy?.resources,ads:data.commercial?.campaigns,security:data.commercial?.history,game:data.cloud?.daily,characters:data.gameSummary?.collection==='enabled'?data.gameSummary.characters:null,progression:data.gameSummary?.collection==='enabled'?data.gameSummary.progression:null,summons:data.telemetry?.collection==='enabled'?data.telemetry.rarities:null,diagnostics:data.sourceStatus?Object.entries(data.sourceStatus).map(([source,status])=>({source,status})):null})[page]??null;
 }
