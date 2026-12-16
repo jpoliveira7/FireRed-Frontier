@@ -171,3 +171,10 @@ const supportHtml=createViews({page:'notifications',authed:true,search:'',data:s
 assert.ok(supportHtml.includes('Suporte privado da beta'));assert.ok(supportHtml.includes('&lt;script&gt;QA privado&lt;/script&gt;'));assert.ok(!supportHtml.includes('<script>QA privado</script>'));
 assert.ok(!createViews({page:'notifications',authed:false,search:'',data:supportFixture}).view().includes('QA privado'));
 assert.ok(createViews({page:'notifications',authed:true,search:'',data:{...sample,betaSupport:{total:0,rows:[]}}}).view().includes('Nenhum relatório privado'));
+
+// Production cloud probe view: never substitute fabricated values for missing data.
+for(const [status,label] of [['ok','Operacional'],['degraded','Degradado'],['unavailable','Indisponível']]){
+ const output=createViews({page:'diagnostics',data:{...sample,cloudProbe:{status,latencyMs:123,checkedAt:Date.parse('2026-01-01T12:00:00Z')}},authed:true,search:''}).view();
+ assert.ok(output.includes('Disponibilidade do servidor'));assert.ok(output.includes(label));assert.ok(output.includes('123 ms'));
+}
+assert.ok(createViews({page:'diagnostics',data:null,authed:false,search:''}).view().includes('Por consultar'));
