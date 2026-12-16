@@ -36,6 +36,28 @@ const sid2=sessions.create(auth);assert.ok(sessions.remove(sid2));assert.equal(s
 const a1=sessions.create(auth),a2=sessions.create(auth);assert.ok(a1&&a2);assert.equal(sessions.create(auth),null);
 time+=28800001;assert.equal(sessions.get(a1),null);
 const sid3=sessions.create(auth);time+=61000;assert.equal(await sessions.access(sid3,async()=>null),null);
+import {createRememberCodec,createRestorer,REMEMBER_SECONDS} from './remember.mjs';
+let clockNow=100000;
+const testKey='ab'.repeat(32),clock=()=>clockNow,codec=createRememberCodec(testKey,clock),deadline=clockNow+REMEMBER_SECONDS*1000;
+assert.equal(createRememberCodec(''),null);
+const sealed=codec.seal('qa-refresh-secret',deadline);
+assert.ok(sealed&&!sealed.includes('qa-refresh-secret'));
+assert.deepEqual(codec.open(sealed),{refresh:'qa-refresh-secret',deadline});
+assert.equal(createRememberCodec('cd'.repeat(32),clock).open(sealed),null);
+const tampered=Buffer.from(sealed,'base64url');tampered[15]^=1;assert.equal(codec.open(tampered.toString('base64url')),null);
+assert.equal(codec.seal('qa',deadline+1),null);
+let restoreCalls=0;
+const restoredSessions=createSessions({clock});
+const restorer=createRestorer({codec,sessions:restoredSessions,clock,renew:async token=>{assert.equal(token,'qa-refresh-secret');restoreCalls++;return {access_token:'qa-restored',refresh_token:'qa-next',expires_in:3600}}});
+const [restoredA,restoredB]=await Promise.all([restorer.restore(sealed),restorer.restore(sealed)]);
+assert.ok(restoredA);assert.equal(restoredA,restoredB);assert.equal(restoreCalls,1);
+assert.equal(restoredSessions.get(restoredA).rememberUntil,deadline);
+assert.equal(await restoredSessions.access(restoredA,async()=>null),'qa-restored');
+const rotated=codec.seal('qa-next',deadline);
+const restartSessions=createSessions({clock});
+const restartRestorer=createRestorer({codec:createRememberCodec(testKey,clock),sessions:restartSessions,clock,renew:async token=>{assert.equal(token,'qa-next');return {access_token:'qa-restart',refresh_token:'qa-next2',expires_in:3600}}});
+const restartId=await restartRestorer.restore(rotated);assert.equal(await restartSessions.access(restartId,async()=>null),'qa-restart');
+clockNow=deadline;assert.equal(codec.open(sealed),null);assert.equal(await restorer.restore(sealed),null);
 const pages=['home','users','finance','ads','expenses','drafts','economy','summons','game','characters','progression','liveops','events','rewards','promos','remote','diagnostics','security'];
 const sampleCloud={source:'QA only',accounts:4,linkedEmails:0,saves:4,observedPlayers:4,recentSaves:4,savedRevisions:0,matches:0,ranked:0,eligibleRanked:0,draws:0,interruptions:0,leagueCoins:0,leagueTickets:0,shopMovements:0,saveRows:[{uid:1,revision:1,updated:1767225600000}],daily:[{date:'2026-01-01',matches:0,latestSaves:1}]};
 const sample={cloud:sampleCloud,liveops:{delivery:'not_connected',counts:{draft:1,reviewed:0,archived:0,upcoming:1},items:[{id:'00000000-0000-0000-0000-000000000003',kind:'promo',title:'QA LiveOps',starts_on:'2026-12-16',ends_on:'2026-12-20',state:'draft',revision:1,payload:{code:'QA2026',resource:'credits',quantity:1,limit:10},history:[{revision:1,action:'create',at:'2026-12-16T00:00:00Z'}]}]},business:{expenseTotal:1234,expenseCount:1,campaignCount:1,expenses:[{id:'00000000-0000-0000-0000-000000000001',title:'QA expense',category:'hosting',amount_cents:1234,start_date:'2026-01-01'}],drafts:[{id:'00000000-0000-0000-0000-000000000002',title:'QA draft',amount_cents:0,start_date:'2026-01-01',end_date:'2026-01-02'}],categories:[{category:'hosting',total:1234}]},at:'2026-01-01T12:00:00Z',source:'QA fixture',sourceStatus:{cloud:'ok',accounts:'ok',orders:'ok',commercial:'ok',backups:'ok',wallet:'ok',ledger:'ok'},accounts:{total:1,new:1,confirmed:1,backups:0,rows:[]},finance:{orders:1,delivered:1,deliveredInPeriod:1,pending:0,refunded:0,cancelled:0,revenue:100,refundValue:0,buyers:1,rows:[]},commercial:{revision:1,mode:'disabled',emergencyStop:true,approvals:[],campaigns:[],history:[]},economy:{resources:[],wallets:0,ledger:0,rows:[]},series:[{date:'2026-01-01',newUsers:1,revenue:100,orders:1}],backups:[],partial:[]};
@@ -56,11 +78,11 @@ assert.ok(createViews({page:'users',data:sample,authed:true,search:''}).view().i
 assert.equal(reportRows('users',sample)[0].cloud_id,1);
 assert.equal(reportRows('game',sample)[0].matches,0);
 assert.equal(esc('<script>'),'&lt;script&gt;');assert.ok(money(null)==='—');assert.ok(chart({series:[{date:'2026-01-01',revenue:null}]},'revenue','Receita').includes('indisponível'));assert.ok(tab(['A'],null,true).includes('indisponíveis'));assert.ok(tab(['A'],[],true).includes('Sem registos'));
-const port=18734, origin='http://127.0.0.1:'+port, child=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),RENDER_EXTERNAL_URL:origin},stdio:['ignore','pipe','pipe']});
+const port=18734, origin='http://127.0.0.1:'+port, child=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),RENDER_EXTERNAL_URL:origin,ARENA_REMEMBER_KEY:testKey},stdio:['ignore','pipe','pipe']});
 try {
- let ready=false;for(let i=0;i<60;i++){try{const r=await fetch(origin+'/healthz');if(r.ok){ready=true;assert.equal((await r.json()).version,'5.1.0-rc.1');break}}catch{}await new Promise(r=>setTimeout(r,100))}
+ let ready=false;for(let i=0;i<60;i++){try{const r=await fetch(origin+'/healthz');if(r.ok){ready=true;assert.equal((await r.json()).version,'5.2.0-rc.1');break}}catch{}await new Promise(r=>setTimeout(r,100))}
  assert.ok(ready,'server ready');
- const html=await fetch(origin+'/');assert.equal(html.status,200);assert.ok(html.headers.get('content-security-policy').includes("script-src 'self'"));const body=await html.text();assert.ok(body.includes('/assets/app.mjs'));assert.ok(body.includes('id="subnav"'));assert.ok(body.includes('id="menuSearch"'));assert.ok(body.includes('id="openSearch"'));
+ const html=await fetch(origin+'/');assert.equal(html.status,200);assert.ok(html.headers.get('content-security-policy').includes("script-src 'self'"));const body=await html.text();assert.ok(body.includes('/assets/app.mjs'));assert.ok(body.includes('id="subnav"'));assert.ok(body.includes('id="menuSearch"'));assert.ok(body.includes('id="openSearch"'));assert.ok(body.includes('id="rememberSession"'));assert.equal((await (await fetch(origin+'/healthz')).json()).rememberAvailable,true);
  for(const path of ['/assets/theme.css','/assets/ui.mjs','/assets/views.mjs','/assets/app.mjs','/assets/workspace.mjs'])assert.equal((await fetch(origin+path)).status,200,path);
  assert.equal((await fetch(origin+'/assets/../server.mjs')).status,404);
  const asset=await fetch(origin+'/assets/app.mjs');const etag=asset.headers.get('etag');assert.ok(etag);
@@ -71,7 +93,7 @@ try {
  assert.equal((await post('/api/login','[]')).status,400);
  assert.equal((await post('/api/login','{}','application/jsonx')).status,403);
  assert.equal((await post('/api/login','x'.repeat(17000))).status,413);
- const logout=await post('/api/logout','{}');assert.equal(logout.status,200);assert.match(logout.headers.get('set-cookie'),/HttpOnly; Secure; SameSite=Strict/);
+ const logout=await post('/api/logout','{}');assert.equal(logout.status,200);assert.match(logout.headers.get('set-cookie'),/HttpOnly; Secure; SameSite=Strict/);assert.match(logout.headers.get('set-cookie'),/__Host-arena_command_remember=; Path=\/; Max-Age=0/);assert.equal((await fetch(origin+'/remember.mjs')).status,404);
  assert.equal(html.headers.get('strict-transport-security'),'max-age=31536000');
  assert.equal((await fetch(origin+'/api/snapshot',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{}'})).status,401);
  assert.equal((await fetch(origin+'/api/snapshot',{method:'POST',headers:{Origin:'https://example.invalid','Content-Type':'application/json'},body:'{}'})).status,403);
@@ -79,4 +101,4 @@ try {
  assert.equal((await fetch(origin+'/api/business',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{}'})).status,401);
  assert.equal((await fetch(origin+'/api/business',{method:'POST',headers:{Origin:'https://example.invalid','Content-Type':'application/json'},body:'{}'})).status,403);
 }finally{child.kill();await once(child,'exit').catch(()=>{});}
-console.log('PASS: 90 menu renders, missing data, charts, static assets, session renewal, navigation, exports and access checks');
+console.log('PASS: 90 menu renders, missing data, charts, static assets, session renewal, remembered session encryption and restart simulation, navigation, exports and access checks');
