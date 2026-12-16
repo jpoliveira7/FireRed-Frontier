@@ -17,10 +17,21 @@ const server=http.createServer(async(req,res)=>{
  if(req.method==='GET'&&req.url==='/manifest.webmanifest')return send(200,JSON.stringify({name:'Arena Command',short_name:'Command',start_url:'/',display:'standalone',background_color:'#0a101d',theme_color:'#0a101d',icons:[{src:'/icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any maskable'}]}),'application/manifest+json');
  if(req.method==='GET'&&req.url==='/icon.svg')return send(200,icon,'image/svg+xml');
  if(req.method==='GET'&&(req.url==='/'||req.url.startsWith('/?')))return send(200,html.replaceAll('__NONCE__',nonce),'text/html; charset=utf-8');
- if(req.method!=='POST'||!['/api/login','/api/snapshot','/api/logout'].includes(req.url))return send(404,{error:'Não encontrado'});
+ if(req.method!=='POST'||!['/api/login','/api/snapshot','/api/logout','/api/set-password'].includes(req.url))return send(404,{error:'Não encontrado'});
  if(req.headers.origin!==origin||!String(req.headers['content-type']||'').startsWith('application/json'))return send(403,{error:'Origem inválida'});
  if(req.url==='/api/logout'){const t=token(req);if(t)try{await call(base+'/auth/v1/logout?scope=local',{},t)}catch{}return send(200,{ok:true},undefined,{'Set-Cookie':cookie('',0)})}
  const body=await read(req);
+ if(req.url==='/api/set-password'){
+ const t=body.accessToken,p=body.password;
+ if(typeof t!=='string'||t.length>8192||typeof p!=='string'||p.length<12||p.length>128)return send(400,{error:'Utilize uma palavra-passe de 12 a 128 caracteres.'});
+ const v=await fetch(base+'/auth/v1/user',{headers:{apikey:key,Authorization:'Bearer '+t},signal:AbortSignal.timeout(15000)});
+ if(!v.ok)return send(401,{error:'Link inválido ou expirado. Peça um novo link.'});
+ const u=await v.json();
+ if(!u.email_confirmed_at)return send(403,{error:'Confirme primeiro o e-mail.'});
+ const updated=await fetch(base+'/auth/v1/user',{method:'PUT',headers:{apikey:key,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({password:p}),signal:AbortSignal.timeout(15000)});
+ if(!updated.ok)return send(400,{error:'Não foi possível definir a palavra-passe. Peça um novo link ou escolha outra palavra-passe.'});
+ return send(200,{ok:true});
+ }
  if(req.url==='/api/login'){
  const now=Date.now();if(now-windowStart>600000){attempts.clear();total=0;windowStart=now}
  const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'').split(',').pop().trim();
