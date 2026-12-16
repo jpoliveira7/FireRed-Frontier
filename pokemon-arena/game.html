@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="73.0.3"><style id="partyDrag5802">#app #modal.party371 .partyDragging5802{opacity:.42!important;transform:scale(.97)!important}#app #modal.party371 .partyDrop5802{outline:2px solid #9ff0e2!important;outline-offset:-3px!important;box-shadow:0 0 16px #84ebd870!important}#app #modal.party371 .partyIdentity371{ -webkit-user-drag:none; -webkit-touch-callout:none } .partyGhost5802{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:flex!important;align-items:center!important;gap:8px;padding:8px 12px;border:1px solid #a2f5e5;border-radius:14px;background:#142b40ee;color:#f5fff9;box-shadow:0 12px 30px #0009;transform:translate(-50%,-55%) rotate(-3deg);font:700 14px system-ui;max-width:180px}.partyGhost5802 img{width:48px;height:48px;object-fit:contain;pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer snorlax,menu726,ui54,mode481,fixed48,lobby420,aurora;
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="73.0.4"><style id="partyDrag5802">#app #modal.party371 .partyDragging5802{opacity:.42!important;transform:scale(.97)!important}#app #modal.party371 .partyDrop5802{outline:2px solid #9ff0e2!important;outline-offset:-3px!important;box-shadow:0 0 16px #84ebd870!important}#app #modal.party371 .partyIdentity371{ -webkit-user-drag:none; -webkit-touch-callout:none } .partyGhost5802{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:flex!important;align-items:center!important;gap:8px;padding:8px 12px;border:1px solid #a2f5e5;border-radius:14px;background:#142b40ee;color:#f5fff9;box-shadow:0 12px 30px #0009;transform:translate(-50%,-55%) rotate(-3deg);font:700 14px system-ui;max-width:180px}.partyGhost5802 img{width:48px;height:48px;object-fit:contain;pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer snorlax,menu726,ui54,mode481,fixed48,lobby420,aurora;
 @layer snorlax {
 #trainerGate:not([hidden]){display:block!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#fafbe8 url('./snorlax-menu.webp') center / min(100vw,46dvh) 100% no-repeat!important;padding:0!important;color:#fff!important;isolation:isolate}
 #trainerGate[hidden],#trainerGate [hidden]{display:none!important}
@@ -6834,7 +6834,7 @@ function installTelemetryPreviewV6({getSession,base,dialog,cloud56}){
   else{
    dispose();token=s.token;
    const bound=token;
-   collector=createTelemetryClient({version:'73.0.3',request:async(path,{method,body})=>{
+   collector=createTelemetryClient({version:'73.0.4',request:async(path,{method,body})=>{
     if(getSession()?.token!==bound)throw Error('Conta alterada');
     const r=await fetch(base+path,{method,credentials:'omit',cache:'no-store',redirect:'error',headers:{Authorization:'Bearer '+bound,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,keepalive:method==='POST'&&!!body,signal:AbortSignal.timeout(8000)});
     if(!r.ok)throw Error('Estatísticas indisponíveis');
@@ -7294,7 +7294,7 @@ async function expireLeague(token){
   choose('Abrir Liga anterior',()=>{parent.location.assign('/?legacy=1')});
   choose('Cancelar',compare);
  });
- if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 73.0.3'}
+ if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 73.0.4'}
  window.Arena54={open,changed:schedule,league:async next=>{await ready;next()},credentials:connectLeague,expired:expireLeague};
  ready.then(()=>{if(cloud56&&local()?.trainerProfile&&!blocked){void connectLeague().catch(e=>status(e.message||'Progresso local preservado.'))}else if(session)run(compare)});
 }
@@ -7483,6 +7483,10 @@ nav button svg{width:21px;height:21px}
   body.append(error);if(mode!=='list')body.append(btn('Voltar às contas',()=>showAccounts52('list')));accounts.append(body);if(!accounts.open)accounts.showModal();
  }
  openArenaAccounts52=showAccounts52;if(new URLSearchParams(parent.location.search).get('legacy')!=='1')el('acNew52').textContent='Entrar / email';el('acNew52').onclick=()=>window.Arena54.open();el('acManage52').onclick=()=>showAccounts52('list');
+ const accountIcon7304=(id,path)=>el(id).insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>');
+ accountIcon7304('acNew52','<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/>');
+ accountIcon7304('acManage52','<circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"/>');
+
 
  const profileEl=$('profile');profileEl.tabIndex=0;profileEl.setAttribute('role','button');profileEl.setAttribute('aria-label','Abrir perfil de treinador');const openProfile386=()=>existing()?teOpen('overview',()=>{show();editing=true;update();el('tgName').focus()}):show();profileEl.onclick=openProfile386;profileEl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProfile386()}};
  show();
@@ -8798,4 +8802,90 @@ body:has(#trainerGate:not([hidden])) #account54[open]:has(#emailCredentials54:no
 #account54:has(#connected54:not([hidden])) #status54{margin:0!important;padding:9px 0 0!important;text-align:center!important;border-top:1px solid #6aa2c333!important;color:#9dd8df!important;font:650 11.5px/1.35 system-ui!important}
 #account54 #status54:empty,#account54 #code54:empty,#account54 #choices54:empty{display:none!important}
 @media (prefers-reduced-motion:reduce){#account54,.telemetrySwitch7303 input:before{animation:none!important;transition:none!important}}
+</style><style id="trainerNightfall7304">
+@layer snorlax {
+#app #trainerGate:not([hidden]){
+ --nightGold:#ffe2a0;--nightText:#f3f8ff;--nightGlass:#0b1c2b;
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto!important;
+ align-items:start!important;justify-items:center!important;align-content:stretch!important;gap:0!important;
+ position:fixed!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;box-sizing:border-box!important;
+ padding:max(14px,env(safe-area-inset-top)) max(15px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(15px,env(safe-area-inset-left))!important;
+ overflow:hidden!important;isolation:isolate;z-index:500!important;color:var(--nightText)!important;background-color:#081625!important;
+ background-image:linear-gradient(180deg,#061328b8 0%,#07142a1a 26%,transparent 46%,#07142152 58%,#050e1be8 100%),url('./trainer-charmander.webp'),url('./forest-223.jpg')!important;
+ background-position:center,center 43%,center!important;background-size:cover,cover,cover!important;background-repeat:no-repeat!important;
+}
+#app #trainerGate[hidden],#app #trainerGate [hidden]{display:none!important}
+#app #trainerGate:before{content:''!important;display:block!important;position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 42% 42%,#ffb35512,transparent 35%),radial-gradient(ellipse at 50% 20%,#4088ff13,transparent 55%);animation:nightGlow7304 6s ease-in-out infinite alternate}
+#app #trainerGate:after{content:''!important;display:block!important;position:absolute;left:15%;top:43%;width:2px;height:2px;border-radius:50%;background:#ffde9a;box-shadow:25px -32px 3px 1px #ff9a4f,65px 19px 2px #ffdb9a,108px -74px 3px #ffd0a0,166px 38px 2px 1px #ffc477,212px -39px 3px #ffb364,252px 11px 2px #ffe2a0;pointer-events:none;z-index:0;animation:nightEmbers7304 6s ease-in-out infinite}
+#app #trainerGate .tgShade425,#app #trainerGate .tgScene212,#app #trainerGate .tgIdentity212,#app #trainerGate .tgStats,#app #trainerGate .tgProgress425{display:none!important}
+#app #trainerGate .tgHeader425{position:relative!important;z-index:1;display:grid!important;grid-area:1/1!important;justify-items:center!important;gap:5px!important;width:100%!important;max-width:440px!important;text-align:center!important;padding:4px 0!important;margin:0!important;animation:nightEnter7304 .55s cubic-bezier(.2,.8,.2,1) both!important}
+#app #trainerGate .tgHeader425 .tgBrand{display:flex!important;align-items:center;justify-content:center;gap:6px;color:#c2d6e8!important;font:750 9px/1.3 system-ui!important;letter-spacing:2px!important}
+#app #trainerGate .tgBrand i{display:block;width:4px;height:4px;border-radius:50%;background:var(--nightGold);box-shadow:0 0 8px #fbc174}
+#app #trainerGate .tgHeader425 h1{display:block!important;color:#fff4db!important;font:italic 950 clamp(28px,8.5vw,39px)/.95 system-ui!important;letter-spacing:-1.6px!important;text-shadow:0 3px 2px #071626,0 6px 26px #000b!important;margin:0!important}
+#app #trainerGate .tgHeader425 h1 span{display:block!important;color:#ffdd9c!important;font:800 12px/1.55 system-ui!important;letter-spacing:4.5px!important;margin-top:3px!important}
+#app #trainerGate .tgHeader425 p{display:none!important}
+#app #trainerGate .tgPanel{position:relative!important;inset:auto!important;grid-area:3/1!important;align-self:end!important;justify-self:center!important;transform:none!important;z-index:1;
+ width:100%!important;max-width:440px!important;min-width:0!important;height:auto!important;max-height:100%!important;min-height:0!important;box-sizing:border-box!important;
+ display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;gap:10px!important;
+ overflow:auto!important;overscroll-behavior:contain;scrollbar-width:thin;padding:15px!important;margin:0!important;
+ background:linear-gradient(153deg,#19374bdf,#0a1a2aef 58%,#071522f5)!important;
+ border:1px solid #e8c78b66!important;border-radius:24px!important;box-shadow:0 12px 40px #0008,inset 0 1px 0 #f4ddaa22!important;
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:nightEnter7304 .48s cubic-bezier(.2,.8,.2,1) both!important;
+}
+#app #trainerGate .tgPanel>*{margin:0!important;flex-shrink:0!important}
+#app #trainerGate .tgWelcome425{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-height:0!important;padding:0!important;background:none!important}
+#app #trainerGate .tgWelcome425>div{flex:1;min-width:0}
+#app #trainerGate #tgTitle{font:800 clamp(18px,5.1vw,22px)/1.15 system-ui!important;letter-spacing:-.4px!important;color:#fff!important;text-shadow:0 2px 12px #0005!important;margin:0!important;padding:0!important;overflow-wrap:anywhere!important}
+#app #trainerGate #tgCopy{display:block!important;color:#b9cddd!important;font:500 11px/1.35 system-ui!important;margin:4px 0 0!important;padding:0!important}
+#app #trainerGate #tgForm,#app #trainerGate #tgField:not([hidden]){display:flex!important;flex-direction:column!important;gap:7px!important;margin:0!important;padding:0!important;background:none!important}
+#app #trainerGate #tgField label{font:750 10px/1.2 system-ui!important;letter-spacing:1px!important;color:#cfdfec!important}
+#app #trainerGate #tgName{width:100%!important;box-sizing:border-box!important;min-height:44px!important;padding:9px 12px!important;font:600 16px system-ui!important;color:#eff8ff!important;background:#071727!important;border:1px solid #91b9cd70!important;border-radius:12px!important}
+#app #trainerGate #tgError:empty{display:none!important}
+#app #trainerGate #tgError:not(:empty){color:#ffe0a2!important;font:600 11px/1.4 system-ui!important}
+#app #trainerGate button{box-sizing:border-box!important;min-height:44px!important;height:auto!important;min-width:0!important;white-space:normal!important;padding:8px 7px!important;
+ border-radius:13px!important;border:1px solid #94bfdd4d!important;color:#edf6ff!important;background:linear-gradient(150deg,#29495c,#142b40 70%)!important;
+ box-shadow:inset 0 1px 0 #e7f6ff12,0 3px 8px #0003!important;text-shadow:none!important;font:700 13px/1.2 system-ui!important;
+ touch-action:manipulation;transition:scale .16s ease,filter .16s ease,border-color .16s ease!important;animation:none!important;
+}
+#app #trainerGate button:active{scale:.96!important;filter:brightness(1.2)!important}
+#app #trainerGate button:focus-visible,#app #trainerGate input:focus-visible{outline:2px solid #ffdc7f!important;outline-offset:2px!important}
+#app #trainerGate #tgEdit:not([hidden]){min-width:60px!important;width:auto!important;min-height:38px!important;padding:7px 10px!important;background:#132b41!important;font:700 12px/1.2 system-ui!important;color:#d9e7f2!important}
+#app #trainerGate #tgSubmit{position:relative;overflow:hidden!important;width:100%!important;min-height:52px!important;padding:10px 12px!important;
+ border-radius:15px!important;background:linear-gradient(120deg,#fff3c0 0%,#ffda84 45%,#e9ad50 100%)!important;
+ color:#152536!important;border:1px solid #fff0b7!important;box-shadow:inset 0 1px 0 #fff9d8,0 4px 0 #a96d30,0 9px 22px #efb45e26!important;
+ font:850 16px/1.2 system-ui!important;letter-spacing:.1px!important;margin-bottom:3px!important}
+#app #trainerGate #tgSubmit:after{content:'';position:absolute;inset:-30% auto -30% -50%;width:27%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,#ffffff55,transparent);pointer-events:none;animation:nightShine7304 6s ease-in-out infinite}
+#app #trainerGate .acGate52{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;margin:0!important}
+#app #trainerGate .acGate52 button{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:44px!important;width:100%!important;font:700 12px/1.2 system-ui!important}
+#app #trainerGate .acGate52 button svg{width:17px!important;height:17px!important;flex:none;color:#bce4f6!important}
+#app #trainerGate #tgQuick425:not([hidden]){position:static!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;width:100%!important;max-width:none!important;margin:0!important;padding:9px 0 0!important;background:none!important;border:0!important;border-top:1px solid #c6d9e62b!important;box-shadow:none!important}
+#app #trainerGate #tgQuick425 button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:57px!important;padding:5px 1px!important;
+ background:linear-gradient(160deg,#1d3b4e,#10283a)!important;border-color:#94bfd333!important;font:750 clamp(9px,2.7vw,12px)/1.1 system-ui!important;border-radius:12px!important}
+#app #trainerGate #tgQuick425 button svg{width:23px!important;height:23px!important;flex:none!important;color:#ffe0a0!important;filter:drop-shadow(0 1px 5px #f7bd5650)}
+@keyframes nightEnter7304{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+@keyframes nightGlow7304{from{opacity:.5}to{opacity:1}}
+@keyframes nightEmbers7304{0%,100%{opacity:.25;translate:0 10px}50%{opacity:.78;translate:7px -19px}}
+@keyframes nightShine7304{0%,65%{left:-50%}85%,100%{left:130%}}
+@media(max-height:650px) and (orientation:portrait){
+ #app #trainerGate:not([hidden]){padding-top:max(8px,env(safe-area-inset-top))!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important;grid-template-rows:auto minmax(0,1fr) auto!important}
+ #app #trainerGate .tgPanel{gap:7px!important;padding:11px!important;max-height:70dvh!important}
+ #app #trainerGate #tgSubmit{min-height:48px!important}
+ #app #trainerGate #tgQuick425 button{min-height:46px!important;gap:3px!important}
+ #app #trainerGate .tgHeader425 h1{font-size:27px!important}
+}
+@media (orientation:landscape){
+ #app #trainerGate:not([hidden]){grid-template-columns:minmax(0,46%) minmax(0,54%)!important;grid-template-rows:auto minmax(0,1fr)!important;align-items:center!important;background-position:center,right 43%,center!important;background-size:cover,auto 100%,cover!important;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;gap:6px!important}
+ #app #trainerGate .tgHeader425{grid-area:1/1!important;max-width:390px!important;padding:0!important}
+ #app #trainerGate .tgHeader425 h1{font-size:26px!important}
+ #app #trainerGate .tgHeader425 h1 span{font-size:10px!important;letter-spacing:3px!important}
+ #app #trainerGate .tgPanel{grid-area:2/1!important;align-self:center!important;max-height:100%!important;padding:10px!important;gap:7px!important;max-width:390px!important}
+ #app #trainerGate #tgSubmit{min-height:44px!important}
+ #app #trainerGate #tgQuick425 button{min-height:45px!important;gap:3px!important}
+ #app #trainerGate #tgQuick425 button svg{width:18px!important;height:18px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #app #trainerGate:before,#app #trainerGate:after,#app #trainerGate .tgHeader425,#app #trainerGate .tgPanel,#app #trainerGate #tgSubmit:after{animation:none!important}
+ #app #trainerGate button{transition:none!important}
+}
+}
 </style></body></html>
