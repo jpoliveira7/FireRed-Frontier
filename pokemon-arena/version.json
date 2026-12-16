@@ -3,7 +3,7 @@
   "app": "pokemon-arena",
   "version": "73.0.1",
   "game": "game.html",
-  "gameBlob": "ba15585c6e3a2d735d0a400bc3b04a212646771a",
+  "gameBlob": "dd60e191dd8c7b3ad597e20169b53eee2753049e",
   "gameVersion": "73.0.1",
-  "edition": "Security & Cloud"
+  "edition": "Security & Cloud · telemetry QA preview"
 }
