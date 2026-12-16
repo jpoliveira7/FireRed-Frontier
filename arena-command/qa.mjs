@@ -4,12 +4,12 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {createViews} from './assets/views.mjs';
 import {esc,chart,tab,money,num,pct} from './assets/ui.mjs';
-import {groups,menus,moduleFor,findMenus,csvText,reportRows} from './assets/workspace.mjs';
-assert.equal(menus.length,20);
-assert.equal(new Set(menus.map(m=>m[0])).size,20);
-assert.equal(new Set(groups.flatMap(g=>g[3])).size,20);
+import {groups,menus,moduleFor,findMenus,csvText,reportRows,businessMetrics} from './assets/workspace.mjs';
+assert.equal(menus.length,21);
+assert.equal(new Set(menus.map(m=>m[0])).size,21);
+assert.equal(new Set(groups.flatMap(g=>g[3])).size,21);
 assert.equal(findMenus('configuracao')[0][0],'remote');
-assert.equal(findMenus('negocio').length,4);
+assert.equal(findMenus('negocio').length,5);
 assert.equal(findMenus('impossivel___').length,0);
 assert.equal(moduleFor('promos'),'liveops');
 assert.equal(csvText([]),'');
@@ -69,7 +69,7 @@ otherRestorer.forget(two);await Promise.resolve();assert.equal(await otherRestor
 clockNow=deadline;assert.equal(codec.open(sealed),null);assert.equal(await restorer.restore(sealed),null);
 const sampleNative={...sampleTelemetry,source:'Cloud56 native telemetry v6',completed:1,avgBattleMs:2000,progression:[{step:'first_summon',players:1,events:1}],rarities:[{rarity:'ssr',total:1}],daily:[{date:'2026-01-01',active:1,battles:2,summons:1}]};
 delete sampleNative.retention;
-const pages=['home','users','analytics','finance','ads','expenses','drafts','economy','summons','game','characters','progression','liveops','notifications','events','rewards','promos','remote','diagnostics','security'];
+const pages=['home','users','analytics','businessReport','finance','ads','expenses','drafts','economy','summons','game','characters','progression','liveops','notifications','events','rewards','promos','remote','diagnostics','security'];
 const sampleCloud={source:'QA only',accounts:4,linkedEmails:0,saves:4,observedPlayers:4,recentSaves:4,savedRevisions:0,matches:0,ranked:0,eligibleRanked:0,draws:0,interruptions:0,leagueCoins:0,leagueTickets:0,shopMovements:0,saveRows:[{uid:1,revision:1,updated:1767225600000}],daily:[{date:'2026-01-01',matches:0,latestSaves:1}]};
 const sample={cloud:sampleCloud,liveops:{delivery:'not_connected',counts:{draft:1,reviewed:0,archived:0,upcoming:1},items:[{id:'00000000-0000-0000-0000-000000000003',kind:'promo',title:'QA LiveOps',starts_on:'2026-12-16',ends_on:'2026-12-20',state:'draft',revision:1,payload:{code:'QA2026',resource:'credits',quantity:1,limit:10},history:[{revision:1,action:'create',at:'2026-12-16T00:00:00Z'}]}]},business:{expenseTotal:1234,expenseCount:1,campaignCount:1,expenses:[{id:'00000000-0000-0000-0000-000000000001',title:'QA expense',category:'hosting',amount_cents:1234,start_date:'2026-01-01'}],drafts:[{id:'00000000-0000-0000-0000-000000000002',title:'QA draft',amount_cents:0,start_date:'2026-01-01',end_date:'2026-01-02'}],categories:[{category:'hosting',total:1234}]},at:'2026-01-01T12:00:00Z',source:'QA fixture',sourceStatus:{cloud:'ok',accounts:'ok',orders:'ok',commercial:'ok',backups:'ok',wallet:'ok',ledger:'ok'},accounts:{total:1,new:1,confirmed:1,backups:0,rows:[]},finance:{orders:1,delivered:1,deliveredInPeriod:1,pending:0,refunded:0,cancelled:0,revenue:100,refundValue:0,buyers:1,rows:[]},commercial:{revision:1,mode:'disabled',emergencyStop:true,approvals:[],campaigns:[],history:[]},economy:{resources:[],wallets:0,ledger:0,rows:[]},series:[{date:'2026-01-01',newUsers:1,revenue:100,orders:1}],backups:[],partial:[]};
 assert.deepEqual(pages.slice().sort(),menus.map(m=>m[0]).sort());
@@ -120,7 +120,7 @@ assert.ok(createViews({page:'game',data:{...sample,nativeTelemetryState:'unavail
 assert.equal(esc('<script>'),'&lt;script&gt;');assert.ok(money(null)==='—');assert.ok(chart({series:[{date:'2026-01-01',revenue:null}]},'revenue','Receita').includes('indisponível'));assert.ok(tab(['A'],null,true).includes('indisponíveis'));assert.ok(tab(['A'],[],true).includes('Sem registos'));
 const port=18734, origin='http://127.0.0.1:'+port, child=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),RENDER_EXTERNAL_URL:origin,ARENA_REMEMBER_KEY:testKey},stdio:['ignore','pipe','pipe']});
 try {
- let ready=false;for(let i=0;i<60;i++){try{const r=await fetch(origin+'/healthz');if(r.ok){ready=true;assert.equal((await r.json()).version,'6.6.0-rc.1');break}}catch{}await new Promise(r=>setTimeout(r,100))}
+ let ready=false;for(let i=0;i<60;i++){try{const r=await fetch(origin+'/healthz');if(r.ok){ready=true;assert.equal((await r.json()).version,'6.7.0-rc.1');break}}catch{}await new Promise(r=>setTimeout(r,100))}
  assert.ok(ready,'server ready');
  const html=await fetch(origin+'/');assert.equal(html.status,200);assert.ok(html.headers.get('content-security-policy').includes("script-src 'self'"));const body=await html.text();assert.ok(body.includes('/assets/app.mjs'));assert.ok(body.includes('id="subnav"'));assert.ok(body.includes('id="menuSearch"'));assert.ok(body.includes('id="openSearch"'));assert.ok(body.includes('id="rememberSession"'));assert.equal((await (await fetch(origin+'/healthz')).json()).rememberAvailable,true);
  for(const path of ['/assets/theme.css','/assets/ui.mjs','/assets/views.mjs','/assets/app.mjs','/assets/workspace.mjs'])assert.equal((await fetch(origin+path)).status,200,path);
@@ -158,3 +158,6 @@ const playerAnalyticsQA=createViews({page:'analytics',data:{...sample,playerAnal
 const notificationQA=createViews({page:'notifications',authed:true,search:'',data:{...sample,finance:{...sample.finance,pendingOver24h:2},playerAnalytics:{observed7:1,observed30:2},liveops:{counts:{draft:1},items:[{id:'00000000-0000-0000-0000-000000000001',kind:'notification',title:'QA aviso',starts_on:'2026-01-01',ends_on:'2026-01-02',state:'draft',revision:1,payload:{segment:'all',channel:'in_game',message:'<teste>',delivery:'not_connected'}}]}}});assert.ok(notificationQA.view().includes('Encomendas pendentes'));assert.ok(notificationQA.view().includes('QA aviso'));assert.ok(notificationQA.view().includes('&lt;teste&gt;'));assert.ok(notificationQA.view().includes('Sem envio'));assert.equal(moduleFor('notifications'),'notifications');assert.equal(reportRows('notifications',{liveops:{items:[{kind:'notification',id:'qa'},{kind:'event'}]}}).length,1);
 
 const securityQA=createViews({page:'security',data:{...sample,securityAudit:{total:1,verified:1,operations:0,failed:0,rows:[{actor:'qa-actor',action:'verify',status:200,created_at:'2026-01-01T00:00:00Z'}]},securitySession:{verifiedFactors:0}},authed:true,search:''});assert.ok(securityQA.view().includes('Validação de acesso'));assert.ok(securityQA.view().includes('Fatores verificados'));assert.equal(moduleFor('security'),'security');assert.equal(reportRows('security',{securityAudit:{rows:[{action:'verify'}]}}).length,1);
+
+const biFixture={...sample,sourceStatus:{...sample.sourceStatus,orders:'ok',business:'ok',adReports:'ok'},finance:{...sample.finance,revenue:10000},business:{...sample.business,expenseTotal:4000},adReports:{reports:1,revenue_cents:2000,daily:[]}};
+assert.deepEqual(businessMetrics(biFixture),{purchases:10000,advertising:2000,expenses:4000,purchasesLessExpenses:6000,gross:12000,result:8000});assert.equal(businessMetrics({...biFixture,adReports:{reports:0,revenue_cents:null}}).result,null);assert.equal(businessMetrics({...biFixture,sourceStatus:{...biFixture.sourceStatus,business:'error'}}).result,null);assert.equal(businessMetrics({...biFixture,finance:{revenue:0},adReports:{revenue_cents:0},business:{expenseTotal:100}}).result,-100);assert.equal(reportRows('businessReport',biFixture).length,6);assert.ok(createViews({page:'businessReport',data:biFixture,authed:true,search:''}).view().includes('Resultado indicativo consolidado'));assert.equal(moduleFor('businessReport'),'businessReport');

@@ -40,7 +40,7 @@ const server=http.createServer(async(req,res)=>{
  const send=(n,b,type='application/json; charset=utf-8',extra={})=>{res.writeHead(n,{...headers,'Content-Type':type,...extra});res.end(type.startsWith('application/json')?JSON.stringify(b):b)};
  try{
  if(req.method==='GET'&&assets.has(req.url)){const a=assets.get(req.url),extra={'Cache-Control':'public, max-age=0, must-revalidate','ETag':a.etag};if(req.headers['if-none-match']===a.etag)return send(304,'',a.type,extra);return send(200,a.body,a.type,extra);}
- if(req.method==='GET'&&req.url==='/healthz')return send(200,{status:'ok',app:'arena-command',version:'6.6.0-rc.1',rememberAvailable:!!codec});
+ if(req.method==='GET'&&req.url==='/healthz')return send(200,{status:'ok',app:'arena-command',version:'6.7.0-rc.1',rememberAvailable:!!codec});
  if(req.method==='GET'&&req.url==='/manifest.webmanifest')return send(200,JSON.stringify({name:'Arena Command',short_name:'Command',start_url:'/',display:'standalone',background_color:'#0a101d',theme_color:'#0a101d',icons:[{src:'/icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any maskable'}]}),'application/manifest+json');
  if(req.method==='GET'&&req.url==='/icon.svg')return send(200,icon,'image/svg+xml');
  if(req.method==='GET'&&(req.url==='/'||req.url.startsWith('/?')))return send(200,html.replaceAll('__NONCE__',nonce),'text/html; charset=utf-8');
@@ -85,7 +85,7 @@ const server=http.createServer(async(req,res)=>{
  const {id,t}=await resolveSession(req);if(!t)return send(401,{error:'Inicie sessão para consultar dados reais.'},undefined,{'Set-Cookie':clearCookies});
  const sess=sessions.get(id);if(!sess)return send(401,{error:'Sessão terminada'},undefined,{'Set-Cookie':clearCookies});
  if(req.url==='/api/business'){if(!['business_create','business_archive','stripe_reconcile','liveops_create','liveops_state','review_add','ad_report_add','ad_report_correct'].includes(body.action))return send(400,{error:'Ação inválida'});const r=await call(edge,body,t);if(r.status===401||r.status===403){invalidate(req,id);return send(r.status,await r.json(),undefined,{'Set-Cookie':clearCookies})}if(sessions.get(id)!==sess)return send(401,{error:'Sessão terminada'},undefined,{'Set-Cookie':clearCookies});const result=await r.json();return send(r.status,r.headers.get('X-Command-Audit')==='unavailable'?{...result,auditWarning:true}:result,undefined,sessionCookies(req,id,sess));}
- const mod=['home','users','finance','commercial','economy','game','liveops','notifications','security','diagnostics'].includes(body.module)?body.module:'home';
+ const mod=['home','users','finance','businessReport','commercial','economy','game','liveops','notifications','security','diagnostics'].includes(body.module)?body.module:'home';
  const r=await call(edge,{days:[7,30,90].includes(body.days)?body.days:30,module:mod},t);const d=await r.json();if(r.status===401||r.status===403)invalidate(req,id);else if(sessions.get(id)!==sess)return send(401,{error:'Sessão terminada'},undefined,{'Set-Cookie':clearCookies});return send(r.status,r.ok?{...d,remember:!!sess.rememberUntil}:d,undefined,r.status===401||r.status===403?{'Set-Cookie':clearCookies}:sessionCookies(req,id,sess));
  }catch(e){if(e?.status===413||e?.status===400)return send(e.status,{error:e.status===413?'Pedido demasiado grande':'JSON inválido'});console.error('command request failed',e?.name);return send(503,{error:'Serviço temporariamente indisponível.'})}
 });
