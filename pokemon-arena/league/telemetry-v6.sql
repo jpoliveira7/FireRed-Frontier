@@ -52,11 +52,13 @@ select jsonb_build_object(
  'mau',(select count(distinct uid) from arena_league.telemetry_events_v6 e,b where name='session_start' and received_at>=((b.today-29)::timestamp at time zone 'UTC') and received_at<=now()),
  'battles',(select count(*) from ev where name='battle_end'),
  'wins',(select count(*) from ev where name='battle_end' and outcome='win'),
+ 'completed',(select count(*) from ev where name='battle_end' and outcome in ('win','loss','draw')),
+ 'avgBattleMs',(select round(avg(duration_ms)) from ev where name='battle_end' and outcome in ('win','loss','draw')),
  'losses',(select count(*) from ev where name='battle_end' and outcome='loss'),
  'quits',(select count(*) from ev where name='battle_end' and outcome='quit'),
  'summons',(select count(*) from ev where name='summon_result'),
  'avgSessionMs',(select round(avg(duration_ms)) from ev where name='session_end'),
- 'daily',coalesce((select jsonb_agg(jsonb_build_object('date',d.day,'active',(select count(distinct uid) from ev where name='session_start' and day=d.day)) order by d.day) from daily d),'[]'::jsonb),
+ 'daily',coalesce((select jsonb_agg(jsonb_build_object('date',d.day,'active',(select count(distinct uid) from ev where name='session_start' and day=d.day),'battles',(select count(*) from ev where name='battle_end' and day=d.day),'summons',(select count(*) from ev where name='summon_result' and day=d.day)) order by d.day) from daily d),'[]'::jsonb),
  'modes',coalesce((select jsonb_agg(to_jsonb(m) order by battles desc,mode) from modes m),'[]'::jsonb),
  'rarities',coalesce((select jsonb_agg(to_jsonb(r) order by total desc,rarity) from rarities r),'[]'::jsonb),
  'progression',coalesce((select jsonb_agg(to_jsonb(s) order by players desc,step) from steps s),'[]'::jsonb)
@@ -64,4 +66,11 @@ select jsonb_build_object(
 $$;
 revoke all on function public.arena_command_native_telemetry_v6(integer) from public,anon,authenticated;
 grant execute on function public.arena_command_native_telemetry_v6(integer) to service_role;
--- Operational gate: configure a daily privileged cleanup of events older than 90 days before collection.
+-- Cleanup function is invoker-only and not exposed to application users. Schedule it using a dedicated privileged maintenance role before enabling.
+create function arena_league.telemetry_cleanup_v6() returns bigint
+language sql volatile security invoker set search_path='' as $
+ with removed as (delete from arena_league.telemetry_events_v6 where received_at < now()-interval '90 days' returning event_id)
+ select count(*) from removed;
+$;
+revoke all on function arena_league.telemetry_cleanup_v6() from public,anon,authenticated,service_role;
+-- A scheduler and verified retention run remain required before production rollout.
