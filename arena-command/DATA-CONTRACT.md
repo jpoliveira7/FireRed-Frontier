@@ -13,3 +13,8 @@
 - DAU means observed account session starts on the UTC day; WAU/MAU are rolling 7/30 UTC calendar days. Retention cohorts use the first observed session, not signup. Battle results and session durations, when collected, are client-reported and are not authoritative payment or reward records.
 - Before enabling: implement explicit opt-in and withdrawal, apply a defined retention limit and scheduled deletion, enforce per-account ingestion rate limits and event-specific allowlists, verify game authentication and update manifest/hash together in a separate game preview branch. Test session lifecycle and reconnects. Never include administrative accounts or preview traffic in production analytics unless explicitly tagged and filtered.
 - Security advisor: intentional RLS with no public policies on service-only table. Existing leaked-password protection warning remains separate from this migration.
+
+## 4.0 Live Operations
+- Internal planning only. New event, reward, promotion and configuration drafts are isolated from the game and its commercial policy. Review is not approval for publication. No public game endpoint, code redemption, resource grant or remote setting is enabled.
+- Draft status changes use an expected revision, preserve up to 100 audit entries and permit archive/restore. Promotion codes are unique among non-archived drafts. Date windows are UTC calendar days. Up to 100 recent records are returned; totals are SQL aggregates.
+- Reward quantity and redemption cap are planning values only. A future server-authoritative delivery engine must enforce dates, limits, player eligibility and idempotency before activation. Configuration changes require typed game-side support and an independent rollback/release process.
