@@ -1,6 +1,6 @@
 'use strict';
-const VERSION='74.10.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
-const RELEASE_BLOB='4f33dbf429346c86024af2001f09a8191fbd4824';
+const VERSION='74.11.0',PREFIX='arena-shell-',CACHE=PREFIX+VERSION,root=self.registration.scope;
+const RELEASE_BLOB='cd4d003cfee681dba53223ccac29393d3351ba1c';
 const resources=['index.html','game.html?v='+VERSION,'manifest.webmanifest','icon.svg','arena-icon-mewtwo-pikachu-180.png','arena-icon-v2-192.png','arena-icon-v2-512.png','forest-223.jpg','intro-poster-4730.webp','trainer-charmander.webp','offline-v593.mjs','offline-assets.json','ads/standalone.html','ads/adsterra-live-v1.js','ads/beta-support-v1.js','battle/roster-v316.js?v=680000','story/index.html','story/portraits/oak.png','story/portraits/birch.png','story/portraits/rowan.png','story/portraits/maxie.png','story/portraits/archie.png','story/portraits/cyrus.png','story/portraits/maylene.png','story/portraits/saturn.png','story/portraits/cynthia.png','story/portraits/dawn.png','story/content.mjs','story/parts-02-03.mjs','story/parts-04-05.mjs','story/parts-06-07.mjs','story/parts-08-09.mjs','story/adventure-energy-v63.mjs','daily/index.html','daily/daily-v64.mjs'];
 const urls=resources.map(p=>new URL(p,root).href);
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);

@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "74.10.0",
+  "version": "74.11.0",
   "game": "game.html",
-  "gameBlob": "4f33dbf429346c86024af2001f09a8191fbd4824",
-  "gameVersion": "74.10.0",
-  "edition": "Portal Worlds · 2.5D Redesign"
+  "gameBlob": "cd4d003cfee681dba53223ccac29393d3351ba1c",
+  "gameVersion": "74.11.0",
+  "edition": "International Edition · PT / EN / ES / FR"
 }
