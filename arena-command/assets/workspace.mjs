@@ -13,6 +13,12 @@ export function csvText(rows){
 export function safeIsoDate(value){if(value==null||value==='')return null;const d=new Date(value);return Number.isFinite(d.getTime())?d.toISOString():null}
 export function reportRows(page,data){
  if(!data)return null;
+ if(['available','unavailable'].includes(data.nativeTelemetryState)){
+  const n=data.nativeTelemetry;
+  if(page==='summons')return n?.rarities??null;
+  if(page==='progression')return n?.progression??null;
+  if(page==='characters')return null;
+ }
  const kind={events:'event',rewards:'reward',promos:'promo',remote:'config'}[page];
  if(page==='liveops'||kind)return data.liveops?.items?.filter(x=>!kind||x.kind===kind).map(({id,kind,title,starts_on,ends_on,state,revision,payload})=>({id,kind,title,starts_on,ends_on,state,revision,payload}));
  return ({home:data.cloud?.daily,users:data.cloud?.saveRows?.map(({uid,revision,updated})=>({cloud_id:uid,revision,updated_utc:safeIsoDate(updated)})),finance:data.finance?.rows,expenses:data.business?.expenses,drafts:data.business?.drafts,economy:data.economy?.resources,ads:data.commercial?.campaigns,security:data.commercial?.history,game:data.cloud?.daily,characters:data.gameSummary?.collection==='enabled'?data.gameSummary.characters:null,progression:data.gameSummary?.collection==='enabled'?data.gameSummary.progression:null,summons:data.telemetry?.collection==='enabled'?data.telemetry.rarities:null,diagnostics:data.sourceStatus?Object.entries(data.sourceStatus).map(([source,status])=>({source,status})):null})[page]??null;
