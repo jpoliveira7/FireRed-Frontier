@@ -16,7 +16,8 @@ export async function saveWithHistory(db,uid,body,env=process.env){
   const before=await db.prepare('SELECT revision,snapshot,updated FROM adventure WHERE uid=? FOR UPDATE').get(uid);
   const result=await write();
   if(result.status!==200){await db.exec('ROLLBACK');return result}
-  if(before){
+  // A repeated committed request is successful but must not archive the current revision.
+  if(before&&result.value.revision>before.revision){
    await db.prepare('INSERT INTO adventure_history(uid,revision,snapshot,saved_at) VALUES (?,?,?,?) ON CONFLICT(uid,revision) DO NOTHING').run(uid,before.revision,before.snapshot,before.updated);
    await db.prepare('DELETE FROM adventure_history WHERE uid=? AND revision NOT IN (SELECT revision FROM adventure_history WHERE uid=? ORDER BY revision DESC LIMIT 10)').run(uid,uid);
   }
