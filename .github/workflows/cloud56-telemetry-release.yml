@@ -50,6 +50,14 @@ jobs:
         run: node build-telemetry-preview-v6.mjs ../../qa-game-baseline/pokemon-arena/game.html ../../qa-telemetry-output/game.html https://cloud56-qa.invalid
       - name: Check release candidate without connecting to production
         run: node build-telemetry-release-v6.mjs ../../qa-game-baseline/pokemon-arena/game.html ../../qa-telemetry-release/game.html --candidate
+      - name: Install browser QA dependencies
+        working-directory: .
+        run: |
+          npm install --prefix .arena-qa --no-save playwright@1.56.1
+          .arena-qa/node_modules/.bin/playwright install --with-deps webkit chromium
+      - name: Verify consent, collection and withdrawal in isolated browser
+        working-directory: .
+        run: node qa/cloud56-telemetry-release-v6.mjs
       - name: Retain isolated build for review
         uses: actions/upload-artifact@v4
         with:
