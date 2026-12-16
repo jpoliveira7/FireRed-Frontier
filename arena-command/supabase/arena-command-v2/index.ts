@@ -22,25 +22,26 @@ Deno.serve(async(req)=>{
  const now=new Date(),start=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()-days+1)).toISOString();
  const dates=Array.from({length:days},(_,i)=>new Date(Date.parse(start)+i*86400000).toISOString().slice(0,10));
  const filter="&created_at=gte."+encodeURIComponent(start);
- const modules:Record<string,string[]>={home:["accounts","orders","backups","commercial"],users:["accounts","backups"],finance:["orders"],commercial:["commercial"],economy:["wallet","ledger"],game:[],diagnostics:["accounts","orders","wallet","ledger","backups","commercial"]};
+ const modules:Record<string,string[]>={home:["accounts","orders","backups","commercial","telemetry"],users:["accounts","backups","telemetry"],finance:["orders"],commercial:["commercial"],economy:["wallet","ledger"],game:["telemetry"],diagnostics:["accounts","orders","wallet","ledger","backups","commercial","telemetry"]};
  const mod=typeof body.module==="string"&&Object.hasOwn(modules,body.module)?body.module:"home",requested=modules[mod];
  const status:Record<string,string>={};
  const none={rows:[],total:0,partial:false};
  const run=async(name:string,fn:()=>Promise<any>,fallback:any)=>{if(!requested.includes(name)){status[name]="not_requested";return fallback}try{const result=await fn();status[name]="ok";return result}catch{status[name]="error";return fallback}};
- const [a,o,w,l,b,c]=await Promise.all([
+ const [a,o,w,l,b,c,t]=await Promise.all([
  run("accounts",accounts,none),
  run("orders",()=>table("arena_resource_orders_v1","select=id,user_id,resource,quantity,price_cents,status,created_at,delivered_at&order=created_at.desc,id.desc&or=(created_at.gte."+encodeURIComponent(start)+",delivered_at.gte."+encodeURIComponent(start)+")"),none),
  run("wallet",()=>table("arena_resource_wallet_v1","select=resource,balance,user_id,updated_at&order=user_id.asc,resource.asc"),none),
  run("ledger",()=>table("arena_resource_ledger_v1","select=id,resource,delta,reason,created_at&order=created_at.desc,id.desc"+filter),none),
  run("backups",()=>table("arena_progress_backup_v1","select=user_id,revision,updated_at&order=updated_at.desc,user_id.asc"),none),
- run("commercial",()=>call("/rest/v1/arena_commercial_state_v1?select=revision,policy,history&id=eq.1"),{data:[]})
+ run("commercial",()=>call("/rest/v1/arena_commercial_state_v1?select=revision,policy,history&id=eq.1"),{data:[]}),
+ run("telemetry",async()=>{const r=await fetch(URL+"/rest/v1/rpc/arena_telemetry_summary_v1",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_days:days}),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error("telemetry unavailable");const v=await r.json();if(!v||typeof v.events!=="number")throw Error("invalid telemetry");return v},null)
  ]);
  const ok=(name:string)=>status[name]==="ok";
  const users:any[]=a.rows,orders:any[]=o.rows.filter((r:any)=>r.created_at>=start),delivered:any[]=orders.filter(r=>r.status==="delivered"),deliveredPeriod:any[]=o.rows.filter((r:any)=>r.status==="delivered"&&r.delivered_at&&r.delivered_at>=start),refunded=orders.filter(r=>r.status==="refunded"),pending=orders.filter(r=>r.status==="pending");
  const state=c.data[0]||{},policy=state.policy||{},campaigns=Array.isArray(policy.campaigns)?policy.campaigns:[];
  const resources=["crystals","credits","balls","energy"].map(resource=>({resource,balance:sum(w.rows.filter(r=>r.resource===resource),"balance"),earned:sum(l.rows.filter(r=>r.resource===resource&&r.delta>0),"delta"),spent:-sum(l.rows.filter(r=>r.resource===resource&&r.delta<0),"delta")}));
  const partial=[["accounts",a],["orders",o],["wallet",w],["ledger",l],["backups",b]].filter(([,v]:any)=>v.partial).map(([k])=>k);
- return response(200,{source:"Pokémon Arena Online · Supabase",at:now.toISOString(),days,start,partial,module:mod,sourceStatus:status,
+ return response(200,{source:"Pokémon Arena Online · Supabase",at:now.toISOString(),days,start,partial,module:mod,sourceStatus:status,telemetry:ok("telemetry")?t:null,
  accounts:ok("accounts")||ok("backups")?{total:ok("accounts")?a.total:null,new:ok("accounts")?users.filter(r=>r.created_at>=start).length:null,confirmed:ok("accounts")?users.filter(r=>r.email_confirmed_at).length:null,backups:ok("backups")?b.total:null,rows:ok("accounts")?users.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,100).map(r=>({id:r.id,email:mask(r.email),created:r.created_at,last:r.last_sign_in_at||null,confirmed:!!r.email_confirmed_at,admin:r.app_metadata?.arena_command_admin===true})):null}:null,
  finance:ok("orders")?{orders:o.partial?null:orders.length,delivered:delivered.length,pending:pending.length,refunded:refunded.length,cancelled:orders.filter(r=>r.status==="cancelled").length,revenue:sum(deliveredPeriod,"price_cents"),deliveredInPeriod:deliveredPeriod.length,refundValue:sum(refunded,"price_cents"),buyers:new Set(delivered.map(r=>r.user_id)).size,rows:orders.slice(0,100).map(({user_id,...r})=>r)}:null,
  series:ok("accounts")||ok("orders")?dates.map(date=>({date,newUsers:ok("accounts")?users.filter(r=>String(r.created_at).startsWith(date)).length:null,revenue:ok("orders")?sum(deliveredPeriod.filter(r=>String(r.delivered_at).startsWith(date)),"price_cents"):null,orders:ok("orders")?orders.filter(r=>String(r.created_at).startsWith(date)).length:null})):[],
