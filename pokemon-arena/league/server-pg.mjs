@@ -7,6 +7,7 @@ import {adventure,schema} from './adventure.mjs';
 import {integrated,sessionToken,arenaCors,arenaProtocol} from './arena-transport.mjs';
 import {isTelemetryRoute,telemetryHttp} from './telemetry-v6.mjs';
 import http from 'node:http';
+import {createOpsMonitor} from './ops-monitor.mjs';
 import {WebSocketServer,WebSocket} from 'ws';
 import {randomBytes,scrypt,timingSafeEqual,createHash} from 'node:crypto';
 import {readFileSync,mkdirSync,createReadStream,statSync} from 'node:fs';
@@ -22,6 +23,8 @@ function standby(req,res){
  res.end(JSON.stringify({ok:false,error:'Atualização em curso. Tenta novamente.'}))
 }
 const httpServer=http.createServer(standby);
+const opsMonitor=createOpsMonitor();
+httpServer.prependListener('request',opsMonitor.observe);
 const db=await connectDatabase(()=>{
  if(!httpServer.listening){console.log('Waiting for exclusive League ownership');httpServer.listen(port,'0.0.0.0')}
 }).catch(e=>{
