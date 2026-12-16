@@ -1,9 +1,9 @@
 {
   "format": 1,
   "app": "pokemon-arena",
-  "version": "73.0.1",
+  "version": "73.0.2",
   "game": "game.html",
-  "gameBlob": "ba15585c6e3a2d735d0a400bc3b04a212646771a",
-  "gameVersion": "73.0.1",
-  "edition": "Security & Cloud"
+  "gameBlob": "9ddf4a46cdfddf0f31cda8e1306d0454220a6d49",
+  "gameVersion": "73.0.2",
+  "edition": "Security & Cloud · Optional Analytics"
 }
