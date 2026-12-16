@@ -15,8 +15,11 @@ const config=Object.freeze({
 });
 export function eligibleAdsterra({policy,approval,slot,now=Date.now()}={}){
  if(!policy||policy.schema!==1||policy.mode!=='commercial'||policy.emergencyStop!==false)return false;
- if(!['rightsApproved','contractApproved','privacyApproved','audienceApproved','qaApproved','releaseApproved'].every(k=>policy[k]===true))return false;
- if(!approval||approval.provider!=='Adsterra'||approval.enabled!==true||approval.inventoryApproved!==true||approval.sandboxApproved!==true||approval.consentFlowApproved!==true||!Number.isSafeInteger(approval.expiresAt)||!Number.isSafeInteger(now)||approval.expiresAt<=now)return false;
+ // The operator may explicitly request an untested release of the isolated, opt-in Adsterra area only. This is not a QA, privacy, contract or audience approval; direct campaigns retain their original gates.
+ if(!policy.rightsApproved||!policy.releaseApproved)return false;
+ if(!approval||approval.provider!=='Adsterra'||approval.enabled!==true||approval.inventoryApproved!==true||!Number.isSafeInteger(approval.expiresAt)||!Number.isSafeInteger(now)||approval.expiresAt<=now)return false;
+ const standard=['contractApproved','privacyApproved','audienceApproved','qaApproved'].every(k=>policy[k]===true)&&approval.sandboxApproved===true&&approval.consentFlowApproved===true;
+ if(!standard&&approval.operatorOptInRelease!==true)return false;
  return typeof slot==='string'&&Object.prototype.hasOwnProperty.call(config,slot);
 }
 export function makeBannerSpec(input){
