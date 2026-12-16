@@ -122,6 +122,10 @@ body.worldPaused728 .atmos728 *,body.worldPaused728 .scene .stage .backdrop,body
 .explore728 .exploreTitle728{margin:10px 0 4px;color:#ffedc5}.explore728 .exploreHint728{font-size:12px;color:#c5dbe2;margin-bottom:8px}.explore728 .dock{flex:none}
 @media(max-height:460px){.explore728 .regionNav728{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.atmos728,.atmos728 *{animation:none!important;transition:none!important}}
+</style><style id="resultStatic741">
+/* Static chapter-completion screen; all other campaign screens retain their motion. */
+#app.resultStatic741,#app.resultStatic741 *,#app.resultStatic741::before,#app.resultStatic741::after,#app.resultStatic741 *::before,#app.resultStatic741 *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+#app.resultStatic741 button:active:not(:disabled){transform:none!important}
 </style></head><body><div id="app"><header><button class="circle" id="back" aria-label="Voltar"></button><strong id="heading"></strong><small id="score"></small></header><div class="energy63" id="adventure63" aria-label="Energia de aventura"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2 4 14h7l-1 8 10-13h-7z"/></svg><div><strong>Energia de aventura</strong><div class="energyPips63" id="energyPips63" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div><div class="energyCount63" id="energyCount63">— / 6</div><small id="energyNext63"></small></div></div><div id="view"></div><div role="status" id="status"></div></div><section id="battle" hidden><header><strong id="fightStatus"></strong><button class="plain" id="quit">Abandonar</button></header></section><script src="../battle/roster-v316.js"></script><script type="module">
 import {books as firstBooks,plannedParts} from './content.mjs';
  import {createAdventureStore,nextEnergyMs,MAX_ENERGY} from './adventure-energy-v63.mjs';
@@ -375,7 +379,7 @@ const count=(start,n)=>Math.max(0,Math.min(n,progress-start)),meter=(v,n)=>'<div
 const boss=c=>!!c.foe&&(c.id%8===7||[38,69,117,155,196].includes(c.id)||[382,383,384].includes(c.foe))
 function show(k,title,html){
  if(k!=='scene')stopAuto()
- historyOpen=false;page=k;$('heading').textContent=title
+ historyOpen=false;page=k;$('app').classList.toggle('resultStatic741',k==='result');$('heading').textContent=title
  $('score').innerHTML=progress+'/360 &nbsp; ★ '+Object.values(stars).reduce((a,b)=>a+b,0)
  $('app').style.setProperty('--tone',themes[part][3])
  $('view').innerHTML='<div class="screen '+k+'">'+html+'</div>';refreshEnergy63();status(problem)
