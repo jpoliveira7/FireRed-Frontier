@@ -1,0 +1,42 @@
+name: Cloud56 telemetry preview
+on:
+  push:
+    branches: [dev/cloud56-telemetry-v6]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  telemetry:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: qa-local-only
+          POSTGRES_DB: telemetry_qa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d telemetry_qa"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: qa-local-only
+      PGDATABASE: telemetry_qa
+    defaults:
+      run:
+        working-directory: pokemon-arena/league
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check server-pg.mjs && node --test telemetry-v6.test.mjs
+      - name: Validate isolated PostgreSQL migration and privileges
+        run: |
+          psql -v ON_ERROR_STOP=1 -c "create role anon; create role authenticated; create role service_role bypassrls; create schema arena_league; create table arena_league.users(id integer primary key); insert into arena_league.users values(1),(2);"
+          psql -v ON_ERROR_STOP=1 -f telemetry-v6.sql
+          psql -v ON_ERROR_STOP=1 -f telemetry-v6.qa.sql
