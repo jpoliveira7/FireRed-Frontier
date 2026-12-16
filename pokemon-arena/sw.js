@@ -15,6 +15,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{await self.clients.cl
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url),base=new URL(root);
  if(e.request.method!=='GET')return;
+ if(u.origin===base.origin&&e.request.headers.get('X-Arena-Offline-Install')==='1')return;
  const localCache='arena-offline-local-'+VERSION,externalCache='arena-offline-external-v1';
  const cacheHit=async(name,key)=>{try{return await (await caches.open(name)).match(key)}catch{return undefined}};
  if(u.origin!==base.origin){
@@ -24,7 +25,7 @@ self.addEventListener('fetch',e=>{
  if(!u.pathname.startsWith(base.pathname))return;
  const p=u.pathname.slice(base.pathname.length);
  // Nightfall HD: refresh the published artwork online and retain it for offline use.
- if(p==='trainer-charmander.webp'){
+ if(p==='trainer-charmander.webp'||p==='offline-v593.mjs'){
   e.respondWith((async()=>{
    const key=new URL(p,root).href;
    try{const response=await fetch(e.request,{cache:'no-cache'});if(response.ok){try{await (await caches.open(CACHE)).put(key,response.clone())}catch{}return response}}catch{}
@@ -67,9 +68,9 @@ self.addEventListener('fetch',e=>{
   if(kind==='invalid')return unavailable();
   // The installed game's bytes are pinned to this worker's release, even while a newer release is being deployed.
   if(kind==='current'){try{const hit=await cachedGame(VERSION);if(hit?.ok)return hit;const response=await fetch(e.request,{cache:'no-store'});return await verifiedGame(response)?response:unavailable()}catch{return unavailable()}}
-  if(p==='battle/roster-v316.js'&&u.searchParams.get('v')==='660000'||p==='intro-poster-4730.webp'){try{const hit=await (await caches.open(CACHE)).match(u.href);if(hit?.ok)return hit}catch{}}
+  if(p==='battle/roster-v316.js'&&u.searchParams.get('v')==='680000'||p==='intro-poster-4730.webp'){try{const hit=await (await caches.open(CACHE)).match(u.href);if(hit?.ok)return hit}catch{}}
   try{const response=await fetch(e.request,{cache:'no-store'});if(response.ok||response.status<500)return response}catch{}
   if(kind==='newer'){try{return await cachedGame(v)||unavailable()}catch{return unavailable()}}
-  try{const c=await caches.open(CACHE),key=p==='game.html'?urls[1]:p===''||p==='index.html'?urls[0]:p==='battle/roster-v316.js'?new URL('battle/roster-v316.js?v=660000',root).href:new URL(p,root).href;return await c.match(key)||unavailable()}catch{return unavailable()}
+  try{const c=await caches.open(CACHE),key=p==='game.html'?urls[1]:p===''||p==='index.html'?urls[0]:p==='battle/roster-v316.js'?new URL('battle/roster-v316.js?v=680000',root).href:new URL(p,root).href;return await c.match(key)||unavailable()}catch{return unavailable()}
  })());
 });
