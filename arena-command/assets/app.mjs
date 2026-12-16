@@ -36,6 +36,30 @@ document.addEventListener('click',ev=>{
  const archive=ev.target.closest('[data-archive]');if(archive)archiveBusiness(archive);
  const reconcile=ev.target.closest('[data-reconcile]');if(reconcile)reconcileOrder(reconcile);
 });
+
+function parseAdQA(raw){
+  if(typeof raw!=='string'||raw.length>4096)throw Error('Ficheiro inválido ou demasiado grande.');
+  const p=JSON.parse(raw),keys=['320x50','300x250','native'];
+  if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).sort().join(',')!=='counts,mode,provider,realImpressions,revenue,schema'||p.schema!==1||p.mode!=='simulation'||p.provider!=='Adsterra'||p.realImpressions!==null||p.revenue!==null||!p.counts||Array.isArray(p.counts)||Object.keys(p.counts).sort().join(',')!==keys.slice().sort().join(','))throw Error('O ficheiro não é um relatório QA Adsterra.');
+  const counts={};for(const k of keys){const v=p.counts[k];if(!Number.isSafeInteger(v)||v<0||v>1000000000)throw Error('Contador inválido.');counts[k]=v}
+  return counts;
+}
+let adQAReport=null;
+function attachAdQA(){
+ if(!authed){adQAReport=null;return}
+ if(page!=='ads')return;
+ const root=document.createElement('section');root.className='panel';root.setAttribute('aria-label','Laboratório Adsterra QA');
+ const h=document.createElement('h2');h.textContent='Adsterra · Laboratório QA';root.append(h);
+ const notice=document.createElement('p');notice.textContent='Importação local de exposições simuladas. Não são impressões faturáveis, não alteram relatórios comerciais e não são enviadas ao servidor.';root.append(notice);
+ const file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.setAttribute('aria-label','Importar relatório QA JSON');root.append(file);
+ const status=document.createElement('p');status.setAttribute('role','status');root.append(status);
+ const clear=document.createElement('button');clear.type='button';clear.className='btn';clear.textContent='Limpar relatório QA';root.append(clear);
+ function show(){if(!adQAReport){status.textContent='Nenhum relatório de simulação importado.';clear.disabled=true;return}const a=adQAReport;status.textContent='SIMULAÇÃO · 320×50: '+a['320x50']+' · 300×250: '+a['300x250']+' · Native: '+a.native+' · Total: '+Object.values(a).reduce((s,n)=>s+n,0)+' · Receita real: não medida';clear.disabled=false}
+ clear.addEventListener('click',()=>{adQAReport=null;file.value='';show()});
+ file.addEventListener('change',async()=>{const f=file.files?.[0],epoch=request;if(!f)return;try{if(f.size>4096)throw Error('Ficheiro demasiado grande.');const parsed=parseAdQA(await f.text());if(!authed||page!=='ads'||epoch!==request||!root.isConnected)return;adQAReport=parsed;show()}catch{if(root.isConnected){adQAReport=null;show();status.textContent='Relatório recusado: selecione um JSON de simulação Adsterra válido.'}}finally{file.value=''}});
+ show();$('content').append(root);
+}
+
 function render(){
  nav();$('statusDot').classList.toggle('online',!!data);$('statusText').textContent=loading?'A consultar…':data?'Dados ligados':authed?'Sessão ativa':'Acesso reservado';
  $('sessionBtn').textContent=logoutPending?'Terminar sessão':authed?'Sair':'Entrar';$('sessionBtn').disabled=signingOut||loginBusy;$('refresh').disabled=loading;
@@ -49,6 +73,7 @@ function render(){
  if(data?.partial?.length)msg+='<div class="notice">Agregados parciais: '+esc(data.partial.join(', '))+'.</div>';
  const v=createViews({page,data,authed,search});
  $('content').innerHTML=msg+v.view()+'<div class="subtle">Arena Command 7.0 RC2 · Dados em UTC · Horas de Lisboa.</div>';
+ attachAdQA();
  const er=$('economyResource');if(er)er.addEventListener('change',()=>{$('economyDaily').innerHTML=createViews({page,data,authed,search}).economyDaily(er.value)});
  const lr=$('ledgerResource'),ld=$('ledgerDirection');if(lr&&ld){const update=()=>{$('ledgerRows').innerHTML=createViews({page,data,authed,search}).ledgerRows(lr.value,ld.value)};lr.addEventListener('change',update);ld.addEventListener('change',update);}
  const fs=$('financeSearch'),ft=$('financeStatus');if(fs&&ft){const update=()=>{$('financeRows').innerHTML=createViews({page,data,authed,search}).financeRows(fs.value,ft.value)};fs.addEventListener('input',update);ft.addEventListener('change',update);}
