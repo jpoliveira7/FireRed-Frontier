@@ -20,3 +20,82 @@ jobs:
           bash -n backup-encrypted.sh
           bash -n restore-rehearsal.sh
           bash backup-encrypted.test.sh
+
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install encryption tool and fetch PostgreSQL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends age
+          docker pull postgres:17
+      - name: Rehearse encrypted restore with synthetic records only
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          ops="$PWD/pokemon-arena/league/ops"
+          root="$(mktemp -d)"
+          source_id=''
+          cleanup() {
+            if [[ -n "$source_id" ]]; then docker rm -f -v "$source_id" >/dev/null || true; fi
+            rm -rf -- "$root"
+          }
+          trap cleanup EXIT
+          mkdir -p "$root/out" "$root/bin"
+          source_id="$(docker run -d --pull=never --network=none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17)"
+          ready=0
+          for i in {1..60}; do
+            if docker exec "$source_id" pg_isready -q -U postgres -h 127.0.0.1; then ready=1; break; fi
+            sleep 1
+          done
+          [[ "$ready" = 1 ]]
+          docker exec -i "$source_id" psql -X -v ON_ERROR_STOP=1 -U postgres <<'SQL'
+          CREATE SCHEMA arena_league;
+          CREATE TABLE arena_league.adventure(uid integer PRIMARY KEY, snapshot text NOT NULL);
+          INSERT INTO arena_league.adventure VALUES (1,'{"level":7}');
+          CREATE TABLE arena_league.secure_wallet(uid integer PRIMARY KEY, balance integer NOT NULL);
+          INSERT INTO arena_league.secure_wallet VALUES (1,100);
+          CREATE TABLE arena_league.secure_wallet_ledger(id integer PRIMARY KEY, uid integer REFERENCES arena_league.secure_wallet, delta integer NOT NULL);
+          INSERT INTO arena_league.secure_wallet_ledger VALUES (1,1,100);
+          CREATE TABLE arena_league.sessions(id integer PRIMARY KEY);
+          CREATE TABLE arena_league.email_challenges(id integer PRIMARY KEY);
+          CREATE TABLE arena_league.recovery_codes(id integer PRIMARY KEY);
+          INSERT INTO arena_league.sessions VALUES (1);
+          INSERT INTO arena_league.email_challenges VALUES (1);
+          INSERT INTO arena_league.recovery_codes VALUES (1);
+          CREATE TABLE public.arena_fixture(id integer PRIMARY KEY);
+          INSERT INTO public.arena_fixture VALUES (1);
+          SQL
+          # Real PostgreSQL pg_dump via local isolated container.
+          cat > "$root/bin/pg_dump" <<'SH'
+          #!/usr/bin/env bash
+          exec docker exec "$SOURCE_ID" pg_dump -U postgres -d postgres "$@"
+          SH
+          chmod 700 "$root/bin/pg_dump"
+          export SOURCE_ID="$source_id"
+          age-keygen -o "$root/test-identity" 2>/dev/null
+          export AGE_RECIPIENT="$(age-keygen -y "$root/test-identity")"
+          export BACKUP_DIR="$root/out" PGSERVICE=synthetic
+          PATH="$root/bin:$PATH" bash "$ops/backup-encrypted.sh"
+          shopt -s nullglob
+          archives=("$BACKUP_DIR"/*.dump.age)
+          [[ "${#archives[@]}" = 1 ]]
+          archive="${archives[0]}"
+          age --decrypt -i "$root/test-identity" "$archive" | docker exec -i "$source_id" pg_restore --list > "$root/toc"
+          for table in sessions email_challenges recovery_codes; do
+            if grep -Eq "TABLE DATA arena_league $table([[:space:]]|$)" "$root/toc"; then
+              echo "Excluded authentication table contains archived data: $table" >&2
+              exit 1
+            fi
+          done
+          # The production restore utility creates a second network-isolated database.
+          bash "$ops/restore-rehearsal.sh" "$archive" "$root/test-identity"
+          # Independently validate the exact fixture values in another temporary database.
+          docker exec "$source_id" createdb -U postgres arena_fixture_verify
+          age --decrypt -i "$root/test-identity" "$archive" | docker exec -i "$source_id" pg_restore --exit-on-error --single-transaction --no-owner --no-privileges -U postgres -d arena_fixture_verify
+          actual="$(docker exec "$source_id" psql -X -At -U postgres -d arena_fixture_verify -c "SELECT (SELECT snapshot::jsonb->>'level' FROM arena_league.adventure WHERE uid=1)||':'||(SELECT balance FROM arena_league.secure_wallet WHERE uid=1)||':'||(SELECT sum(delta) FROM arena_league.secure_wallet_ledger)||':'||(SELECT count(*) FROM arena_league.sessions)||':'||(SELECT count(*) FROM arena_league.email_challenges)||':'||(SELECT count(*) FROM arena_league.recovery_codes)||':'||(SELECT count(*) FROM public.arena_fixture)")"
+          [[ "$actual" = '7:100:100:0:0:0:1' ]]
+          echo 'PASS: exact synthetic save, wallet, ledger and credential-exclusion verification'
