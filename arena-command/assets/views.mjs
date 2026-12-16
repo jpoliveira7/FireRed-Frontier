@@ -1,6 +1,6 @@
 import {ico,esc,num,money,date,pct,names,heading,badge,metric,cards,hero as rawHero,panel,row,rows,pill,empty as rawEmpty,tab as rawTab,locked,chart as rawChart,exportButton} from './ui.mjs';
 export function createViews({page,data,authed,search}){
-const hero=(title,desc,cat)=>rawHero(title,desc,cat,!!data);
+const hero=(title,desc,cat)=>rawHero(title,desc,cat,Object.values(data?.sourceStatus||{}).includes('ok'));
 const chart=(key,unit)=>rawChart(data,key,unit);
 const empty=(msg)=>rawEmpty(msg,!!data);
 const tab=(heads,items)=>rawTab(heads,items,!!data);
