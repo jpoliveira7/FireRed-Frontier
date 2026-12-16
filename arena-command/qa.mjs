@@ -67,6 +67,8 @@ const otherRestorer=createRestorer({codec,sessions:restoredSessions,clock,renew:
 const deviceId=await otherRestorer.restore(two);otherRestorer.forget(revocable);assert.equal(await otherRestorer.restore(two),deviceId);
 otherRestorer.forget(two);await Promise.resolve();assert.equal(await otherRestorer.restore(two),null);assert.equal(restoredSessions.get(deviceId),null);
 clockNow=deadline;assert.equal(codec.open(sealed),null);assert.equal(await restorer.restore(sealed),null);
+const sampleNative={...sampleTelemetry,source:'Cloud56 native telemetry v6',completed:1,avgBattleMs:2000,progression:[{step:'first_summon',players:1,events:1}],rarities:[{rarity:'ssr',total:1}],daily:[{date:'2026-01-01',active:1,battles:2,summons:1}]};
+delete sampleNative.retention;
 const pages=['home','users','finance','ads','expenses','drafts','economy','summons','game','characters','progression','liveops','events','rewards','promos','remote','diagnostics','security'];
 const sampleCloud={source:'QA only',accounts:4,linkedEmails:0,saves:4,observedPlayers:4,recentSaves:4,savedRevisions:0,matches:0,ranked:0,eligibleRanked:0,draws:0,interruptions:0,leagueCoins:0,leagueTickets:0,shopMovements:0,saveRows:[{uid:1,revision:1,updated:1767225600000}],daily:[{date:'2026-01-01',matches:0,latestSaves:1}]};
 const sample={cloud:sampleCloud,liveops:{delivery:'not_connected',counts:{draft:1,reviewed:0,archived:0,upcoming:1},items:[{id:'00000000-0000-0000-0000-000000000003',kind:'promo',title:'QA LiveOps',starts_on:'2026-12-16',ends_on:'2026-12-20',state:'draft',revision:1,payload:{code:'QA2026',resource:'credits',quantity:1,limit:10},history:[{revision:1,action:'create',at:'2026-12-16T00:00:00Z'}]}]},business:{expenseTotal:1234,expenseCount:1,campaignCount:1,expenses:[{id:'00000000-0000-0000-0000-000000000001',title:'QA expense',category:'hosting',amount_cents:1234,start_date:'2026-01-01'}],drafts:[{id:'00000000-0000-0000-0000-000000000002',title:'QA draft',amount_cents:0,start_date:'2026-01-01',end_date:'2026-01-02'}],categories:[{category:'hosting',total:1234}]},at:'2026-01-01T12:00:00Z',source:'QA fixture',sourceStatus:{cloud:'ok',accounts:'ok',orders:'ok',commercial:'ok',backups:'ok',wallet:'ok',ledger:'ok'},accounts:{total:1,new:1,confirmed:1,backups:0,rows:[]},finance:{orders:1,delivered:1,deliveredInPeriod:1,pending:0,refunded:0,cancelled:0,revenue:100,refundValue:0,buyers:1,rows:[]},commercial:{revision:1,mode:'disabled',emergencyStop:true,approvals:[],campaigns:[],history:[]},economy:{resources:[],wallets:0,ledger:0,rows:[]},series:[{date:'2026-01-01',newUsers:1,revenue:100,orders:1}],backups:[],partial:[]};
@@ -87,6 +89,12 @@ assert.ok(createViews({page:'users',data:sample,authed:true,search:''}).view().i
 assert.equal(reportRows('users',sample)[0].cloud_id,1);
 assert.equal(reportRows('game',sample)[0].matches,0);
 assert.equal(reportRows('users',{cloud:{saveRows:[{uid:1,revision:1,updated:'invalid'}]}})[0].updated_utc,null);
+const nativeData={...sample,nativeTelemetryState:'available',nativeTelemetry:sampleNative};
+for(const page of ['home','users','game','summons','progression','diagnostics']){const out=createViews({page,data:nativeData,authed:true,search:''}).view();assert.ok(!out.includes('NaN'));assert.ok(!out.includes('undefined'));}
+assert.ok(createViews({page:'summons',data:nativeData,authed:true,search:''}).view().includes('SSR'));
+assert.ok(createViews({page:'progression',data:nativeData,authed:true,search:''}).view().includes('first_summon'));
+assert.ok(createViews({page:'users',data:nativeData,authed:true,search:''}).view().includes('Coortes nativas por integrar'));
+assert.ok(createViews({page:'game',data:{...sample,nativeTelemetryState:'unavailable'},authed:true,search:''}).view().includes('Telemetria Cloud56 indisponível'));
 assert.equal(esc('<script>'),'&lt;script&gt;');assert.ok(money(null)==='—');assert.ok(chart({series:[{date:'2026-01-01',revenue:null}]},'revenue','Receita').includes('indisponível'));assert.ok(tab(['A'],null,true).includes('indisponíveis'));assert.ok(tab(['A'],[],true).includes('Sem registos'));
 const port=18734, origin='http://127.0.0.1:'+port, child=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),RENDER_EXTERNAL_URL:origin,ARENA_REMEMBER_KEY:testKey},stdio:['ignore','pipe','pipe']});
 try {
