@@ -18,7 +18,8 @@ export function canVanish(attack,vanish){return vanish>=99.99&&!!attack&&(attack
 export function canQueue(active,queue,combo){return !!active&&queue.length<2&&combo+queue.length+(active.hit?0:1)<4;}
 
 // Swept relative contact: normal opposing shots cancel without passing through each other.
-export function projectileClash69(a,b,dt){if(!a||!b||a.dead||b.dead||a.kind==='super'||a.life<=0||b.life<=0||!Number.isFinite(dt)||dt<=0)return false;const vx=a.vx-b.vx,vz=a.vz-b.vz,dx=a.x-b.x,dz=a.z-b.z;if(a.vx*b.vx+a.vz*b.vz>=0)return false;const t=clamp(-(dx*vx+dz*vz)/(vx*vx+vz*vz||1),0,Math.min(dt,a.life,b.life));return Math.hypot(dx+vx*t,dz+vz*t)<=.32;}
+export function projectileClash69(a,b,dt){return a?.kind!=='super'&&projectileContact7319(a,b,dt);}
+export function projectileContact7319(a,b,dt){if(!a||!b||a.dead||b.dead||a.life<=0||b.life<=0||!Number.isFinite(dt)||dt<=0)return false;const vx=a.vx-b.vx,vz=a.vz-b.vz,dx=a.x-b.x,dz=a.z-b.z;if(a.vx*b.vx+a.vz*b.vz>=0)return false;const t=clamp(-(dx*vx+dz*vz)/(vx*vx+vz*vz||1),0,Math.min(dt,a.life,b.life));return Math.hypot(dx+vx*t,dz+vz*t)<=.32;}
 
 // Per-fighter, battle-local fatigue; changing attacks or taking a break resets the streak.
 export function repeatedAttack69(fighter,id,now){const old=fighter.repeat69;const count=old?.id===id&&now>=old.at&&now-old.at<=6?Math.min(5,old.count+1):1;fighter.repeat69={id,at:now,count};return count>=3?Math.min(.24,.12+(count-3)*.06):0;}
@@ -29,4 +30,16 @@ export function earlyAim722(a,target,{evading=false,lesson=false}={}){
  if(lesson||evading||!a||!['shot','bolt'].includes(a.kind)||a.launched||a.hit||!Number.isFinite(a.dur)||a.dur<=0||!Number.isFinite(a.t)||a.t<0||a.t/a.dur>.20)return null;
  if(!Number.isFinite(target?.x)||!Number.isFinite(target?.z))return null;
  return [target.x,target.z];
+}
+
+/** Symmetric clash resolution: higher class breaks through; comparable power cancels. */
+export function resolveClash7319(a,b){
+ const rank=k=>({shot:1,quick:1,bolt:2,ranged:2,power:2,super:3})[k]||1;
+ const strength=x=>Number.isFinite(x.dmg)&&x.dmg>0?x.dmg:({shot:7,quick:7,bolt:18,ranged:18,power:22,super:45})[x.kind]||7;
+ const ra=rank(a.kind),rb=rank(b.kind),pa=strength(a),pb=strength(b);
+ if(ra===rb&&Math.max(pa,pb)/Math.min(pa,pb)<=1.20)return {winner:'tie',scale:0};
+ const left=ra===rb?pa>pb:ra>rb;
+ const gap=Math.abs(ra-rb);
+ const scale=gap===2?.90:gap===1?.75:clamp(1-Math.min(pa,pb)/Math.max(pa,pb)*.45,.60,.90);
+ return {winner:left?'left':'right',scale};
 }
