@@ -42,6 +42,18 @@ try{
    const f=resolve(dir,'.'+u.pathname);if(!f.startsWith(dir+'/'))return r.abort();try{await r.fulfill({contentType:types[extname(f)]||'application/octet-stream',body:await readFile(f)})}catch{await r.abort()}
   });
   await p.goto(origin+'/game.html');
+  await p.locator('#trainerGate').waitFor({state:'visible',timeout:60000});
+  await p.waitForTimeout(650);
+  const gateLayout=await p.locator('#trainerGate').evaluate(e=>{
+   const g=e.getBoundingClientRect(), panel=e.querySelector('.tgPanel'), b=panel.getBoundingClientRect(), action=e.querySelector('#acNew52').getBoundingClientRect(), submit=e.querySelector('#tgSubmit').getBoundingClientRect(), header=e.querySelector('.tgHeader425');
+   return {g:[g.x,g.y,g.width,g.height],panel:[b.x,b.y,b.right,b.bottom],viewport:[innerWidth,innerHeight],actionWidth:action.width,actionHeight:action.height,submitHeight:submit.height,background:getComputedStyle(e).backgroundImage,headerDisplay:getComputedStyle(header).display,scroll:panel.scrollHeight-panel.clientHeight};
+  });
+  assert.ok(gateLayout.background.includes('trainer-charmander.webp')&&gateLayout.background.includes('forest-223.jpg'),'Nightfall background and local fallback');
+  assert.notEqual(gateLayout.headerDisplay,'none','Visible premium header');
+  assert.ok(gateLayout.panel[0]>=-1&&gateLayout.panel[1]>=-1&&gateLayout.panel[2]<=width+1&&gateLayout.panel[3]<=height+1,'Trainer panel fits viewport');
+  assert.ok(gateLayout.actionWidth>=44&&gateLayout.actionHeight>=44&&gateLayout.submitHeight>=44,'Touch targets');
+  assert.ok(gateLayout.scroll<=2,'Main menu actions fit without scrolling');
+  console.log('Nightfall trainer layout passed',width,height);
   await p.locator('#acNew52').click({timeout:60000});
   const form=p.locator('#emailCredentials54'),dialog=p.locator('#account54'),wallet=p.locator('#wallet73'),history=p.locator('#history73'),choices=p.locator('#choices54');
   await form.waitFor({state:'visible',timeout:30000});

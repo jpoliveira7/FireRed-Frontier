@@ -1,7 +1,7 @@
-name: Arena 73.0.3 account and telemetry QA
+name: Arena 73.0.4 Nightfall, account and telemetry QA
 on:
   push:
-    branches: [dev/arena-telemetry-7302, dev/arena-account-7303]
+    branches: [dev/arena-telemetry-7302, dev/arena-account-7303, dev/arena-nightfall-7304]
   workflow_dispatch:
 permissions:
   contents: read
