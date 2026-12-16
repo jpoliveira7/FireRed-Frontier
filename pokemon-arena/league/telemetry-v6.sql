@@ -68,9 +68,9 @@ revoke all on function public.arena_command_native_telemetry_v6(integer) from pu
 grant execute on function public.arena_command_native_telemetry_v6(integer) to service_role;
 -- Cleanup function is invoker-only and not exposed to application users. Schedule it using a dedicated privileged maintenance role before enabling.
 create function arena_league.telemetry_cleanup_v6() returns bigint
-language sql volatile security invoker set search_path='' as $
+language sql volatile security invoker set search_path='' as $cleanup$
  with removed as (delete from arena_league.telemetry_events_v6 where received_at < now()-interval '90 days' returning event_id)
  select count(*) from removed;
-$;
+$cleanup$;
 revoke all on function arena_league.telemetry_cleanup_v6() from public,anon,authenticated,service_role;
 -- A scheduler and verified retention run remain required before production rollout.
