@@ -60,3 +60,6 @@
 
 ## 6.2 RC1 — Financial comparison and transaction discovery
 - Same elapsed UTC interval shifted by the selected number of days, comparing current order creation and currently-delivered EUR orders. Current refund status may change historical comparisons; this is not settlement or historical accounting. No percentage is calculated for a zero or missing baseline. Product breakdown uses all currently-delivered EUR orders in the delivery interval, not the 100 displayed orders. Pending over 24h counts only orders created in the selected interval. Local transaction filters search ID/resource/status over the loaded list; CSV exports that full list. No payments, balances or game data changed.
+
+## 6.2 RC2 — Economic health
+- Adds wallet distribution counts, average and maximum balances, resource consumption ratio, daily issuance/spending/net movement and local ledger filters. These measure only Supabase resource wallets/ledger, not local or League economies. Zero denominator yields no ratio. No automatic changes to balances, resource supply or pricing. CSV continues to export the resource summary. Daily series includes zeros for missing movement days. Earlier-period net comparison uses UTC calendar-day intervals; today's period is partial.
