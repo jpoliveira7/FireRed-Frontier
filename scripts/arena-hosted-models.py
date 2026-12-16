@@ -57,3 +57,35 @@ with tempfile.TemporaryDirectory() as tmp:
     OUT.mkdir(parents=True,exist_ok=True)
     for p in stage.iterdir(): shutil.copyfile(p,OUT/p.name)
     print('70 verified hosted GLBs + built-in Machamp; Ditto excluded.')
+
+# Nightfall HD: preserve the verified original in git; enhance only the published copy.
+def enhance_nightfall():
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            from PIL import Image, ImageFilter, ImageEnhance
+        except ImportError:
+            subprocess.run([sys.executable,'-m','pip','install','--disable-pip-version-check','--no-input','--target',tmp,'Pillow==11.3.0'],check=True)
+            sys.path.insert(0,tmp)
+            from PIL import Image, ImageFilter, ImageEnhance
+        p=ROOT/'pokemon-arena'/'trainer-charmander.webp'
+        with Image.open(p) as original:
+            im=original.convert('RGB')
+            w,h=im.size
+        if w>=2160:
+            return
+        im=Image.blend(im,im.filter(ImageFilter.MedianFilter(3)),0.16)
+        im=im.resize((w*2,h*2),Image.Resampling.LANCZOS)
+        im=im.filter(ImageFilter.UnsharpMask(radius=1.6,percent=95,threshold=3))
+        im=ImageEnhance.Contrast(im).enhance(1.035)
+        im=ImageEnhance.Color(im).enhance(1.025)
+        out=p.with_suffix('.hd.tmp')
+        for q in (92,88,84):
+            im.save(out,format='WEBP',quality=q,method=6)
+            if out.stat().st_size<=1500000:
+                break
+        with Image.open(out) as check:
+            assert check.size==(w*2,h*2) and check.format=='WEBP'
+            check.verify()
+        out.replace(p)
+        print(f'Nightfall HD verified: {w*2}x{h*2}, {p.stat().st_size} bytes')
+enhance_nightfall()
