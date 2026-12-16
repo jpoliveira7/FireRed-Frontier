@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="73.0.0"><style id="partyDrag5802">#app #modal.party371 .partyDragging5802{opacity:.42!important;transform:scale(.97)!important}#app #modal.party371 .partyDrop5802{outline:2px solid #9ff0e2!important;outline-offset:-3px!important;box-shadow:0 0 16px #84ebd870!important}#app #modal.party371 .partyIdentity371{ -webkit-user-drag:none; -webkit-touch-callout:none } .partyGhost5802{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:flex!important;align-items:center!important;gap:8px;padding:8px 12px;border:1px solid #a2f5e5;border-radius:14px;background:#142b40ee;color:#f5fff9;box-shadow:0 12px 30px #0009;transform:translate(-50%,-55%) rotate(-3deg);font:700 14px system-ui;max-width:180px}.partyGhost5802 img{width:48px;height:48px;object-fit:contain;pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer snorlax,menu726,ui54,mode481,fixed48,lobby420,aurora;
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="73.0.1"><style id="partyDrag5802">#app #modal.party371 .partyDragging5802{opacity:.42!important;transform:scale(.97)!important}#app #modal.party371 .partyDrop5802{outline:2px solid #9ff0e2!important;outline-offset:-3px!important;box-shadow:0 0 16px #84ebd870!important}#app #modal.party371 .partyIdentity371{ -webkit-user-drag:none; -webkit-touch-callout:none } .partyGhost5802{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:flex!important;align-items:center!important;gap:8px;padding:8px 12px;border:1px solid #a2f5e5;border-radius:14px;background:#142b40ee;color:#f5fff9;box-shadow:0 12px 30px #0009;transform:translate(-50%,-55%) rotate(-3deg);font:700 14px system-ui;max-width:180px}.partyGhost5802 img{width:48px;height:48px;object-fit:contain;pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer snorlax,menu726,ui54,mode481,fixed48,lobby420,aurora;
 @layer snorlax {
 #trainerGate:not([hidden]){display:block!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#fafbe8 url('./snorlax-menu.webp') center / min(100vw,46dvh) 100% no-repeat!important;padding:0!important;color:#fff!important;isolation:isolate}
 #trainerGate[hidden],#trainerGate [hidden]{display:none!important}
@@ -2530,7 +2530,7 @@ rememberWorld();if(zoneLayout.special){interactAdventure(p);return}if(p.id==='he
 if(p.id==='trainer'){worldDialog=true;openRoute(+zone.slice(1));return}
 if(zone==='start'&&p.id==='challenge'){showStory();return}if(p.id==='challenge'&&zone!=='start'){worldDialog=true;previewNode(zone);return}
 worldModal('<div class="tag">'+(zone==='start'?'PROFESSOR · PALLET':'JORNADA DE KANTO')+'</div><h1>'+zoneName(zone)+'</h1><p>'+ArenaWorld.story[save.gym]+'</p><p>'+ (zoneLayout.route?'A erva alta esconde Pokémon. Procura o treinador para ganhar experiência.':'Recupera a equipa no Centro Pokémon antes de continuares.')+'</p><button class="gold" id="worldClose">Continuar</button>');$('worldClose').onclick=closeWorldModal}
-function tickWorld(dt){if(state!=='world'||worldView!=='explore'||!zoneLayout||worldDialog)return;let dx=Number(!!walkKeys.right)-Number(!!walkKeys.left),dy=Number(!!walkKeys.down)-Number(!!walkKeys.up);if(walkTarget){let d=Math.hypot(walkTarget.x-walker.x,walkTarget.y-walker.y);if(d<5){walkTarget=walkRoute.shift()||null;return}else{dx=(walkTarget.x-walker.x)/d;dy=(walkTarget.y-walker.y)/d}}if(!dx&&!dy){$('avatarBody')?.setAttribute('transform','translate(0 0)');return}let n=ArenaWorld.step(walker,dx,dy,dt,zoneLayout.solids);walker={x:n.x,y:n.y};if(n.distance<.05){walkTarget=null;walkRoute=[];}walkDistance+=n.distance;walkSinceSave+=n.distance;drawWalker();$('avatarBody').setAttribute?.('transform','translate(0 '+(-Math.abs(Math.sin(walkDistance*.18))*3).toFixed(1)+')');if(walkSinceSave>200){walkSinceSave=0;rememberWorld()}}
+function tickWorld(dt){if(state!=='world'||worldView!=='explore'||!zoneLayout||worldDialog)return;let dx=Number(!!walkKeys.right)-Number(!!walkKeys.left),dy=Number(!!walkKeys.down)-Number(!!walkKeys.up);if(walkTarget){let d=Math.hypot(walkTarget.x-walker.x,walkTarget.y-walker.y);if(d<5){walkTarget=walkRoute.shift()||null;return}else{dx=(walkTarget.x-walker.x)/d;dy=(walkTarget.y-walker.y)/d}}if(!dx&&!dy){const body=$('avatarBody');if(body&&body.getAttribute('transform')!=='translate(0 0)')body.setAttribute('transform','translate(0 0)');return}let n=ArenaWorld.step(walker,dx,dy,dt,zoneLayout.solids);walker={x:n.x,y:n.y};if(n.distance<.05){walkTarget=null;walkRoute=[];}walkDistance+=n.distance;walkSinceSave+=n.distance;drawWalker();$('avatarBody').setAttribute?.('transform','translate(0 '+(-Math.abs(Math.sin(walkDistance*.18))*3).toFixed(1)+')');if(walkSinceSave>200){walkSinceSave=0;rememberWorld()}}
 function enemyPick(){if(mode==="training")return trainingTarget48(byId(selected));if(mode==='survival'){const c=currentCurve49();return pick49(eligible49(selected,c.rank),c.rank,combatRarity49,arenaBasePC329,wave)||byId(selected)}if(mode==='ranked339'&&fighterMatch)return byId(fighterMatch.format==='team'?fighterMatch.foes[fighterMatch.enemyIndex]:fighterMatch.lead);if(mode==='training'&&trainingLesson){let d=byId(selected);let targets=data.filter(t=>tier(t)===0&&minLevel(t)===1&&typeFactor(d.t==='Fantasma'?'Fantasma':'Normal',t)>0&&typeFactor(t.t==='Fantasma'?'Fantasma':'Normal',d)>0&&[0,1].some(i=>typeFactor(moveSpec(d,i).type,t)>0));return targets.find(t=>t.id!==selected)||targets[0]||byId(7)}let fixed=routeTarget();if(fixed)return byId(fixed.id);let list=mode==='ranked339'?rankedPool():opponentPool(Math.min(60,level(selected)+Math.max(0,wave-1)));if(mode==='ranked339'&&list.some(x=>x.id===rankedEnemy))return byId(rankedEnemy);if(!list.length)list=data.filter(x=>tier(x)===0&&x.id!==selected);return mode==='survival'?list[(wave-1)%list.length]:list[Math.floor(Math.random()*list.length)]}
 /* 20.2: V37 integration, preview and production origins. Legacy save and result rules remain authoritative. */
 const V202_IDS=new Set([669,185,334,172,704,453,192,331,296,194,335,447,637,242,156,333,88,128,149,200,203,214,215,59,196,999,1006,57,80,959,157,197,744,706,701,658,745,10152,418,454,479,195,151,123,100,94,93,82,58,778,887,937,936,382,383,384,1000,52,478,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,183,246,248,252,253,254,417,448]),V202_KEY='arena20-v202-duel';
@@ -6326,7 +6326,7 @@ header:has(#skip:not([hidden])) h1{font-size:clamp(16px,5vw,22px)}
  const grid=find('main'),skip=find('#skip'),again=find('#again'),done=find('#done'),canvas=find('canvas');
  const ctx=canvas.getContext('2d');
  const active=()=>host.isConnected&&$('overlay').classList.contains('on');
- let shown=0,started=false,committing=false,watchdog,hardWatchdog,raf,particles=[];
+ let shown=0,started=false,committing=false,watchdog,hardWatchdog,raf,particles=[],lastPaint=-Infinity;
  const cards=list.map(v=>{
   const card=document.createElement('article');
   card.style.setProperty('--tone',tones[v.rank]);
@@ -6371,8 +6371,12 @@ header:has(#skip:not([hidden])) h1{font-size:clamp(16px,5vw,22px)}
  }
  function draw(now){
   if(!active()){stopMovie();return}
-  const w=host.clientWidth,h=host.clientHeight;
-  if(canvas.width!==w*2||canvas.height!==h*2){canvas.width=w*2;canvas.height=h*2;ctx.scale(2,2)}
+  if(document.hidden||(!started&&now-lastPaint<1000/30-1)){raf=requestAnimationFrame(draw);return}
+  lastPaint=now;
+  const w=host.clientWidth,h=host.clientHeight,dpr=Math.min(window.devicePixelRatio||1,save.quality==='low'?1:1.5);
+  const cw=Math.round(w*dpr),ch=Math.round(h*dpr);
+  if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,w,h);
   const t=started?0:(video?.currentTime||0);
   const power=Math.min(1,Math.max(0,(t-3.65)/1.7))*Math.min(1,Math.max(0,(7.2-t)/.9));
@@ -6384,7 +6388,7 @@ header:has(#skip:not([hidden])) h1{font-size:clamp(16px,5vw,22px)}
    ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
    if(t>5.18){
     ctx.globalAlpha=power*.65;
-    for(let i=0;i<58;i++){
+    for(let i=0;i<(save.quality==='low'?24:40);i++){
      ctx.fillStyle=shiny?'hsl('+i*37+' 95% 76%)':tones[best.rank];
      ctx.fillRect(x+Math.sin(i*5+t)*w*.44,(i*87-t*210+h*5)%h,1.6,3+i%9);
     }
@@ -6483,14 +6487,14 @@ header:has(#skip:not([hidden])) h1{font-size:clamp(16px,5vw,22px)}
    {opacity:1,transform:'none'}
   ];
  }
- function present(waitUntil=performance.now()+1700){
+ function present(waitUntil=performance.now()+950){
   const v=list[shown],card=cards[shown],img=card.querySelector('img');
   if(img.style.visibility==='hidden'&&performance.now()<waitUntil){
    later(()=>present(waitUntil),65);
    return;
   }
-  const legend=v.rank==='LEGEND',delay=legend?1610:v.rank==='LR'?1250:v.rank==='SSR'?980:0;
-  const hold=legend?1550:delay?1250:v.shiny?1050:v.rank==='SR'?850:680;
+  const legend=v.rank==='LEGEND',delay=legend?1250:v.rank==='LR'?950:v.rank==='SSR'?730:0;
+  const hold=legend?1180:delay?900:v.shiny?800:v.rank==='SR'?620:500;
   current={v,card,img,start:performance.now(),delay};
   spot.style.setProperty('--tone',tones[v.rank]);
   spot.className=(delay?'waiting ':'')+(v.shiny?'shiny':'');
@@ -7204,7 +7208,7 @@ async function expireLeague(token){
   choose('Abrir Liga anterior',()=>{parent.location.assign('/?legacy=1')});
   choose('Cancelar',compare);
  });
- if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 73.0.0'}
+ if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 73.0.1'}
  window.Arena54={open,changed:schedule,league:async next=>{await ready;next()},credentials:connectLeague,expired:expireLeague};
  ready.then(()=>{if(cloud56&&local()?.trainerProfile&&!blocked){void connectLeague().catch(e=>status(e.message||'Progresso local preservado.'))}else if(session)run(compare)});
 }
@@ -7413,7 +7417,7 @@ const Premium1912=(()=>{
  let motionState=null;function motion(){const quiet=directorReduced();if(quiet!==motionState){motionState=quiet;$('app').classList.toggle('premiumQuiet',quiet)}}
  return {tick,motion};
 })();
-const arenaQA=(()=>{try{if(!new URLSearchParams(top.location.search).has('qa'))return null;const m={draws:0,screen:'loading',last:0,source:'Canvas 2D',version:'50.0.0'};window.__arenaQA=m;return m}catch{return null}})();function frame(ts){if(coveredBy3D340){last=ts;accumulator=0;setTimeout(()=>requestAnimationFrame(frame),100);return;}Premium1912.tick(ts);Premium1912.motion();let dt=last?Math.max(0,Math.min(.10,(ts-last)/1000||0)):0;last=ts;if(!document.hidden){let changed=state!==lastScreen,active=state==='battle'&&!paused;if(active){let transition=finishDelay>0||matchTransition>0||transitionWave>0,h=directorHitPhase();directorKOAge=transition?directorKOAge+dt:0;let tempo=CinematicDirector.tempo(transition&&h?.kind==='ko',koTime,directorKOAge,directorReduced());accumulator=Math.min(.10,accumulator+dt*tempo);while(accumulator>=1/60){update(1/60);accumulator-=1/60;if(paused||state!=='battle'){accumulator=0;break}}updateEnvironment();environmentAudio()}else{accumulator=0;sceneTime+=dt;if(state==='world')tickWorld(dt)}ambient();const menuInterval=state==='menu'&&$('overlay').classList.contains('on')?250:save.quality==='low'?125:1000/15;if(changed||(active&&ts-lastDraw>=(save.quality==='low'?1000/30-1:0))||(!active&&state!=='menu'&&!(state==='select'&&dexMode)&&ts-lastDraw>=(state==='battle'?250:state==='world'?200:menuInterval))){draw();if(arenaQA){arenaQA.draws++;arenaQA.screen=state;arenaQA.last=ts;const m=performance.memory;if(m&&Number.isFinite(m.usedJSHeapSize))arenaQA.heapBytes=m.usedJSHeapSize}lastDraw=ts;lastScreen=state}}else accumulator=0;requestAnimationFrame(frame)}if(!activeParty316().length&&activeOwned316().length){save.party=[activeOwned316()[0],...save.party].slice(0,6);persist()}try{const old=JSON.parse(localStorage.getItem(ArenaFoundation.KEY)||'null');if(old&&old.ivMigration372!==1)persist()}catch{}claimTestSummons22();$('balance').textContent=save.credits+' Yenes';profile();renderLobby();hydrateLobby();void bounded345(activeRoster316().filter(d=>activeParty316().includes(d.id)),2,async d=>{if(navigator.onLine){await asset(hdArtURL(d.id,false));if(save.shiny.includes(d.id))await asset(hdArtURL(d.id,true))}else getSprite(d.id)});requestAnimationFrame(frame);arena21Init();
+const arenaQA=(()=>{try{if(!new URLSearchParams(top.location.search).has('qa'))return null;const m={draws:0,screen:'loading',last:0,source:'Canvas 2D',version:'50.0.0'};window.__arenaQA=m;return m}catch{return null}})();function frame(ts){if(document.hidden){last=ts;accumulator=0;setTimeout(()=>requestAnimationFrame(frame),250);return}if(coveredBy3D340){last=ts;accumulator=0;setTimeout(()=>requestAnimationFrame(frame),100);return;}Premium1912.tick(ts);Premium1912.motion();let dt=last?Math.max(0,Math.min(.10,(ts-last)/1000||0)):0;last=ts;if(!document.hidden){let changed=state!==lastScreen,active=state==='battle'&&!paused;if(active){let transition=finishDelay>0||matchTransition>0||transitionWave>0,h=directorHitPhase();directorKOAge=transition?directorKOAge+dt:0;let tempo=CinematicDirector.tempo(transition&&h?.kind==='ko',koTime,directorKOAge,directorReduced());accumulator=Math.min(.10,accumulator+dt*tempo);while(accumulator>=1/60){update(1/60);accumulator-=1/60;if(paused||state!=='battle'){accumulator=0;break}}updateEnvironment();environmentAudio()}else{accumulator=0;sceneTime+=dt;if(state==='world')tickWorld(dt)}ambient();const menuInterval=state==='menu'&&$('overlay').classList.contains('on')?250:save.quality==='low'?125:1000/15;if(changed||(active&&ts-lastDraw>=(save.quality==='low'?1000/30-1:0))||(!active&&state!=='menu'&&!(state==='select'&&dexMode)&&ts-lastDraw>=(state==='battle'?250:state==='world'?200:menuInterval))){draw();if(arenaQA){arenaQA.draws++;arenaQA.screen=state;arenaQA.last=ts;const m=performance.memory;if(m&&Number.isFinite(m.usedJSHeapSize))arenaQA.heapBytes=m.usedJSHeapSize}lastDraw=ts;lastScreen=state}}else accumulator=0;requestAnimationFrame(frame)}if(!activeParty316().length&&activeOwned316().length){save.party=[activeOwned316()[0],...save.party].slice(0,6);persist()}try{const old=JSON.parse(localStorage.getItem(ArenaFoundation.KEY)||'null');if(old&&old.ivMigration372!==1)persist()}catch{}claimTestSummons22();$('balance').textContent=save.credits+' Yenes';profile();renderLobby();hydrateLobby();void bounded345(activeRoster316().filter(d=>activeParty316().includes(d.id)),2,async d=>{if(navigator.onLine){await asset(hdArtURL(d.id,false));if(save.shiny.includes(d.id))await asset(hdArtURL(d.id,true))}else getSprite(d.id)});requestAnimationFrame(frame);arena21Init();
 $('continueJourney').onclick=()=>$('dexBtn').click();
 $('worldBtn').innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffe09c" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M3 22a9 9 0 0 1 18 0Z"/></svg><span>Perfil</span>';
 $('worldBtn').onclick=()=>$('profile').click();
