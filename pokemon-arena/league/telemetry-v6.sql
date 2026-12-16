@@ -31,7 +31,7 @@ language sql stable security invoker set search_path='' as $$
 with b as (
  select (now() at time zone 'UTC')::date as today, greatest(1,least(coalesce(p_days,30),90)) as days
 ), ev as (
- select e.*, (e.received_at at time zone 'UTC')::date as day
+ select e.uid,e.session_id,e.received_at,e.version,e.name,e.detail,e.outcome,e.duration_ms,(e.received_at at time zone 'UTC')::date as day
  from arena_league.telemetry_events_v6 e,b
  where e.received_at>=((b.today-b.days+1)::timestamp at time zone 'UTC') and e.received_at<=now()
 ), daily as (
