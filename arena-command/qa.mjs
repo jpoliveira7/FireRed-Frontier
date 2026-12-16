@@ -57,6 +57,15 @@ const rotated=codec.seal('qa-next',deadline);
 const restartSessions=createSessions({clock});
 const restartRestorer=createRestorer({codec:createRememberCodec(testKey,clock),sessions:restartSessions,clock,renew:async token=>{assert.equal(token,'qa-next');return {access_token:'qa-restart',refresh_token:'qa-next2',expires_in:3600}}});
 const restartId=await restartRestorer.restore(rotated);assert.equal(await restartSessions.access(restartId,async()=>null),'qa-restart');
+const revocable=codec.seal('qa-revocable',deadline);let finishRenew;
+const pendingRestorer=createRestorer({codec,sessions:restoredSessions,clock,renew:()=>new Promise(resolve=>{finishRenew=resolve})});
+const pendingRestore=pendingRestorer.restore(revocable);pendingRestorer.forget(revocable);
+finishRenew({access_token:'qa-revoked-access',refresh_token:'qa-revoked-refresh',expires_in:3600});
+assert.equal(await pendingRestore,null);assert.equal(await pendingRestorer.restore(revocable),null);
+const two=codec.seal('qa-other-device',deadline);
+const otherRestorer=createRestorer({codec,sessions:restoredSessions,clock,renew:async()=>({access_token:'qa-other-access',refresh_token:'qa-other-refresh',expires_in:3600})});
+const deviceId=await otherRestorer.restore(two);otherRestorer.forget(revocable);assert.equal(await otherRestorer.restore(two),deviceId);
+otherRestorer.forget(two);await Promise.resolve();assert.equal(await otherRestorer.restore(two),null);assert.equal(restoredSessions.get(deviceId),null);
 clockNow=deadline;assert.equal(codec.open(sealed),null);assert.equal(await restorer.restore(sealed),null);
 const pages=['home','users','finance','ads','expenses','drafts','economy','summons','game','characters','progression','liveops','events','rewards','promos','remote','diagnostics','security'];
 const sampleCloud={source:'QA only',accounts:4,linkedEmails:0,saves:4,observedPlayers:4,recentSaves:4,savedRevisions:0,matches:0,ranked:0,eligibleRanked:0,draws:0,interruptions:0,leagueCoins:0,leagueTickets:0,shopMovements:0,saveRows:[{uid:1,revision:1,updated:1767225600000}],daily:[{date:'2026-01-01',matches:0,latestSaves:1}]};
@@ -77,10 +86,11 @@ assert.ok(createViews({page:'home',data:sample,authed:true,search:''}).view().in
 assert.ok(createViews({page:'users',data:sample,authed:true,search:''}).view().includes('Arena Cloud56 · jogadores reais'));
 assert.equal(reportRows('users',sample)[0].cloud_id,1);
 assert.equal(reportRows('game',sample)[0].matches,0);
+assert.equal(reportRows('users',{cloud:{saveRows:[{uid:1,revision:1,updated:'invalid'}]}})[0].updated_utc,null);
 assert.equal(esc('<script>'),'&lt;script&gt;');assert.ok(money(null)==='—');assert.ok(chart({series:[{date:'2026-01-01',revenue:null}]},'revenue','Receita').includes('indisponível'));assert.ok(tab(['A'],null,true).includes('indisponíveis'));assert.ok(tab(['A'],[],true).includes('Sem registos'));
 const port=18734, origin='http://127.0.0.1:'+port, child=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),RENDER_EXTERNAL_URL:origin,ARENA_REMEMBER_KEY:testKey},stdio:['ignore','pipe','pipe']});
 try {
- let ready=false;for(let i=0;i<60;i++){try{const r=await fetch(origin+'/healthz');if(r.ok){ready=true;assert.equal((await r.json()).version,'5.2.0-rc.1');break}}catch{}await new Promise(r=>setTimeout(r,100))}
+ let ready=false;for(let i=0;i<60;i++){try{const r=await fetch(origin+'/healthz');if(r.ok){ready=true;assert.equal((await r.json()).version,'5.3.0-rc.1');break}}catch{}await new Promise(r=>setTimeout(r,100))}
  assert.ok(ready,'server ready');
  const html=await fetch(origin+'/');assert.equal(html.status,200);assert.ok(html.headers.get('content-security-policy').includes("script-src 'self'"));const body=await html.text();assert.ok(body.includes('/assets/app.mjs'));assert.ok(body.includes('id="subnav"'));assert.ok(body.includes('id="menuSearch"'));assert.ok(body.includes('id="openSearch"'));assert.ok(body.includes('id="rememberSession"'));assert.equal((await (await fetch(origin+'/healthz')).json()).rememberAvailable,true);
  for(const path of ['/assets/theme.css','/assets/ui.mjs','/assets/views.mjs','/assets/app.mjs','/assets/workspace.mjs'])assert.equal((await fetch(origin+path)).status,200,path);
