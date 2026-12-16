@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="73.0.5"><style id="partyDrag5802">#app #modal.party371 .partyDragging5802{opacity:.42!important;transform:scale(.97)!important}#app #modal.party371 .partyDrop5802{outline:2px solid #9ff0e2!important;outline-offset:-3px!important;box-shadow:0 0 16px #84ebd870!important}#app #modal.party371 .partyIdentity371{ -webkit-user-drag:none; -webkit-touch-callout:none } .partyGhost5802{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:flex!important;align-items:center!important;gap:8px;padding:8px 12px;border:1px solid #a2f5e5;border-radius:14px;background:#142b40ee;color:#f5fff9;box-shadow:0 12px 30px #0009;transform:translate(-50%,-55%) rotate(-3deg);font:700 14px system-ui;max-width:180px}.partyGhost5802 img{width:48px;height:48px;object-fit:contain;pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer startupGate,menu726,ui54,mode481,fixed48,lobby420,aurora;
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="arena-release" content="73.0.6"><style id="partyDrag5802">#app #modal.party371 .partyDragging5802{opacity:.42!important;transform:scale(.97)!important}#app #modal.party371 .partyDrop5802{outline:2px solid #9ff0e2!important;outline-offset:-3px!important;box-shadow:0 0 16px #84ebd870!important}#app #modal.party371 .partyIdentity371{ -webkit-user-drag:none; -webkit-touch-callout:none } .partyGhost5802{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;display:flex!important;align-items:center!important;gap:8px;padding:8px 12px;border:1px solid #a2f5e5;border-radius:14px;background:#142b40ee;color:#f5fff9;box-shadow:0 12px 30px #0009;transform:translate(-50%,-55%) rotate(-3deg);font:700 14px system-ui;max-width:180px}.partyGhost5802 img{width:48px;height:48px;object-fit:contain;pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101c2a"><title>Pokémon Arena — Legends</title><style>@layer startupGate,menu726,ui54,mode481,fixed48,lobby420,aurora;
 @layer startupGate {
 #trainerGate:not([hidden]){display:block!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#081625 url('./trainer-charmander.webp') center 43% / cover no-repeat!important;padding:0!important;color:#fff!important;isolation:isolate}
 #trainerGate[hidden],#trainerGate [hidden]{display:none!important}
@@ -6834,7 +6834,7 @@ function installTelemetryPreviewV6({getSession,base,dialog,cloud56}){
   else{
    dispose();token=s.token;
    const bound=token;
-   collector=createTelemetryClient({version:'73.0.5',request:async(path,{method,body})=>{
+   collector=createTelemetryClient({version:'73.0.6',request:async(path,{method,body})=>{
     if(getSession()?.token!==bound)throw Error('Conta alterada');
     const r=await fetch(base+path,{method,credentials:'omit',cache:'no-store',redirect:'error',headers:{Authorization:'Bearer '+bound,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,keepalive:method==='POST'&&!!body,signal:AbortSignal.timeout(8000)});
     if(!r.ok)throw Error('Estatísticas indisponíveis');
@@ -6917,7 +6917,7 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
  <label hidden id="reset54">Código de recuperação<input name="code" autocomplete="off"></label>
  <div><button value="login">Entrar</button><button value="register">Criar conta</button></div>
  <button type="button" id="recover54">Recuperar acesso</button></form>
- <div id="connected54" hidden><button id="sync54">Sincronizar agora</button><button id="previous54" hidden>Versão anterior</button><button id="history73" type="button" hidden>Histórico na nuvem</button><button id="wallet73" type="button" hidden>Carteira protegida</button><button id="legacy54" hidden>Importar Liga anterior</button><button id="exit54">Terminar sessão</button></div>
+ <button id="cloudOpt54" type="button" hidden>Ativar nuvem e Battle League</button><p id="cloudNote54">Jogar localmente não cria uma conta. A ligação à nuvem é opcional.</p><div id="connected54" hidden><button id="sync54">Sincronizar agora</button><button id="previous54" hidden>Versão anterior</button><button id="history73" type="button" hidden>Histórico na nuvem</button><button id="wallet73" type="button" hidden>Carteira protegida</button><button id="legacy54" hidden>Importar Liga anterior</button><button id="exit54">Terminar sessão</button></div>
  <p id="status54" role="status"></p><output id="code54"></output><div id="choices54"></div></section>`;
  document.body.append(dialog);
  const el=k=>dialog.querySelector('#'+k+'54'),form=el('credentials'),fields=form.elements,emailForm=el('emailCredentials'),emailFields=emailForm.elements;
@@ -6925,7 +6925,8 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
   let cloudHistory73=false,cloudWallet73=false;
  let session,timer,busy=false,pending=false,launch,reset=false,blocked=false;
  const local=()=>JSON.parse(localStorage.getItem(key)||'null');
- const telemetryV6=(()=>{try{return installTelemetryPreviewV6({getSession:()=>session,base,dialog,cloud56})}catch{return {sync:async()=>{},dispose:()=>{},battle:()=>{},summons:()=>{},step:()=>{}}}})();
+ const consentKey='arena-cloud-opt-in:'+id;const opted=()=>{try{return localStorage.getItem(consentKey)==='1'}catch{return false}};const onlineAllowed=()=>!cloud56||!!(session&&!session.automatic)||opted();
+ const telemetryV6=(()=>{try{return installTelemetryPreviewV6({getSession:()=>onlineAllowed()?session:null,base,dialog,cloud56})}catch{return {sync:async()=>{},dispose:()=>{},battle:()=>{},summons:()=>{},step:()=>{}}}})();
  window.ArenaTelemetryV6=telemetryV6;
  const ready=record().then(v=>{session=v;void telemetryV6.sync()}).catch(()=>{blocked=true});
  function status(s){el('status').textContent=s;window.dispatchEvent(new CustomEvent('cloud54',{detail:session?.conflict?'Conflito':s.startsWith('Sincronizado')?'Ligado':s.includes('…')?'A ligar':session?'Ver conta':'Conta'}))}
@@ -6935,6 +6936,7 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
    dialog.querySelector('#history73').hidden=!cloudHistory73||!session?.revision||!!session.demo;
    dialog.querySelector('#wallet73').hidden=!cloudWallet73||!session||!!session.demo;
   el('identity').textContent=session?'Ligado · '+session.name:cloud56?'Uma conta para a aventura e a Liga. Se já jogaste na versão 56 com nuvem, entra com essa conta. Para trazer a Liga antiga, usa Importar antes do primeiro combate.':'Battle League · Beta. As contas e classificações da beta podem desaparecer. Usa uma palavra-passe exclusiva. A aventura fica neste dispositivo.';
+  const allowed=onlineAllowed();el('cloudOpt').hidden=!cloud56||allowed;el('cloudNote').hidden=allowed; if(!allowed&&session){el('sync').hidden=true;el('previous').hidden=true;el('legacy').hidden=true;dialog.querySelector('#history73').hidden=true;dialog.querySelector('#wallet73').hidden=true;el('identity').textContent='Nuvem em pausa · '+session.name;}
   el('choices').replaceChildren();
  }
  async function request(path,data,auth=session,origin=base){
@@ -7033,6 +7035,7 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
   clearTimeout(timer);
   timer=setTimeout(async()=>{await ready;if(session?.conflict)return;
    if(busy||connecting){pending=true;if(connecting)connecting.finally(()=>{pending=false;schedule()}).catch(()=>{});return}
+   if(!onlineAllowed())return;
    if(cloud56&&!session&&local()?.trainerProfile&&!signedOut)return run(()=>connectLeague());
    if(!session?.revision)return;
    await run(()=>upload(session.revision));
@@ -7041,6 +7044,7 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
  window.addEventListener('online',()=>{if(session?.revision&&!session.conflict)schedule()});
  function backup(raw){localStorage.setItem(key+'-archive54-'+crypto.randomUUID(),JSON.stringify(raw))}
  async function upload(revision){
+  if(!onlineAllowed())throw Error('Ativa a nuvem em Conta para sincronizar.');
   if(profiles.read().active!==id)throw Error('Mudaste de treinador. Reabre o jogo.');
   const snapshot=local();
   if(!snapshot?.trainerProfile)throw Error('Guarda primeiro o nome do treinador.');
@@ -7054,6 +7058,7 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
  }
  function choose(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=()=>run(fn);el('choices').append(b)}
  async function compare(){
+  if(!onlineAllowed()){status('Modo local · a nuvem está em pausa.');return}
   if(session?.demo){
    status('Beta temporária · A aventura está guardada apenas neste dispositivo.');
    return;
@@ -7161,26 +7166,28 @@ function installAccount54({id,key,profiles,readParty,readOwned,ensureLocal,reloa
   if(launch&&!r.recoveryCode&&!el('choices').children.length){const next=launch;launch=null;dialog.close();next()}
  })};
  el('sync').onclick=()=>run(compare);
- el('exit').onclick=()=>run(async()=>{signedOut=true;try{await request('logout',{})}finally{await record(null);session=null;launch=null;emailLinked=false;emailView=emailAvailable;setEmailMode54('login');draw();status('Sessão terminada neste dispositivo.')}});
+ el('exit').onclick=()=>run(async()=>{signedOut=true;try{localStorage.removeItem(consentKey)}catch{};try{await request('logout',{})}finally{await record(null);session=null;launch=null;emailLinked=false;emailView=emailAvailable;setEmailMode54('login');draw();status('Sessão terminada neste dispositivo.')}});
+ el('cloudOpt').onclick=()=>run(async()=>{if(!cloud56)return;try{localStorage.setItem(consentKey,'1')}catch{throw Error('Não foi possível guardar a escolha.')}signedOut=false;await connectLeague();draw();status('Nuvem ativada. Progresso local preservado.');});
  async function open(next){
   await ready;launch=next;draw();status(blocked?'Armazenamento indisponível.':'');
   if(!session){const nick=local()?.trainerProfile?.name||'';fields.name.value=/^[A-Za-z0-9_]{3,20}$/.test(nick)?nick:'';}
   if(!dialog.open)dialog.showModal();
   if(connecting)await connecting.catch(()=>{});
-  await run(async()=>{await refreshEmail54();if(session){if(session.demo)await request('state');await compare()}});
+  await run(async()=>{if(!session||onlineAllowed())await refreshEmail54();if(session&&onlineAllowed()){if(session.demo)await request('state');await compare()}});
  }
  // An existing linked account takes priority. A device identity is private to one local profile.
 const slot='league-device:'+id;
 let connecting,signedOut=false;
 const cloudSlot='cloud-device:'+id;
 async function cloudDeviceSession(){
+ if(!opted())throw Error('Ativa a nuvem em Conta antes de criar uma conta de dispositivo.');
  if(!local()?.trainerProfile)throw Error('Guarda primeiro o nome do treinador.');
  if(await record(undefined,'cloud-manual:'+id))throw Error('A conta associada precisa de voltar a entrar em Conta.');
  const trainer=local().trainerProfile.name.trim();
  const health=await fetch(base+'/health',{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(60000)});
  const info=await health.json();if(!health.ok||!info.ok||!info.cloud||info.demo)throw Error('A Liga definitiva está indisponível. O progresso local está guardado.');
  let device=await record(undefined,cloudSlot);
- if(!device){const random=()=>crypto.randomUUID().replaceAll('-','');const prefix=trainer.normalize('NFD').replace(/[^a-zA-Z0-9]/g,'').slice(0,7)||'Arena';device={name:prefix+'_'+random().slice(0,12),password:random()+random(),pending:true};await record(device,cloudSlot)}
+ if(!device){const random=()=>crypto.randomUUID().replaceAll('-','');const prefix='Arena';device={name:prefix+'_'+random().slice(0,12),password:random()+random(),pending:true};await record(device,cloudSlot)}
  const identity={name:device.name,password:device.password};let reply;
  try{reply=await request(device.pending?'register':'login',identity,null)}catch(e){if(device.pending&&e.status===409)reply=await request('login',identity,null);else throw e}
  if(!/^[a-f0-9]{64}$/.test(reply.arenaToken)||reply.profile?.name!==device.name)throw Error('Sessão inválida.');
@@ -7213,13 +7220,14 @@ async function deviceSession(){
  if(profiles.read().active!==id)throw Error('O treinador mudou. Reabre o jogo.');
  const roster={party:readParty(),owned:readOwned()};
  if(cloud56){
+  if(!onlineAllowed())throw Error('Abre Conta e escolhe Ativar nuvem e Battle League.');
   signedOut=false;
   if(session&&!session.automatic)await record({name:session.name},'cloud-manual:'+id);
   if(!session)await cloudDeviceSession();
   const automatic=!!session.automatic;
   try{await compare()}catch(e){if(e.status!==401||!automatic)throw e;await cloudDeviceSession();await compare()}
   if(!session?.revision||session.conflict)throw Error('A gravação precisa de resolução em Conta. O progresso local está guardado.');
-  const legacyWarning=await syncLegacyAuto();
+  const legacyWarning=undefined; // Legacy imports require the explicit confirmation in Conta.
   return {token:session.token,cloud56:true,trainer:local()?.trainerProfile?.name,legacyWarning,...roster};
  }
  if(session)return {token:session.token,cloud56,...roster};
@@ -7294,9 +7302,9 @@ async function expireLeague(token){
   choose('Abrir Liga anterior',()=>{parent.location.assign('/?legacy=1')});
   choose('Cancelar',compare);
  });
- if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 73.0.5'}
+ if(cloud56){dialog.querySelector('header small').textContent='ARENA LEGENDS / 73.0.6'}
  window.Arena54={open,changed:schedule,league:async next=>{await ready;next()},credentials:connectLeague,expired:expireLeague};
- ready.then(()=>{if(cloud56&&local()?.trainerProfile&&!blocked){void connectLeague().catch(e=>status(e.message||'Progresso local preservado.'))}else if(session)run(compare)});
+ ready.then(()=>{if(!onlineAllowed())return;if(cloud56&&local()?.trainerProfile&&!blocked&&(session||opted())){void connectLeague().catch(e=>status(e.message||'Progresso local preservado.'))}else if(session)run(compare)});
 }
 function installLobby54(){
  const host=document.createElement('arena-lobby');
