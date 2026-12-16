@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {EventEmitter} from 'node:events';
+import {createOpsMonitor} from './ops-monitor.mjs';
+function setup(){let t=0;const logs=[];const m=createOpsMonitor({clock:()=>t,log:x=>logs.push(x),auto:false});function start(url='/api/secret?token=private',status=200){const res=new EventEmitter();res.statusCode=status;res.writableFinished=false;m.observe({method:'GET',url},res);return res}function finish(res,ms){t+=ms;res.writableFinished=true;res.emit('finish');res.emit('close')}return {m,logs,start,finish}}
+test('records counts, latency and no private request fields',()=>{const {m,logs,start,finish}=setup();finish(start(),20);finish(start('/health',503),260);finish(start('/api/x',429),100);const x=m.flush();assert.equal(x.requests,3);assert.equal(x.errors,1);assert.equal(x.healthFailures,1);assert.equal(x.limited,1);assert.equal(x.p95UpperMs,500);assert.equal(x.inflight,0);assert.equal(logs.length,1);assert.doesNotMatch(logs[0],/secret|token|private/);assert.equal(m.flush().requests,0)});
+test('aborts and overlapping requests counted exactly once',()=>{const {m,start,finish}=setup();const a=start(),b=start();a.emit('close');a.emit('finish');finish(b,30);const x=m.flush();assert.equal(x.requests,2);assert.equal(x.aborted,1);assert.equal(x.inflightPeak,2);assert.equal(x.inflight,0)});
+test('requests spanning windows remain bounded and count at completion',()=>{const {m,start,finish}=setup();const r=start();assert.equal(m.flush().inflight,1);finish(r,6000);const x=m.flush();assert.equal(x.requests,1);assert.equal(x.p95UpperMs,'>5000');assert.equal(x.inflightPeak,1)});
