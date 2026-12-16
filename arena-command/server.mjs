@@ -1,0 +1,38 @@
+import http from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {randomBytes} from 'node:crypto';
+const base='https://zwjlhjawzzptszuirdqg.supabase.co',key='sb_publishable_HbEZ6HvH1-v4IpWPQ7x2Qg_TkIJwX2F',edge=base+'/functions/v1/arena-command-v1';
+const html=await readFile(new URL('./index.html',import.meta.url),'utf8'),port=Number(process.env.PORT||10000),origin=process.env.RENDER_EXTERNAL_URL||'http://localhost:'+port;
+const cookieName='__Host-arena_command';const attempts=new Map();let total=0,windowStart=Date.now();
+const icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#121b2c"/><path d="M96 26 156 60v72l-60 34-60-34V60z" fill="#1e3347" stroke="#62e5cb" stroke-width="5"/><path d="M58 127 96 53l38 74h-15l-9-19H82l-9 19zm30-32h16L96 78z" fill="#62e5cb"/></svg>';
+function token(req){return (req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(cookieName+'='))?.slice(cookieName.length+1)||''}
+function cookie(v,max){return cookieName+'='+v+'; Path=/; Max-Age='+max+'; HttpOnly; Secure; SameSite=Strict'}
+async function read(req){let n=0,s='';for await(const chunk of req){n+=chunk.length;if(n>8192)throw Error('body');s+=chunk}return JSON.parse(s||'{}')}
+async function call(url,body,t){return fetch(url,{method:'POST',headers:{apikey:key,'Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(45000)})}
+const server=http.createServer(async(req,res)=>{
+ const nonce=randomBytes(18).toString('base64');const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'nonce-"+nonce+"'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
+ const send=(n,b,type='application/json; charset=utf-8',extra={})=>{res.writeHead(n,{...headers,'Content-Type':type,...extra});res.end(type.startsWith('application/json')?JSON.stringify(b):b)};
+ try{
+ if(req.method==='GET'&&req.url==='/healthz')return send(200,{status:'ok',app:'arena-command',version:'1.0.0'});
+ if(req.method==='GET'&&req.url==='/manifest.webmanifest')return send(200,JSON.stringify({name:'Arena Command',short_name:'Command',start_url:'/',display:'standalone',background_color:'#0a101d',theme_color:'#0a101d',icons:[{src:'/icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any maskable'}]}),'application/manifest+json');
+ if(req.method==='GET'&&req.url==='/icon.svg')return send(200,icon,'image/svg+xml');
+ if(req.method==='GET'&&(req.url==='/'||req.url.startsWith('/?')))return send(200,html.replaceAll('__NONCE__',nonce),'text/html; charset=utf-8');
+ if(req.method!=='POST'||!['/api/login','/api/snapshot','/api/logout'].includes(req.url))return send(404,{error:'Não encontrado'});
+ if(req.headers.origin!==origin||!String(req.headers['content-type']||'').startsWith('application/json'))return send(403,{error:'Origem inválida'});
+ if(req.url==='/api/logout'){const t=token(req);if(t)try{await call(base+'/auth/v1/logout?scope=local',{},t)}catch{}return send(200,{ok:true},undefined,{'Set-Cookie':cookie('',0)})}
+ const body=await read(req);
+ if(req.url==='/api/login'){
+ const now=Date.now();if(now-windowStart>600000){attempts.clear();total=0;windowStart=now}
+ const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'').split(',').pop().trim();
+ const count=attempts.get(ip)||0;if(count>=8||total>=200)return send(429,{error:'Demasiadas tentativas. Tente mais tarde.'});attempts.set(ip,count+1);total++;
+ if(typeof body.email!=='string'||typeof body.password!=='string'||body.email.length>254||body.password.length>1024)return send(400,{error:'Credenciais inválidas'});
+ const r=await call(base+'/auth/v1/token?grant_type=password',{email:body.email,password:body.password});if(!r.ok)return send(401,{error:'Credenciais inválidas ou conta não confirmada'});
+ const data=await r.json();if(typeof data.access_token!=='string')return send(502,{error:'Sessão indisponível'});
+ const v=await call(edge,{action:'verify'},data.access_token);if(!v.ok)return send(v.status===403?403:503,{error:v.status===403?'Esta conta não tem autorização administrativa.':'Não foi possível validar a sessão.'});
+ attempts.delete(ip);return send(200,{ok:true},undefined,{'Set-Cookie':cookie(data.access_token,Math.max(1,Math.min(3600,Number(data.expires_in)||3600)))});
+ }
+ const t=token(req);if(!t)return send(401,{error:'Inicie sessão para consultar dados reais.'});
+ const r=await call(edge,{days:[7,30,90].includes(body.days)?body.days:30},t);const d=await r.json();return send(r.status,d,undefined,r.status===401||r.status===403?{'Set-Cookie':cookie('',0)}:{});
+ }catch(e){console.error('command request failed',e?.name);return send(503,{error:'Serviço temporariamente indisponível.'})}
+});
+server.requestTimeout=55000;server.headersTimeout=10000;server.listen(port,'0.0.0.0',()=>console.log('Arena Command listening'));
