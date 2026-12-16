@@ -51,6 +51,40 @@ async function reconcile(body:any){
  return response(200,{ok:true,paymentStatus:x.payment_status,orderStatus:order.status,amount:x.amount_total,currency:x.currency,refunded:typeof charge?.amount_refunded==="number"?charge.amount_refunded:null,fee:eur&&typeof bt.fee==="number"?bt.fee:null,net:eur&&typeof bt.net==="number"?bt.net:null,settlementCurrency:bt?.currency??null});
 }
 
+
+async function liveopsMutation(body:any,user:any){
+ if(!uuid(body.id))return response(400,{error:"Identificador inválido"});
+ const url=new URL(URL+"/rest/v1/arena_command_liveops_v1");
+ const h={apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json",Prefer:"return=representation"};
+ if(body.action==="liveops_create"){
+  const kind=body.kind,title=typeof body.title==="string"?body.title.trim():"",starts_on=body.starts_on,ends_on=body.ends_on;
+  if(!["event","reward","promo","config"].includes(kind)||!title||title.length>120||!validDay(starts_on)||!validDay(ends_on)||ends_on<starts_on)return response(400,{error:"Dados ou datas inválidos"});
+  const p=body.payload||{};let payload:any={};
+  if(kind==="event"){if(!["campaign","challenge","summon","community"].includes(p.type))return response(400,{error:"Tipo de evento inválido"});payload={type:p.type}}
+  if(kind==="reward"||kind==="promo"){
+   if(!["crystals","credits","balls","energy"].includes(p.resource)||!Number.isInteger(p.quantity)||p.quantity<1||p.quantity>100000||!Number.isInteger(p.limit)||p.limit<1||p.limit>100000)return response(400,{error:"Recompensa ou limite inválido"});
+   payload={resource:p.resource,quantity:p.quantity,limit:p.limit};
+   if(kind==="promo"){if(typeof p.code!=="string"||!/^[A-Z0-9_-]{4,24}$/.test(p.code))return response(400,{error:"Código inválido"});payload.code=p.code}
+  }
+  if(kind==="config"){if(!["daily_bonus_enabled","event_banner_enabled","maintenance_notice"].includes(p.key)||typeof p.value!=="boolean")return response(400,{error:"Configuração inválida"});payload={key:p.key,value:p.value}}
+  const rec={id:body.id,kind,title,starts_on,ends_on,payload,created_by:user.id,history:[{revision:1,action:"create",at:new Date().toISOString(),actor:user.id}]};
+  const res=await fetch(url,{method:"POST",headers:h,body:JSON.stringify(rec),signal:AbortSignal.timeout(10000)});
+  if(res.status===409)return response(409,{error:"Identificador ou código já existente"});
+  return res.ok?response(201,{ok:true}):response(503,{error:"Não foi possível guardar"});
+ }
+ if(!Number.isInteger(body.revision)||body.revision<1||body.revision>=1000000||!["reviewed","draft","archived"].includes(body.state))return response(400,{error:"Revisão ou estado inválido"});
+ url.searchParams.set("id","eq."+body.id);url.searchParams.set("revision","eq."+body.revision);
+ const old=(await call(url.pathname+url.search)).data[0];
+ if(!old)return response(409,{error:"Registo alterado. Atualize a página."});
+ const transitions:Record<string,string[]>={draft:["reviewed","archived"],reviewed:["draft","archived"],archived:["draft"]};
+ if(!transitions[old.state]?.includes(body.state))return response(409,{error:"Transição inválida"});
+ const revision=old.revision+1,at=new Date().toISOString();
+ const res=await fetch(url,{method:"PATCH",headers:h,body:JSON.stringify({state:body.state,revision,updated_at:at,history:[...old.history,{revision,action:body.state,at,actor:user.id}].slice(-100)}),signal:AbortSignal.timeout(10000)});
+ if(res.status===409)return response(409,{error:"Código em utilização ou revisão alterada"});
+ if(!res.ok)return response(503,{error:"Não foi possível alterar"});
+ return (await res.json()).length?response(200,{ok:true}):response(409,{error:"Conflito de revisão"});
+}
+
 Deno.serve(async(req)=>{
  if(req.method!=="POST")return response(405,{error:"Método inválido"});
  try{
@@ -63,16 +97,17 @@ Deno.serve(async(req)=>{
  const body=await req.json().catch(()=>({}));if(body.action==="verify")return response(200,{authorized:true});
  if(["business_create","business_archive"].includes(body.action))return await businessMutation(body,user);
  if(body.action==="stripe_reconcile")return await reconcile(body);
+ if(["liveops_create","liveops_state"].includes(body.action))return await liveopsMutation(body,user);
  const days=[7,30,90].includes(body.days)?body.days:30;
  const now=new Date(),start=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()-days+1)).toISOString();
  const dates=Array.from({length:days},(_,i)=>new Date(Date.parse(start)+i*86400000).toISOString().slice(0,10));
  const filter="&created_at=gte."+encodeURIComponent(start);
- const modules:Record<string,string[]>={home:["accounts","orders","backups","commercial","telemetry"],users:["accounts","backups","telemetry"],finance:["orders","business"],commercial:["commercial","business"],economy:["economySummary","ledger"],game:["telemetry","gameSummary"],diagnostics:["accounts","orders","wallet","ledger","backups","commercial","telemetry"]};
+ const modules:Record<string,string[]>={home:["accounts","orders","backups","commercial","telemetry"],users:["accounts","backups","telemetry"],finance:["orders","business"],commercial:["commercial","business"],liveops:["liveops","commercial"],economy:["economySummary","ledger"],game:["telemetry","gameSummary"],diagnostics:["accounts","orders","wallet","ledger","backups","commercial","telemetry"]};
  const mod=typeof body.module==="string"&&Object.hasOwn(modules,body.module)?body.module:"home",requested=modules[mod];
  const status:Record<string,string>={};
  const none={rows:[],total:0,partial:false};
  const run=async(name:string,fn:()=>Promise<any>,fallback:any)=>{if(!requested.includes(name)){status[name]="not_requested";return fallback}try{const result=await fn();status[name]="ok";return result}catch{status[name]="error";return fallback}};
- const [a,o,w,l,b,c,t,biz,gameSummary,economySummary]=await Promise.all([
+ const [a,o,w,l,b,c,t,biz,gameSummary,economySummary,liveops]=await Promise.all([
  run("accounts",accounts,none),
  run("orders",()=>table("arena_resource_orders_v1","select=id,user_id,resource,quantity,price_cents,currency,status,created_at,delivered_at&order=created_at.desc,id.desc&or=(created_at.gte."+encodeURIComponent(start)+",delivered_at.gte."+encodeURIComponent(start)+")"),none),
  run("wallet",()=>table("arena_resource_wallet_v1","select=resource,balance,user_id,updated_at&order=user_id.asc,resource.asc"),none),
@@ -82,14 +117,15 @@ Deno.serve(async(req)=>{
  run("telemetry",async()=>{const r=await fetch(URL+"/rest/v1/rpc/arena_telemetry_summary_v1",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_days:days}),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error("telemetry unavailable");const v=await r.json();if(!v||typeof v.events!=="number")throw Error("invalid telemetry");return v},null),
  run("business",async()=>{const r=await fetch(URL+"/rest/v1/rpc/arena_command_business_summary_v1",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_days:days}),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error("business unavailable");return await r.json()},null),
  run("gameSummary",async()=>{const r=await fetch(URL+"/rest/v1/rpc/arena_command_game_summary_v1",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_days:days}),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error("gameSummary unavailable");return await r.json()},null),
- run("economySummary",async()=>{const r=await fetch(URL+"/rest/v1/rpc/arena_command_economy_summary_v1",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_days:days}),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error("economySummary unavailable");return await r.json()},null)
+ run("economySummary",async()=>{const r=await fetch(URL+"/rest/v1/rpc/arena_command_economy_summary_v1",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_days:days}),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error("economySummary unavailable");return await r.json()},null),
+ run("liveops",async()=>{const r=await fetch(URL+"/rest/v1/rpc/arena_command_liveops_summary_v1",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:"{}",signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error("liveops unavailable");return await r.json()},null)
  ]);
  const ok=(name:string)=>status[name]==="ok";
  const users:any[]=a.rows,orders:any[]=o.rows.filter((r:any)=>r.created_at>=start),delivered:any[]=orders.filter(r=>r.status==="delivered"),deliveredPeriod:any[]=o.rows.filter((r:any)=>r.status==="delivered"&&r.delivered_at&&r.delivered_at>=start),refunded=orders.filter(r=>r.status==="refunded"),pending=orders.filter(r=>r.status==="pending");
  const state=c.data[0]||{},policy=state.policy||{},campaigns=Array.isArray(policy.campaigns)?policy.campaigns:[];
  const resources=["crystals","credits","balls","energy"].map(resource=>({resource,balance:sum(w.rows.filter(r=>r.resource===resource),"balance"),earned:sum(l.rows.filter(r=>r.resource===resource&&r.delta>0),"delta"),spent:-sum(l.rows.filter(r=>r.resource===resource&&r.delta<0),"delta")}));
  const partial=[["accounts",a],["orders",o],["wallet",w],["ledger",l],["backups",b]].filter(([,v]:any)=>v.partial).map(([k])=>k);
- return response(200,{source:"Pokémon Arena Online · Supabase",at:now.toISOString(),days,start,partial,module:mod,sourceStatus:status,gameSummary:ok("gameSummary")?gameSummary:null,economySummary:ok("economySummary")?economySummary:null,business:ok("business")?biz:null,stripeConfigured:(Deno.env.get("ARENA_STRIPE_REPORTING_KEY")||"").startsWith("rk_live_"),telemetry:ok("telemetry")?t:null,
+ return response(200,{source:"Pokémon Arena Online · Supabase",at:now.toISOString(),days,start,partial,module:mod,sourceStatus:status,liveops:ok("liveops")?liveops:null,gameSummary:ok("gameSummary")?gameSummary:null,economySummary:ok("economySummary")?economySummary:null,business:ok("business")?biz:null,stripeConfigured:(Deno.env.get("ARENA_STRIPE_REPORTING_KEY")||"").startsWith("rk_live_"),telemetry:ok("telemetry")?t:null,
  accounts:ok("accounts")||ok("backups")?{total:ok("accounts")?a.total:null,new:ok("accounts")?users.filter(r=>r.created_at>=start).length:null,confirmed:ok("accounts")?users.filter(r=>r.email_confirmed_at).length:null,backups:ok("backups")?b.total:null,rows:ok("accounts")?users.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,100).map(r=>({id:r.id,email:mask(r.email),created:r.created_at,last:r.last_sign_in_at||null,confirmed:!!r.email_confirmed_at,admin:r.app_metadata?.arena_command_admin===true})):null}:null,
  finance:ok("orders")?{orders:o.partial?null:orders.length,delivered:delivered.length,pending:pending.length,refunded:refunded.length,cancelled:orders.filter(r=>r.status==="cancelled").length,revenue:sum(deliveredPeriod.filter(r=>r.currency==="eur"||r.currency==="EUR"),"price_cents"),deliveredInPeriod:deliveredPeriod.filter(r=>r.currency==="eur"||r.currency==="EUR").length,refundValue:sum(refunded.filter(r=>r.currency==="eur"||r.currency==="EUR"),"price_cents"),buyers:new Set(delivered.map(r=>r.user_id)).size,rows:orders.slice(0,100).map(({user_id,...r})=>r)}:null,
  series:ok("accounts")||ok("orders")?dates.map(date=>({date,newUsers:ok("accounts")?users.filter(r=>String(r.created_at).startsWith(date)).length:null,revenue:ok("orders")?sum(deliveredPeriod.filter(r=>String(r.delivered_at).startsWith(date)&&(r.currency==="eur"||r.currency==="EUR")),"price_cents"):null,orders:ok("orders")?orders.filter(r=>String(r.created_at).startsWith(date)).length:null})):[],
