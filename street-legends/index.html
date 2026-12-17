@@ -62,7 +62,7 @@ void main(){
 if(uSurface>4.5&&uSurface<5.5){gl_FragColor=vec4(.018,.021,.029,clamp(vColor.r*uOpacity,0.,.85));return;}
 vec4 tex=vec4(1.);if(uTextured>.5){tex=texture2D(uTexture,vUV);if(tex.a<.25)discard;}
 vec3 base=vColor*tex.rgb;
-if(uPaint>.5)base=mix(base,uTint*(.42+.58*clamp(max(max(base.r,base.g),base.b),0.,1.)),.88);
+if(uPaint>.5)base=mix(base,uTint*(.84+.16*clamp(max(max(base.r,base.g),base.b),0.,1.)),.93);
 vec3 n=normalize(vNormal),view=normalize(uEye-vPos),key=normalize(vec3(-.5,.85,.35));
 if(dot(n,view)<0.)n=-n;
 float emi=max(max(base.r,base.g),base.b),bright=clamp(emi,0.,1.);
@@ -126,16 +126,16 @@ void main(){
 if(uSurface>4.5&&uSurface<5.5){gl_FragColor=vec4(.018,.021,.029,clamp(vColor.r*uOpacity,0.,.85));return;}
 vec4 tex=vec4(1.);if(uTextured>.5){tex=texture2D(uTexture,vUV);if(tex.a<.25)discard;}
 vec3 base=vColor*tex.rgb;
-if(uPaint>.5)base=mix(base,uTint*(.42+.58*clamp(max(max(base.r,base.g),base.b),0.,1.)),.88);
+if(uPaint>.5)base=mix(base,uTint*(.84+.16*clamp(max(max(base.r,base.g),base.b),0.,1.)),.93);
 vec3 n=normalize(vNormal),view=normalize(uEye-vPos),key=normalize(vec3(-.5,.85,.35));
 if(dot(n,view)<0.)n=-n;
 float emi=max(max(base.r,base.g),base.b),bright=clamp(emi,0.,1.);
 float glass=step(1.5,uSurface)*step(uSurface,2.5),metal=step(2.5,uSurface)*step(uSurface,3.5),paint=step(.5,uSurface)*step(uSurface,1.5),lamp=step(3.5,uSurface)*step(uSurface,4.5);
 float glassGuess=uCar*step(uSurface,.5)*step(base.r*.9+.03,base.b)*step(base.r,.14)*step(.13,base.b)*step(base.g,.26);
-glass=max(glass,glassGuess*.75);float lens=step(5.5,uSurface);base=mix(base,vec3(.035,.075,.105)*(.6+.4*bright),glass*.75);
-vec3 ambient=mix(mix(vec3(.36,.38,.50),vec3(.25,.39,.47),uDistrict),vec3(.43,.48,.56),1.-uRace);
+glass=max(glass,glassGuess*.48);float lens=step(5.5,uSurface)*step(uSurface,6.5),rubber=step(6.5,uSurface)*step(uSurface,7.5),mixedWheel=step(7.5,uSurface);base=mix(base,vec3(.038,.055,.074),glass*.92);base=mix(base,vec3(.031,.035,.041),rubber*.85);base=mix(base,base*.69,mixedWheel);
+vec3 ambient=mix(mix(vec3(.36,.38,.50),vec3(.25,.39,.47),uDistrict),vec3(.26,.29,.34),1.-uRace);
 float diff=max(dot(n,key),0.),rim=max(dot(n,normalize(vec3(.8,.35,-.4))),0.);
-vec3 c=min(base,vec3(1.2))*(ambient+diff*vec3(.58,.52,.45)+rim*vec3(.10,.19,.28));
+vec3 c=min(base,vec3(1.2))*(ambient+diff*vec3(.46,.44,.42)+rim*vec3(.10,.14,.19));
 float fres=pow(1.-clamp(dot(n,view),0.,1.),3.);
 vec3 reflection=reflect(-view,n);
 float band=pow(max(0.,1.-abs(reflection.y-.30)*5.),3.);
@@ -143,9 +143,9 @@ float stripes=pow(.5+.5*cos(reflection.x*13.+reflection.z*6.),7.);
 vec3 env=mix(vec3(.05,.075,.13),vec3(.30,.39,.54),smoothstep(-.25,.9,reflection.y));
 env+=vec3(.80,.51,.25)*band*(.32+.68*stripes);
 float spec=pow(max(dot(reflect(-key,n),view),0.),mix(24.,65.,max(paint,glass)));
-float gloss=uCar*mix(.24,.69,max(paint,max(metal,max(glass,lens))))*(1.-uDamage*.48*(1.-glass));
+float gloss=uCar*mix(.12,.45,max(paint,max(metal,max(glass,lens))))*(1.-uDamage*.48*(1.-glass))*(1.-rubber*.96)*(1.-mixedWheel*.72)*(1.-glass*.83);
 c+=gloss*(env*(.2+.65*fres)+spec*vec3(.88,.93,1.))*(.5+.5*bright);if(lens>.5)c=mix(c,base*.65+env*.18+vec3(spec*.22),.60);
-if(uCar>.5)c+=vec3(.09,.12,.17)*fres;
+if(uCar>.5)c+=vec3(.018,.026,.037)*fres*(1.-rubber)*(1.-glass);
 vec3 d=vPos-uHead;
 float z=dot(d,uForward),side=dot(d,vec3(uForward.z,0.,-uForward.x));
 float beamWidth=.48+max(z,0.)*.095;
@@ -175,7 +175,7 @@ c=mix(c,wet,uWet);}
 if(uRace>.5&&uCar<.5&&vPos.y>.026&&vPos.y<.071&&n.y>.65&&emi<.45){float grain=fract(sin(dot(floor(vPos.xz*35.),vec2(12.9898,78.233)))*43758.5453);c*=.92+.16*grain;}float fog=smoothstep(40.,mix(192.,132.,uWet),distance(vPos,uEye))*uRace;
 vec3 sky=mix(vec3(.042,.055,.092),vec3(.075,.083,.105),uWet);
 sky+=mix(vec3(.018,.005,.012),vec3(.005,.02,.025),uDistrict)*uRace;
-c=mix(c,sky,fog);c=c/(vec3(1.)+max(c-vec3(.8),vec3(0.))*.45);
+if(glass>.5)c=mix(vec3(.016,.022,.030)+(vec3(.035,.052,.075)+vec3(.10,.14,.20)*band)*(.30+.70*fres),c,.10);c=mix(c,sky,fog);c=c/(vec3(1.)+max(c-vec3(.8),vec3(0.))*.45);
 gl_FragColor=vec4(clamp(c,0.,1.),uOpacity);
 }`;
 function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){ui.innerHTML='<div class="modal"><h2>Erro no motor gráfico</h2><p>Reinicia o jogo ou utiliza outro navegador.</p><button class="btn" onclick="location.reload()">Reiniciar</button></div>';throw Error(gl.getShaderInfoLog(s))}return s}function makeProgram(fragment){let vs=gl.createShader(gl.VERTEX_SHADER),fs=gl.createShader(gl.FRAGMENT_SHADER);gl.shaderSource(vs,V);gl.shaderSource(fs,fragment);gl.compileShader(vs);gl.compileShader(fs);if(!gl.getShaderParameter(vs,gl.COMPILE_STATUS)||!gl.getShaderParameter(fs,gl.COMPILE_STATUS)){console.warn('Graphics shader:',gl.getShaderInfoLog(vs),gl.getShaderInfoLog(fs));gl.deleteShader(vs);gl.deleteShader(fs);return null}let p=gl.createProgram();gl.attachShader(p,vs);gl.attachShader(p,fs);gl.linkProgram(p);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.warn(gl.getProgramInfoLog(p));gl.deleteProgram(p);return null}return p}let graphicsFallback=false,prog=makeProgram(F);if(!prog){graphicsFallback=true;prog=makeProgram(Fsafe)}if(!prog){ui.innerHTML='<div class="modal"><h2>Motor gráfico incompatível</h2><p>Abre o jogo no Safari atualizado.</p></div>';return}if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){ui.innerHTML='<div class="modal"><h2>Motor gráfico incompatível</h2><p>Abre o jogo no Safari atualizado e tenta novamente.</p><button class="btn" onclick="location.reload()">Reiniciar</button></div>';return}gl.useProgram(prog);let attrs=['aPos','aNormal','aColor'].map(x=>gl.getAttribLocation(prog,x)),uVP=gl.getUniformLocation(prog,'uVP'),uModel=gl.getUniformLocation(prog,'uModel'),uEye=gl.getUniformLocation(prog,'uEye');const uCar=gl.getUniformLocation(prog,"uCar"),uHead=gl.getUniformLocation(prog,"uHead"),uForward=gl.getUniformLocation(prog,"uForward"),uRace=gl.getUniformLocation(prog,"uRace"),uBoost=gl.getUniformLocation(prog,"uBoost");const aUV=gl.getAttribLocation(prog,"aUV"),uTexture=gl.getUniformLocation(prog,"uTexture"),uTextured=gl.getUniformLocation(prog,"uTextured");const uSurface=gl.getUniformLocation(prog,'uSurface'),uBrake=gl.getUniformLocation(prog,'uBrake'),uQuality=gl.getUniformLocation(prog,'uQuality'),uLightOn=gl.getUniformLocation(prog,'uLightOn'),uDistrict=gl.getUniformLocation(prog,'uDistrict'),uLamps=gl.getUniformLocation(prog,'uLamps[0]');const uMaterial=gl.getUniformLocation(prog,'uMaterial'),uTerrain=gl.getUniformLocation(prog,'uTerrain');const uDeform=gl.getUniformLocation(prog,'uDeform'),uDamage=gl.getUniformLocation(prog,'uDamage'),uVehicleBrake=gl.getUniformLocation(prog,'uVehicleBrake'),uVehicleLights=gl.getUniformLocation(prog,'uVehicleLights');gl.uniform1f(uDamage,0);gl.uniform1f(uVehicleBrake,0);gl.uniform1f(uVehicleLights,1);const uOpacity=gl.getUniformLocation(prog,'uOpacity');gl.uniform1f(uOpacity,1);const uWet=gl.getUniformLocation(prog,'uWet'),uPaint=gl.getUniformLocation(prog,'uPaint'),uTint=gl.getUniformLocation(prog,'uTint');gl.uniform1f(uWet,0);gl.uniform1f(uPaint,0);gl.uniform3f(uTint,1,1,1);gl.uniform1i(uTexture,0);gl.enable(gl.DEPTH_TEST);gl.clearColor(.055,.078,.125,1);const PI=Math.PI,TAU=PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));const I=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);function mul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o}function perspective(f,a,n,far){let t=1/Math.tan(f/2);return new Float32Array([t/a,0,0,0,0,t,0,0,0,0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0])}function norm(a){let l=Math.hypot(...a)||1;return a.map(x=>x/l)}function cross(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}function dot(a,b){return a.reduce((s,x,i)=>s+x*b[i],0)}function look(e,t,bank=0){let z=norm(e.map((x,i)=>x-t[i])),x=norm(cross([Math.sin(bank),Math.cos(bank),0],z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1])}function model(x,y,z,a){let c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,x,y,z,1])}function rgb(h){let n=parseInt(h.replace('#',''),16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}function tri(m,a,b,c,col){let n=norm(cross(b.map((v,i)=>v-a[i]),c.map((v,i)=>v-a[i])));for(let p of[a,b,c])m.push(...p,...n,...col)}function quad(m,a,b,c,d,col){tri(m,a,b,c,col);tri(m,a,c,d,col)}const cameraObstacles=new WeakMap();let obstacleTarget=null;function box(m,x,y,z,w,h,d,c,rot=0){if(m===obstacleTarget&&h>=1.6&&w>=.65&&d>=.65&&w<150&&d<150&&y+h/2>1.3){let list=cameraObstacles.get(m);if(!list){list=[];cameraObstacles.set(m,list)}list.push({x,y,z,w,h,d,co:Math.cos(rot),si:Math.sin(rot)})}let s=Math.sin(rot),co=Math.cos(rot),p=[];for(let yy of[-1,1])for(let zz of[-1,1])for(let xx of[-1,1]){let a=xx*w/2,b=zz*d/2;p.push([x+a*co+b*s,y+yy*h/2,z-a*s+b*co])}for(let f of[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]])quad(m,...f.map(i=>p[i]),c)}function coloredTri(m,a,b,c,ca,cb,cc){let n=norm(cross(b.map((v,i)=>v-a[i]),c.map((v,i)=>v-a[i])));for(let [p,col] of [[a,ca],[b,cb],[c,cc]])m.push(...p,...n,...col)}function disc(m,x,y,z,rx,rz,col,outer=col,a=0){for(let k=0;k<32;k++){let p=t=>[x+Math.cos(t)*rx*Math.cos(a)+Math.sin(t)*rz*Math.sin(a),y,z-Math.cos(t)*rx*Math.sin(a)+Math.sin(t)*rz*Math.cos(a)];coloredTri(m,[x,y,z],p((k+1)/32*TAU),p(k/32*TAU),col,outer,outer)}}function coneMesh(m,x,y,z,r,h,col){for(let k=0;k<9;k++){let a=k/9*TAU,b=(k+1)/9*TAU;tri(m,[x+Math.cos(a)*r,y,z+Math.sin(a)*r],[x,y+h,z],[x+Math.cos(b)*r,y,z+Math.sin(b)*r],col)}}
